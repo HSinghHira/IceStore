@@ -54,6 +54,11 @@ def parse_since(s):
     return dt if dt.tzinfo else dt.replace(tzinfo=NZ)
 
 
+def day(when):
+    """Auckland calendar date of a datetime or ISO string."""
+    return (parse_since(when) if isinstance(when, str) else when).astimezone(NZ).date()
+
+
 def date_range(start, end):
     """22–28 Nov 2026: the days from start up to the day before the run (Auckland)."""
     a = start.astimezone(NZ).date()
@@ -133,13 +138,21 @@ def gh_count(query, token):
     return int(r.stdout.strip())
 
 
+def can_read(repo, token=None):
+    """True/False for 200 vs 404/403; any other failure (outage, rate limit) stops the run."""
+    env = dict(os.environ, GH_TOKEN=token) if token else None
+    r = run("gh", "api", f"repos/{repo}", "--silent", check=False, env=env)
+    if r.returncode and not re.search(r"HTTP 40[34]", r.stderr):
+        raise RuntimeError(f"gh api repos/{repo} failed: {r.stderr.strip()}")
+    return r.returncode == 0
+
+
 def repo_token(repo):
     """Token that can read `repo`: the default one, else ICEDASH_READ_TOKEN. False = no access."""
-    if run("gh", "api", f"repos/{repo}", "--silent", check=False).returncode == 0:
+    if can_read(repo):
         return None
     alt = os.environ.get("ICEDASH_READ_TOKEN")
-    if alt and run("gh", "api", f"repos/{repo}", "--silent", check=False,
-                   env=dict(os.environ, GH_TOKEN=alt)).returncode == 0:
+    if alt and can_read(repo, alt):
         return alt
     log(f"{repo}: cannot read it (404/403), writing n/a")
     return False
@@ -227,16 +240,21 @@ def main():
     end = utc(datetime.now(timezone.utc))
     old = git("show", f"{REPORTS}:weekly/state.json", check=False)
     state = json.loads(old.stdout) if old.returncode == 0 else {}
+    start_c = None
     if args.since:
         start = utc(parse_since(args.since))
     elif state.get("last_end"):
-        start = utc(parse_since(state["last_end"]))
+        # Go on from the last run's end commit, so commits pushed late are not lost. A rerun
+        # on the same Auckland day redoes that run's week instead of overwriting it with a sliver.
+        key = "start" if day(state["last_end"]) == day(end) else "end"
+        start, start_c = utc(parse_since(state[key])), state.get(f"{key}_commit")
     else:
         start = end - timedelta(days=7)
         log("no weekly/state.json on reports, using the last 7 days")
     log(f"week {iso(start)} .. {iso(end)}")
 
-    start_c, end_c = commit_at(start), commit_at(end)
+    start_c = start_c or commit_at(start)
+    end_c = git("rev-parse", MAIN).stdout.strip()  # main as checked out, just before `end`
     before, after = apps_at(start_c), apps_at(end_c)
     apps = new_apps(start_c, end_c, before, after)
     updated = image_updates(start_c, end_c, before, after)
@@ -246,6 +264,7 @@ def main():
     report, forum = render(date_range(start, end), len(apps), len(updated), apps, store, dash)
     new_state = {
         "last_end": iso(end), "start": iso(start), "end": iso(end),
+        "start_commit": start_c, "end_commit": end_c,
         "new_apps_count": len(apps), "image_updates_count": len(updated),
         "icestore": store, "icedash": dash,
         "new_apps": apps, "image_updates": updated,
