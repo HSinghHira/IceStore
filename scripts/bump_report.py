@@ -61,6 +61,11 @@ def parse_since(s):
     return (dt if dt.tzinfo else dt.replace(tzinfo=NZ)).astimezone(timezone.utc).replace(microsecond=0)
 
 
+def day(when):
+    """Auckland calendar date of a datetime or ISO string."""
+    return (parse_since(when) if isinstance(when, str) else when).astimezone(NZ).date()
+
+
 def nz(dt):
     return dt.astimezone(NZ).strftime("%Y-%m-%d %H:%M")
 
@@ -214,18 +219,24 @@ def main():
     end = datetime.now(timezone.utc).replace(microsecond=0)
     old = git("show", f"{REPORTS}:bumps/state.json", check=False)
     state = json.loads(old.stdout) if old.returncode == 0 else {}
+    start_c = None
     if args.since:
         start = parse_since(args.since)
     elif state.get("last_end"):
-        start = parse_since(state["last_end"])
+        # Go on from the last run's end commit, so commits pushed late are not lost. A rerun
+        # on the same Auckland day redoes that run's window instead of overwriting it with a sliver.
+        key = "start" if day(state["last_end"]) == day(end) else "end"
+        start, start_c = parse_since(state[key]), state.get(f"{key}_commit")
     else:
         start = end - timedelta(hours=24)
         log("no bumps/state.json on reports, using the last 24 hours")
     log(f"window {iso(start)} .. {iso(end)}")
+    start_c = start_c or commit_at(start)
+    end_c = git("rev-parse", MAIN).stdout.strip()  # main as checked out, just before `end`
 
     # One entry per app: its most serious change; any other changed versions go under "others".
     by_app = {}
-    for e in changes(commit_at(start), commit_at(end)):
+    for e in changes(start_c, end_c):
         by_app.setdefault(e["app"], []).append(e)
     minor, review = 0, []
     for app in sorted(by_app):
@@ -251,6 +262,7 @@ def main():
     else:
         latest = f"NO MAJOR BUMPS ({minor} minor/patch bumps since {nz(start)})\n"
     new_state = {"last_end": iso(end), "start": iso(start), "end": iso(end),
+                 "start_commit": start_c, "end_commit": end_c,
                  "minor_patch": minor, "entries": review}
     files = {"latest.txt": latest,
              "state.json": json.dumps(new_state, indent=2, ensure_ascii=False) + "\n"}
