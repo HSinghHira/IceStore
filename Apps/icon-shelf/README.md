@@ -1,6 +1,7 @@
 ---
 site: https://community.zimaspace.com/t/dashboard-icons-and-iconshelf-docker-app-vibecoded/9728
 source: https://github.com/billyj80/icon-shelf
+screenshots: [Icon library, Share link and SVG editor, Drag and drop into a collection, Share link as a ZimaOS tile icon]
 services:
   - { name: Web App, path: /, icon: monitor }
 variables:
