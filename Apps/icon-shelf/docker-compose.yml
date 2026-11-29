@@ -1,0 +1,146 @@
+name: icon-shelf
+
+services:
+  icon-shelf:
+    image: ghcr.io/hsinghhira/icon-shelf:latest
+    container_name: icon-shelf
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ICON_SHELF_USERNAME=admin
+      - ICON_SHELF_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7010"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icons
+        target: /icons
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:3000/favicon.svg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icon-shelf/icon.png
+    x-casaos:
+      id: com.icestore.icon-shelf
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: ICON_SHELF_USERNAME
+          description:
+            en_US: >-
+              The name you sign in with. admin unless you change it.
+        - container: ICON_SHELF_PASSWORD
+          description:
+            en_US: >-
+              Your sign-in password, at least 12 characters. Leave it
+              empty and one is made for you: it is in the app log under
+              CREDENTIALS.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Icon Shelf web page, published on host as 7010
+      volumes:
+        - container: /icons
+          description:
+            en_US: >-
+              Your icon library. Each folder is a collection. Settings,
+              share links and 2FA are kept here too.
+
+x-casaos:
+  id: com.icestore.icon-shelf
+  architectures:
+    - amd64
+    - arm64
+  main: icon-shelf
+  author: HSinghHira
+  category: Productivity
+  developer: billyj80
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icon-shelf/icon.png
+  screenshot_link: []
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icon-shelf/icon.png
+  title:
+    en_US: Icon Shelf
+  tagline:
+    en_US: Keep your dashboard icons in one tidy library
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/icon-shelf/](https://icestore.hsinghhira.me/app/icon-shelf/) for full details
+
+
+      Icon Shelf is a web library for your icons. Keep the SVG and PNG
+      icons for your ZimaOS dashboard tiles in one place, find them fast
+      and copy or share them. Icons stay as plain files in a folder; there
+      is no database.
+
+
+      **Features**
+
+
+      - SVG, PNG, JPEG, WebP, JPEG XL, ICO and EPS files
+
+      - Folders become collections, with format and collection filters
+
+      - Favorites, recents, search and keyboard shortcuts
+
+      - Multi-select, move and drag and drop
+
+      - Public share links for single icons, to paste as a tile icon URL
+
+      - Password sign-in with optional two-factor (2FA)
+
+
+      **How to use?**
+
+
+      1. Open Icon Shelf and sign in. The password is in the app log
+         under CREDENTIALS.
+
+      2. Upload icons, or copy them into the icons folder with the Files
+         app.
+
+      3. Click Share on an icon and use its link as a dashboard tile icon.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app log and find CREDENTIALS. It shows your user name
+           (admin) and a password made just for you.
+
+
+        3. Want your own password? Set ICON_SHELF_PASSWORD in the app
+           settings. It needs at least 12 characters.
+
+
+        4. Your icons are in /DATA/AppData/icon-shelf/icons. Each folder
+           there is a collection.
+  index: /
+  port_map: "7010"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.6.0"
+  update_at: "2026-11-29"
+  release_notes:
+    en_US: |-
+      - First IceStore release: Icon Shelf 0.6.0 (commit f72dfbc) on port 7010, with a per-install sign-in password
+  repo: "https://github.com/billyj80/icon-shelf"
+  support: "https://community.zimaspace.com/t/dashboard-icons-and-iconshelf-docker-app-vibecoded/9728"
+  docs: "https://github.com/billyj80/icon-shelf#readme"
