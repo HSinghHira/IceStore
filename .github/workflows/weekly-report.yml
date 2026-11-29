@@ -1,0 +1,44 @@
+name: Weekly report
+
+# Counts the week's new apps, image updates, issues and PRs and saves them on the
+# `reports` branch (weekly/). Never commits to main.
+on:
+  schedule:
+    - cron: "30 4 * * 0"   # Sunday 04:30 UTC = 16:30 / 17:30 Auckland, before 18:00 all year
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Start of the week, ISO date (e.g. 2026-11-22). Empty = last run's end."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: reports   # shared with bump-report.yml: only one job pushes to `reports` at a time
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # all history and branches, including origin/reports
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml==6.0.2
+
+      - name: Write the report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ICEDASH_READ_TOKEN: ${{ secrets.ICEDASH_READ_TOKEN }}
+          SINCE: ${{ inputs.since }}
+        run: python3 scripts/weekly_report.py ${SINCE:+--since "$SINCE"}

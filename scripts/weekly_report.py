@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Weekly IceWork report: new apps, image updates, issues and PRs for one week.
+
+Reads and writes only the `reports` branch (weekly/), never main.
+  python3 scripts/weekly_report.py --dry-run --since 2026-11-22   # print, write nothing
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+
+NZ = ZoneInfo("Pacific/Auckland")
+MAIN, REPORTS = "origin/main", "origin/reports"
+ICESTORE, ICEDASH = "HSinghHira/IceStore", "HSinghHira/IceDash"
+COMPOSE = re.compile(r"^Apps/([^/]+)/docker-compose\.yml$")
+BOT = ["-c", "user.name=github-actions[bot]",
+       "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
+
+
+def log(msg):
+    print(f"[weekly-report] {msg}", file=sys.stderr)
+
+
+def run(*cmd, env=None, check=True, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd, encoding="utf-8")
+    if check and r.returncode:
+        raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()}")
+    return r
+
+
+def git(*args, check=True):
+    return run("git", *args, check=check)
+
+
+def utc(dt):
+    return dt.astimezone(timezone.utc).replace(microsecond=0)
+
+
+def iso(dt):
+    return utc(dt).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_since(s):
+    """An ISO date or datetime; without a zone it is Auckland time."""
+    dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=NZ)
+
+
+def date_range(start, end):
+    """22–28 Nov 2026: the days from start up to the day before the run (Auckland)."""
+    a = start.astimezone(NZ).date()
+    b = max(a, (end.astimezone(NZ) - timedelta(days=1)).date())
+    if (a.year, a.month) == (b.year, b.month):
+        return f"{a.day}–{b.day} {b:%b %Y}" if a != b else f"{b.day} {b:%b %Y}"
+    if a.year == b.year:
+        return f"{a.day} {a:%b}–{b.day} {b:%b %Y}"
+    return f"{a.day} {a:%b %Y}–{b.day} {b:%b %Y}"
+
+
+# ---- git: apps on main ------------------------------------------------------
+
+def commit_at(when):
+    """Last main commit at or before `when`, or None if main is younger."""
+    out = git("rev-list", "-1", "--first-parent", f"--before={iso(when)}", MAIN).stdout.strip()
+    return out or None
+
+
+def apps_at(commit):
+    if not commit:
+        return set()
+    files = git("ls-tree", "-r", "--name-only", commit, "Apps/").stdout.split()
+    return {m.group(1) for f in files if (m := COMPOSE.match(f))}
+
+
+def compose_at(commit, app):
+    raw = git("show", f"{commit}:Apps/{app}/docker-compose.yml").stdout
+    return yaml.safe_load(raw) or {}
+
+
+def images(compose):
+    return sorted(str(s.get("image")) for s in (compose.get("services") or {}).values()
+                  if isinstance(s, dict) and s.get("image"))
+
+
+def en_us(v):
+    """x-casaos strings are {en_us: text}; the checker reads the en_US key."""
+    if isinstance(v, dict):
+        v = v.get("en_US") or v.get("en_us")
+    return str(v).strip() if v else ""
+
+
+def new_apps(start_c, end_c, before, after):
+    rng = f"{start_c}..{end_c}" if start_c else end_c
+    out = git("log", rng, "--diff-filter=A", "--name-only", "--format=", "--", "Apps/").stdout
+    added = {m.group(1) for f in out.split() if (m := COMPOSE.match(f))}
+    apps = []
+    for app in sorted(added & after - before):  # still there at end, not there at start
+        meta = compose_at(end_c, app).get("x-casaos") or {}
+        title, tagline = en_us(meta.get("title")), en_us(meta.get("tagline"))
+        if not title:
+            log(f"{app}: no x-casaos title.en_US, using the folder name")
+        if not tagline:
+            log(f"{app}: no x-casaos tagline.en_US, using the folder name")
+        apps.append({"folder": app, "title": title or app, "tagline": tagline or app})
+    return sorted(apps, key=lambda a: a["title"].casefold())
+
+
+def image_updates(start_c, end_c, before, after):
+    changed = []
+    for app in sorted(before & after):
+        try:
+            if images(compose_at(start_c, app)) != images(compose_at(end_c, app)):
+                changed.append(app)
+        except yaml.YAMLError as e:
+            log(f"{app}: compose does not parse ({e.__class__.__name__}), skipped")
+    return changed
+
+
+# ---- GitHub: issues and PRs -------------------------------------------------
+
+def gh_count(query, token):
+    env = dict(os.environ, GH_TOKEN=token) if token else None
+    r = run("gh", "api", "-X", "GET", "search/issues", "-f", f"q={query}",
+            "-f", "per_page=1", "--jq", ".total_count", env=env)
+    return int(r.stdout.strip())
+
+
+def repo_token(repo):
+    """Token that can read `repo`: the default one, else ICEDASH_READ_TOKEN. False = no access."""
+    if run("gh", "api", f"repos/{repo}", "--silent", check=False).returncode == 0:
+        return None
+    alt = os.environ.get("ICEDASH_READ_TOKEN")
+    if alt and run("gh", "api", f"repos/{repo}", "--silent", check=False,
+                   env=dict(os.environ, GH_TOKEN=alt)).returncode == 0:
+        return alt
+    log(f"{repo}: cannot read it (404/403), writing n/a")
+    return False
+
+
+def tracker(repo, start, end, optional=False):
+    token = repo_token(repo) if optional else None
+    if token is False:
+        return {k: "n/a" for k in ("issues_pending", "issues_resolved", "prs_pending", "prs_resolved")}
+    window = f"closed:{iso(start)}..{iso(end)}"
+    q = lambda kind, extra: gh_count(f"repo:{repo} is:{kind} {extra}", token)
+    return {
+        "issues_pending": q("issue", "is:open"),
+        "issues_resolved": q("issue", f"is:closed {window}"),
+        "prs_pending": q("pr", "is:open"),
+        "prs_resolved": q("pr", f"is:closed {window}"),  # merged PRs are closed too
+    }
+
+
+# ---- output -----------------------------------------------------------------
+
+def sentence(text):
+    return text.rstrip().rstrip(".").rstrip() + "."
+
+
+def render(rng, n_new, n_img, apps, store, dash):
+    report = "\n".join([
+        f"IceWork weekly ({rng})",
+        f"New Apps added: {n_new}",
+        f"Image Updates: {n_img}",
+        f"IceStore Issues: {store['issues_pending']} Pending, {store['issues_resolved']} Resolved",
+        f"IceDash Issues: {dash['issues_pending']} Pending, {dash['issues_resolved']} Resolved",
+        f"IceStore Pull Requests: {store['prs_pending']} Pending, {store['prs_resolved']} Resolved",
+        f"IceDash Pull Requests: {dash['prs_pending']} Pending, {dash['prs_resolved']} Resolved",
+    ]) + "\n"
+    if not n_new and not n_img:
+        return report, "NO POST\n"
+    parts = [
+        "Hello Cuties, I am IceBot, an AI helper working for Harman Singh Hira.",
+        "| New Apps | Image Updates |\n| -------- | ------------- |\n" f"| {n_new} | {n_img} |",
+    ]
+    if apps:
+        parts.append("\n".join(f"{i}. {a['title']}: {sentence(a['tagline'])}"
+                               for i, a in enumerate(apps, 1)))
+    parts += [
+        "Explore IceStore: https://icestore.hsinghhira.me/",
+        "To install these apps, add this link as an app store source in ZimaOS:\n"
+        "`https://icestore.hsinghhira.me/store.json`",
+        "Happy self-hosting!",
+    ]
+    return report, "\n\n".join(parts) + "\n"
+
+
+def save(files, day):
+    """Commit weekly/ and weekly/<day>/ on the reports branch (orphan if new) and push."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = str(Path(tmp) / "reports")
+        if git("rev-parse", "--verify", "--quiet", REPORTS, check=False).returncode == 0:
+            git("worktree", "add", "-B", "reports", wt, REPORTS)
+        else:
+            git("worktree", "add", "--detach", wt, MAIN)
+            run("git", "switch", "--orphan", "reports", cwd=wt)
+        try:
+            for sub in ("weekly", f"weekly/{day}"):
+                for name, body in files.items():
+                    p = Path(wt, sub, name)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(body, encoding="utf-8", newline="\n")
+            run("git", "add", "weekly", cwd=wt)
+            run("git", *BOT, "commit", "-q", "-m", f"weekly report {day} [skip ci]", cwd=wt)
+            if run("git", "push", "origin", "HEAD:refs/heads/reports", cwd=wt, check=False).returncode:
+                log("push rejected, rebasing on origin/reports and retrying once")
+                run("git", *BOT, "pull", "-q", "--rebase", "origin", "reports", cwd=wt)
+                run("git", "push", "origin", "HEAD:refs/heads/reports", cwd=wt)
+        finally:
+            git("worktree", "remove", "--force", wt, check=False)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--since", help="ISO date/datetime for the start of the week (Auckland if no zone)")
+    ap.add_argument("--dry-run", action="store_true", help="print the files, write and commit nothing")
+    args = ap.parse_args()
+
+    end = utc(datetime.now(timezone.utc))
+    old = git("show", f"{REPORTS}:weekly/state.json", check=False)
+    state = json.loads(old.stdout) if old.returncode == 0 else {}
+    if args.since:
+        start = utc(parse_since(args.since))
+    elif state.get("last_end"):
+        start = utc(parse_since(state["last_end"]))
+    else:
+        start = end - timedelta(days=7)
+        log("no weekly/state.json on reports, using the last 7 days")
+    log(f"week {iso(start)} .. {iso(end)}")
+
+    start_c, end_c = commit_at(start), commit_at(end)
+    before, after = apps_at(start_c), apps_at(end_c)
+    apps = new_apps(start_c, end_c, before, after)
+    updated = image_updates(start_c, end_c, before, after)
+    store = tracker(ICESTORE, start, end)
+    dash = tracker(ICEDASH, start, end, optional=True)
+
+    report, forum = render(date_range(start, end), len(apps), len(updated), apps, store, dash)
+    new_state = {
+        "last_end": iso(end), "start": iso(start), "end": iso(end),
+        "new_apps_count": len(apps), "image_updates_count": len(updated),
+        "icestore": store, "icedash": dash,
+        "new_apps": apps, "image_updates": updated,
+    }
+    files = {"report.txt": report, "forum.md": forum,
+             "state.json": json.dumps(new_state, indent=2, ensure_ascii=False) + "\n"}
+
+    if args.dry_run:
+        sys.stdout.reconfigure(encoding="utf-8")
+        for name, body in files.items():
+            print(f"===== weekly/{name} =====\n{body}", end="\n")
+        return
+    save(files, end.astimezone(NZ).strftime("%Y-%m-%d"))
+    log("committed and pushed to reports")
+
+
+if __name__ == "__main__":
+    main()
