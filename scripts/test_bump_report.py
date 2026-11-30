@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bump_report import classify, parse  # noqa: E402
+from bump_report import classify, parse, versions  # noqa: E402
 
 
 class Classify(unittest.TestCase):
@@ -57,6 +57,20 @@ class Classify(unittest.TestCase):
         self.assertEqual(parse("v1.2.3-alpine"), ((1, 2, 3), "-alpine"))
         self.assertIsNone(parse("latest"))
         self.assertIsNone(parse("2026.10.09"))
+
+
+class Versions(unittest.TestCase):
+    def test_repeated_image(self):
+        df = "FROM debian:bookworm-slim AS build\nFROM node:24\nFROM debian:trixie-slim\n"
+        self.assertEqual(versions("docker/x/Dockerfile", df), {
+            "Dockerfile FROM debian": "bookworm-slim",
+            "Dockerfile FROM node": "24",
+            "Dockerfile FROM debian #2": "trixie-slim"})
+
+    def test_compose_repeated_image(self):
+        yml = "services:\n  a: {image: postgres:16}\n  b: {image: 'postgres:17'}\n"
+        self.assertEqual(versions("Apps/x/docker-compose.yml", yml), {
+            "compose image postgres": "16", "compose image postgres #2": "17"})
 
 
 if __name__ == "__main__":

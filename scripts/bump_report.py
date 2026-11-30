@@ -112,16 +112,26 @@ def show(commit, path):
 
 
 def versions(path, text):
-    """{where: version} for one Dockerfile or compose file."""
+    """{where: version} for one Dockerfile or compose file.
+
+    An image used more than once (debian:bookworm-slim and debian:trixie-slim) gets one key per
+    use, the later ones numbered in file order ("Dockerfile FROM debian #2")."""
     found = {}
+
+    def add(where, value):
+        n = 1
+        while (key := where if n == 1 else f"{where} #{n}") in found:
+            n += 1
+        found[key] = value
+
     if path.endswith("Dockerfile"):
         for line in text.splitlines():
             line = line.strip()
             if m := FROM_RE.match(line):
                 if not OWN.match(m.group(1)):
-                    found.setdefault(f"Dockerfile FROM {m.group(1)}", m.group(2))
+                    add(f"Dockerfile FROM {m.group(1)}", m.group(2))
             elif m := ARG_RE.match(line):
-                found.setdefault(f"Dockerfile ARG {m.group(1)}", m.group(2).strip("\"'"))
+                add(f"Dockerfile ARG {m.group(1)}", m.group(2).strip("\"'"))
         return found
     try:
         services = (yaml.safe_load(text) or {}).get("services") or {}
@@ -132,7 +142,7 @@ def versions(path, text):
         image = str((svc or {}).get("image") or "").split("@")[0]
         repo, _, tag = image.rpartition(":")
         if repo and "/" not in tag and not OWN.match(repo):
-            found.setdefault(f"compose image {repo}", tag)
+            add(f"compose image {repo}", tag)
     return found
 
 
@@ -150,7 +160,7 @@ def source_repo(app):
 def github_repo(app, where, dockerfile):
     """The GitHub repo that publishes the version at `where`, and the app's own project URL."""
     src, url = source_repo(app)
-    kind, _, name = where.partition(" ")[2].partition(" ")
+    kind, _, name = re.sub(r" #\d+$", "", where).partition(" ")[2].partition(" ")
     if kind == "ARG":
         for line in dockerfile.splitlines():
             if name in line and (g := GITHUB_RE.search(line)) and g.group(1).lower() != "hsinghhira":
@@ -179,11 +189,16 @@ def notes(repo, tag, image):
                            f"{image.rsplit('/', 1)[-1]}@{tag}"])
     for t in tries:
         r = run("gh", "api", f"repos/{repo}/releases/tags/{t}", "--jq", ".body", check=False)
+        if r.returncode and "HTTP 404" not in r.stderr:  # rate limit, outage: say so, don't hide it
+            log(f"gh api {repo} release {t}: {r.stderr.strip() or 'failed'}")
         if r.returncode == 0:
             lines = [l.replace("**", "").strip().lstrip(">-*• ").strip() for l in r.stdout.splitlines()]
             return (f"https://github.com/{repo}/releases/tag/{t}",
                     [l[:200] for l in lines if l and NOTE_RE.search(l)][:5])
-    if run("gh", "api", f"repos/{repo}", "--silent", check=False).returncode:
+    r = run("gh", "api", f"repos/{repo}", "--silent", check=False)
+    if r.returncode:
+        if "HTTP 404" not in r.stderr:
+            log(f"gh api {repo}: {r.stderr.strip() or 'failed'}")
         return None, []  # ghcr.io/ente/server is not a GitHub repo
     return f"https://github.com/{repo}/releases", []
 
@@ -246,7 +261,7 @@ def main():
             minor += 1
             continue
         repo, url = github_repo(app, e["where"], e.pop("dockerfile"))
-        image = e["where"].rsplit(" ", 1)[-1]
+        image = re.sub(r" #\d+$", "", e["where"]).rsplit(" ", 1)[-1]
         link, e["lines"] = notes(repo, e["new"], image) if repo else (None, [])
         e["link"] = link or url or "no link"
         e["others"] = [{k: o[k] for k in ("old", "new", "kind", "where")} for o in group[1:]]
