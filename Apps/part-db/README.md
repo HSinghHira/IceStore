@@ -1,6 +1,7 @@
 ---
 site: https://docs.part-db.de
 source: https://github.com/Part-DB/Part-DB-server
+screenshots: [Parts list, Part details, New part]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API docs, path: /api, icon: code }
