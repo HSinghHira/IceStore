@@ -1,0 +1,156 @@
+name: rocketchat
+
+services:
+  rocketchat:
+    image: ghcr.io/hsinghhira/rocketchat:latest
+    container_name: rocketchat
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7028
+    ports:
+      - target: 8080
+        published: "7028"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rocketchat/icon.png
+    x-casaos:
+      id: com.icestore.rocketchat
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7028. Rocket.Chat puts this address in
+              links, emails and the mobile apps. For use away from home, use
+              your domain, like https://chat.example.com.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Rocket.Chat web app, API and realtime connection, published on host as 7028
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              mongo/ with the MongoDB database (messages, users, settings and,
+              by default, uploaded files), uploads/ for file storage on disk,
+              admin-login.txt with the first admin, and state/secrets.env.
+              Back it up.
+
+x-casaos:
+  id: com.icestore.rocketchat
+  architectures:
+    - amd64
+    - arm64
+  main: rocketchat
+  author: HSinghHira
+  category: Social
+  developer: Rocket.Chat
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rocketchat/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rocketchat/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rocketchat/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rocketchat/screenshot-1.png
+  title:
+    en_US: Rocket.Chat
+  tagline:
+    en_US: Team chat you host yourself, with channels, threads and calls
+  description:
+    en_US: >-
+      Rocket.Chat is an open-source team chat, like Slack, that runs on
+      your own server. Talk in channels, direct messages and threads, share
+      files, and use the desktop and mobile apps. This app has Rocket.Chat
+      and its MongoDB database in one container.
+
+
+      **Features**
+
+
+      - Channels, private groups, direct messages and threads
+
+      - File sharing, emoji reactions, mentions and search
+
+      - Desktop apps and iPhone and Android apps
+
+      - Video calls through a conference app of your choice
+
+      - Integrations, webhooks, bots and a marketplace of apps
+
+      - Roles, permissions, two-factor sign-in and LDAP or OAuth sign-in
+
+
+      **How to use?**
+
+
+      1. In the app settings, change PUBLIC_URL to your ZimaOS IP, like
+         http://192.168.1.20:7028.
+
+      2. Wait for the first start (2 to 4 minutes), then open the app's
+         logs and copy the admin password from the CREDENTIALS box.
+
+      3. Open Rocket.Chat, sign in as admin and fill in the short setup
+         wizard.
+
+      4. Invite people from Administration > Users, or turn on sign-up.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you start, change PUBLIC_URL below. Put your ZimaOS IP in
+           place of [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7028.
+
+
+        2. Start the installation. The first start takes 2 to 4 minutes.
+
+
+        3. Open the app's logs. Copy the admin user name and password from
+           the CREDENTIALS box.
+
+
+        4. Open Rocket.Chat and sign in. Fill in the setup wizard. You can
+           skip the cloud registration.
+
+
+        5. To use the phone apps away from home, point a reverse proxy
+           with your own domain and https at the app's port, then set
+           PUBLIC_URL to that https address.
+  index: /
+  port_map: "7028"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.0.0"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release on port 7028
+      - rocketchat/rocket.chat 9.0.0 with MongoDB 8.2.12 (replica set rs0) in one container
+      - The first admin is made with a per-install password, shown in the app's logs
+  repo: "https://github.com/RocketChat/Rocket.Chat"
+  support: "https://github.com/RocketChat/Rocket.Chat/issues"
+  docs: "https://docs.rocket.chat/"
