@@ -20,6 +20,11 @@ healthcheck path, and the workflow.
 
 Then check by hand what it can't see:
 
+0. **Screenshots** — a new app has 1–4 real upstream `screenshot-N.png`
+   files added with the screenshots-hunter script (SKILL.md 6a), each one
+   looked at, or a `hunt.py skip` line with the reason. The checker only
+   warns when they are missing; for a new app treat that warning as a stop.
+
 1. **Dry run** of aio-init.sh (`AIO.md` §6) shows an env file per service and a
    gateway listening on 8080 and the 61xx port.
 2. **The port number in text** — `x-casaos.envs` descriptions, port

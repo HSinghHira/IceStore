@@ -1,6 +1,6 @@
 ---
 name: icestore
-description: Use when adding or updating an app in IceStore (the HSinghHira/IceStore GitHub repo), the community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS (MOS Hub templates generated from the same Apps/ folder), especially an all-in-one app that bundles several upstream images (database, auth, API, web, workers) into one container built by GitHub Actions. Produces the Apps/ folder (docker-compose.yml with x-casaos, README.md with site front matter), the docker/ build folder (Dockerfile, aio-init.sh, run-svc.sh, supervisord.conf, nginx.conf.tpl, on the shared docker/_common helpers with a CREDENTIALS banner) and the build workflow, claims a 61xx port, runs the checker and previews the generated MOS template. Trigger on requests like add an app to IceStore, make an all-in-one or single-container version of an app, port an app to the AppFlowy pattern, bump an app in IceStore, or any edit under Apps/, docker/, platforms/ or build-*.yml in that repo, including making an app work on MOS.
+description: Use when adding or updating an app in IceStore (the HSinghHira/IceStore GitHub repo), the community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS (MOS Hub templates generated from the same Apps/ folder), especially an all-in-one app that bundles several upstream images (database, auth, API, web, workers) into one container built by GitHub Actions. Produces the Apps/ folder (docker-compose.yml with x-casaos, README.md with site front matter), the docker/ build folder (Dockerfile, aio-init.sh, run-svc.sh, supervisord.conf, nginx.conf.tpl, on the shared docker/_common helpers with a CREDENTIALS banner) and the build workflow, adds the icon and upstream screenshots (with the screenshots-hunter script), claims a 61xx port, runs the checker and previews the generated MOS template. Trigger on requests like add an app to IceStore, make an all-in-one or single-container version of an app, port an app to the AppFlowy pattern, bump an app in IceStore, or any edit under Apps/, docker/, platforms/ or build-*.yml in that repo, including making an app work on MOS.
 ---
 
 # Adding or updating an app in IceStore
@@ -81,15 +81,29 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
 4. **AIO only: write `.github/workflows/build-<app>.yml`** from
    `templates/build-workflow.yml`.
 5. **Write `Apps/<app>/docker-compose.yml`** per `references/COMPOSE.md`.
-6. **Write `Apps/<app>/README.md`** per `references/APP_README.md`, and list the
-   images the user must add (`icon.png`, `screenshot-1.png`, ...).
-6a. **Root `README.md` and `readme/*.svg`: leave them alone.** Do not run
+6. **Write `Apps/<app>/README.md`** per `references/APP_README.md`, and add
+   `icon.png` (upstream's own logo; the roadmap icon in
+   `site/static/img/roadmap/` when it is the right one).
+6a. **Screenshots: always, for every new app, before shipping.** Follow the
+   screenshots-hunter skill (`.claude/skills/screenshots-hunter/SKILL.md`)
+   steps 2–5 for this one app, in the same commit as the app:
+   `python .claude/skills/screenshots-hunter/scripts/hunt.py find <app>`,
+   look at every candidate with Read, keep 1–4 real upstream screenshots
+   (best wide desktop view first), then
+   `hunt.py add <app> <img> ... --captions "Home|Editor"`, which writes
+   `screenshot-N.png`, `screenshot_link`, `thumbnail` and the README
+   `screenshots:` captions. Look further (docs site, release notes, official
+   demo) before giving up. Only when upstream truly has none, run
+   `hunt.py skip <app> "<reason>"` and tell the user why the app shipped
+   without screenshots. Its rules apply: never a made-up, edited or
+   third-party image, never an icon as a screenshot.
+6b. **Root `README.md` and `readme/*.svg`: leave them alone.** Do not run
    `.github/scripts/readme_svgs.py` and do not commit `README.md` or `readme/`
    with an app. `update-readme-svgs.yml` redraws them on `main` after the push
    or merge and commits "Update README pictures" itself
    (`references/REPO.md`). Never read the SVGs either: they are hundreds of KB
    of glyph paths.
-6b. **Roadmap.** `site/roadmap.json` lists planned apps for the site's
+6c. **Roadmap.** `site/roadmap.json` lists planned apps for the site's
    `/roadmap/` page; the page also lists every app in `Apps/` on its own,
    faded and labelled "Live", so never add live apps there. When a planned app
    is added, its entry drops out of the planned list by itself once the
@@ -97,7 +111,7 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    GitHub repo as the entry's `url` (case does not matter). If
    the entry's `url` is not that repo (a Docker Hub page, a GitHub org), add
    `"slug": "<Apps folder slug>"` to the entry instead.
-6c. **MOS.** Run `just platforms-preview --app <app>` from the repo root and
+6d. **MOS.** Run `just platforms-preview --app <app>` from the repo root and
    read `_platforms/report.md`. Fix anything listed as an error or "not
    carried into the MOS form" that matters. If the app needs something
    different on MOS (a different format, a setting removed, left out with a
@@ -111,8 +125,9 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
 8. **Deliver** the files in the repo's own layout (`Apps/<app>/...`,
    `docker/<app>/...`, `.github/workflows/build-<app>.yml`). If the repo is attached
    or on the user's computer, write them there; otherwise zip them in that layout.
-   Tell the user which port you used, which images to add, what the MOS report
-   said, and what to verify on first install (below).
+   Tell the user which port you used, how many screenshots the app got (or
+   why none), what the MOS report said, and what to verify on first install
+   (below).
    To push with the repo script, run `bash tools/ship_app.sh <app>`: the
    `tools/*.sh` files are committed without the executable bit (100644), so a
    direct call in a fresh worktree says Permission denied. It also needs no
