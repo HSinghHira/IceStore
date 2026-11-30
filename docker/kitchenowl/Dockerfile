@@ -5,7 +5,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM tombursch/kitchenowl:v0.8.1
+FROM tombursch/kitchenowl:v0.9.1
 
 # uWSGI's default 4 KB request buffer rejects requests with big headers (large
 # cookies, shared by every app on this IP), so the app returned no response.

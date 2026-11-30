@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM koillection/koillection:1.8.6
+FROM koillection/koillection:1.9.0
 
 USER root
 RUN set -eux; \

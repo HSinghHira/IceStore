@@ -34,8 +34,8 @@
 # Every Fluxer image is versioned on its own (year.monthday.build). The
 # release's compose file pins them by digest; these are the same images.
 
-FROM ghcr.io/fluxerapp/fluxer-api:2026.1128.221841 AS img-api
-FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1128.202234 AS img-realtime
+FROM ghcr.io/fluxerapp/fluxer-api:2026.1130.24432 AS img-api
+FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1130.3510 AS img-realtime
 FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1128.132619 AS img-media
 FROM ghcr.io/fluxerapp/fluxer-push:2026.1128.132557 AS img-push
 FROM ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted:2026.1124.195247 AS img-app
@@ -46,8 +46,8 @@ FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1128.132529 AS img-gifs
 FROM ghcr.io/fluxerapp/fluxer-messages:2026.1128.132610 AS img-messages
 FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1128.132617 AS img-unfurl
 FROM livekit/livekit-server:v1.13.11 AS img-livekit
-FROM getmeili/meilisearch:v1.58 AS img-meilisearch
-FROM chrislusf/seaweedfs:4.55 AS img-seaweedfs
+FROM getmeili/meilisearch:v1.59 AS img-meilisearch
+FROM chrislusf/seaweedfs:4.56 AS img-seaweedfs
 FROM nats:2.15.3-alpine AS img-nats
 
 # fluxer-static is only files (avatars, emoji, web assets); nginx serves them.
