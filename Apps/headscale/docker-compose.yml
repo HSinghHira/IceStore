@@ -1,0 +1,164 @@
+name: headscale
+
+services:
+  headscale:
+    image: ghcr.io/hsinghhira/headscale:latest
+    container_name: headscale
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HEADSCALE_SERVER_URL=
+    ports:
+      - target: 3000
+        published: "7026"
+        protocol: tcp
+      - target: 8080
+        published: "7027"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/admin/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/icon.png
+    x-casaos:
+      id: com.icestore.headscale
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: HEADSCALE_SERVER_URL
+          description:
+            en_US: >-
+              Required. The address your Tailscale devices use to reach
+              Headscale, like http://[ZIMAOS-IP-ADDRESS]:7027 with your
+              ZimaOS IP, or https://headscale.example.com when a reverse
+              proxy with your domain points at port 7027. Phones need the
+              https one.
+      ports:
+        - container: "3000"
+          description:
+            en_US: Headplane, the web dashboard, published on host as 7026
+        - container: "8080"
+          description:
+            en_US: Headscale, the control server Tailscale devices log in to, published on host as 7027
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              headscale/ holds config.yaml, the SQLite database with your
+              devices, users and ACLs, and the server keys. headplane/ holds
+              the dashboard's data, its cookie secret and the API key you
+              sign in with. Back it up.
+
+x-casaos:
+  id: com.icestore.headscale
+  architectures:
+    - amd64
+    - arm64
+  main: headscale
+  author: HSinghHira
+  category: Networking
+  developer: Headscale
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headscale/screenshot-1.png
+  title:
+    en_US: Headscale
+  tagline:
+    en_US: Your own Tailscale control server, with a web dashboard
+  description:
+    en_US: >-
+      Headscale is an open-source, self-hosted version of the Tailscale
+      control server. Your phones, laptops and servers run the normal
+      Tailscale apps and join a private network that you run yourself. This
+      app comes with Headplane, a web dashboard for your devices, users,
+      ACLs and DNS.
+
+
+      **Features**
+
+
+      - Works with the official Tailscale apps (Linux, Windows, macOS, iOS, Android)
+
+      - One private network (tailnet) for all your devices, wherever they are
+
+      - Headplane dashboard for machines, users, pre-auth keys and routes
+
+      - ACL editor, MagicDNS, subnet routers and exit nodes
+
+      - Uses Tailscale's public relay (DERP) servers when devices can't connect directly
+
+
+      **How to use?**
+
+
+      1. In the app settings, set HEADSCALE_SERVER_URL to
+         http://[ZIMAOS-IP-ADDRESS]:7027 with your ZimaOS IP.
+
+      2. Open Headscale from the ZimaOS dashboard. Copy the API key from
+         the app's logs (the CREDENTIALS box) and paste it to sign in.
+
+      3. Make a user under Users.
+
+      4. On a computer, run tailscale up --login-server
+         http://[ZIMAOS-IP-ADDRESS]:7027 and approve the machine in
+         Headplane (or use a pre-auth key).
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you start, set HEADSCALE_SERVER_URL below to
+           http://[ZIMAOS-IP-ADDRESS]:7027 with your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS]. Until you do, the app only shows a page
+           saying so.
+
+
+        2. Start the installation. It is ready in under a minute.
+
+
+        3. Open the app's logs. Copy the API KEY from the CREDENTIALS box.
+
+
+        4. Open Headscale and paste the key to sign in to the dashboard.
+
+
+        5. Computers join with the command tailscale up --login-server
+           and your HEADSCALE_SERVER_URL after it. Phone apps need an https
+           address, so they need a reverse proxy with your own domain.
+  index: /admin/
+  port_map: "7026"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.29.8"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release; Headplane dashboard on port 7026, Headscale on 7027
+      - headscale/headscale 0.29.8 and ghcr.io/tale/headplane 0.8.2 in one container
+      - Per-install API key and cookie secret; ACLs kept in the database so Headplane can edit them
+  repo: "https://github.com/juanfont/headscale"
+  support: "https://github.com/juanfont/headscale/issues"
+  docs: "https://headscale.net/"
