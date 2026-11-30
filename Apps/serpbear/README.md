@@ -1,6 +1,7 @@
 ---
 site: https://serpbear.com
 source: https://github.com/towfiqi/serpbear
+screenshots: [Domains, Keyword tracking, Add keywords]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
