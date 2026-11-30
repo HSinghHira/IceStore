@@ -1,0 +1,174 @@
+name: filerise
+
+services:
+  filerise:
+    image: error311/filerise-docker:v3.48.0
+    container_name: filerise
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TIMEZONE=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TOTAL_UPLOAD_SIZE=5G
+      - SECURE=false
+    ports:
+      - target: 80
+        published: "7013"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/users
+        target: /var/www/users
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/metadata
+        target: /var/www/metadata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filerise/icon.png
+    x-casaos:
+      id: com.icestore.filerise
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: TIMEZONE
+          description:
+            en_US: >-
+              The time zone FileRise shows dates in. It is filled in
+              from your ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user FileRise saves files as. It is filled in from
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group FileRise saves files as. It is filled in from
+              ZimaOS.
+        - container: TOTAL_UPLOAD_SIZE
+          description:
+            en_US: >-
+              The biggest upload FileRise accepts at once, like 5G or
+              20G.
+        - container: SECURE
+          description:
+            en_US: >-
+              Leave false. Set true only when you open FileRise through
+              https, with a reverse proxy in front.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              FileRise web app, published on host as 7013
+      volumes:
+        - container: /var/www/uploads
+          description:
+            en_US: >-
+              Your files. Back it up.
+        - container: /var/www/users
+          description:
+            en_US: >-
+              Users, folder rights and admin settings. Back it up.
+        - container: /var/www/metadata
+          description:
+            en_US: >-
+              Tags, share links, logs and the encryption key
+              (persistent_tokens.key). Back it up with the rest.
+
+x-casaos:
+  id: com.icestore.filerise
+  architectures:
+    - amd64
+    - arm64
+  main: filerise
+  author: HSinghHira
+  category: Productivity
+  developer: "error311"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filerise/icon.png
+  title:
+    en_US: FileRise
+  tagline:
+    en_US: Web file manager with sharing, folder rights and WebDAV
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/filerise/](https://icestore.hsinghhira.me/app/filerise/) for full details
+
+
+      FileRise is a web file manager. Upload, preview, edit, tag and
+      share files from your browser, give each user their own folders
+      and rights, and reach the same files over WebDAV.
+
+
+      **Features**
+
+
+      - Drag and drop uploads that resume after a drop
+
+      - Previews for images, video, audio and PDFs, and a text editor
+
+      - Share links for files and folders, with passwords and expiry
+
+      - Users, folder rights, 2FA and OIDC sign-in
+
+      - WebDAV, tags, search, trash and zip downloads
+
+
+      **How to use?**
+
+
+      1. Open FileRise right away and make the admin account.
+
+      2. Upload files or make folders.
+
+      3. Add users under Admin, Users, and give them folders under
+         Folder Access.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. FileRise is ready in about a minute.
+
+
+        2. Right away, open FileRise and make the admin account. Until you
+           do, anyone on your network can.
+
+
+        3. Your files are kept in the app's own folder. Back up the
+           metadata folder too, it holds the encryption key.
+  index: /
+  port_map: "7013"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.48.0"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: error311/filerise-docker v3.48.0 on port 7013
+  repo: "https://github.com/error311/FileRise"
+  support: "https://github.com/error311/FileRise/issues"
+  docs: "https://github.com/error311/FileRise/wiki"
