@@ -1,5 +1,6 @@
 ---
 source: https://github.com/bayang/jelu
+screenshots: [Home, My books, Book details]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
