@@ -1,0 +1,150 @@
+name: yamtrack
+
+services:
+  yamtrack:
+    image: ghcr.io/hsinghhira/yamtrack:latest
+    container_name: yamtrack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - REGISTRATION=True
+    ports:
+      - target: 8000
+        published: "7023"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /yamtrack/db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-T", "10", "http://127.0.0.1:8000/health/"]
+      interval: 45s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/icon.png
+    x-casaos:
+      id: com.icestore.yamtrack
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Yamtrack runs as. It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Yamtrack runs as. It is filled in from ZimaOS.
+        - container: REGISTRATION
+          description:
+            en_US: >-
+              True lets anyone make an account. Set False after you
+              made yours.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Yamtrack web app, published on host as 7023
+      volumes:
+        - container: /yamtrack/db
+          description:
+            en_US: >-
+              Yamtrack's database and this install's secret key. Back it
+              up.
+
+x-casaos:
+  id: com.icestore.yamtrack
+  architectures:
+    - amd64
+    - arm64
+  main: yamtrack
+  author: HSinghHira
+  category: Media
+  developer: "FuzzyGrim"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yamtrack/screenshot-1.png
+  title:
+    en_US: Yamtrack
+  tagline:
+    en_US: Track movies, shows, anime, games, books and more
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/yamtrack/](https://icestore.hsinghhira.me/app/yamtrack/) for full details
+
+
+      Yamtrack keeps track of everything you watch, read and play:
+      movies, TV shows, anime, manga, games, books, comics and board
+      games, with scores, progress and history.
+
+
+      **Features**
+
+
+      - Track each TV season and every episode you watch
+
+      - Scores, status, progress, rewatches, dates and notes
+
+      - A calendar of upcoming releases, with an iCal link and
+        notifications
+
+      - Lists you can share, statistics and custom entries
+
+      - Jellyfin, Plex and Emby sync, and imports from Trakt, Simkl,
+        MyAnimeList, AniList and Kitsu
+
+
+      **How to use?**
+
+
+      1. Open Yamtrack and make your account.
+
+      2. Set REGISTRATION to False so no one else can.
+
+      3. Search for a show or game and add it to your list.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Yamtrack is ready in about a
+           minute.
+
+
+        2. Open it and make your account with Sign up.
+
+
+        3. Then set REGISTRATION to False in the app settings, so
+           strangers can't make accounts.
+  index: /
+  port_map: "7023"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.26.3"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/fuzzygrim/yamtrack 0.26.3 on port 7023
+      - Redis is built in, and each install makes its own secret key
+  repo: "https://github.com/FuzzyGrim/Yamtrack"
+  support: "https://github.com/FuzzyGrim/Yamtrack/issues"
+  docs: "https://fuzzygrim.github.io/Yamtrack/"
