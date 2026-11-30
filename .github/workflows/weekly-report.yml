@@ -11,6 +11,11 @@ on:
         description: "Start of the week, ISO date (e.g. 2026-11-22). Empty = last run's end."
         required: false
         default: ""
+      forum:
+        description: "Forum: post = reply to the IceStore Weekly Digest topic (once per day), check = only test the key, skip = no post"
+        type: choice
+        options: [post, check, skip]
+        default: post
 
 permissions:
   contents: write
@@ -40,5 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ICEDASH_READ_TOKEN: ${{ secrets.ICEDASH_READ_TOKEN }}
+          ZIMA_FORUM_API_KEY: ${{ secrets.ZIMA_FORUM_API_KEY }}
           SINCE: ${{ inputs.since }}
-        run: python3 scripts/weekly_report.py ${SINCE:+--since "$SINCE"}
+          FORUM: ${{ inputs.forum || 'post' }}   # scheduled runs have no inputs: post
+        run: python3 scripts/weekly_report.py --forum "$FORUM" ${SINCE:+--since "$SINCE"}
