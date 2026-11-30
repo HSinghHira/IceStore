@@ -1,0 +1,147 @@
+name: wealthfolio
+
+services:
+  wealthfolio:
+    image: ghcr.io/hsinghhira/wealthfolio:latest
+    container_name: wealthfolio
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7022
+      - WEALTHFOLIO_PASSWORD=
+    ports:
+      - target: 8088
+        published: "7022"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-T", "5", "http://127.0.0.1:8088/api/v1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/icon.png
+    x-casaos:
+      id: com.icestore.wealthfolio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Wealthfolio at, like
+              http://[ZIMAOS-IP-ADDRESS]:7022, with no slash at the end.
+              Localhost is fine at home; set your https address behind a
+              reverse proxy.
+        - container: WEALTHFOLIO_PASSWORD
+          description:
+            en_US: >-
+              Your sign-in password. Leave blank: one is made on first
+              start and shown in the app log under CREDENTIALS.
+      ports:
+        - container: "8088"
+          description:
+            en_US: >-
+              Wealthfolio web app, published on host as 7022
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your portfolio database, this install's secret key and
+              password. Back it up.
+
+x-casaos:
+  id: com.icestore.wealthfolio
+  architectures:
+    - amd64
+    - arm64
+  main: wealthfolio
+  author: HSinghHira
+  category: Finance
+  developer: "Wealthfolio"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wealthfolio/screenshot-1.png
+  title:
+    en_US: Wealthfolio
+  tagline:
+    en_US: A private tracker for your investments and net worth
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wealthfolio/](https://icestore.hsinghhira.me/app/wealthfolio/) for full details
+
+
+      Wealthfolio tracks your investments, net worth and spending in one
+      private place. Add your accounts and trades, and it shows your
+      holdings, returns and how close you are to your goals.
+
+
+      **Features**
+
+
+      - Portfolio tracking across many accounts and currencies
+
+      - Time-weighted and money-weighted returns
+
+      - Net worth with loans, mortgages and other assets
+
+      - Spending, budgets, goals and rebalancing plans
+
+      - CSV import, add-ons, and an AI assistant you can point at a
+        local model
+
+
+      **How to use?**
+
+
+      1. Open the app log and find the password under CREDENTIALS.
+
+      2. Sign in, pick your main currency and add an account.
+
+      3. Add your trades by hand or import them from a CSV file.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Wealthfolio is ready in a few
+           seconds.
+
+
+        2. Your password is made for you. Find it in the app log, in
+           the CREDENTIALS box.
+
+
+        3. Add your accounts and import your trades from your broker's
+           CSV file.
+  index: /
+  port_map: "7022"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.13.1"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: wealthfolio/wealthfolio 3.13.1 on port 7022
+      - Each install makes its own secret key and password
+  repo: "https://github.com/wealthfolio/wealthfolio"
+  support: "https://github.com/wealthfolio/wealthfolio/issues"
+  docs: "https://wealthfolio.app/docs/guide/self-hosting/docker"
