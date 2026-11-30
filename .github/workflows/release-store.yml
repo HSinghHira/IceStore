@@ -10,9 +10,13 @@ permissions:
   pages: write
   id-token: write
 
+# Let a running build finish and deploy. GitHub keeps at most one run waiting
+# behind it: a newer push replaces the waiting one, so a burst of pushes gives
+# one deploy every ~5 minutes and ends on the newest commit. (With
+# cancel-in-progress: true, pushes closer together than one build never deployed.)
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -31,8 +35,9 @@ jobs:
 
       # The build looks up each image's digest and size in its registry, one at a
       # time, and that is most of its run time. Keep the answers between runs. A
-      # new cache starts every week, and prune_image_cache.py drops every moving
-      # tag (latest, main, ...) so those are always looked up fresh.
+      # new cache starts every week. Exact-version tags are kept all week; moving
+      # tags (latest, main, ...) only for MOVING_TTL_HOURS, so a rebuilt :latest
+      # image reaches the store within that time (prune_image_cache.py).
       - name: Restore the image lookup cache
         uses: actions/cache@v4
         with:
@@ -40,7 +45,9 @@ jobs:
           key: appstore-images-${{ steps.cfg.outputs.week }}-${{ github.run_id }}
           restore-keys: appstore-images-${{ steps.cfg.outputs.week }}-
 
-      - name: Keep only fixed-version tags in the cache
+      - name: Drop expired image lookups from the cache
+        env:
+          MOVING_TTL_HOURS: "6"
         run: python3 .github/scripts/prune_image_cache.py
 
       - name: Build app store bundle
@@ -51,6 +58,9 @@ jobs:
           base-url: ${{ steps.cfg.outputs.base }}
           cache-file: .cache/build_appstore/image-size-cache.json
           digest-cache-file: .cache/build_appstore/image-digest-cache.json
+
+      - name: Record when the moving-tag lookups were made
+        run: python3 .github/scripts/prune_image_cache.py --stamp
 
       - name: Add store.zip
         # Screenshots stay out: composes load them from jsDelivr, and with them the zip
