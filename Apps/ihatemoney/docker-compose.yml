@@ -1,0 +1,144 @@
+name: ihatemoney
+
+services:
+  ihatemoney:
+    image: ghcr.io/hsinghhira/ihatemoney:latest
+    container_name: ihatemoney
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SESSION_COOKIE_SECURE=False
+      - ACTIVATE_DEMO_PROJECT=False
+      - ALLOW_PUBLIC_PROJECT_CREATION=True
+    ports:
+      - target: 8000
+        published: "7016"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ihatemoney/icon.png
+    x-casaos:
+      id: com.icestore.ihatemoney
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: SESSION_COOKIE_SECURE
+          description:
+            en_US: >-
+              Leave False. Set True only when you open the app through
+              https, or you can't sign in to projects.
+        - container: ACTIVATE_DEMO_PROJECT
+          description:
+            en_US: >-
+              True adds a public demo project anyone can try.
+        - container: ALLOW_PUBLIC_PROJECT_CREATION
+          description:
+            en_US: >-
+              True lets anyone who opens the app make a project. False
+              means only the admin dashboard can.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              I Hate Money web app, published on host as 7016
+      volumes:
+        - container: /database
+          description:
+            en_US: >-
+              The database and this install's secret key. Back it up.
+
+x-casaos:
+  id: com.icestore.ihatemoney
+  architectures:
+    - amd64
+    - arm64
+  main: ihatemoney
+  author: HSinghHira
+  category: Finance
+  developer: "Spiral Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ihatemoney/icon.png
+  title:
+    en_US: I Hate Money
+  tagline:
+    en_US: Share costs with friends, roommates and trips
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ihatemoney/](https://icestore.hsinghhira.me/app/ihatemoney/) for full details
+
+
+      I Hate Money keeps track of shared spending. Make a project for a
+      trip, a flat or a group of friends, add who paid for what, and it
+      tells everyone who owes whom, with the fewest payments to settle
+      up.
+
+
+      **Features**
+
+
+      - One project per group, opened with a shared password
+
+      - Add bills with who paid and who shares them, in any currency
+
+      - Balances and the simplest way to settle up
+
+      - Statistics, history and CSV or JSON export
+
+      - Invite people by link or email, and use the mobile apps
+
+
+      **How to use?**
+
+
+      1. Open the app and make a project with a name and a password.
+
+      2. Add the people in your group.
+
+      3. Add bills as they happen, then check Settle to pay back.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Make a project and give it a password. Share the link and
+           password with your group.
+
+
+        3. Anyone who can open the app can make projects. Set
+           ALLOW_PUBLIC_PROJECT_CREATION to False to stop that.
+  index: /
+  port_map: "7016"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.2.1"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ihatemoney/ihatemoney 7.2.1 on port 7016
+      - Each install makes its own secret key, kept in the database folder
+      - Session cookies work over plain http
+  repo: "https://github.com/spiral-project/ihatemoney"
+  support: "https://github.com/spiral-project/ihatemoney/issues"
+  docs: "https://ihatemoney.readthedocs.io"
