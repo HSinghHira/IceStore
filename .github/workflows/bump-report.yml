@@ -1,0 +1,45 @@
+name: Bump report
+
+# Lists the day's upstream version bumps on main that need a look (major, unknown,
+# downgrade) and saves them on the `reports` branch (bumps/). Never commits to main.
+# Runs half an hour after update-upstream.yml (03:00 UTC).
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 03:30 UTC = 15:30 / 16:30 Auckland, before 17:00 all year
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Start of the window, ISO date (e.g. 2026-11-28). Empty = last run's end."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reports   # shared with weekly-report.yml: only one job pushes to `reports` at a time
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # all history and branches, including origin/reports
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml==6.0.2
+
+      - name: Test the version comparison
+        run: python3 scripts/test_bump_report.py
+
+      - name: Write the report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SINCE: ${{ inputs.since }}
+        run: python3 scripts/bump_report.py ${SINCE:+--since "$SINCE"}
