@@ -1,6 +1,7 @@
 ---
 site: https://casvt.github.io/Kapowarr/
 source: https://github.com/Casvt/Kapowarr
+screenshots: [Library, Volume, Manual search, Download queue]
 services:
   - { name: Web App, path: /, icon: globe }
 ---
