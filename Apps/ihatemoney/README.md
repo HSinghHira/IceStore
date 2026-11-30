@@ -1,6 +1,7 @@
 ---
 site: https://ihatemoney.org
 source: https://github.com/spiral-project/ihatemoney
+screenshots: [Start page]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
