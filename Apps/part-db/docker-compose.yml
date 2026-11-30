@@ -1,0 +1,171 @@
+name: part-db
+
+services:
+  part-db:
+    image: ghcr.io/hsinghhira/part-db:latest
+    container_name: part-db
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DEFAULT_TIMEZONE=$TZ
+      - DEFAULT_LANG=en
+      - BASE_CURRENCY=EUR
+      - INSTANCE_NAME=Part-DB
+    ports:
+      - target: 80
+        published: "7019"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/www/html/var/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/html/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/public_media
+        target: /var/www/html/public/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/part-db/icon.png
+    x-casaos:
+      id: com.icestore.part-db
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: DEFAULT_TIMEZONE
+          description:
+            en_US: >-
+              The time zone Part-DB shows dates in. It is filled in
+              from your ZimaOS time zone.
+        - container: DEFAULT_LANG
+          description:
+            en_US: >-
+              The language for everyone, like en, de, fr or ru.
+        - container: BASE_CURRENCY
+          description:
+            en_US: >-
+              Your money, like EUR, USD or GBP. Set it before the first
+              start: it can't be changed later.
+        - container: INSTANCE_NAME
+          description:
+            en_US: >-
+              The name shown in the page title and header.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Part-DB web app, published on host as 7019
+      volumes:
+        - container: /var/www/html/var/db
+          description:
+            en_US: >-
+              The database, this install's secret and the first admin
+              password. Back it up.
+        - container: /var/www/html/uploads
+          description:
+            en_US: >-
+              Uploaded attachments and backups made before updates.
+        - container: /var/www/html/public/media
+          description:
+            en_US: >-
+              Pictures and files shown on the site.
+
+x-casaos:
+  id: com.icestore.part-db
+  architectures:
+    - amd64
+    - arm64
+  main: part-db
+  author: HSinghHira
+  category: Productivity
+  developer: "Jan Böhmer"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/part-db/icon.png
+  title:
+    en_US: Part-DB
+  tagline:
+    en_US: Keep track of your electronic parts and where they are
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/part-db/](https://icestore.hsinghhira.me/app/part-db/) for full details
+
+
+      Part-DB is an inventory for electronic parts. Record what you
+      have, where it is stored, what it cost and where to buy more,
+      and find any part in seconds.
+
+
+      **Features**
+
+
+      - Parts with categories, footprints, makers and storage places
+
+      - Datasheets, pictures and files on every part
+
+      - Prices from several shops, in any currency
+
+      - Import from Digi-Key, Mouser, LCSC, Octopart and more
+
+      - Labels with barcodes, projects and bills of materials
+
+      - Users and groups with detailed rights, and 2FA
+
+
+      **How to use?**
+
+
+      1. Open the app log and find the admin password under
+         CREDENTIALS.
+
+      2. Sign in as admin and change the password.
+
+      3. Add your storage places and categories, then your parts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set BASE_CURRENCY to your money, like USD. It can't be
+           changed after the first start.
+
+
+        2. Start the installation. The first start makes the database
+           and takes a minute or two.
+
+
+        3. Find the admin password in the app log, in the CREDENTIALS
+           box. The user name is admin.
+  index: /
+  port_map: "7019"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.21.3"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: jbtronics/part-db1 v2.21.3 on port 7019
+      - Each install makes its own secret and admin password
+      - The database is made and updated on start, no console needed
+  repo: "https://github.com/Part-DB/Part-DB-server"
+  support: "https://github.com/Part-DB/Part-DB-server/issues"
+  docs: "https://docs.part-db.de"
