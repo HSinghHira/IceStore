@@ -1,6 +1,7 @@
 ---
 site: https://notemark.docs.enchantedcode.co.uk
 source: https://github.com/enchant97/note-mark
+screenshots: [Note view]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API docs, path: /api/docs, icon: code }
