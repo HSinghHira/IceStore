@@ -1,0 +1,151 @@
+name: gogs
+
+services:
+  gogs:
+    image: ghcr.io/hsinghhira/gogs:latest
+    container_name: gogs
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7024"
+        protocol: tcp
+      - target: 2222
+        published: "7025"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/icon.png
+    x-casaos:
+      id: com.icestore.gogs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+      ports:
+        - container: "3000"
+          description:
+            en_US: Gogs web pages, API and git over HTTP, published on host as 7024
+        - container: "2222"
+          description:
+            en_US: Git over SSH (Gogs' built-in SSH server), published on host as 7025
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your repositories, the SQLite database, uploads, SSH keys and
+              gogs/conf/app.ini with this install's own secret key and all
+              of Gogs' settings. Back it up.
+
+x-casaos:
+  id: com.icestore.gogs
+  architectures:
+    - amd64
+    - arm64
+  main: gogs
+  author: HSinghHira
+  category: Developer
+  developer: Gogs
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gogs/screenshot-1.png
+  title:
+    en_US: Gogs
+  tagline:
+    en_US: A painless, light Git server for your own code
+  description:
+    en_US: >-
+      Gogs is a small, simple Git service you run yourself. It keeps your
+      repositories at home with a familiar web page, issues, pull requests
+      and a wiki, and it runs happily on small machines.
+
+
+      **Features**
+
+
+      - Git over HTTP and SSH
+
+      - Issues, pull requests, milestones and labels
+
+      - Wikis and webhooks (Slack, Discord, Dingtalk and more)
+
+      - Organizations and teams
+
+      - Mirror repositories from GitHub and other sites
+
+      - Very light on memory and CPU
+
+
+      **How to use?**
+
+
+      1. Open Gogs from the ZimaOS dashboard. You see the install page
+         first.
+
+      2. Keep SQLite3. Set Domain to your ZimaOS IP and Application URL
+         to http://[ZIMAOS-IP-ADDRESS]:7024/ so clone links work.
+
+      3. Open Admin Account Settings at the bottom, make the admin and
+         click Install Gogs.
+
+      4. Click + and New Repository, then push your code.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in under a minute.
+
+
+        2. Right away, open http://[ZIMAOS-IP-ADDRESS]:7024 and fill in the
+           install page. Keep SQLite3.
+
+
+        3. Set Domain to your ZimaOS IP and Application URL to
+           http://[ZIMAOS-IP-ADDRESS]:7024/ so clone links work.
+
+
+        4. Make the admin account at the bottom of the page, then click
+           Install Gogs. Until you do, anyone on your network can.
+
+
+        5. Git over SSH uses port 7025 on your ZimaOS. Other settings, like sign-up and
+           email, live in the file app.ini. The Gogs page at
+           https://icestore.hsinghhira.me/app/gogs/ says where it is.
+  index: /
+  port_map: "7024"
+  scheme: http
+  is_uncontrolled: false
+  version: "next-0.14.4"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release; web on port 7024, git over SSH on 7025
+      - Upstream's next-generation gogs/gogs:next-0.14.4 image, run as its git user, with a per-install secret key and SQLite ready on the install page
+  repo: "https://github.com/gogs/gogs"
+  support: "https://github.com/gogs/gogs/issues"
+  docs: "https://gogs.io/"
