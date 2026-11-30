@@ -74,7 +74,10 @@ reason).
 
 5. **Add.** Run `hunt.py add <app> <file1> <file2> ... --captions "A|B"`.
    Captions are 1 to 4 plain words each, saying what the picture shows (Home,
-   Board view, Settings, Dark mode). The script:
+   Board view, Settings, Dark mode). No commas in a caption: the README list
+   is comma separated, so "Heightmap, viewer" becomes two captions. Frames
+   cut from upstream's own demo GIF (unchanged) count as upstream images. The
+   script:
    - converts to PNG, at most 1920 px wide and about 1.5 MB, first frame of a GIF;
    - names them `screenshot-1.png`, `-2`, ... after any existing ones
      (`--replace` removes the old ones first);
