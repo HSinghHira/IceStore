@@ -23,6 +23,7 @@ NZ = ZoneInfo("Pacific/Auckland")
 MAIN, REPORTS = "origin/main", "origin/reports"
 ICESTORE, ICEDASH = "HSinghHira/IceStore", "HSinghHira/IceDash"
 FORUM, FORUM_TOPIC = "https://community.zimaspace.com", 9736   # IceStore Weekly Digest
+FORUM_USER = "IceBot"
 COMPOSE = re.compile(r"^Apps/([^/]+)/docker-compose\.yml$")
 BOT = ["-c", "user.name=github-actions[bot]",
        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
@@ -104,7 +105,7 @@ def en_us(v):
     """x-casaos strings are {en_us: text}; the checker reads the en_US key."""
     if isinstance(v, dict):
         v = v.get("en_US") or v.get("en_us")
-    return str(v).strip() if v else ""
+    return " ".join(str(v).split()) if v else ""  # one line: a line break would split the forum list
 
 
 def new_apps(start_c, end_c, before, after):
@@ -213,6 +214,14 @@ def render(rng, n_new, n_img, apps, store, dash):
 
 # ---- forum ------------------------------------------------------------------
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None  # a redirect would carry the User-Api-Key header to wherever it points
+
+
+FORUM_OPENER = urllib.request.build_opener(NoRedirect)
+
+
 def forum(path, body=None):
     """Call the forum's Discourse API as IceBot (User API Key in ZIMA_FORUM_API_KEY)."""
     key = os.environ.get("ZIMA_FORUM_API_KEY")
@@ -223,33 +232,51 @@ def forum(path, body=None):
         headers={"User-Api-Key": key, "Content-Type": "application/json",
                  "User-Agent": "IceStore-weekly-report"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with FORUM_OPENER.open(req, timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"forum {path}: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
 
 
 def check_forum():
+    """Make sure the key works and belongs to IceBot, the account that owns the digest topic."""
     user = (forum("/session/current.json").get("current_user") or {}).get("username")
-    if not user:
-        raise RuntimeError("the forum key works but is not logged in as anyone")
+    if (user or "").lower() != FORUM_USER.lower():
+        raise RuntimeError(f"the forum key belongs to {user or 'nobody'}, not {FORUM_USER}")
     log(f"forum key OK: posting as {user} to {FORUM}/t/{FORUM_TOPIC}")
+    return user
 
 
-def post_forum(forum_md, day):
+def todays_reply(user, today):
+    """IceBot's reply in the topic made on Auckland day `today`, if any (the opening post doesn't count).
+
+    This catches a post whose posted.json was never saved, so a rerun doesn't post it twice."""
+    ids = forum(f"/t/{FORUM_TOPIC}.json")["post_stream"]["stream"][-10:]
+    query = "&".join(f"post_ids[]={i}" for i in ids)
+    posts = forum(f"/t/{FORUM_TOPIC}/posts.json?{query}")["post_stream"]["posts"]
+    return next((p for p in posts if p["post_number"] > 1 and p["username"].lower() == user.lower()
+                 and str(day(p["created_at"])) == today), None)
+
+
+def post_forum(forum_md, today):
     """Reply to the digest topic with forum.md, once per Auckland day (weekly/<day>/posted.json)."""
     if forum_md.strip() == "NO POST":
         log("nothing new this week, not posting")
         return
-    if git("cat-file", "-e", f"{REPORTS}:weekly/{day}/posted.json", check=False).returncode == 0:
-        log(f"already posted for {day}, not posting again")
+    if git("cat-file", "-e", f"{REPORTS}:weekly/{today}/posted.json", check=False).returncode == 0:
+        log(f"already posted for {today}, not posting again")
         return
-    check_forum()
-    r = forum("/posts.json", {"topic_id": FORUM_TOPIC, "raw": forum_md})
+    user = check_forum()
+    if p := todays_reply(user, today):
+        log(f"{user} already replied today (post {p['post_number']}), saving that instead of posting")
+        r, raw = {**p, "topic_id": FORUM_TOPIC}, None
+    else:
+        r, raw = forum("/posts.json", {"topic_id": FORUM_TOPIC, "raw": forum_md}), forum_md
     url = f"{FORUM}/t/{r['topic_slug']}/{r['topic_id']}/{r['post_number']}"
-    log(f"posted {url}")
-    save({"posted.json": json.dumps({"url": url, "post_id": r["id"]}, indent=2) + "\n"},
-         day, subs=(f"weekly/{day}",), what="forum post")
+    log(f"posted {url}" if raw else f"recorded {url}")
+    receipt = {"url": url, "post_id": r["id"], "raw": raw}  # raw: exactly what was posted
+    save({"posted.json": json.dumps(receipt, indent=2, ensure_ascii=False) + "\n"},
+         today, subs=(f"weekly/{today}",), what="forum post")
 
 
 def save(files, day, subs=None, what="weekly report"):
