@@ -1,6 +1,7 @@
 ---
 site: https://filerise.net
 source: https://github.com/error311/FileRise
+screenshots: [Files, Gallery view]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
