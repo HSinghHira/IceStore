@@ -1,0 +1,140 @@
+name: note-mark
+
+services:
+  note-mark:
+    image: ghcr.io/hsinghhira/note-mark:latest
+    container_name: note-mark
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7018
+      - ENABLE_INTERNAL_SIGNUP=true
+    ports:
+      - target: 8080
+        published: "7018"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8080/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/note-mark/icon.png
+    x-casaos:
+      id: com.icestore.note-mark
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Note Mark at, like
+              http://[ZIMAOS-IP-ADDRESS]:7018, with no slash at the end.
+              Use your https address behind a reverse proxy, and always
+              when you use OIDC sign-in.
+        - container: ENABLE_INTERNAL_SIGNUP
+          description:
+            en_US: >-
+              true lets anyone make an account. Set false after you
+              made yours.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Note Mark web app, published on host as 7018
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your notes as Markdown files, the user database and this
+              install's token secret. Back it up.
+
+x-casaos:
+  id: com.icestore.note-mark
+  architectures:
+    - amd64
+    - arm64
+  main: note-mark
+  author: HSinghHira
+  category: Productivity
+  developer: "enchant97"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/note-mark/icon.png
+  title:
+    en_US: Note Mark
+  tagline:
+    en_US: Fast Markdown notes, saved as plain files
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/note-mark/](https://icestore.hsinghhira.me/app/note-mark/) for full details
+
+
+      Note Mark is a fast, simple notes app for Markdown. Write and
+      read notes in your browser, add pictures and files, and keep
+      everything as plain Markdown files on your own server.
+
+
+      **Features**
+
+
+      - GitHub-style Markdown, with a fast editor and shortcuts
+
+      - Notes kept as normal files and folders
+
+      - Attach images and other files to a note
+
+      - Share notes, with friendly links
+
+      - Dark and light themes, works on phones, OIDC sign-in
+
+
+      **How to use?**
+
+
+      1. Open Note Mark and make your account with Sign Up.
+
+      2. Set ENABLE_INTERNAL_SIGNUP to false so no one else can.
+
+      3. Make a note and start writing.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Note Mark is ready in a few
+           seconds.
+
+
+        2. Open it and make your account with Sign Up.
+
+
+        3. Then set ENABLE_INTERNAL_SIGNUP to false in the app settings,
+           so strangers can't make accounts.
+  index: /
+  port_map: "7018"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.2"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/enchant97/note-mark 1.1.2 on port 7018
+      - Each install makes its own token secret, kept in the data folder
+  repo: "https://github.com/enchant97/note-mark"
+  support: "https://github.com/enchant97/note-mark/issues"
+  docs: "https://notemark.docs.enchantedcode.co.uk"
