@@ -41,7 +41,9 @@ def log(msg):
 
 
 def run(*cmd, env=None, check=True, cwd=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd, encoding="utf-8")
+    # cmd is an argument list run without a shell, and every caller passes fixed git/gh
+    # commands, so there is nothing to inject into.
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd, encoding="utf-8")  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     if check and r.returncode:
         raise RuntimeError(f"{' '.join(cmd)} failed: {r.stderr.strip()}")
     return r
