@@ -18,6 +18,8 @@ FROM ghcr.io/tale/headplane:0.8.2
 USER 0:0
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
 RUN ["/bin/busybox", "--install", "-s", "/bin"]
+# Headplane ships a stub /bin/sh ("fake-sh") that --install won't replace.
+RUN ["/bin/busybox", "ln", "-sf", "/bin/busybox", "/bin/sh"]
 
 COPY --from=img-headscale /ko-app/headscale /usr/local/bin/headscale
 # Headscale's CLI and server look in /etc/headscale; Headplane is pointed at
