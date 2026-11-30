@@ -11,6 +11,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -20,6 +22,7 @@ import yaml
 NZ = ZoneInfo("Pacific/Auckland")
 MAIN, REPORTS = "origin/main", "origin/reports"
 ICESTORE, ICEDASH = "HSinghHira/IceStore", "HSinghHira/IceDash"
+FORUM, FORUM_TOPIC = "https://community.zimaspace.com", 9736   # IceStore Weekly Digest
 COMPOSE = re.compile(r"^Apps/([^/]+)/docker-compose\.yml$")
 BOT = ["-c", "user.name=github-actions[bot]",
        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
@@ -208,8 +211,50 @@ def render(rng, n_new, n_img, apps, store, dash):
     return report, "\n\n".join(parts) + "\n"
 
 
-def save(files, day):
-    """Commit weekly/ and weekly/<day>/ on the reports branch (orphan if new) and push."""
+# ---- forum ------------------------------------------------------------------
+
+def forum(path, body=None):
+    """Call the forum's Discourse API as IceBot (User API Key in ZIMA_FORUM_API_KEY)."""
+    key = os.environ.get("ZIMA_FORUM_API_KEY")
+    if not key:
+        raise RuntimeError("ZIMA_FORUM_API_KEY is not set")
+    req = urllib.request.Request(
+        FORUM + path, data=json.dumps(body).encode() if body is not None else None,
+        headers={"User-Api-Key": key, "Content-Type": "application/json",
+                 "User-Agent": "IceStore-weekly-report"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"forum {path}: HTTP {e.code} {e.read().decode(errors='replace')[:300]}")
+
+
+def check_forum():
+    user = (forum("/session/current.json").get("current_user") or {}).get("username")
+    if not user:
+        raise RuntimeError("the forum key works but is not logged in as anyone")
+    log(f"forum key OK: posting as {user} to {FORUM}/t/{FORUM_TOPIC}")
+
+
+def post_forum(forum_md, day):
+    """Reply to the digest topic with forum.md, once per Auckland day (weekly/<day>/posted.json)."""
+    if forum_md.strip() == "NO POST":
+        log("nothing new this week, not posting")
+        return
+    if git("cat-file", "-e", f"{REPORTS}:weekly/{day}/posted.json", check=False).returncode == 0:
+        log(f"already posted for {day}, not posting again")
+        return
+    check_forum()
+    r = forum("/posts.json", {"topic_id": FORUM_TOPIC, "raw": forum_md})
+    url = f"{FORUM}/t/{r['topic_slug']}/{r['topic_id']}/{r['post_number']}"
+    log(f"posted {url}")
+    save({"posted.json": json.dumps({"url": url, "post_id": r["id"]}, indent=2) + "\n"},
+         day, subs=(f"weekly/{day}",), what="forum post")
+
+
+def save(files, day, subs=None, what="weekly report"):
+    """Commit `files` in weekly/ and weekly/<day>/ (or `subs`) on the reports branch and push."""
+    git("fetch", "-q", "origin", "+refs/heads/reports:refs/remotes/origin/reports", check=False)
     with tempfile.TemporaryDirectory() as tmp:
         wt = str(Path(tmp) / "reports")
         if git("rev-parse", "--verify", "--quiet", REPORTS, check=False).returncode == 0:
@@ -218,13 +263,13 @@ def save(files, day):
             git("worktree", "add", "--detach", wt, MAIN)
             run("git", "switch", "--orphan", "reports", cwd=wt)
         try:
-            for sub in ("weekly", f"weekly/{day}"):
+            for sub in subs or ("weekly", f"weekly/{day}"):
                 for name, body in files.items():
                     p = Path(wt, sub, name)
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_text(body, encoding="utf-8", newline="\n")
             run("git", "add", "weekly", cwd=wt)
-            run("git", *BOT, "commit", "-q", "-m", f"weekly report {day} [skip ci]", cwd=wt)
+            run("git", *BOT, "commit", "-q", "-m", f"{what} {day} [skip ci]", cwd=wt)
             if run("git", "push", "origin", "HEAD:refs/heads/reports", cwd=wt, check=False).returncode:
                 log("push rejected, rebasing on origin/reports and retrying once")
                 run("git", *BOT, "pull", "-q", "--rebase", "origin", "reports", cwd=wt)
@@ -237,7 +282,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--since", help="ISO date/datetime for the start of the week (Auckland if no zone)")
     ap.add_argument("--dry-run", action="store_true", help="print the files, write and commit nothing")
+    ap.add_argument("--forum", choices=("skip", "post", "check"), default="skip",
+                    help="post forum.md to the digest topic, or only check the key (default: skip)")
     args = ap.parse_args()
+    if args.forum == "check":
+        check_forum()
+        return
 
     end = utc(datetime.now(timezone.utc))
     old = git("show", f"{REPORTS}:weekly/state.json", check=False)
@@ -263,7 +313,7 @@ def main():
     store = tracker(ICESTORE, start, end)
     dash = tracker(ICEDASH, start, end, optional=True)
 
-    report, forum = render(date_range(start, end), len(apps), len(updated), apps, store, dash)
+    report, forum_md = render(date_range(start, end), len(apps), len(updated), apps, store, dash)
     new_state = {
         "last_end": iso(end), "start": iso(start), "end": iso(end),
         "start_commit": start_c, "end_commit": end_c,
@@ -271,7 +321,7 @@ def main():
         "icestore": store, "icedash": dash,
         "new_apps": apps, "image_updates": updated,
     }
-    files = {"report.txt": report, "forum.md": forum,
+    files = {"report.txt": report, "forum.md": forum_md,
              "state.json": json.dumps(new_state, indent=2, ensure_ascii=False) + "\n"}
 
     if args.dry_run:
@@ -279,8 +329,11 @@ def main():
         for name, body in files.items():
             print(f"===== weekly/{name} =====\n{body}", end="\n")
         return
-    save(files, end.astimezone(NZ).strftime("%Y-%m-%d"))
+    today = end.astimezone(NZ).strftime("%Y-%m-%d")
+    save(files, today)
     log("committed and pushed to reports")
+    if args.forum == "post":
+        post_forum(forum_md, today)
 
 
 if __name__ == "__main__":
