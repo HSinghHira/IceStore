@@ -1,0 +1,153 @@
+name: jelu
+
+services:
+  jelu:
+    image: wabayang/jelu:0.88.4
+    container_name: jelu
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 11111
+        published: "7015"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files/images
+        target: /files/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files/imports
+        target: /files/imports
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/11111"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/jelu/icon.png
+    x-casaos:
+      id: com.icestore.jelu
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "11111"
+          description:
+            en_US: >-
+              Jelu web app, published on host as 7015
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Optional settings file (application.yml) for things like
+              LDAP sign-in.
+        - container: /database
+          description:
+            en_US: >-
+              Jelu's database and log. Back it up.
+        - container: /files/images
+          description:
+            en_US: >-
+              Book covers.
+        - container: /files/imports
+          description:
+            en_US: >-
+              Put Goodreads exports or ISBN lists here to import them.
+
+x-casaos:
+  id: com.icestore.jelu
+  architectures:
+    - amd64
+    - arm64
+  main: jelu
+  author: HSinghHira
+  category: Media
+  developer: "bayang"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/jelu/icon.png
+  title:
+    en_US: Jelu
+  tagline:
+    en_US: Track the books you read, want to read and own
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/jelu/](https://icestore.hsinghhira.me/app/jelu/) for full details
+
+
+      Jelu is your own Goodreads. Keep track of what you are reading,
+      what you have read and what you want to read, write reviews and
+      keep your reading history on your own server.
+
+
+      **Features**
+
+
+      - Add books by title, author or ISBN, with details filled in
+        for you
+
+      - Reading events, shelves, tags and a to-read list
+
+      - Reviews and quotes, and see other users' libraries
+
+      - Import from Goodreads or an ISBN list, and export to CSV
+
+      - Several users, with LDAP or reverse proxy sign-in
+
+
+      **How to use?**
+
+
+      1. Open Jelu right away and make the first account.
+
+      2. Add a book by searching its title or ISBN.
+
+      3. Mark when you start and finish it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Jelu needs about a minute to start.
+
+
+        2. Right away, open Jelu and make the first account. It becomes
+           the admin. Until you do, anyone on your network can.
+
+
+        3. To import from Goodreads, use Import in Jelu with your
+           Goodreads CSV file.
+  index: /
+  port_map: "7015"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.88.4"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: wabayang/jelu 0.88.4 on port 7015
+  repo: "https://github.com/bayang/jelu"
+  support: "https://github.com/bayang/jelu/issues"
+  docs: "https://github.com/bayang/jelu#readme"
