@@ -1,0 +1,46 @@
+#!/bin/bash
+# PostgreSQL for Discourse, data in /shared/postgres_data, socket only
+# (Discourse connects as the discourse user over /var/run/postgresql with
+# peer auth, as in the standard install). On every start the discourse role,
+# database and extensions are made if missing, like CREATE_DB_ON_BOOT.
+exec 2>&1
+set -e
+PGBIN=/usr/lib/postgresql/${PG_MAJOR}/bin
+PGDATA=/shared/postgres_data
+as_pg() { chpst -u postgres:postgres "$@"; }
+
+install -d -m 2775 -o postgres -g postgres /var/run/postgresql
+rm -f /var/run/postgresql/.s.PGSQL.* "$PGDATA/postmaster.pid"
+
+if [ ! -s "$PGDATA/PG_VERSION" ]; then
+  echo "first start: making the database cluster"
+  install -d -m 0700 -o postgres -g postgres "$PGDATA"
+  as_pg "$PGBIN/initdb" --no-data-checksums --locale-provider=builtin --locale C.UTF-8 \
+    -E UTF8 --auth-local=peer --auth-host=scram-sha-256 -D "$PGDATA"
+fi
+have=$(cat "$PGDATA/PG_VERSION")
+if [ "$have" != "$PG_MAJOR" ]; then
+  echo "the database in $PGDATA is PostgreSQL $have, this image has $PG_MAJOR."
+  echo "Restore a Discourse backup into a fresh install instead (Admin > Backups). Nothing was changed."
+  exec sleep infinity
+fi
+find "$PGDATA" \! -user postgres -exec chown postgres:postgres '{}' +
+
+opts=(-c listen_addresses= -c unix_socket_directories=/var/run/postgresql
+      -c shared_buffers="${DB_SHARED_BUFFERS:-128MB}" -c work_mem=10MB
+      -c synchronous_commit=off -c default_text_search_config=pg_catalog.english)
+
+as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -o "${opts[*]}" -w start >/dev/null
+psql_pg() { as_pg psql -v ON_ERROR_STOP=1 -q "$@"; }
+psql_pg -d postgres -tAc "select 1 from pg_roles where rolname='discourse'" | grep -q 1 \
+  || psql_pg -d postgres -c "create user discourse"
+psql_pg -d postgres -tAc "select 1 from pg_database where datname='discourse'" | grep -q 1 \
+  || psql_pg -d postgres -c "create database discourse owner discourse encoding 'UTF8'"
+for db in template1 discourse; do
+  psql_pg -d "$db" -c "create extension if not exists hstore; create extension if not exists pg_trgm; create extension if not exists vector;"
+  psql_pg -d "$db" -c "alter extension vector update" || true
+done
+psql_pg -d discourse -c "alter schema public owner to discourse"
+as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w stop >/dev/null
+
+exec chpst -u postgres:postgres "$PGBIN/postgres" -D "$PGDATA" "${opts[@]}"

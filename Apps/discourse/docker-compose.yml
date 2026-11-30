@@ -1,0 +1,154 @@
+name: discourse
+
+services:
+  discourse:
+    image: ghcr.io/hsinghhira/discourse:latest
+    container_name: discourse
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7029
+    ports:
+      - target: 80
+        published: "7029"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /shared
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/srv/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 1536M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discourse/icon.png
+    x-casaos:
+      id: com.icestore.discourse
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7029. Discourse puts this address in every
+              link and email, and only accepts sign-ins on it. For a public
+              forum, use your domain, like https://forum.example.com.
+      ports:
+        - container: "80"
+          description:
+            en_US: Discourse forum, admin and API, published on host as 7029
+      volumes:
+        - container: /shared
+          description:
+            en_US: >-
+              postgres_data/ (topics, posts, users, settings), redis_data/,
+              uploads/ with images and files, backups/ made by Discourse,
+              log/, and icestore/ with the first admin's password. Back it
+              up.
+
+x-casaos:
+  id: com.icestore.discourse
+  architectures:
+    - amd64
+    - arm64
+  main: discourse
+  author: HSinghHira
+  category: Social
+  developer: Discourse
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discourse/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discourse/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discourse/screenshot-1.png
+  title:
+    en_US: Discourse
+  tagline:
+    en_US: A modern community forum with topics, chat and moderation tools
+  description:
+    en_US: >-
+      Discourse is the open-source discussion platform used by thousands of
+      communities. Members start topics, reply, react and chat, with
+      notifications, trust levels and strong moderation tools. This app has
+      Discourse with its PostgreSQL database and Redis in one container.
+
+
+      **Features**
+
+
+      - Topics, categories, tags and full-text search
+
+      - Live updates, notifications, likes and bookmarks
+
+      - Built-in chat channels and direct messages
+
+      - Trust levels, flags and moderation tools that grow with your community
+
+      - Themes, plugins, single sign-on and an API
+
+      - Backups and restores from the admin page
+
+
+      **How to use?**
+
+
+      1. In the app settings, change PUBLIC_URL to your ZimaOS IP, like
+         http://192.168.1.20:7029.
+
+      2. Wait for the first start (5 to 10 minutes), then open the app's
+         logs and copy the admin login from the CREDENTIALS box.
+
+      3. Open Discourse, click Log In and sign in as that admin. The setup
+         wizard helps you name and style the forum.
+
+      4. Add an email server in the app settings so new members can sign up.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you start, change PUBLIC_URL below. Put your ZimaOS IP in
+           place of [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7029.
+
+
+        2. Start the installation. The first start takes 5 to 10 minutes.
+
+
+        3. Open the app's logs. Copy the admin user name and password from
+           the CREDENTIALS box.
+
+
+        4. Open Discourse, click Log In and sign in with them.
+
+
+        5. New members get a confirmation email, so they need an email
+           server. Add it with the DISCOURSE_SMTP settings. The Discourse
+           page at https://icestore.hsinghhira.me/app/discourse/ lists them
+           (Variables tab).
+  index: /
+  port_map: "7029"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.7.7"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release on port 7029
+      - Upstream's discourse/discourse 2026.7.7 image (the long-term release) with PostgreSQL 18, pgvector and Redis added
+      - The first admin is made with a per-install password, so no email server is needed to get in
+  repo: "https://github.com/discourse/discourse"
+  support: "https://meta.discourse.org/"
+  docs: "https://meta.discourse.org/c/documentation/10"

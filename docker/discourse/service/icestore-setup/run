@@ -1,0 +1,13 @@
+#!/bin/bash
+# One pass per container start, once Discourse answers: makes the first
+# admin (only on the first start) and keeps the port/https site settings in
+# step with PUBLIC_URL. Then it idles so runit doesn't start it again.
+exec 2>&1
+until curl -fsS -o /dev/null -m 5 http://127.0.0.1:3000/srv/status; do sleep 5; done
+cd /var/www/discourse
+if su discourse -c 'bundle exec rails runner /usr/local/lib/icestore/setup.rb'; then
+  echo "[icestore] setup done"
+else
+  echo "[icestore] setup failed; it runs again on the next start"
+fi
+exec sleep infinity
