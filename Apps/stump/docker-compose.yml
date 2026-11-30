@@ -1,0 +1,152 @@
+name: stump
+
+services:
+  stump:
+    image: aaronleopold/stump:0.1.14
+    container_name: stump
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 10801
+        published: "7020"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:10801/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/icon.png
+    x-casaos:
+      id: com.icestore.stump
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Stump runs as. It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Stump runs as. It is filled in from ZimaOS.
+      ports:
+        - container: "10801"
+          description:
+            en_US: >-
+              Stump web app and OPDS, published on host as 7020
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Stump's database, settings, thumbnails and logs. Back it
+              up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage at the same path. Add a folder like
+              /DATA/Media/Books as a library.
+
+x-casaos:
+  id: com.icestore.stump
+  architectures:
+    - amd64
+    - arm64
+  main: stump
+  author: HSinghHira
+  category: Media
+  developer: "Aaron Leopold"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/screenshot-1.png
+  title:
+    en_US: Stump
+  tagline:
+    en_US: A fast server for your comics, manga and ebooks
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/stump/](https://icestore.hsinghhira.me/app/stump/) for full details
+
+
+      Stump is a server for your comics, manga and ebooks. Point it at
+      your folders and read in the browser, or in any reading app that
+      speaks OPDS. It is still beta software.
+
+
+      **Features**
+
+
+      - Readers for EPUB, PDF, CBZ and CBR in the browser
+
+      - OPDS 1.2 and 2.0 feeds for reading apps
+
+      - Notes and highlights in EPUB books
+
+      - Users with rights and age limits, and OIDC sign-in
+
+      - Kobo and KOReader reading sync, and themes
+
+
+      **How to use?**
+
+
+      1. Open Stump right away and make the first account. It becomes
+         the server owner.
+
+      2. Make a library and pick a folder under /DATA, like
+         /DATA/Media/Books.
+
+      3. Stump scans it; start reading.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Stump is ready in about half a
+           minute.
+
+
+        2. Right away, open Stump and make the first account. Until you
+           do, anyone on your network can.
+
+
+        3. Put your books under /DATA, like /DATA/Media/Books. Then add
+           that folder as a library.
+  index: /
+  port_map: "7020"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.14"
+  update_at: "2026-11-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: aaronleopold/stump 0.1.14 on port 7020
+      - /DATA is shared at the same path for your libraries
+  repo: "https://github.com/stumpapp/stump"
+  support: "https://github.com/stumpapp/stump/issues"
+  docs: "https://stumpapp.dev/docs"
