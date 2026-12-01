@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/speedtest-tracker:v1.15.2-ls184
+FROM lscr.io/linuxserver/speedtest-tracker:v1.15.3-ls185
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
