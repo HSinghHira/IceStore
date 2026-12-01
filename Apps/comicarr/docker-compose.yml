@@ -1,0 +1,163 @@
+name: comicarr
+
+services:
+  comicarr:
+    image: ghcr.io/frankieramirez/comicarr:0.65.1
+    container_name: comicarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8090
+        published: "7032"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comicarr/icon.png
+    x-casaos:
+      id: com.icestore.comicarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Comicarr runs as. It is filled in from ZimaOS,
+              so new comic files belong to you.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Comicarr runs as. It is filled in from ZimaOS.
+      ports:
+        - container: "8090"
+          description:
+            en_US: >-
+              Comicarr web app, published on host as 7032
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Comicarr's database, settings, logs and keys. Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage at the same path. Use folders like
+              /DATA/Media/Comics, /DATA/Media/Manga and /DATA/Downloads.
+
+x-casaos:
+  id: com.icestore.comicarr
+  architectures:
+    - amd64
+    - arm64
+  main: comicarr
+  author: HSinghHira
+  category: Media
+  developer: "frankieramirez"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comicarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comicarr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comicarr/screenshot-1.png
+  title:
+    en_US: Comicarr
+  tagline:
+    en_US: Comic book and manga manager, built on Mylar3
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/comicarr/](https://icestore.hsinghhira.me/app/comicarr/) for full details
+
+
+      Comicarr watches the comic and manga series you follow, finds new
+      issues through your indexers and sources, and files the downloads
+      into a tidy library. It is built on Mylar3 with a new web app.
+
+
+      **Features**
+
+
+      - Follow comic series (ComicVine, Metron) and manga (MangaDex)
+
+      - Searches Newznab and Torznab indexers and direct sources
+
+      - Sends downloads to your download client and imports them
+
+      - Renames and sorts files into your library
+
+      - Moves over an existing Mylar3 setup
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the setup token.
+
+      2. Open Comicarr, paste the token and make your admin account.
+
+      3. Add your ComicVine API key under Settings, API and providers.
+
+      4. Set your library folders under /DATA and add a series.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Comicarr is ready in about a minute.
+
+
+        2. Open the app's logs. Find the line that says Setup token and
+           copy the token.
+
+
+        3. Open Comicarr. Paste the token and make your admin account.
+           The password needs 8 or more characters. Comicarr restarts
+           once after this.
+
+
+        4. Get a free ComicVine API key at comicvine.gamespot.com and add
+           it under Settings, API and providers.
+
+
+        5. Your ZimaOS storage is at /DATA inside the app. Use folders
+           like /DATA/Media/Comics and /DATA/Downloads.
+
+
+        6. More settings are listed on the Comicarr page at
+           https://icestore.hsinghhira.me/app/comicarr/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7032"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.65.1"
+  update_at: "2026-12-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/frankieramirez/comicarr 0.65.1 on port 7032
+      - /DATA is shared at the same path for your library and downloads
+  repo: "https://github.com/frankieramirez/comicarr"
+  support: "https://github.com/frankieramirez/comicarr/issues"
+  docs: "https://comicarr.com/docs"
