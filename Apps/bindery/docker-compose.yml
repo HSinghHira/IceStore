@@ -1,0 +1,168 @@
+name: bindery
+
+services:
+  bindery:
+    image: ghcr.io/vavallee/bindery:1.53.3
+    container_name: bindery
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - BINDERY_LIBRARY_DIR=/DATA/Media/Books
+      - BINDERY_DOWNLOAD_DIR=/DATA/Downloads
+    ports:
+      - target: 8787
+        published: "7031"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "/bindery", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/icon.png
+    x-casaos:
+      id: com.icestore.bindery
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: BINDERY_LIBRARY_DIR
+          description:
+            en_US: >-
+              Where Bindery files your ebooks (and audiobooks, unless you
+              set BINDERY_AUDIOBOOK_DIR). Any folder under /DATA works.
+        - container: BINDERY_DOWNLOAD_DIR
+          description:
+            en_US: >-
+              Where your download client saves finished downloads, as a
+              path under /DATA.
+      ports:
+        - container: "8787"
+          description:
+            en_US: >-
+              Bindery web app, published on host as 7031
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Bindery's database, backups, cover cache and its API key.
+              Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage at the same path, for your book library
+              and your download folder.
+
+x-casaos:
+  id: com.icestore.bindery
+  architectures:
+    - amd64
+    - arm64
+  main: bindery
+  author: HSinghHira
+  category: Media
+  developer: "vavallee"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bindery/screenshot-1.png
+  title:
+    en_US: Bindery
+  tagline:
+    en_US: Ebooks and audiobooks, followed, fetched and filed
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bindery/](https://icestore.hsinghhira.me/app/bindery/) for full details
+
+
+      Bindery follows the authors you read, searches your Usenet and
+      torrent indexers, grabs the best release, checks it is the right
+      book and files it where your reading and listening apps expect it.
+      It is a fresh take on what Readarr did.
+
+
+      **Features**
+
+
+      - Ebooks and audiobooks on the same book, each with its own folder
+
+      - Follows authors and searches for new books on a schedule
+
+      - Reads each file before import and refuses the wrong book
+
+      - Requester accounts for family, OIDC and proxy sign-in
+
+      - Imports from Readarr, Goodreads, Calibre and Audiobookshelf
+
+      - Metadata from OpenLibrary, Hardcover, Google Books and Audible
+
+
+      **How to use?**
+
+
+      1. Open Bindery and create your admin account.
+
+      2. Add your indexers (or Prowlarr) and download client in Settings.
+
+      3. Search for an author, follow them and let Bindery get the books.
+  tips:
+    before_install:
+      en_US: >-
+        1. Check BINDERY_LIBRARY_DIR and BINDERY_DOWNLOAD_DIR. They start as
+           /DATA/Media/Books and /DATA/Downloads. Change them if your books
+           or downloads live somewhere else.
+
+
+        2. Start the installation. Bindery is ready in a few seconds.
+
+
+        3. Open Bindery. It asks you to make the admin account. There is
+           no default password.
+
+
+        4. Add your indexers and download client in Settings. Your
+           download client must save into the BINDERY_DOWNLOAD_DIR folder.
+
+
+        5. More settings (audiobook folders, proxy, log level) are listed
+           on the Bindery page at https://icestore.hsinghhira.me/app/bindery/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7031"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.53.3"
+  update_at: "2026-12-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/vavallee/bindery 1.53.3 on port 7031
+      - Runs as root so it can write the folders ZimaOS makes
+      - /DATA is shared at the same path for your library and downloads
+  repo: "https://github.com/vavallee/bindery"
+  support: "https://github.com/vavallee/bindery/issues"
+  docs: "https://github.com/vavallee/bindery/wiki"
