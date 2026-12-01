@@ -1,0 +1,163 @@
+name: questarr
+
+services:
+  questarr:
+    image: ghcr.io/doezer/questarr:v1.6.0
+    container_name: questarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 5000
+        published: "7030"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:5000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/icon.png
+    x-casaos:
+      id: com.icestore.questarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Questarr runs as. It is filled in from ZimaOS,
+              so moved game files belong to you.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Questarr runs as. It is filled in from ZimaOS.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              Questarr web app, published on host as 7030
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Questarr's database, settings and the keys it makes on first
+              start to lock your saved passwords. Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage at the same path, so Questarr can see
+              your download folders and move finished games.
+
+x-casaos:
+  id: com.icestore.questarr
+  architectures:
+    - amd64
+    - arm64
+  main: questarr
+  author: HSinghHira
+  category: Media
+  developer: "Doezer"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/questarr/screenshot-1.png
+  title:
+    en_US: Questarr
+  tagline:
+    en_US: Find, track and download your games, *arr style
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/questarr/](https://icestore.hsinghhira.me/app/questarr/) for full details
+
+
+      Questarr is the *arr app for video games. Add the games you want,
+      and it watches your indexers, sends releases to your download client
+      and keeps your game library in order.
+
+
+      **Features**
+
+
+      - Game details, covers and release dates from IGDB
+
+      - Searches Torznab and Newznab indexers, works with Prowlarr
+
+      - Sends downloads to qBittorrent, Transmission, SABnzbd and more
+
+      - Tells patches, DLC and full games apart before downloading
+
+      - Wishlist, calendar, Steam library import and stats
+
+
+      **How to use?**
+
+
+      1. Open Questarr and create your admin account.
+
+      2. Add your IGDB (Twitch) Client ID and Client Secret.
+
+      3. Add your indexers and download client under Settings.
+
+      4. Search for a game and add it to your wishlist.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Questarr is ready in under a minute.
+
+
+        2. Open Questarr and make your admin account. There is no
+           default password.
+
+
+        3. Get a free IGDB Client ID and Client Secret at
+           dev.twitch.tv/console. Questarr asks for them on first start.
+
+
+        4. Add your indexers and download client under Settings. Your
+           ZimaOS storage is at /DATA inside the app.
+
+
+        5. More settings (API keys, search timeouts) are listed on the
+           Questarr page at https://icestore.hsinghhira.me/app/questarr/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7030"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.6.0"
+  update_at: "2026-12-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/doezer/questarr v1.6.0 on port 7030
+      - /DATA is shared at the same path for your download folders
+  repo: "https://github.com/Doezer/Questarr"
+  support: "https://github.com/Doezer/Questarr/issues"
+  docs: "https://github.com/Doezer/Questarr/wiki"
