@@ -2,31 +2,45 @@ name: vert
 
 services:
   vert:
-    image: ghcr.io/vert-sh/vert:latest
+    image: ghcr.io/hsinghhira/vert:latest
     container_name: vert
     restart: unless-stopped
     stop_grace_period: 40s
     network_mode: bridge
+    environment:
+      - TZ=$TZ
     ports:
       - target: 80
         published: "6118"
         protocol: tcp
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/vertd/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
     deploy:
       resources:
         limits:
-          cpus: "1.00"
-          memory: 256M
+          memory: 2G
         reservations:
-          cpus: "0.00"
           memory: 64M
     labels:
       icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vert/icon.png
     x-casaos:
       id: com.icestore.vert
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
       ports:
         - container: "80"
           description:
-            en_US: VERT web interface, published on host as 6118.
+            en_US: >-
+              VERT web app, with its own vertd video server on /vertd,
+              published on host as 6118
 
 x-casaos:
   id: com.icestore.vert
@@ -45,30 +59,32 @@ x-casaos:
   title:
     en_US: VERT
   tagline:
-    en_US: Convert files locally in your browser with WebAssembly. No uploads, no cloud.
+    en_US: Convert files privately, video included, on your own server
   description:
     en_US: >-
       Visit: [https://icestore.hsinghhira.me/app/vert/](https://icestore.hsinghhira.me/app/vert/) for full details
 
 
-      VERT is an open-source file converter that runs conversions on your
-      own device with WebAssembly instead of uploading files to a cloud
-      service. It is a private alternative to online conversion sites.
+      VERT is an open-source file converter. Images, audio and documents
+      convert right in your browser with WebAssembly. Video converts on
+      your own ZimaOS with vertd, VERT's video server, which is built into
+      this app. Nothing goes to a cloud service.
 
 
       **Features**
 
 
       - Images, audio and documents convert in your browser (ImageMagick,
-        FFmpeg and Pandoc under the hood), so files never leave your device
+        FFmpeg and Pandoc under the hood)
+
+      - Video converts on your own server with the built-in vertd (FFmpeg)
 
       - 250+ file formats across images, audio, documents and video
 
-      - No file size limits and no ads
+      - Uses an Intel or AMD GPU for video when you pass one in, the CPU
+        otherwise
 
-      - Video converts through VERT's shared vertd servers by default
-
-      - Nothing stored, nothing to back up
+      - No ads, nothing stored, nothing to back up
 
 
       **How to use?**
@@ -76,28 +92,45 @@ x-casaos:
 
       1. Open VERT from the Zima OS dashboard.
 
-
       2. Drop a file onto the upload box, or click it to pick one.
 
-
       3. Choose the format you want.
-
 
       4. Click convert, then download the result.
   tips:
     before_install:
       en_US: >-
-        Visit: [https://icestore.hsinghhira.me/app/vert/](https://icestore.hsinghhira.me/app/vert/) for full details
+        1. Start the installation. VERT is ready in a few seconds.
+
+
+        2. Open VERT and drop in a file. Videos are converted on your
+           ZimaOS, so big videos take a while on the CPU.
+
+
+        3. Have an Intel or AMD GPU? In the app settings, add the device
+           /dev/dri to make video faster.
+
+
+        4. Used VERT before? If videos still go to vert.sh, open Settings
+           in VERT, pick Custom under vertd and type
+           http://[ZIMAOS-IP-ADDRESS]:6118/vertd as the address.
+
+
+        5. More settings (GPU choice, upload size limit) are listed on the
+           VERT page at https://icestore.hsinghhira.me/app/vert/ (Variables
+           tab). You can add them now or later in the app settings.
   index: /
   port_map: "6118"
   scheme: http
   is_uncontrolled: false
-  version: "latest"
-  update_at: "2026-10-20"
+  version: "sha-9bf1ea2"
+  update_at: "2026-12-01"
   release_notes:
     en_US: |-
-      - Moved to IceStore. Port changed from 8420 to 6118.
-      - Upstream only publishes a floating latest tag (plus per-commit sha-* tags).
+      - VERT and vertd now run in one container (ghcr.io/hsinghhira/vert), so video converts on your own server instead of vertd.vert.sh
+      - VERT web app built from commit 5f014fb, vertd sha-9bf1ea2, built on oven/bun 1.4.5
+      - vertd uses /dev/dri when you pass it in, the CPU otherwise
+      - Upstream has no version tags, so updates are made by hand
   repo: "https://github.com/VERT-sh/VERT"
   support: "https://github.com/VERT-sh/VERT/issues"
-  docs: "https://github.com/VERT-sh/VERT/blob/main/docs/GETTING_STARTED.md"
+  docs: "https://github.com/VERT-sh/vertd/blob/main/docs/GETTING_STARTED.md"
