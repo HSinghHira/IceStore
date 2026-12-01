@@ -362,6 +362,11 @@ folder, the compose `name:`, the main service name, the image name
     check is the `Build and publish app store` run and the app page.
   - Skip a duplicate of an app already in the store (File Browser vs File
     Browser Quantum).
+  - *Image built in another HSinghHira repo* (IceTools: its own repo, CI
+    and smoke test): `Apps/<app>/` only, image `ghcr.io/hsinghhira/<app>:x.y.z`
+    pinned, `x-casaos.repo` pointing at that repo. The checker then treats it
+    as a simple app (no `docker/<app>/` needed); bump the pin by hand after a
+    release there.
 - **One source for every OS.** Write the app only in `Apps/` (and `docker/<app>/`
   for builds). The MOS generator relies on `x-casaos.main` and `port_map` naming
   the web port, data under `/DATA/AppData/$AppID`, `$TZ`/`$PUID`/`$PGID`, and

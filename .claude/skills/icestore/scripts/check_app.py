@@ -696,7 +696,16 @@ def main():
     check_readme(slug, app_dir)
     if data:
         main_svc = (data.get("services") or {}).get((data.get("x-casaos") or {}).get("main")) or {}
-        if str(main_svc.get("image", "")).lower().startswith(f"ghcr.io/hsinghhira/{slug}"):
+        # An image built in another HSinghHira repo (x-casaos.repo points there,
+        # e.g. HSinghHira/IceTools) has no docker/<app>/ here: check it as a
+        # simple app.
+        repo = str((data.get("x-casaos") or {}).get("repo") or "")
+        built_elsewhere = (re.match(r"https://github\.com/HSinghHira/(?!IceStore(?:[/\"]|$))[\w.-]+/?$", repo, re.I)
+                           and not Path(root, "docker", slug).exists())
+        if built_elsewhere:
+            if not re.search(r":\d+\.\d+\.\d+$", str(main_svc.get("image", ""))):
+                warn(f"image {main_svc.get('image')} is built in {repo}; pin it to a version tag (x.y.z)")
+        elif str(main_svc.get("image", "")).lower().startswith(f"ghcr.io/hsinghhira/{slug}"):
             check_aio(root, slug, data)
         elif str(main_svc.get("image", "")).lower().startswith("ghcr.io/hsinghhira/"):
             err(f"image {main_svc.get('image')} should be named ghcr.io/hsinghhira/{slug}")
