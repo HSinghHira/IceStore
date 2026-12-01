@@ -1,0 +1,188 @@
+name: icetools
+
+services:
+  icetools:
+    image: ghcr.io/hsinghhira/icetools:0.1.0
+    container_name: icetools
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ICETOOLS_PORT=7035
+      - OMNITOOLS_PORT=7036
+      - VERT_PORT=7037
+      - DISABLED_TOOLS=
+    ports:
+      - target: 8080
+        published: "7035"
+        protocol: tcp
+      - target: 8081
+        published: "7036"
+        protocol: tcp
+      - target: 8082
+        published: "7037"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icetools/icon.png
+    x-casaos:
+      id: com.icestore.icetools
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: ICETOOLS_PORT
+          description:
+            en_US: >-
+              The port of the dashboard (7035). Change it only if you change
+              the published port too.
+        - container: OMNITOOLS_PORT
+          description:
+            en_US: >-
+              The port of OmniTools (7036). Change it only if you change the
+              published port too.
+        - container: VERT_PORT
+          description:
+            en_US: >-
+              The port of VERT (7037). Change it only if you change the
+              published port too.
+        - container: DISABLED_TOOLS
+          description:
+            en_US: >-
+              Tools to turn off, separated by commas: it-tools, x-tools,
+              cyberchef, omnitools, vert, convertx, bentopdf, stirling-pdf.
+              Turning off stirling-pdf and convertx saves about 1 GB of
+              memory. Leave it empty to keep all eight.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Dashboard, login and the tools on paths, published on host as 7035
+        - container: "8081"
+          description:
+            en_US: >-
+              OmniTools, published on host as 7036
+        - container: "8082"
+          description:
+            en_US: >-
+              VERT and its video server, published on host as 7037
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your IceTools account, ConvertX's files and Stirling-PDF's
+              settings. Back it up.
+
+x-casaos:
+  id: com.icestore.icetools
+  architectures:
+    - amd64
+    - arm64
+  main: icetools
+  author: HSinghHira
+  category: Productivity
+  developer: "HSinghHira"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icetools/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icetools/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icetools/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/icetools/screenshot-1.png
+  title:
+    en_US: IceTools
+  tagline:
+    en_US: Eight file, PDF and developer tools behind one login
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/icetools/](https://icestore.hsinghhira.me/app/icetools/) for full details
+
+
+      IceTools puts eight popular self-hosted tools in one app with one
+      login and one dashboard: IT-Tools, xtools, CyberChef, OmniTools,
+      VERT (with its video server vertd), ConvertX, BentoPDF and
+      Stirling-PDF.
+
+
+      **Features**
+
+
+      - One account for every tool, made on the first visit (no sign-up
+        page after that)
+
+      - A dashboard with all eight tools
+
+      - Convert files, edit PDFs, encode data and use developer helpers
+
+      - Video conversion on your own server with vertd
+
+      - Turn off the tools you don't need to save memory
+
+
+      **How to use?**
+
+
+      1. Open IceTools and create your account.
+
+      2. Pick a tool on the dashboard.
+
+      3. Next time, sign in with the same user name and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+           Stirling-PDF needs 1 to 3 minutes more.
+
+
+        2. Open IceTools. The first visit asks you to make an account.
+           Do this right away. After that, IceTools only shows a sign-in
+           page.
+
+
+        3. OmniTools and VERT open on their own ports (7036 and 7037),
+           and the same sign-in covers them.
+
+
+        4. Short on memory? Put stirling-pdf,convertx in DISABLED_TOOLS.
+           That saves about 1 GB.
+
+
+        5. Forgot your password? Add ICETOOLS_RESET_ADMIN with the value
+           true, restart, make a new account, then remove it again.
+
+
+        6. More settings are listed on the IceTools page at
+           https://icestore.hsinghhira.me/app/icetools/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7035"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.0"
+  update_at: "2026-12-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/hsinghhira/icetools 0.1.0 on ports 7035 (dashboard), 7036 (OmniTools) and 7037 (VERT)
+      - Inside: ConvertX v0.20.0, Stirling-PDF 3.5.0, VERT 5f014fb with vertd sha-9bf1ea2, CyberChef 11.6.0, OmniTools 0.7.0, IT-Tools v2024.10.22-7ca5933, xtools v1.0.3, BentoPDF v2.8.12
+  repo: "https://github.com/HSinghHira/IceTools"
+  support: "https://github.com/HSinghHira/IceTools/issues"
+  docs: "https://github.com/HSinghHira/IceTools#readme"
