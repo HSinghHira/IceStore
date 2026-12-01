@@ -2,7 +2,7 @@ name: icetools
 
 services:
   icetools:
-    image: ghcr.io/hsinghhira/icetools:0.1.0
+    image: ghcr.io/hsinghhira/icetools:0.2.0
     container_name: icetools
     restart: unless-stopped
     stop_grace_period: 60s
@@ -10,18 +10,19 @@ services:
     privileged: true
     environment:
       - TZ=$TZ
+      - ICETOOLS_ADDRESS=[ZIMAOS-IP-ADDRESS]
       - ICETOOLS_PORT=7035
       - OMNITOOLS_PORT=7036
       - VERT_PORT=7037
       - DISABLED_TOOLS=
     ports:
-      - target: 8080
+      - target: 8443
         published: "7035"
         protocol: tcp
-      - target: 8081
+      - target: 8444
         published: "7036"
         protocol: tcp
-      - target: 8082
+      - target: 8445
         published: "7037"
         protocol: tcp
     volumes:
@@ -31,7 +32,7 @@ services:
         bind:
           create_host_path: true
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "curl", "-fsSLk", "-o", "/dev/null", "http://127.0.0.1:8443/healthz"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -52,6 +53,13 @@ services:
             en_US: >-
               Your time zone. It is filled in from your ZimaOS
               time zone.
+        - container: ICETOOLS_ADDRESS
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              192.168.1.20. IceTools makes its HTTPS certificate for this
+              address. Left as it is, IceTools still works, but browsers
+              keep warning even after you trust it.
         - container: ICETOOLS_PORT
           description:
             en_US: >-
@@ -75,24 +83,25 @@ services:
               Turning off stirling-pdf and convertx saves about 1 GB of
               memory. Leave it empty to keep all eight.
       ports:
-        - container: "8080"
+        - container: "8443"
           description:
             en_US: >-
-              Dashboard, login and the tools on paths, published on host as 7035
-        - container: "8081"
+              Dashboard, login and the tools on paths (HTTPS), published on host as 7035
+        - container: "8444"
           description:
             en_US: >-
-              OmniTools, published on host as 7036
-        - container: "8082"
+              OmniTools (HTTPS), published on host as 7036
+        - container: "8445"
           description:
             en_US: >-
-              VERT and its video server, published on host as 7037
+              VERT and its video server (HTTPS), published on host as 7037
       volumes:
         - container: /data
           description:
             en_US: >-
-              Your IceTools account, ConvertX's files and Stirling-PDF's
-              settings. Back it up.
+              Your IceTools account, its HTTPS certificate authority
+              (caddy folder, keep it private), ConvertX's files and
+              Stirling-PDF's settings. Back it up.
 
 x-casaos:
   id: com.icestore.icetools
@@ -136,6 +145,9 @@ x-casaos:
 
       - Video conversion on your own server with vertd
 
+      - HTTPS on your home network without a domain, so every browser
+        feature works (camera, clipboard, offline apps)
+
       - Turn off the tools you don't need to save memory
 
 
@@ -154,34 +166,47 @@ x-casaos:
            Stirling-PDF needs 1 to 3 minutes more.
 
 
-        2. Open IceTools. The first visit asks you to make an account.
-           Do this right away. After that, IceTools only shows a sign-in
-           page.
+        2. Before you start, set ICETOOLS_ADDRESS. Replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like 192.168.1.20 and
+           nothing else.
 
 
-        3. OmniTools and VERT open on their own ports (7036 and 7037),
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7035 (with https). Your
+           browser warns about the certificate. Choose Advanced and go on.
+
+
+        4. The first visit asks you to make an account. Do this right
+           away. After that, IceTools only shows a sign-in page.
+
+
+        5. To stop the warning for good, open the Trust this device link
+           at the top and follow the steps once on each device.
+
+
+        6. OmniTools and VERT open on their own ports (7036 and 7037),
            and the same sign-in covers them.
 
 
-        4. Short on memory? Put stirling-pdf,convertx in DISABLED_TOOLS.
+        7. Short on memory? Put stirling-pdf,convertx in DISABLED_TOOLS.
            That saves about 1 GB.
 
 
-        5. Forgot your password? Add ICETOOLS_RESET_ADMIN with the value
+        8. Forgot your password? Add ICETOOLS_RESET_ADMIN with the value
            true, restart, make a new account, then remove it again.
 
 
-        6. More settings are listed on the IceTools page at
+        9. More settings are listed on the IceTools page at
            https://icestore.hsinghhira.me/app/icetools/ (Variables tab).
            You can add them now or later in the app settings.
   index: /
   port_map: "7035"
-  scheme: http
+  scheme: https
   is_uncontrolled: false
-  version: "0.1.0"
+  version: "0.2.0"
   update_at: "2026-12-01"
   release_notes:
     en_US: |-
+      - 0.2.0: HTTPS on all three ports without a domain (Caddy 2.11.9 with IceTools' own certificate authority); plain http is redirected. Set ICETOOLS_ADDRESS and trust the certificate once per device (/trust)
       - First IceStore release: ghcr.io/hsinghhira/icetools 0.1.0 on ports 7035 (dashboard), 7036 (OmniTools) and 7037 (VERT)
       - Inside: ConvertX v0.20.0, Stirling-PDF 3.5.0, VERT 5f014fb with vertd sha-9bf1ea2, CyberChef 11.6.0, OmniTools 0.7.0, IT-Tools v2024.10.22-7ca5933, xtools v1.0.3, BentoPDF v2.8.12
   repo: "https://github.com/HSinghHira/IceTools"

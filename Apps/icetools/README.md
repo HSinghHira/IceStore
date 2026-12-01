@@ -12,6 +12,12 @@ services:
   - { name: OmniTools, path: /, icon: globe, port: 7036 }
   - { name: VERT, path: /, icon: globe, port: 7037 }
 variables:
+  - name: ICETOOLS_HTTPS
+    group: HTTPS
+    default: "true"
+    description: >-
+      Set to false to serve plain http on all three ports instead, for use
+      behind your own reverse proxy with a real domain.
   - name: SESSION_DAYS
     group: Sign-in
     default: "30"
@@ -122,6 +128,7 @@ IceTools puts eight popular self-hosted tools in one app with one login and one 
 - A dashboard with all eight tools
 - Convert files, edit PDFs, encode data and use developer helpers
 - Video conversion on your own server with vertd
+- HTTPS on your home network without a domain, so every browser feature works (camera, clipboard, offline apps)
 - Turn off the tools you don't need to save memory
 
 ## How to use
@@ -132,4 +139,6 @@ IceTools puts eight popular self-hosted tools in one app with one login and one 
 
 ## Before you install
 
-Open http://[ZIMAOS-IP-ADDRESS]:7035 right after the first start: the first visit makes the account, and after that IceTools only shows a sign-in page. Most tools live under that address (/it-tools/, /x-tools/, /cyberchef/, /bentopdf/, /convertx/, /stirling-pdf/); OmniTools is on port 7036 and VERT on port 7037, covered by the same sign-in. The image is large (6 to 8 GB) and uses about 1 to 1.5 GB of memory with everything on; put `stirling-pdf,convertx` in `DISABLED_TOOLS` to save about 1 GB. Stirling-PDF needs 1 to 3 minutes after the first start. For video on an Intel or AMD GPU, add the device `/dev/dri` in the app settings. IceTools runs privileged because its server tools run in their own filesystems. Built from [HSinghHira/IceTools](https://github.com/HSinghHira/IceTools); more settings are in the Variables tab.
+**Set `ICETOOLS_ADDRESS` first.** It starts as `[ZIMAOS-IP-ADDRESS]`: replace it with your ZimaOS IP, like `192.168.1.20`. IceTools serves HTTPS with its own certificate made for that address. Your browser warns the first time; choose Advanced and go on, then use the **Trust this device** link (https://[ZIMAOS-IP-ADDRESS]:7035/trust) once per device to stop the warning for good.
+
+Open https://[ZIMAOS-IP-ADDRESS]:7035 right after the first start: the first visit makes the account, and after that IceTools only shows a sign-in page. Most tools live under that address (/it-tools/, /x-tools/, /cyberchef/, /bentopdf/, /convertx/, /stirling-pdf/); OmniTools is on port 7036 and VERT on port 7037, covered by the same sign-in. The image is large (6 to 8 GB) and uses about 1 to 1.5 GB of memory with everything on; put `stirling-pdf,convertx` in `DISABLED_TOOLS` to save about 1 GB. Stirling-PDF needs 1 to 3 minutes after the first start. For video on an Intel or AMD GPU, add the device `/dev/dri` in the app settings. IceTools runs privileged because its server tools run in their own filesystems. Built from [HSinghHira/IceTools](https://github.com/HSinghHira/IceTools); more settings are in the Variables tab.
