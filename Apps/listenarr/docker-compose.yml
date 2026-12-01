@@ -1,0 +1,162 @@
+name: listenarr
+
+services:
+  listenarr:
+    image: ghcr.io/listenarrs/listenarr:canary-1.10.13
+    container_name: listenarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 4545
+        published: "7033"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4545"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/icon.png
+    x-casaos:
+      id: com.icestore.listenarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Listenarr runs as. It is filled in from ZimaOS,
+              so new audiobook files belong to you.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Listenarr runs as. It is filled in from ZimaOS.
+      ports:
+        - container: "4545"
+          description:
+            en_US: >-
+              Listenarr web app, published on host as 7033
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              Listenarr's database, settings, cache and logs. Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage at the same path. Use folders like
+              /DATA/Media/Audiobooks and /DATA/Downloads.
+
+x-casaos:
+  id: com.icestore.listenarr
+  architectures:
+    - amd64
+    - arm64
+  main: listenarr
+  author: HSinghHira
+  category: Media
+  developer: "Listenarrs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listenarr/screenshot-1.png
+  title:
+    en_US: Listenarr
+  tagline:
+    en_US: Automated audiobook collection manager
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/listenarr/](https://icestore.hsinghhira.me/app/listenarr/) for full details
+
+
+      Listenarr is the *arr app for audiobooks. It searches your torrent
+      and Usenet indexers, sends releases to your download client and
+      files the finished audiobooks with metadata from Audible. It is
+      still beta software.
+
+
+      **Features**
+
+
+      - Search many torrent and NZB indexers at once
+
+      - Works with qBittorrent, Transmission, SABnzbd and NZBGet
+
+      - Rich metadata from Audible and Amazon
+
+      - Wanted list with automatic searches and live download progress
+
+      - Custom file naming, MP3, M4B, FLAC, OPUS and more
+
+
+      **How to use?**
+
+
+      1. Open Listenarr and turn on sign-in under Settings.
+
+      2. Add your indexers and download client in Settings.
+
+      3. Set your audiobook folder under /DATA.
+
+      4. Search for an audiobook and add it to your library.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Listenarr is ready in about a minute.
+
+
+        2. Listenarr has no password at first. Open Settings and turn on
+           authentication if other people use your network.
+
+
+        3. Add your indexers and download client in Settings.
+
+
+        4. Your ZimaOS storage is at /DATA inside the app. Use a folder
+           like /DATA/Media/Audiobooks for your library. Audiobookshelf
+           (also in IceStore) can read the same folder.
+
+
+        5. More settings are listed on the Listenarr page at
+           https://icestore.hsinghhira.me/app/listenarr/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7033"
+  scheme: http
+  is_uncontrolled: false
+  version: "canary-1.10.13"
+  update_at: "2026-12-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/listenarrs/listenarr canary-1.10.13 on port 7033
+      - Upstream has no stable tag yet, so this follows the canary builds
+      - /DATA is shared at the same path for your library and downloads
+  repo: "https://github.com/Listenarrs/Listenarr"
+  support: "https://github.com/Listenarrs/Listenarr/issues"
+  docs: "https://github.com/Listenarrs/Listenarr#readme"
