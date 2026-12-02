@@ -1,0 +1,166 @@
+name: zoraxy
+
+services:
+  zoraxy:
+    image: zoraxydocker/zoraxy:v3.3.5
+    container_name: zoraxy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=$TZ
+      - PORT=7077
+      - MDNS=false
+    ports:
+      - target: 7077
+        published: "7077"
+        protocol: tcp
+      - target: 80
+        published: "7075"
+        protocol: tcp
+      - target: 443
+        published: "7076"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/zoraxy/config/
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugin
+        target: /opt/zoraxy/plugin/
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/icon.png
+    x-casaos:
+      id: com.icestore.zoraxy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PORT
+          description:
+            en_US: >-
+              The management UI port inside the container.
+              Keep it the same as the published port.
+        - container: MDNS
+          description:
+            en_US: >-
+              mDNS discovery only works with host
+              networking, so it is off.
+      ports:
+        - container: "7077"
+          description:
+            en_US: >-
+              Zoraxy management web UI, published on host as
+              7077
+        - container: "80"
+          description:
+            en_US: >-
+              Proxy, http, published on host as 7075
+        - container: "443"
+          description:
+            en_US: >-
+              Proxy, https, published on host as 7076
+      volumes:
+        - container: /opt/zoraxy/config/
+          description:
+            en_US: >-
+              Settings, proxy rules, certificates and the
+              admin account. Back it up.
+        - container: /opt/zoraxy/plugin/
+          description:
+            en_US: >-
+              Zoraxy plugins.
+
+x-casaos:
+  id: com.icestore.zoraxy
+  architectures:
+    - amd64
+    - arm64
+  main: zoraxy
+  author: HSinghHira
+  category: Networking
+  developer: "tobychui"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/screenshot-1.png
+  title:
+    en_US: "Zoraxy"
+  tagline:
+    en_US: "A reverse proxy with a friendly web UI and free HTTPS certificates"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/zoraxy/](https://icestore.hsinghhira.me/app/zoraxy/) for full details
+
+
+      Zoraxy is a reverse proxy you set up from a web page. Point
+      your domains at the apps on your ZimaOS, get free HTTPS
+      certificates from Let's Encrypt automatically, and add access
+      rules, basic auth, rate limits and redirects. It also has
+      uptime checks, network tools and a web SSH client.
+
+
+      **Features**
+
+
+      - Reverse proxy for any number of domains and subdomains
+
+      - Automatic Let's Encrypt certificates, with DNS challenges
+
+      - Access control by country or IP, basic auth and rate limits
+
+      - Redirects, virtual directories and a static web server
+
+      - Uptime monitor, statistics, network tools and web SSH
+
+
+      **How to use?**
+
+
+      1. Open Zoraxy and make the admin account.
+
+      2. On your router, forward port 443 to 7076 and port 80 to 7075 on your ZimaOS.
+
+      3. Add a proxy rule for your domain pointing at an app, like 192.168.1.20:6844, and turn on its certificate.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open Zoraxy right after install and make the admin
+           account. Until you do, anyone on your network can.
+
+
+        2. ZimaOS itself uses ports 80 and 443, so Zoraxy
+           listens on 7075 (http) and 7076 (https). On your
+           router, forward 80 to 7075 and 443 to 7076.
+
+
+        3. Point proxy rules at your apps by your ZimaOS IP and
+           their port, like 192.168.1.20:6844.
+  index: /
+  port_map: "7077"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.3.5"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: zoraxydocker/zoraxy:v3.3.5 on port 7077
+  repo: "https://github.com/tobychui/zoraxy"
+  support: "https://github.com/tobychui/zoraxy/issues"
+  docs: "https://zoraxy.aroz.org/"
