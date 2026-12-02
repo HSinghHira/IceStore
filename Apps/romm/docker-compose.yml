@@ -1,0 +1,184 @@
+name: romm
+
+services:
+  romm:
+    image: ghcr.io/hsinghhira/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7092"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /romm/icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Games
+        target: /romm/library
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/resources
+        target: /romm/resources
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/assets
+        target: /romm/assets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /romm/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/redis
+        target: /redis-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romm/icon.png
+    x-casaos:
+      id: com.icestore.romm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              RomM web app, published on host as 7092
+      volumes:
+        - container: /romm/icestore
+          description:
+            en_US: >-
+              The MariaDB database and this install's
+              secrets. Back it up.
+        - container: /romm/library
+          description:
+            en_US: >-
+              Your game library, one folder per system.
+        - container: /romm/resources
+          description:
+            en_US: >-
+              Covers and screenshots fetched for your games.
+        - container: /romm/assets
+          description:
+            en_US: >-
+              Uploaded saves, states and screenshots. Back
+              it up.
+        - container: /romm/config
+          description:
+            en_US: >-
+              Optional config.yml (folder names,
+              exclusions).
+        - container: /redis-data
+          description:
+            en_US: >-
+              Cache for background tasks.
+
+x-casaos:
+  id: com.icestore.romm
+  architectures:
+    - amd64
+    - arm64
+  main: romm
+  author: HSinghHira
+  category: Media
+  developer: "RomM"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romm/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romm/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romm/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romm/screenshot-1.png
+  title:
+    en_US: "RomM"
+  tagline:
+    en_US: "A beautiful, powerful manager for your retro game collection"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/romm/](https://icestore.hsinghhira.me/app/romm/) for full details
+
+
+      RomM (ROM Manager) organizes your game ROMs with cover art,
+      descriptions and ratings fetched from IGDB, ScreenScraper and
+      others, and lets you play many systems right in the browser.
+      Share your library with family, keep saves and states, and
+      track achievements. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Scans your ROM folders and fetches covers and metadata
+
+      - Play in the browser with EmulatorJS and RuffleRS
+
+      - Saves, states and screenshots kept per user
+
+      - Collections, favourites and RetroAchievements
+
+      - Several users with roles, and a Tinfoil feed for Switch
+
+
+      **How to use?**
+
+
+      1. Put your ROMs in /DATA/Media/Games, one folder per system (like snes, gba, psx).
+
+      2. Open RomM right away and make the admin account.
+
+      3. Run a scan from the Library menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your games in /DATA/Media/Games with one folder
+           per system, like /DATA/Media/Games/snes. The RomM
+           docs list the folder names.
+
+
+        2. Right after install, open RomM and make the admin
+           account. Until you do, anyone on your network can.
+
+
+        3. For covers and details, add metadata keys
+           (ScreenScraper, RetroAchievements, SteamGridDB) in
+           the app settings.
+  index: /
+  port_map: "7092"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.4.1"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7092
+      - Built on rommapp/romm 5.4.1, with MariaDB added inside the same container
+      - Each install makes its own ROMM_AUTH_SECRET_KEY and database password on first start
+  repo: "https://github.com/rommapp/romm"
+  support: "https://github.com/rommapp/romm/issues"
+  docs: "https://docs.romm.app/"
