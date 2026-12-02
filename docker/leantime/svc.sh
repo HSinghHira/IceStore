@@ -8,7 +8,7 @@ case $svc in
     mkdir -p /run/mysqld
     chown mysql:mysql /run/mysqld
     exec setpriv --reuid=mysql --regid=mysql --init-groups \
-      mariadbd --datadir=/icestore/mysql \
+      mariadbd --no-defaults --datadir=/icestore/mysql \
       --bind-address=127.0.0.1 --port=3306 --socket=/run/mysqld/mysqld.sock \
       --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ;;
@@ -20,6 +20,9 @@ case $svc in
     done
     cd /var/www/html
 
+    # Upstream's supervisord runs as www-data and logs to /dev/stdout; the
+    # pipes supervisord hands us belong to root, so give them to www-data.
+    chown www-data "/proc/$$/fd/1" "/proc/$$/fd/2"
     # Upstream's own start command.
     exec setpriv --reuid=www-data --regid=www-data --init-groups /start.sh
     ;;
