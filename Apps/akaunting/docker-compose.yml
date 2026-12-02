@@ -1,0 +1,165 @@
+name: akaunting
+
+services:
+  akaunting:
+    image: ghcr.io/hsinghhira/akaunting:latest
+    container_name: akaunting
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COMPANY_NAME=My Company
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7097"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/modules
+        target: /var/www/html/modules
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/icon.png
+    x-casaos:
+      id: com.icestore.akaunting
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: COMPANY_NAME
+          description:
+            en_US: >-
+              Your company name, used on the first install.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The admin's email (the sign-in name), used on
+              the first install.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Akaunting web app, published on host as 7097
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with your books,
+              Akaunting's .env and this install's passwords.
+              Back it up.
+        - container: /var/www/html/storage
+          description:
+            en_US: >-
+              Uploads, attachments and logs. Back it up.
+        - container: /var/www/html/modules
+          description:
+            en_US: >-
+              Apps installed from the Akaunting app store.
+
+x-casaos:
+  id: com.icestore.akaunting
+  architectures:
+    - amd64
+    - arm64
+  main: akaunting
+  author: HSinghHira
+  category: Others
+  developer: "Akaunting"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/akaunting/screenshot-1.png
+  title:
+    en_US: "Akaunting"
+  tagline:
+    en_US: "Online accounting for small businesses and freelancers"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/akaunting/](https://icestore.hsinghhira.me/app/akaunting/) for full details
+
+
+      Akaunting is accounting software for small businesses. Send
+      invoices and track bills, manage customers and vendors, follow
+      your bank accounts and see reports like profit and loss. It
+      installs itself on the first start, with MariaDB built in and
+      its own admin password.
+
+
+      **Features**
+
+
+      - Invoices, bills, payments and recurring transactions
+
+      - Customers, vendors and a client portal
+
+      - Bank accounts, transfers and reconciliation
+
+      - Reports - profit and loss, tax and cash flow
+
+      - Multi-currency, many languages and an app store
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in with that email and password.
+
+      3. Add your first customer and send an invoice.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Akaunting installs itself on
+           the first start, which takes a few minutes.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS
+           with the admin email and password.
+
+
+        3. Set COMPANY_NAME and ADMIN_EMAIL before you install
+           if you like; they are used for that first install.
+  index: /
+  port_map: "7097"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.3.2"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7097
+      - Built on akaunting/akaunting 3.3.2, with MariaDB added inside the same container
+      - Akaunting installs itself on the first start with a per-install admin password; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/akaunting/akaunting"
+  support: "https://github.com/akaunting/akaunting/issues"
+  docs: "https://akaunting.com/hc/docs"
