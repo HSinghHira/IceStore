@@ -1,0 +1,151 @@
+name: espocrm
+
+services:
+  espocrm:
+    image: ghcr.io/hsinghhira/espocrm:latest
+    container_name: espocrm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ESPOCRM_SITE_URL=http://[ZIMAOS-IP-ADDRESS]:7095
+    ports:
+      - target: 80
+        published: "7095"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/espocrm/icon.png
+    x-casaos:
+      id: com.icestore.espocrm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: ESPOCRM_SITE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7095.
+              For a domain use https://crm.example.com.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              EspoCRM web app, published on host as 7095
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with all your CRM data,
+              and this install's passwords. Back it up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              EspoCRM itself, its config, uploads and
+              extensions. Back it up.
+
+x-casaos:
+  id: com.icestore.espocrm
+  architectures:
+    - amd64
+    - arm64
+  main: espocrm
+  author: HSinghHira
+  category: Productivity
+  developer: "EspoCRM"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/espocrm/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/espocrm/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/espocrm/screenshot-1.png
+  title:
+    en_US: "EspoCRM"
+  tagline:
+    en_US: "A light, fast CRM for sales, support and marketing"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/espocrm/](https://icestore.hsinghhira.me/app/espocrm/) for full details
+
+
+      EspoCRM is a customer relationship manager. Keep accounts,
+      contacts, leads and deals in one place, track emails, calls,
+      meetings and tasks, run support cases and email campaigns, and
+      build your own fields and entities. This app installs EspoCRM
+      on the first start, with MariaDB built in.
+
+
+      **Features**
+
+
+      - Accounts, contacts, leads, opportunities and cases
+
+      - Email sync, calendar, calls, meetings and tasks
+
+      - Campaigns, mass email and web-to-lead forms
+
+      - Entity manager and layout editor to fit your business
+
+      - Reports, workflows and a REST API
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in ESPOCRM_SITE_URL with your ZimaOS IP.
+
+      2. Open the app's logs and find the box marked CREDENTIALS.
+
+      3. Sign in with that user name and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in ESPOCRM_SITE_URL with
+           your ZimaOS IP, like http://192.168.1.20:7095 for
+           example. EspoCRM only loads at this address.
+
+
+        2. Start the installation. EspoCRM installs itself on
+           the first start.
+
+
+        3. Open the app's logs and find the box marked
+           CREDENTIALS with the admin login.
+  index: /
+  port_map: "7095"
+  scheme: http
+  is_uncontrolled: false
+  version: "10.1.5-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7095
+      - Built on espocrm/espocrm 10.1.5-apache, with MariaDB and the job daemon added inside the same container
+      - EspoCRM installs itself on the first start with a per-install admin password; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/espocrm/espocrm"
+  support: "https://github.com/espocrm/espocrm/issues"
+  docs: "https://docs.espocrm.com/"
