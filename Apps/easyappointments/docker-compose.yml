@@ -1,0 +1,155 @@
+name: easyappointments
+
+services:
+  easyappointments:
+    image: ghcr.io/hsinghhira/easyappointments:latest
+    container_name: easyappointments
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7098
+    ports:
+      - target: 80
+        published: "7098"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easyappointments/icon.png
+    x-casaos:
+      id: com.icestore.easyappointments
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: BASE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7098.
+              For a domain use https://book.example.com.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Easy!Appointments booking page and back
+              office, published on host as 7098
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every appointment
+              and customer, and this install's database
+              password. Back it up.
+        - container: /var/www/html/storage
+          description:
+            en_US: >-
+              Uploads, logs and sessions.
+
+x-casaos:
+  id: com.icestore.easyappointments
+  architectures:
+    - amd64
+    - arm64
+  main: easyappointments
+  author: HSinghHira
+  category: Productivity
+  developer: "Alex Tselegidis"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easyappointments/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easyappointments/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easyappointments/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easyappointments/screenshot-1.png
+  title:
+    en_US: "Easy!Appointments"
+  tagline:
+    en_US: "Let customers book appointments with you online"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/easyappointments/](https://icestore.hsinghhira.me/app/easyappointments/) for full details
+
+
+      Easy!Appointments is an online booking system. Customers pick
+      a service, a provider and a free time slot on your booking
+      page, and you manage the calendar, working plans and customers
+      in the back office. It can sync with Google Calendar and send
+      email confirmations. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Public booking page for your services
+
+      - Providers, services, working plans and breaks
+
+      - Calendar for staff, with customers and notes
+
+      - Email notifications and Google Calendar sync
+
+      - Many languages and a REST API
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in BASE_URL with your ZimaOS IP.
+
+      2. Open Easy!Appointments right away and finish the installer to make the admin.
+
+      3. Add your services and providers, then share the booking page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in BASE_URL with your
+           ZimaOS IP, like http://192.168.1.20:7098 for
+           example.
+
+
+        2. Right after install, open the app and finish the
+           installer. It makes the admin account. Until you do,
+           anyone on your network can.
+
+
+        3. For customers outside your home, put it behind a
+           domain with https and set BASE_URL to that address.
+  index: /
+  port_map: "7098"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.6.1"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7098
+      - Built on alextselegidis/easyappointments 1.6.1, with MariaDB added inside the same container
+      - Each install makes its own database password on first start
+  repo: "https://github.com/alextselegidis/easyappointments"
+  support: "https://github.com/alextselegidis/easyappointments/issues"
+  docs: "https://easyappointments.org/docs/"
