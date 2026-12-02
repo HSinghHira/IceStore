@@ -1,0 +1,162 @@
+name: piwigo
+
+services:
+  piwigo:
+    image: ghcr.io/hsinghhira/piwigo:latest
+    container_name: piwigo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7104"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/gallery
+        target: /gallery
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piwigo/icon.png
+    x-casaos:
+      id: com.icestore.piwigo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the photos. Filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the photos. Filled in by
+              ZimaOS.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Piwigo photo gallery, published on host as
+              7104
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database and this install's
+              database password. Back it up.
+        - container: /config
+          description:
+            en_US: >-
+              Piwigo itself, its settings, themes and
+              plugins. Back it up.
+        - container: /gallery
+          description:
+            en_US: >-
+              Your uploaded photos. Back it up.
+
+x-casaos:
+  id: com.icestore.piwigo
+  architectures:
+    - amd64
+    - arm64
+  main: piwigo
+  author: HSinghHira
+  category: Media
+  developer: "Piwigo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piwigo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piwigo/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piwigo/screenshot-1.png
+  title:
+    en_US: "Piwigo"
+  tagline:
+    en_US: "A photo gallery for your family, club or organisation"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/piwigo/](https://icestore.hsinghhira.me/app/piwigo/) for full details
+
+
+      Piwigo is a photo gallery you host yourself. Upload photos
+      into albums, tag them, share them privately or publicly, and
+      let family or members browse, comment and download. Hundreds
+      of plugins and themes add maps, face tagging, watermarks and
+      more. MariaDB is built in.
+
+
+      **Features**
+
+
+      - Albums, tags, search and a map of your photos
+
+      - Private albums with user groups and permissions
+
+      - Batch manager for editing many photos at once
+
+      - Upload from the web, phone apps or desktop tools
+
+      - Hundreds of plugins and themes
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the database details from the box marked CREDENTIALS.
+
+      2. Open Piwigo and enter them on the install page, then make your admin account.
+
+      3. Make an album and upload photos.
+  tips:
+    before_install:
+      en_US: >-
+        1. After install, open the app's logs. Find the box
+           marked CREDENTIALS with the database details.
+
+
+        2. Open Piwigo right away and enter those details on
+           the install page. Then make your admin account
+           there. Until you do, anyone on your network can.
+  index: /
+  port_map: "7104"
+  scheme: http
+  is_uncontrolled: false
+  version: "16.5.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7104
+      - Built on linuxserver/piwigo 16.5.0, with MariaDB added inside the same container
+      - Each install makes its own database password; it is in the CREDENTIALS box in the logs, for the install page
+  repo: "https://github.com/Piwigo/Piwigo"
+  support: "https://github.com/Piwigo/Piwigo/issues"
+  docs: "https://piwigo.org/doc/"
