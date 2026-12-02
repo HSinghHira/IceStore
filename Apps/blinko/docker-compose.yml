@@ -1,0 +1,145 @@
+name: blinko
+
+services:
+  blinko:
+    image: ghcr.io/hsinghhira/blinko:latest
+    container_name: blinko
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 1111
+        published: "7074"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /app/.blinko
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:1111/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blinko/icon.png
+    x-casaos:
+      id: com.icestore.blinko
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "1111"
+          description:
+            en_US: >-
+              Blinko web app and API, published on host as
+              7074
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with every note and
+              user, and this install's secrets. Back it up.
+        - container: /app/.blinko
+          description:
+            en_US: >-
+              Attachments, images and voice notes.
+
+x-casaos:
+  id: com.icestore.blinko
+  architectures:
+    - amd64
+    - arm64
+  main: blinko
+  author: HSinghHira
+  category: Productivity
+  developer: "Blinko Space"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blinko/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blinko/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blinko/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blinko/screenshot-1.png
+  title:
+    en_US: "Blinko"
+  tagline:
+    en_US: "Quick AI-powered notes, like flomo, on your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/blinko/](https://icestore.hsinghhira.me/app/blinko/) for full details
+
+
+      Blinko is a place to jot down quick ideas. Write short notes
+      in Markdown, tag them, and turn the good ones into longer
+      notes later. With an AI model (OpenAI, Ollama and others) you
+      can ask questions about all your notes. PostgreSQL is built
+      in, so it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Fast capture of short notes and ideas in Markdown
+
+      - Tags, archive, daily review and a resurfacing feed
+
+      - Ask questions about your notes with OpenAI, Ollama and more
+
+      - Attachments, images and voice notes
+
+      - Apps for desktop and phone, and an API
+
+      - Several users, with sharing
+
+
+      **How to use?**
+
+
+      1. Open Blinko right away and make the first account. It becomes the admin.
+
+      2. Write a note and add
+
+      3. Under Settings, AI, add your OpenAI key or Ollama address to ask your notes questions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Right after install, open Blinko and make the first
+           account. It becomes the admin. Until you do, anyone
+           on your network can.
+
+
+        2. For AI features, add your AI provider in Blinko
+           under Settings. Ollama from IceStore runs on port
+           6844 of your ZimaOS.
+  index: /
+  port_map: "7074"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.8.9"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7074
+      - Built on blinkospace/blinko 1.8.9, with PostgreSQL 17 added inside the same container
+      - Each install makes its own NEXTAUTH_SECRET and database password on first start
+      - Secure-only cookies are off by default (DISABLE_SECURE_COOKIE=true) so sign-in works over plain http
+  repo: "https://github.com/blinkospace/blinko"
+  support: "https://github.com/blinkospace/blinko/issues"
+  docs: "https://docs.blinko.space/"
