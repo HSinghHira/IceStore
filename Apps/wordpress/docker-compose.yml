@@ -1,0 +1,147 @@
+name: wordpress
+
+services:
+  wordpress:
+    image: ghcr.io/hsinghhira/wordpress:latest
+    container_name: wordpress
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7078"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/wp-includes/images/blank.gif"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wordpress/icon.png
+    x-casaos:
+      id: com.icestore.wordpress
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              WordPress website and admin (/wp-admin),
+              published on host as 7078
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every post, page and
+              user, and this install's database password.
+              Back it up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              WordPress itself, your themes, plugins and
+              uploads (wp-content). Back it up.
+
+x-casaos:
+  id: com.icestore.wordpress
+  architectures:
+    - amd64
+    - arm64
+  main: wordpress
+  author: HSinghHira
+  category: Productivity
+  developer: "WordPress"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wordpress/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wordpress/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wordpress/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wordpress/screenshot-1.png
+  title:
+    en_US: "WordPress"
+  tagline:
+    en_US: "The website and blog platform behind much of the web"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wordpress/](https://icestore.hsinghhira.me/app/wordpress/) for full details
+
+
+      WordPress is the world's most popular way to build a website
+      or blog. Write posts and pages in the block editor, pick a
+      theme, and add features with thousands of plugins. MariaDB is
+      built in, so it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Block editor for posts, pages and full site design
+
+      - Thousands of themes and plugins
+
+      - Media library, comments, menus and users with roles
+
+      - Built-in updates for WordPress, themes and plugins
+
+      - REST API and RSS feeds
+
+
+      **How to use?**
+
+
+      1. Open WordPress right away and pick your language.
+
+      2. Enter your site title and make the admin account.
+
+      3. Sign in at /wp-admin and write your first post.
+  tips:
+    before_install:
+      en_US: >-
+        1. Right after install, open WordPress and finish the
+           setup (site title and admin account). Until you do,
+           anyone on your network can.
+
+
+        2. The database is set up for you, so the installer
+           never asks for it.
+
+
+        3. WordPress saves its own address on setup. Open it at
+           the address you will keep using, like
+           http://192.168.1.20:7078.
+  index: /
+  port_map: "7078"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.1.5-php8.4-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7078
+      - Built on the official wordpress 7.1.5-php8.4-apache image, with MariaDB added inside the same container
+      - Each install makes its own database password; WordPress makes its own security keys in wp-config.php
+  repo: "https://github.com/WordPress/WordPress"
+  support: "https://github.com/WordPress/WordPress/issues"
+  docs: "https://wordpress.org/documentation/"
