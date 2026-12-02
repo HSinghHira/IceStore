@@ -1,0 +1,148 @@
+name: matomo
+
+services:
+  matomo:
+    image: ghcr.io/hsinghhira/matomo:latest
+    container_name: matomo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7080"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/matomo.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matomo/icon.png
+    x-casaos:
+      id: com.icestore.matomo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Matomo dashboard and tracker, published on
+              host as 7080
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with all your analytics,
+              and this install's database password. Back it
+              up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              Matomo itself, its config
+              (config/config.ini.php) and plugins. Back it
+              up.
+
+x-casaos:
+  id: com.icestore.matomo
+  architectures:
+    - amd64
+    - arm64
+  main: matomo
+  author: HSinghHira
+  category: Others
+  developer: "Matomo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matomo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matomo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matomo/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matomo/screenshot-1.png
+  title:
+    en_US: "Matomo"
+  tagline:
+    en_US: "Google Analytics alternative that keeps your visitors' data yours"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/matomo/](https://icestore.hsinghhira.me/app/matomo/) for full details
+
+
+      Matomo is web analytics you host yourself. See visitors,
+      pages, referrers, goals, campaigns and e-commerce for all your
+      websites, with no data sent to anyone else and privacy
+      features for GDPR. MariaDB is built in, so it is one container
+      with nothing else to set up.
+
+
+      **Features**
+
+
+      - Visitors, pages, referrers, devices and locations
+
+      - Goals, funnels, campaigns and e-commerce
+
+      - Real-time view and custom dashboards
+
+      - Privacy tools - IP anonymising, cookieless tracking, opt-out
+
+      - Import from Google Analytics, plugins and an API
+
+
+      **How to use?**
+
+
+      1. Open Matomo right away and click through the installer. The database step is filled in.
+
+      2. Make your super user and add your first website.
+
+      3. Paste the tracking code into your website.
+  tips:
+    before_install:
+      en_US: >-
+        1. Right after install, open Matomo and run the
+           installer. The database settings are already filled
+           in, just click Next.
+
+
+        2. Make your super user account and add your website.
+
+
+        3. Your website must be able to reach this server for
+           tracking to work. For a public website, put Matomo
+           behind a domain with https.
+  index: /
+  port_map: "7080"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.0.0-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7080
+      - Built on the official matomo 6.0.0-apache image, with MariaDB added inside the same container
+      - Each install makes its own database password; the installer's database step is filled in for you
+  repo: "https://github.com/matomo-org/matomo"
+  support: "https://github.com/matomo-org/matomo/issues"
+  docs: "https://matomo.org/docs/"
