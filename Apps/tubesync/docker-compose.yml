@@ -1,0 +1,151 @@
+name: tubesync
+
+services:
+  tubesync:
+    image: ghcr.io/hsinghhira/tubesync:latest
+    container_name: tubesync
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 4848
+        published: "7057"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/YouTube
+        target: /downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/icon.png
+    x-casaos:
+      id: com.icestore.tubesync
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the downloaded videos.
+              Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the downloaded videos.
+              Filled in by ZimaOS.
+      ports:
+        - container: "4848"
+          description:
+            en_US: >-
+              TubeSync web UI, published on host as 7057
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The database, settings, cookies and this
+              install's secret key.
+        - container: /downloads
+          description:
+            en_US: >-
+              Downloaded videos and audio, one folder per
+              source.
+
+x-casaos:
+  id: com.icestore.tubesync
+  architectures:
+    - amd64
+    - arm64
+  main: tubesync
+  author: HSinghHira
+  category: Media
+  developer: "meeb"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tubesync/screenshot-1.png
+  title:
+    en_US: "TubeSync"
+  tagline:
+    en_US: "Keep YouTube channels and playlists synced to your media server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tubesync/](https://icestore.hsinghhira.me/app/tubesync/) for full details
+
+
+      TubeSync is a PVR for YouTube. Add channels and playlists, and
+      it downloads new videos as they come out, in the quality you
+      choose, with thumbnails and metadata that Jellyfin, Plex and
+      Kodi understand. It can also tell your media server to refresh
+      when something new arrives.
+
+
+      **Features**
+
+
+      - Sync YouTube channels and playlists on a schedule
+
+      - Pick resolution, codecs, audio only and file names
+
+      - NFO files and thumbnails for Jellyfin, Kodi and Plex
+
+      - Skip shorts, live streams or videos by age and title
+
+      - Refresh Jellyfin or Plex when new videos land
+
+
+      **How to use?**
+
+
+      1. Open TubeSync and add a channel or playlist as a source.
+
+      2. Pick the quality and how often to check.
+
+      3. Point Jellyfin or Plex at /DATA/Media/YouTube.
+  tips:
+    before_install:
+      en_US: >-
+        1. Videos are saved in /DATA/Media/YouTube. Point
+           Jellyfin or Plex at that folder.
+
+
+        2. There is no password at first. To add one, add
+           HTTP_USER and HTTP_PASS in the app settings.
+
+
+        3. Big channels take a long time and a lot of space.
+           Start with one small playlist.
+  index: /
+  port_map: "7057"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.19.3"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7057
+      - Built on ghcr.io/meeb/tubesync v0.19.3, with a start script that makes a DJANGO_SECRET_KEY for each install (upstream falls back to one fixed key)
+  repo: "https://github.com/meeb/tubesync"
+  support: "https://github.com/meeb/tubesync/issues"
+  docs: "https://github.com/meeb/tubesync#readme"
