@@ -1,7 +1,7 @@
 ---
 site: https://piwigo.org/
 source: https://github.com/Piwigo/Piwigo
-screenshots: [Administration, gallery and phone view]
+screenshots: [Administration and gallery views]
 services:
   - { name: Web App, path: /, icon: globe }
 ---
