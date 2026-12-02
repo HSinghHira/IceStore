@@ -1,0 +1,143 @@
+name: kener
+
+services:
+  kener:
+    image: ghcr.io/hsinghhira/kener:latest
+    container_name: kener
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ORIGIN=http://[ZIMAOS-IP-ADDRESS]:7067
+    ports:
+      - target: 3000
+        published: "7067"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /app/database
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kener/icon.png
+    x-casaos:
+      id: com.icestore.kener
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: ORIGIN
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7067.
+              For a domain use https://status.example.com.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Kener status page and admin, published on host
+              as 7067
+      volumes:
+        - container: /app/database
+          description:
+            en_US: >-
+              The SQLite database with your monitors,
+              incidents and settings, and this install's
+              secret key. Back it up.
+
+x-casaos:
+  id: com.icestore.kener
+  architectures:
+    - amd64
+    - arm64
+  main: kener
+  author: HSinghHira
+  category: Developer
+  developer: "Raj Nandan Sharma"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kener/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kener/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kener/screenshot-1.png
+  title:
+    en_US: "Kener"
+  tagline:
+    en_US: "A good-looking status page with monitoring built in"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kener/](https://icestore.hsinghhira.me/app/kener/) for full details
+
+
+      Kener is a status page for your websites and services. It
+      checks them for you (HTTP, ping, TCP, DNS, SSL and more),
+      shows uptime bars and response times, and lets you post
+      incidents and planned maintenance. Redis is built in, so it is
+      one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Monitors for HTTP APIs, ping, TCP, DNS, SSL certificates and more
+
+      - Uptime bars, response time charts and badges
+
+      - Incidents and maintenance windows with updates
+
+      - Email, webhook, Slack and Discord alerts
+
+      - Many languages, themes and a custom domain
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in ORIGIN with your ZimaOS IP.
+
+      2. Open Kener right away and make the admin account.
+
+      3. Add monitors in the admin area and share the status page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in ORIGIN with your
+           ZimaOS IP, like http://192.168.1.20:7067 for
+           example. Kener only accepts sign-in from this
+           address.
+
+
+        2. Right after install, open Kener and make the admin
+           account. Until you do, anyone on your network can.
+
+
+        3. Add your monitors in the admin area.
+  index: /
+  port_map: "7067"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.2.2"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7067
+      - Built on rajnandan1/kener v4.2.2, with Redis added inside the same container
+      - Each install makes its own KENER_SECRET_KEY on first start
+  repo: "https://github.com/rajnandan1/kener"
+  support: "https://github.com/rajnandan1/kener/issues"
+  docs: "https://kener.ing/docs"
