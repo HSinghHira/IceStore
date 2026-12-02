@@ -1,0 +1,160 @@
+name: ryot
+
+services:
+  ryot:
+    image: ghcr.io/hsinghhira/ryot:latest
+    container_name: ryot
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FRONTEND_URL=http://[ZIMAOS-IP-ADDRESS]:7039
+      - USERS_ALLOW_REGISTRATION=true
+    ports:
+      - target: 8000
+        published: "7039"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/icon.png
+    x-casaos:
+      id: com.icestore.ryot
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: FRONTEND_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7039. Ryot uses it for the links it makes
+              (sharing, emails). For a domain use https://ryot.example.com.
+        - container: USERS_ALLOW_REGISTRATION
+          description:
+            en_US: >-
+              true lets anyone who can open Ryot make an account. Set false
+              after you and your family have made yours.
+      ports:
+        - container: "8000"
+          description:
+            en_US: Ryot web app and API, published on host as 7039
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with everything you track, and
+              secrets.env with this install's own admin access token. Back it
+              up.
+
+x-casaos:
+  id: com.icestore.ryot
+  architectures:
+    - amd64
+    - arm64
+  main: ryot
+  author: HSinghHira
+  category: Media
+  developer: IgnisDa
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ryot/screenshot-1.png
+  title:
+    en_US: Ryot
+  tagline:
+    en_US: Track movies, shows, books, games, workouts and more in one place
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ryot/](https://icestore.hsinghhira.me/app/ryot/) for full details
+
+
+      Ryot (Roll Your Own Tracker) keeps track of everything you watch,
+      read, play and lift. Log movies, shows, anime, books, audiobooks,
+      podcasts, video games and workouts, and see your history and stats.
+      PostgreSQL is built in, so it is one container with nothing else to
+      set up.
+
+
+      **Features**
+
+
+      - Movies, shows, anime, manga, books, audiobooks, podcasts, games
+        and visual novels
+
+      - Workouts and body measurements, with exercises and templates
+
+      - Import from Trakt, Goodreads, MyAnimeList, Jellyfin, Plex and more
+
+      - Live progress from Jellyfin, Plex, Emby, Kodi and Audiobookshelf
+
+      - Calendar of upcoming episodes, reminders and notifications
+
+      - Several users, with OpenID Connect sign-in
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in FRONTEND_URL with your ZimaOS IP.
+
+      2. Start the installation, then open Ryot right away.
+
+      3. Make your account. The first account becomes the admin.
+
+      4. Search for a movie, book or game and mark it as seen.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in FRONTEND_URL with your ZimaOS IP,
+           like http://192.168.1.20:7039 for example.
+
+
+        2. Start the installation. The first start takes about 2 minutes.
+
+
+        3. Right away, open Ryot and make your account. The first account
+           becomes the admin. Until you do, anyone on your network can.
+
+
+        4. Movies and shows need a free TMDB token, and games a Twitch
+           client ID and secret. Add them in the app settings
+           (MOVIES_AND_SHOWS_TMDB_ACCESS_TOKEN and the
+           VIDEO_GAMES_TWITCH_CLIENT_ID and VIDEO_GAMES_TWITCH_CLIENT_SECRET
+           pair). All the settings are on the Ryot page at
+           https://icestore.hsinghhira.me/app/ryot/ (Variables tab).
+  index: /
+  port_map: "7039"
+  scheme: http
+  is_uncontrolled: false
+  version: "v10.6.1"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7039
+      - Built on ghcr.io/ignisda/ryot v10.6.1, with PostgreSQL 15 added inside the same container
+      - Each install makes its own SERVER_ADMIN_ACCESS_TOKEN on first start; it is in the CREDENTIALS box in the logs
+  repo: "https://github.com/IgnisDa/ryot"
+  support: "https://github.com/IgnisDa/ryot/issues"
+  docs: "https://docs.ryot.io/"
