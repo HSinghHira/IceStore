@@ -44,7 +44,7 @@ if [ ! -d "$DATA/mysql/mysql" ]; then
     --skip-test-db > /dev/null
   mkdir -p /run/mysqld
   chown mysql:mysql /run/mysqld
-  setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --datadir="$DATA/mysql" \
+  setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --no-defaults --datadir="$DATA/mysql" \
     --skip-networking --socket=/run/mysqld/mysqld.sock &
   for _ in $(seq 60); do
     mariadb-admin --socket=/run/mysqld/mysqld.sock ping >/dev/null 2>&1 && break
@@ -75,7 +75,7 @@ cred_note "Enter these on Piwigo's install page, then make your admin account th
 # ---- MariaDB in the background, on 127.0.0.1 only ----
 mkdir -p /run/mysqld
 chown mysql:mysql /run/mysqld
-setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --datadir="$DATA/mysql"   --bind-address=127.0.0.1 --port=3306 --socket=/run/mysqld/mysqld.sock   --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci &
+setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --no-defaults --datadir="$DATA/mysql"   --bind-address=127.0.0.1 --port=3306 --socket=/run/mysqld/mysqld.sock   --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci &
 for _ in $(seq 120); do
   mariadb-admin --socket=/run/mysqld/mysqld.sock ping >/dev/null 2>&1 && break
   sleep 1
