@@ -1,0 +1,143 @@
+name: beacon
+
+services:
+  beacon:
+    image: ghcr.io/worph/beacon:1.0.21
+    container_name: beacon
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WEB_PORT=3000
+      - DISCOVERY_INTERVAL=30
+    ports:
+      - target: 3000
+        published: "7040"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:3000/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beacon/icon.png
+    x-casaos:
+      id: com.icestore.beacon
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: WEB_PORT
+          description:
+            en_US: >-
+              The port Beacon listens on inside the
+              container. Keep 3000.
+        - container: DISCOVERY_INTERVAL
+          description:
+            en_US: >-
+              How often Beacon looks for MCP apps, in
+              seconds.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Beacon web page and MCP address (/mcp/),
+              published on host as 7040
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Outside MCP servers you added and their
+              sign-in tokens.
+
+x-casaos:
+  id: com.icestore.beacon
+  architectures:
+    - amd64
+  main: beacon
+  author: HSinghHira
+  category: AI
+  developer: "worph"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beacon/icon.png
+  title:
+    en_US: "Beacon"
+  tagline:
+    en_US: "One MCP address for all your MCP servers"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/beacon/](https://icestore.hsinghhira.me/app/beacon/) for full details
+
+
+      Beacon finds the MCP servers running on your ZimaOS and puts
+      all their tools behind one address. Point Claude, Cursor or
+      another AI app at Beacon once, and every MCP app you install
+      (Chronos MCP, Telegram MCP, Nextcloud MCP and more) shows up
+      by itself. You can also add MCP servers from elsewhere,
+      including ones that need an OAuth sign-in.
+
+
+      **Features**
+
+
+      - Finds MCP apps on your ZimaOS by itself, every 30 seconds
+
+      - One MCP address with three small tools, so your AI app's context stays short
+
+      - Add outside MCP servers with a URL and headers, or an OAuth sign-in
+
+      - Join another Beacon to reach its servers too
+
+      - A web page that lists every server and tool it found
+
+
+      **How to use?**
+
+
+      1. Install Beacon and the MCP apps you want, like Chronos MCP.
+
+      2. Open Beacon to see the servers and tools it found.
+
+      3. In your AI app, add the MCP server http://[ZIMAOS-IP-ADDRESS]:7040/mcp/
+  tips:
+    before_install:
+      en_US: >-
+        1. Install the MCP apps you want too. Beacon finds the
+           ones from IceStore by itself.
+
+
+        2. In your AI app, add the MCP server address
+           http://[ZIMAOS-IP-ADDRESS]:7040/mcp/ and you are
+           done.
+
+
+        3. There is no password. Anyone on your home network
+           can use every tool Beacon finds, so never open this
+           port to the internet.
+  index: /
+  port_map: "7040"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.21"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/worph/beacon:1.0.21 on port 7040
+  repo: "https://github.com/worph/beacon"
+  support: "https://github.com/worph/beacon/issues"
+  docs: "https://github.com/worph/beacon#readme"
