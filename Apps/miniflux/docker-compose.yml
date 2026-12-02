@@ -1,0 +1,150 @@
+name: miniflux
+
+services:
+  miniflux:
+    image: ghcr.io/hsinghhira/miniflux:latest
+    container_name: miniflux
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7038"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/miniflux", "-healthcheck", "http://127.0.0.1:8080/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/miniflux/icon.png
+    x-casaos:
+      id: com.icestore.miniflux
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The first admin's user name. Miniflux makes this account on the
+              first start only.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The first admin's password. Leave it empty and one is made for
+              you: it is shown in the app's logs, in the box marked
+              CREDENTIALS. Change it later in Miniflux under Settings.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Miniflux web app and API, published on host as 7038
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with every feed, article and user, and
+              the first admin password. Back it up.
+
+x-casaos:
+  id: com.icestore.miniflux
+  architectures:
+    - amd64
+    - arm64
+  main: miniflux
+  author: HSinghHira
+  category: Productivity
+  developer: Frédéric Guillot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/miniflux/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/miniflux/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/miniflux/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/miniflux/screenshot-1.png
+  title:
+    en_US: Miniflux
+  tagline:
+    en_US: A small, fast and simple feed reader
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/miniflux/](https://icestore.hsinghhira.me/app/miniflux/) for full details
+
+
+      Miniflux is a minimalist RSS and Atom feed reader. It is fast, has no
+      clutter and works well on phones. PostgreSQL is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - RSS, Atom, JSON Feed and OPML import and export
+
+      - Clean reading view that strips ads and trackers
+
+      - Keyboard shortcuts, search, starred and read-later lists
+
+      - Fever and Google Reader APIs for mobile apps
+
+      - Send articles to Pocket, Wallabag, Readeck, Linkding and more
+
+      - Several users, with OpenID Connect or reverse proxy sign-in
+
+
+      **How to use?**
+
+
+      1. Start the installation.
+
+      2. Open the app's logs and find the box marked CREDENTIALS.
+
+      3. Open Miniflux and sign in with that user name and password.
+
+      4. Add a feed with its website address, or import an OPML file.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS. It has the
+           admin user name and password.
+
+
+        3. Open Miniflux and sign in.
+
+
+        4. To follow feeds from other apps on your home network (like
+           RSS-Bridge on ZimaOS), add FETCHER_ALLOW_PRIVATE_NETWORKS=1 in the
+           app settings.
+  index: /
+  port_map: "7038"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.3.6"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7038
+      - Built on miniflux/miniflux 2.3.6, with PostgreSQL 17 added inside the same container
+      - Each install makes its own admin password on first start; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/miniflux/v2"
+  support: "https://github.com/miniflux/v2/issues"
+  docs: "https://miniflux.app/docs/"
