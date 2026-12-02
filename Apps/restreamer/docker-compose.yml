@@ -1,0 +1,162 @@
+name: restreamer
+
+services:
+  restreamer:
+    image: datarhei/restreamer:2.12.0
+    container_name: restreamer
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CORE_RTMP_ADDRESS=:7048
+      - CORE_SRT_ADDRESS=:7049
+    ports:
+      - target: 8080
+        published: "7047"
+        protocol: tcp
+      - target: 7048
+        published: "7048"
+        protocol: tcp
+      - target: 7049
+        published: "7049"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /core/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /core/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/restreamer/icon.png
+    x-casaos:
+      id: com.icestore.restreamer
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: CORE_RTMP_ADDRESS
+          description:
+            en_US: >-
+              The RTMP server port. Keep it the same as the
+              published RTMP port (7048) so the addresses
+              Restreamer shows are right.
+        - container: CORE_SRT_ADDRESS
+          description:
+            en_US: >-
+              The SRT server port. Keep it the same as the
+              published SRT port (7049).
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Restreamer web UI and player page, published
+              on host as 7047
+        - container: "7048"
+          description:
+            en_US: >-
+              RTMP server for OBS, published on host as 7048
+        - container: "7049"
+          description:
+            en_US: >-
+              SRT server, published on host as 7049
+      volumes:
+        - container: /core/config
+          description:
+            en_US: >-
+              Settings, your login and your streams.
+        - container: /core/data
+          description:
+            en_US: >-
+              Stream snapshots and the player website files.
+
+x-casaos:
+  id: com.icestore.restreamer
+  architectures:
+    - amd64
+    - arm64
+  main: restreamer
+  author: HSinghHira
+  category: Media
+  developer: "datarhei"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/restreamer/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/restreamer/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/restreamer/screenshot-1.png
+  title:
+    en_US: "Restreamer"
+  tagline:
+    en_US: "Live stream to YouTube, Twitch and more from your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/restreamer/](https://icestore.hsinghhira.me/app/restreamer/) for full details
+
+
+      Restreamer takes a live video feed (an IP camera, OBS, a phone
+      or a video file) and sends it to YouTube, Twitch, Facebook and
+      many other sites at the same time. It also gives you your own
+      player page and website for the stream. Everything is set up
+      in a web page with a wizard.
+
+
+      **Features**
+
+
+      - Inputs from IP cameras (RTSP), OBS (RTMP or SRT), HLS and video files
+
+      - Send to YouTube, Twitch, Facebook, Vimeo and dozens more at once
+
+      - Built-in RTMP and SRT servers for OBS
+
+      - Your own player and a small stream website
+
+      - Audio and video settings, and an overview of CPU and network use
+
+
+      **How to use?**
+
+
+      1. Open Restreamer and make your login.
+
+      2. Run the wizard and choose your video source.
+
+      3. Add YouTube, Twitch or another site under Publications.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open Restreamer right after install and make your
+           login. Until you do, anyone on your network can.
+
+
+        2. To stream from OBS, turn on the RTMP server in the
+           System settings. OBS then sends to port 7048 on your
+           ZimaOS.
+
+
+        3. For SRT, turn on the SRT server. It uses port 7049
+           (UDP).
+  index: /
+  port_map: "7047"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.12.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: datarhei/restreamer:2.12.0 on port 7047
+  repo: "https://github.com/datarhei/restreamer"
+  support: "https://github.com/datarhei/restreamer/issues"
+  docs: "https://docs.datarhei.com/restreamer"
