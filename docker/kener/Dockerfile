@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 #
 # Kener, as upstream ships it, plus:
-#   - Redis (Alpine's package), which Kener 4 needs and upstream runs as a
+#   - Redis (Debian's package), which Kener 4 needs and upstream runs as a
 #     second container, started inside this one;
 #   - one IceStore start script that gives every install its own
 #     KENER_SECRET_KEY (made on first start, kept in /app/database).
@@ -11,7 +11,11 @@
 FROM rajnandan1/kener:v4.2.2
 
 USER root
-RUN apk add --no-cache redis su-exec
+# The published image is the Debian (node slim) variant; util-linux's
+# setpriv drops to the node user in the start script.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends redis-server && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh /usr/local/lib/icestore/

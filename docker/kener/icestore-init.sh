@@ -53,4 +53,4 @@ fi
 chown -R node:node "$DIR"
 # Docker hands stdout/stderr to root; let node write to them.
 chown node "/proc/$$/fd/1" "/proc/$$/fd/2"
-exec su-exec node ./docker-entrypoint.sh "$@"
+exec setpriv --reuid=node --regid=node --init-groups ./docker-entrypoint.sh "$@"
