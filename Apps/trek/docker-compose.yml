@@ -1,0 +1,151 @@
+name: trek
+
+services:
+  trek:
+    image: mauriceboe/trek:5.2.2
+    container_name: trek
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COOKIE_SECURE=false
+    ports:
+      - target: 3000
+        published: "7107"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/icon.png
+    x-casaos:
+      id: com.icestore.trek
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: COOKIE_SECURE
+          description:
+            en_US: >-
+              false keeps you signed in over plain http on
+              your home network. Set true when TREK is
+              behind https.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              TREK web app, published on host as 7107
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The database, settings and TREK's encryption
+              key. Back it up.
+        - container: /app/uploads
+          description:
+            en_US: >-
+              Photos, documents and files you upload. Back
+              it up.
+
+x-casaos:
+  id: com.icestore.trek
+  architectures:
+    - amd64
+    - arm64
+  main: trek
+  author: HSinghHira
+  category: Productivity
+  developer: "TREK"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/trek/screenshot-1.png
+  title:
+    en_US: "TREK"
+  tagline:
+    en_US: "Plan trips together, with maps, budgets and packing lists"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/trek/](https://icestore.hsinghhira.me/app/trek/) for full details
+
+
+      TREK is a travel planner you host yourself. Plan trips day by
+      day on a map, add places, bookings and notes, split the
+      budget, keep packing lists and documents, and plan together
+      with friends in real time. Import bookings from confirmation
+      emails and PDFs.
+
+
+      **Features**
+
+
+      - Day-by-day itineraries on an interactive map
+
+      - Places, bookings, flights and hotels in one plan
+
+      - Shared budgets with expense splitting
+
+      - Packing lists, documents and notes
+
+      - Real-time collaboration and sharing
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the admin login TREK printed on first start.
+
+      2. Sign in and make your first trip.
+
+      3. Invite friends to plan with you.
+  tips:
+    before_install:
+      en_US: >-
+        1. On the first start TREK makes an admin account and
+           prints its login in the app's logs.
+
+
+        2. Open TREK and sign in. Change the password under
+           your profile.
+
+
+        3. TREK only keeps you signed in over http because
+           COOKIE_SECURE is false. Set it to true once TREK is
+           behind https.
+  index: /
+  port_map: "7107"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.2.2"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: mauriceboe/trek:5.2.2 on port 7107
+  repo: "https://github.com/liketrek/TREK"
+  support: "https://github.com/liketrek/TREK/issues"
+  docs: "https://github.com/liketrek/TREK/wiki"
