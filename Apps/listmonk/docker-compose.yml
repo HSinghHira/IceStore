@@ -1,0 +1,164 @@
+name: listmonk
+
+services:
+  listmonk:
+    image: ghcr.io/hsinghhira/listmonk:latest
+    container_name: listmonk
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LISTMONK_ADMIN_USER=admin
+      - LISTMONK_ADMIN_PASSWORD=
+    ports:
+      - target: 9000
+        published: "7056"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /listmonk/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/icon.png
+    x-casaos:
+      id: com.icestore.listmonk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: LISTMONK_ADMIN_USER
+          description:
+            en_US: >-
+              The Super Admin user name, made on the first
+              start only.
+        - container: LISTMONK_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The Super Admin password. Leave it empty and
+              one is made for you; it is shown in the app's
+              logs, in the box marked CREDENTIALS.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              listmonk admin, public pages and API,
+              published on host as 7056
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with every list,
+              subscriber and campaign, and this install's
+              database password. Back it up.
+        - container: /listmonk/uploads
+          description:
+            en_US: >-
+              Images and files you upload for campaigns.
+
+x-casaos:
+  id: com.icestore.listmonk
+  architectures:
+    - amd64
+    - arm64
+  main: listmonk
+  author: HSinghHira
+  category: Productivity
+  developer: "Kailash Nadh"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/listmonk/screenshot-1.png
+  title:
+    en_US: "listmonk"
+  tagline:
+    en_US: "Newsletters and mailing lists on your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/listmonk/](https://icestore.hsinghhira.me/app/listmonk/) for full details
+
+
+      listmonk is a fast newsletter and mailing list manager. Import
+      your subscribers, write campaigns with a rich editor or
+      Markdown, send them through your own mail server or a service
+      like Amazon SES, and see opens and clicks. PostgreSQL is built
+      in, so it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Lists, subscribers with custom fields, and segment queries
+
+      - Campaigns with a visual, rich text, Markdown or HTML editor
+
+      - Templates, test sends, scheduling and A/B archives
+
+      - Several SMTP servers at once, with rate limits
+
+      - Open and click tracking, bounces and analytics
+
+      - Public subscription forms and an archive page
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in to listmonk with that user name and password.
+
+      3. Under Settings, set the Root URL and add your SMTP mail server.
+
+      4. Import subscribers and send your first campaign.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about
+           a minute.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS
+           with the admin user name and password.
+
+
+        3. Sign in, then under Settings set Root URL to the
+           address you open listmonk at and add your mail
+           server under SMTP.
+  index: /
+  port_map: "7056"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.2.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7056
+      - Built on listmonk/listmonk v6.2.0, with PostgreSQL 17 added inside the same container
+      - Each install makes its own database and admin passwords on first start; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/knadh/listmonk"
+  support: "https://github.com/knadh/listmonk/issues"
+  docs: "https://listmonk.app/docs/"
