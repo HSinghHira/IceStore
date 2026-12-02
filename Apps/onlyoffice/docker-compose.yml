@@ -1,0 +1,153 @@
+name: onlyoffice
+
+services:
+  onlyoffice:
+    image: ghcr.io/hsinghhira/onlyoffice:latest
+    container_name: onlyoffice
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7084"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/onlyoffice/Data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/lib
+        target: /var/lib/onlyoffice
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/fonts
+        target: /usr/share/fonts/truetype/custom
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1/healthcheck | grep -q true"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onlyoffice/icon.png
+    x-casaos:
+      id: com.icestore.onlyoffice
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              ONLYOFFICE Docs server (welcome page and
+              editors), published on host as 7084
+      volumes:
+        - container: /var/www/onlyoffice/Data
+          description:
+            en_US: >-
+              Certificates and cached documents.
+        - container: /var/lib/onlyoffice
+          description:
+            en_US: >-
+              Document cache and this install's JWT secret.
+        - container: /usr/share/fonts/truetype/custom
+          description:
+            en_US: >-
+              Extra fonts you want in the editors (.ttf
+              files).
+
+x-casaos:
+  id: com.icestore.onlyoffice
+  architectures:
+    - amd64
+    - arm64
+  main: onlyoffice
+  author: HSinghHira
+  category: Productivity
+  developer: "Ascensio System SIA"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onlyoffice/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onlyoffice/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onlyoffice/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onlyoffice/screenshot-1.png
+  title:
+    en_US: "ONLYOFFICE Docs"
+  tagline:
+    en_US: "Edit Word, Excel and PowerPoint files online, for Nextcloud and more"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/onlyoffice/](https://icestore.hsinghhira.me/app/onlyoffice/) for full details
+
+
+      ONLYOFFICE Docs is an online office suite: documents,
+      spreadsheets, presentations, PDFs and forms, with real-time
+      co-editing and full Microsoft Office compatibility. Connect it
+      to Nextcloud, Seafile, ownCloud, Moodle and other apps so
+      their files open in ONLYOFFICE editors right in the browser.
+
+
+      **Features**
+
+
+      - Documents, spreadsheets, presentations, PDF editor and forms
+
+      - Full compatibility with DOCX, XLSX and PPTX
+
+      - Real-time co-editing, comments, track changes and version history
+
+      - Works inside Nextcloud, Seafile, ownCloud, Moodle and more
+
+      - A JWT secret kept for each install, shown in the logs
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the JWT secret from the box marked CREDENTIALS.
+
+      2. In Nextcloud, install the ONLYOFFICE app and set its server to http://[ZIMAOS-IP-ADDRESS]:7084
+
+      3. Paste the JWT secret into the same settings page and save.
+  tips:
+    before_install:
+      en_US: >-
+        1. After install, open the app's logs and copy the JWT
+           secret from the box marked CREDENTIALS.
+
+
+        2. In Nextcloud (or another app), set the ONLYOFFICE
+           Docs address to your ZimaOS IP and port 7084, and
+           paste the secret.
+
+
+        3. ONLYOFFICE Docs has no file manager of its own. You
+           open files from the app it is connected to.
+  index: /
+  port_map: "7084"
+  scheme: http
+  is_uncontrolled: false
+  version: "10.0.0.1"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7084
+      - Built on onlyoffice/documentserver 10.0.0.1, with a start script that keeps one JWT secret per install (upstream makes a new one every time the container is recreated)
+  repo: "https://github.com/ONLYOFFICE/DocumentServer"
+  support: "https://github.com/ONLYOFFICE/DocumentServer/issues"
+  docs: "https://helpcenter.onlyoffice.com/docs/installation/docs-community-install-docker.aspx"
