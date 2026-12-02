@@ -55,7 +55,8 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    6690–6899 (Reelsaw 6690, Lemmary 6691, Fluxer 6692–6694, KyIdentity
    6695, ...); `ports.py` falls through to that range by itself and the
    checker accepts it. **6690–6899 filled up too (Nov 2026); the user
-   opened 7000–7099 next**, and `ports.py` falls through to it. A port a
+   opened 7000–7099 next**, then 7100–7199 straight on (Dec 2026), and
+   `ports.py` falls through to it. A port a
    protocol fixes (DNS on 53, KyDNS) is published as itself; it is in
    `FIXED_PORTS` in both scripts. Never publish a web page on a port
    browsers block (ERR_UNSAFE_PORT: 6000, 6566, 6665–6669, 6679, 6697,
