@@ -1,0 +1,136 @@
+name: hasura
+
+services:
+  hasura:
+    image: ghcr.io/hsinghhira/hasura:latest
+    container_name: hasura
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7091"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hasura/icon.png
+    x-casaos:
+      id: com.icestore.hasura
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Hasura console (/console) and GraphQL API
+              (/v1/graphql), published on host as 7091
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The built-in PostgreSQL database (metadata and
+              your tables) and this install's admin secret.
+              Back it up.
+
+x-casaos:
+  id: com.icestore.hasura
+  architectures:
+    - amd64
+    - arm64
+  main: hasura
+  author: HSinghHira
+  category: Developer
+  developer: "Hasura"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hasura/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hasura/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hasura/screenshot-1.png
+  title:
+    en_US: "Hasura"
+  tagline:
+    en_US: "Instant GraphQL and REST APIs on your databases"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/hasura/](https://icestore.hsinghhira.me/app/hasura/) for full details
+
+
+      Hasura turns your databases into a fast GraphQL and REST API
+      with permissions, in minutes. Point it at PostgreSQL, track
+      your tables, and query, change and subscribe to your data
+      right away. A PostgreSQL database is built in for its metadata
+      and for your own tables.
+
+
+      **Features**
+
+
+      - Instant GraphQL queries, mutations and live subscriptions
+
+      - Row and column permissions per role
+
+      - REST endpoints, actions and remote schemas
+
+      - Event triggers and scheduled triggers to call webhooks
+
+      - Web console with a data browser and GraphiQL
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the admin secret from the box marked CREDENTIALS.
+
+      2. Open /console and sign in with it.
+
+      3. Make a table under Data and query it in the API tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. After install, open the app's logs. Find the box
+           marked CREDENTIALS with the admin secret.
+
+
+        2. Open the console at /console and paste the admin
+           secret.
+
+
+        3. A PostgreSQL database is built in, so you can make
+           tables right away. You can also connect your own
+           databases.
+  index: /console
+  port_map: "7091"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.51.9"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7091
+      - Built on hasura/graphql-engine v2.51.9, with PostgreSQL 16 added inside the same container
+      - Each install makes its own admin secret; it is in the CREDENTIALS box in the logs
+  repo: "https://github.com/hasura/graphql-engine"
+  support: "https://github.com/hasura/graphql-engine/issues"
+  docs: "https://hasura.io/docs/2.0/"
