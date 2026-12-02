@@ -1,0 +1,90 @@
+name: Smoke test apps
+
+# Starts apps from their own Apps/<app>/docker-compose.yml the way ZimaOS
+# does ($AppID, $TZ, $PUID/$PGID and /DATA filled in, [ZIMAOS-IP-ADDRESS]
+# replaced by the runner's IP), waits for the healthcheck, opens the web page
+# and prints the container log. Run it by hand with a list of app folders.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "App folders to test, separated by spaces"
+        required: true
+      wait_minutes:
+        description: "How long to wait for each app to turn healthy"
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - id: list
+        env:
+          APPS: ${{ inputs.apps }}
+        run: echo "apps=$(printf '%s\n' $APPS | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the ZimaOS-style compose file
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          IP=$(hostname -I | awk '{print $1}')
+          echo "IP=$IP" >> "$GITHUB_ENV"
+          python3 - "$APP" "$IP" <<'EOF'
+          import sys, re, yaml
+          app, ip = sys.argv[1], sys.argv[2]
+          t = open(f"Apps/{app}/docker-compose.yml", encoding="utf-8").read()
+          t = (t.replace("$AppID", app).replace("$TZ", "UTC").replace("$PUID", "1000")
+                .replace("$PGID", "1000").replace("[ZIMAOS-IP-ADDRESS]", ip)
+                .replace("/DATA/", "/tmp/zima/DATA/"))
+          d = yaml.safe_load(t)
+          d.pop("x-casaos", None)
+          for s in d["services"].values():
+              s.pop("x-casaos", None)
+              s.pop("deploy", None)
+          open("/tmp/compose.yml", "w").write(yaml.safe_dump(d, sort_keys=False))
+          port = yaml.safe_load(t)["x-casaos"]["port_map"]
+          scheme = yaml.safe_load(t)["x-casaos"].get("scheme", "http")
+          index = yaml.safe_load(t)["x-casaos"].get("index", "/")
+          open("/tmp/app.env", "w").write(f"PORT={port}\nSCHEME={scheme}\nINDEX={index}\nMAIN={yaml.safe_load(t)['x-casaos']['main']}\n")
+          EOF
+          cat /tmp/app.env >> "$GITHUB_ENV"
+          sudo mkdir -p /tmp/zima/DATA/AppData /tmp/zima/DATA/Media
+          cat /tmp/compose.yml
+      - name: Start
+        run: docker compose -f /tmp/compose.yml up -d
+      - name: Wait for healthy
+        env:
+          WAIT: ${{ inputs.wait_minutes }}
+        run: |
+          deadline=$((SECONDS + WAIT * 60))
+          while [ $SECONDS -lt $deadline ]; do
+            st=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$MAIN" 2>/dev/null || echo missing)
+            run=$(docker inspect -f '{{.State.Status}} restarts={{.RestartCount}}' "$MAIN" 2>/dev/null || true)
+            echo "$(date +%T) health=$st state=$run"
+            [ "$st" = healthy ] && break
+            sleep 20
+          done
+          echo "=== page ==="
+          code=$(curl -k -s -o /tmp/page.html -w '%{http_code}' -L --max-time 20 "$SCHEME://$IP:$PORT$INDEX" || true)
+          echo "HTTP $code from $SCHEME://$IP:$PORT$INDEX"
+          head -c 1500 /tmp/page.html || true
+          echo
+          echo "RESULT health=$st http=$code"
+      - name: Container log
+        if: always()
+        run: docker logs --tail 400 "$MAIN" 2>&1 || true
