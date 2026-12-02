@@ -1,0 +1,140 @@
+name: owncloud
+
+services:
+  owncloud:
+    image: ghcr.io/hsinghhira/owncloud:latest
+    container_name: owncloud
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OWNCLOUD_DOMAIN=[ZIMAOS-IP-ADDRESS]:7103
+    ports:
+      - target: 8080
+        published: "7103"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /mnt/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owncloud/icon.png
+    x-casaos:
+      id: com.icestore.owncloud
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: OWNCLOUD_DOMAIN
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like 192.168.1.20:7103, or use
+              your domain. ownCloud only answers at this
+              address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ownCloud web app and WebDAV, published on host
+              as 7103
+      volumes:
+        - container: /mnt/data
+          description:
+            en_US: >-
+              Your files, ownCloud's config, apps and the
+              SQLite database. Back it up.
+
+x-casaos:
+  id: com.icestore.owncloud
+  architectures:
+    - amd64
+    - arm64
+  main: owncloud
+  author: HSinghHira
+  category: Productivity
+  developer: "ownCloud"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owncloud/icon.png
+  title:
+    en_US: "ownCloud"
+  tagline:
+    en_US: "Sync and share your files from your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/owncloud/](https://icestore.hsinghhira.me/app/owncloud/) for full details
+
+
+      ownCloud Server keeps your files on your own server and syncs
+      them to your computers and phones with the ownCloud apps.
+      Share files and folders with links or other users, see
+      versions and deleted files, and add apps for more. It uses a
+      built-in SQLite database, so there is nothing else to set up.
+
+
+      **Features**
+
+
+      - File sync with desktop and mobile apps
+
+      - Share by link, with passwords and expiry dates
+
+      - File versions, trash bin and activity
+
+      - WebDAV access for any file manager
+
+      - Users, groups and quotas
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in OWNCLOUD_DOMAIN with your ZimaOS IP.
+
+      2. Open the app's logs and find the box marked CREDENTIALS.
+
+      3. Sign in and upload your first files, or connect the ownCloud apps.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in OWNCLOUD_DOMAIN with
+           your ZimaOS IP, like 192.168.1.20:7103 for example.
+           ownCloud refuses other addresses.
+
+
+        2. Start the installation. Then open the app's logs and
+           find the box marked CREDENTIALS with the admin
+           login.
+
+
+        3. Install the ownCloud app on your computer or phone
+           and point it at http://[ZIMAOS-IP-ADDRESS]:7103
+  index: /
+  port_map: "7103"
+  scheme: http
+  is_uncontrolled: false
+  version: "11.1.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7103
+      - Built on owncloud/server 11.1.0, with a start script that makes the admin password for each install (upstream's default is admin/admin)
+  repo: "https://github.com/owncloud/core"
+  support: "https://github.com/owncloud/core/issues"
+  docs: "https://doc.owncloud.com/server/latest/admin_manual/installation/docker/"
