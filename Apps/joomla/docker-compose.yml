@@ -1,0 +1,156 @@
+name: joomla
+
+services:
+  joomla:
+    image: ghcr.io/hsinghhira/joomla:latest
+    container_name: joomla
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - JOOMLA_SITE_NAME=My Joomla site
+      - JOOMLA_ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7089"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/joomla/icon.png
+    x-casaos:
+      id: com.icestore.joomla
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: JOOMLA_SITE_NAME
+          description:
+            en_US: >-
+              Your site's name, used on the first install.
+        - container: JOOMLA_ADMIN_EMAIL
+          description:
+            en_US: >-
+              The admin's email, used on the first install.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Joomla website and administrator
+              (/administrator), published on host as 7089
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with all your content,
+              and this install's passwords. Back it up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              Joomla itself, its configuration.php,
+              templates, extensions and images. Back it up.
+
+x-casaos:
+  id: com.icestore.joomla
+  architectures:
+    - amd64
+    - arm64
+  main: joomla
+  author: HSinghHira
+  category: Productivity
+  developer: "Joomla"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/joomla/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/joomla/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/joomla/screenshot-1.png
+  title:
+    en_US: "Joomla"
+  tagline:
+    en_US: "Build websites and online apps with a mature, flexible CMS"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/joomla/](https://icestore.hsinghhira.me/app/joomla/) for full details
+
+
+      Joomla is a content management system for websites of every
+      size, from a club page to a company portal. It has articles,
+      menus, users, many languages and thousands of extensions. This
+      app installs Joomla for you on the first start, with MariaDB
+      built in and its own admin password.
+
+
+      **Features**
+
+
+      - Articles, categories, menus and modules
+
+      - Multilingual sites out of the box
+
+      - Users, groups and access levels
+
+      - Thousands of templates and extensions
+
+      - Workflows, scheduled tasks and a web services API
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in at /administrator with that user name and password.
+
+      3. Write an article and add it to a menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Joomla installs itself on
+           the first start, which takes a minute or two.
+
+
+        2. Open the app's logs and find the box marked
+           CREDENTIALS. It has the admin user name and
+           password.
+
+
+        3. Sign in at
+           http://[ZIMAOS-IP-ADDRESS]:7089/administrator to
+           build your site.
+  index: /
+  port_map: "7089"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.2.2-php8.4-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7089
+      - Built on the official joomla 6.2.2-php8.4-apache image, with MariaDB added inside the same container
+      - Joomla installs itself on the first start with a per-install admin password; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/joomla/joomla-cms"
+  support: "https://github.com/joomla/joomla-cms/issues"
+  docs: "https://docs.joomla.org/"
