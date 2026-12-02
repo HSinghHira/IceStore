@@ -1,0 +1,158 @@
+name: kimai
+
+services:
+  kimai:
+    image: ghcr.io/hsinghhira/kimai:latest
+    container_name: kimai
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMINMAIL=admin@example.com
+    ports:
+      - target: 8001
+        published: "7093"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/kimai/var/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /opt/kimai/var/plugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8001/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kimai/icon.png
+    x-casaos:
+      id: com.icestore.kimai
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: ADMINMAIL
+          description:
+            en_US: >-
+              The admin's email, used on the first start.
+      ports:
+        - container: "8001"
+          description:
+            en_US: >-
+              Kimai web app, published on host as 7093
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every timesheet and
+              invoice, and this install's passwords. Back it
+              up.
+        - container: /opt/kimai/var/data
+          description:
+            en_US: >-
+              Uploaded files, invoice documents and Kimai's
+              own app secret. Back it up.
+        - container: /opt/kimai/var/plugins
+          description:
+            en_US: >-
+              Kimai plugins.
+
+x-casaos:
+  id: com.icestore.kimai
+  architectures:
+    - amd64
+    - arm64
+  main: kimai
+  author: HSinghHira
+  category: Productivity
+  developer: "Kimai"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kimai/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kimai/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kimai/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kimai/screenshot-1.png
+  title:
+    en_US: "Kimai"
+  tagline:
+    en_US: "Time tracking for freelancers and teams, with invoices"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kimai/](https://icestore.hsinghhira.me/app/kimai/) for full details
+
+
+      Kimai is a time-tracking app. Start and stop timers or enter
+      hours, sort them by customer, project and activity, and turn
+      them into reports and invoices. It works for one freelancer or
+      a company with many teams. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Timers and timesheets on any device
+
+      - Customers, projects, activities and budgets
+
+      - Invoices from your timesheets, with templates
+
+      - Reports and exports (PDF, Excel, CSV)
+
+      - Teams, roles, approvals and many languages
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in to Kimai with that user name and password.
+
+      3. Add a customer, a project and an activity, then start a timer.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a
+           minute or two.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS
+           with the admin login.
+
+
+        3. Sign in and add your first customer and project.
+  index: /
+  port_map: "7093"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.74.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7093
+      - Built on kimai/kimai2 2.74.0, with MariaDB added inside the same container
+      - Each install makes its own database and admin passwords; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/kimai/kimai"
+  support: "https://github.com/kimai/kimai/issues"
+  docs: "https://www.kimai.org/documentation/"
