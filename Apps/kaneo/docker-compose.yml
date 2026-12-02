@@ -1,0 +1,152 @@
+name: kaneo
+
+services:
+  kaneo:
+    image: ghcr.io/hsinghhira/kaneo:latest
+    container_name: kaneo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KANEO_CLIENT_URL=http://[ZIMAOS-IP-ADDRESS]:7105
+    ports:
+      - target: 5173
+        published: "7105"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/apps/api/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5173/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kaneo/icon.png
+    x-casaos:
+      id: com.icestore.kaneo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: KANEO_CLIENT_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7105.
+              For a domain use https://projects.example.com.
+      ports:
+        - container: "5173"
+          description:
+            en_US: >-
+              Kaneo web app and API, published on host as
+              7105
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The PostgreSQL database with every project and
+              task, and this install's secrets. Back it up.
+        - container: /app/apps/api/data
+          description:
+            en_US: >-
+              Uploaded files and attachments.
+
+x-casaos:
+  id: com.icestore.kaneo
+  architectures:
+    - amd64
+    - arm64
+  main: kaneo
+  author: HSinghHira
+  category: Productivity
+  developer: "Kaneo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kaneo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kaneo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kaneo/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kaneo/screenshot-1.png
+  title:
+    en_US: "Kaneo"
+  tagline:
+    en_US: "A clean, fast project management tool for teams"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kaneo/](https://icestore.hsinghhira.me/app/kaneo/) for full details
+
+
+      Kaneo is a simple project management app. Plan work on boards
+      and lists, track tasks with priorities, labels and due dates,
+      see time spent, and invite your team to workspaces. It can
+      link to GitHub issues. PostgreSQL is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Kanban boards and list views
+
+      - Tasks with priorities, labels, assignees and due dates
+
+      - Workspaces and projects for teams
+
+      - Time tracking and activity
+
+      - GitHub integration and email notifications
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in KANEO_CLIENT_URL with your ZimaOS IP.
+
+      2. Open Kaneo right away and sign up. The first account makes the first workspace.
+
+      3. Make a project and add tasks.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in KANEO_CLIENT_URL with
+           your ZimaOS IP, like http://192.168.1.20:7105 for
+           example. Kaneo only works at this address.
+
+
+        2. Right after install, open Kaneo and sign up.
+
+
+        3. To stop others signing up, add
+           DISABLE_REGISTRATION=true in the app settings
+           afterwards.
+  index: /
+  port_map: "7105"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.50.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7105
+      - Built on ghcr.io/usekaneo/kaneo 2.50.0, with PostgreSQL 17 added inside the same container
+      - Each install makes its own AUTH_SECRET and database password on first start
+  repo: "https://github.com/usekaneo/kaneo"
+  support: "https://github.com/usekaneo/kaneo/issues"
+  docs: "https://kaneo.app/docs"
