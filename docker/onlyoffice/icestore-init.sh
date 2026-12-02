@@ -18,7 +18,8 @@ f=/var/lib/onlyoffice/.icestore-jwt-secret
 if [ -n "${JWT_SECRET:-}" ]; then
   (umask 077; printf '%s' "$JWT_SECRET" > "$f.tmp" && mv "$f.tmp" "$f")
 elif [ ! -s "$f" ]; then
-  (umask 077; tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32 > "$f.tmp" && mv "$f.tmp" "$f")
+  # (tr -dc ... < /dev/urandom | head dies of SIGPIPE under pipefail)
+  (umask 077; head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f.tmp" && mv "$f.tmp" "$f")
   echo "[icestore] first start: made the JWT secret ($f)"
 fi
 JWT_SECRET=$(cat "$f")
