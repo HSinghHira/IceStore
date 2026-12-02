@@ -1,0 +1,159 @@
+name: leantime
+
+services:
+  leantime:
+    image: ghcr.io/hsinghhira/leantime:latest
+    container_name: leantime
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LEAN_APP_URL=http://[ZIMAOS-IP-ADDRESS]:7106
+    ports:
+      - target: 8080
+        published: "7106"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/userfiles
+        target: /var/www/html/userfiles
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/public-userfiles
+        target: /var/www/html/public/userfiles
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/icon.png
+    x-casaos:
+      id: com.icestore.leantime
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: LEAN_APP_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7106.
+              For a domain use https://pm.example.com.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Leantime web app, published on host as 7106
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every project and
+              task, and this install's secrets. Back it up.
+        - container: /var/www/html/userfiles
+          description:
+            en_US: >-
+              Files your users upload. Back it up.
+        - container: /var/www/html/public/userfiles
+          description:
+            en_US: >-
+              Logos and public files.
+
+x-casaos:
+  id: com.icestore.leantime
+  architectures:
+    - amd64
+    - arm64
+  main: leantime
+  author: HSinghHira
+  category: Productivity
+  developer: "Leantime"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/leantime/screenshot-1.png
+  title:
+    en_US: "Leantime"
+  tagline:
+    en_US: "Project management built for non-project managers and neurodivergent minds"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/leantime/](https://icestore.hsinghhira.me/app/leantime/) for full details
+
+
+      Leantime is a project management app that keeps things simple.
+      Plan with goals, ideas and milestones, manage tasks on boards,
+      tables, lists or a timeline, track time, and keep docs and
+      retrospectives with the project. It is designed to be friendly
+      for people with ADHD and dyslexia. MariaDB is built in.
+
+
+      **Features**
+
+
+      - Tasks on kanban, table, list and calendar views
+
+      - Milestones, Gantt timeline and goals
+
+      - Time tracking and timesheets
+
+      - Idea boards, docs, wikis and retrospectives
+
+      - Teams, clients and many languages
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in LEAN_APP_URL with your ZimaOS IP.
+
+      2. Open Leantime right away; the install page makes your admin account.
+
+      3. Make your first project.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in LEAN_APP_URL with
+           your ZimaOS IP, like http://192.168.1.20:7106 for
+           example.
+
+
+        2. Right after install, open Leantime and finish the
+           install page. It makes your admin account. Until you
+           do, anyone on your network can.
+  index: /
+  port_map: "7106"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.17.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7106
+      - Built on leantime/leantime 3.17.0, with MariaDB added inside the same container
+      - Each install makes its own session secret and database password on first start
+  repo: "https://github.com/Leantime/leantime"
+  support: "https://github.com/Leantime/leantime/issues"
+  docs: "https://docs.leantime.io/"
