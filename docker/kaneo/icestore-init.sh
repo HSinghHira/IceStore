@@ -38,7 +38,7 @@ case $KANEO_CLIENT_URL in
     KANEO_CLIENT_URL=${KANEO_CLIENT_URL//"[ZIMAOS-IP-ADDRESS]"/localhost} ;;
 esac
 export KANEO_CLIENT_URL
-mkdir -p /app/apps/api/data && chown -R 1001:0 /app/apps/api/data
+mkdir -p /app/apps/api/data "${TMPDIR:-/var/lib/kaneo/tmp}" && chown -R 1001:0 /app/apps/api/data "${TMPDIR:-/var/lib/kaneo/tmp}"
 
 # ---- every other blank variable: Kaneo's default ----
 for v in $(compgen -e); do
