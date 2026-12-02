@@ -1,0 +1,139 @@
+name: airflow
+
+services:
+  airflow:
+    image: apache/airflow:3.4.0
+    container_name: airflow
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    command: ["standalone"]
+    environment:
+      - TZ=$TZ
+      - AIRFLOW_HOME=/opt/airflow
+    ports:
+      - target: 8080
+        published: "7100"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /opt/airflow
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/icon.png
+    x-casaos:
+      id: com.icestore.airflow
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: AIRFLOW_HOME
+          description:
+            en_US: >-
+              Airflow's home folder inside the container.
+              Keep /opt/airflow.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Airflow web UI and API, published on host as
+              7100
+      volumes:
+        - container: /opt/airflow
+          description:
+            en_US: >-
+              Airflow's settings, SQLite database, logs,
+              DAGs (dags/) and the admin password file. Back
+              it up.
+
+x-casaos:
+  id: com.icestore.airflow
+  architectures:
+    - amd64
+    - arm64
+  main: airflow
+  author: HSinghHira
+  category: Developer
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airflow/screenshot-1.png
+  title:
+    en_US: "Apache Airflow"
+  tagline:
+    en_US: "Write, schedule and watch data pipelines in Python"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/airflow/](https://icestore.hsinghhira.me/app/airflow/) for full details
+
+
+      Apache Airflow runs workflows you write as Python code (DAGs):
+      extract and load data, run scripts, call APIs and chain tasks
+      with retries and schedules. The web UI shows every run, task
+      log and failure. This app runs Airflow in standalone mode, all
+      in one container, for home labs and learning.
+
+
+      **Features**
+
+
+      - Workflows as Python code with hundreds of operators
+
+      - Schedules, retries, backfills and dependencies
+
+      - Web UI with run history, graphs and task logs
+
+      - Connections and variables for your services
+
+      - REST API and plugins
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the admin password Airflow printed on first start.
+
+      2. Sign in as admin.
+
+      3. Put your DAG files in /DATA/AppData/airflow/home/dags.
+  tips:
+    before_install:
+      en_US: >-
+        1. On the first start Airflow makes an admin password
+           and prints it in the app's logs. It is also saved in
+           /DATA/AppData/airflow/home/simple_auth_manager_passwords.json.generated
+
+
+        2. Put your DAG Python files in
+           /DATA/AppData/airflow/home/dags.
+
+
+        3. Standalone mode uses SQLite and runs one task at a
+           time. It is for home use and learning, not big
+           workloads.
+  index: /
+  port_map: "7100"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.4.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: apache/airflow:3.4.0 on port 7100
+  repo: "https://github.com/apache/airflow"
+  support: "https://github.com/apache/airflow/issues"
+  docs: "https://airflow.apache.org/docs/"
