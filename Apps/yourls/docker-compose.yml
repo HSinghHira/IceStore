@@ -1,0 +1,158 @@
+name: yourls
+
+services:
+  yourls:
+    image: ghcr.io/hsinghhira/yourls:latest
+    container_name: yourls
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - YOURLS_SITE=http://[ZIMAOS-IP-ADDRESS]:7090
+      - YOURLS_USER=admin
+    ports:
+      - target: 80
+        published: "7090"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/admin/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yourls/icon.png
+    x-casaos:
+      id: com.icestore.yourls
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: YOURLS_SITE
+          description:
+            en_US: >-
+              Required. The address your short links start
+              with. Replace [ZIMAOS-IP-ADDRESS] with your
+              ZimaOS IP, or use your short domain like
+              https://sho.rt.
+        - container: YOURLS_USER
+          description:
+            en_US: >-
+              The admin user name.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              YOURLS short links and admin (/admin),
+              published on host as 7090
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every link and
+              click, and this install's passwords. Back it
+              up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              YOURLS itself, its config and plugins.
+
+x-casaos:
+  id: com.icestore.yourls
+  architectures:
+    - amd64
+    - arm64
+  main: yourls
+  author: HSinghHira
+  category: Others
+  developer: "YOURLS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yourls/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yourls/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yourls/screenshot-1.png
+  title:
+    en_US: "YOURLS"
+  tagline:
+    en_US: "Your own URL shortener, with stats for every link"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/yourls/](https://icestore.hsinghhira.me/app/yourls/) for full details
+
+
+      YOURLS (Your Own URL Shortener) makes short links on your own
+      domain, like example.com/promo. See clicks, referrers and
+      countries for every link, use the bookmarklets and API, and
+      add features with plugins. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Short links with your own words or random codes
+
+      - Click stats, referrers and countries
+
+      - Bookmarklets and a full API
+
+      - Hundreds of plugins
+
+      - Private (password) or public link creation
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in YOURLS_SITE with your ZimaOS IP or short domain.
+
+      2. Open /admin, click Install YOURLS, then sign in with the login from the logs.
+
+      3. Shorten your first link.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in YOURLS_SITE with your
+           ZimaOS IP, like http://192.168.1.20:7090 for
+           example, or your short domain.
+
+
+        2. Open the app's logs and find the box marked
+           CREDENTIALS with the admin login.
+
+
+        3. Open /admin once and click Install YOURLS, then sign
+           in.
+  index: /
+  port_map: "7090"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.10.6-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7090
+      - Built on the official yourls 1.10.6-apache image, with MariaDB added inside the same container
+      - Each install makes its own database and admin passwords; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/YOURLS/YOURLS"
+  support: "https://github.com/YOURLS/YOURLS/issues"
+  docs: "https://yourls.org/docs"
