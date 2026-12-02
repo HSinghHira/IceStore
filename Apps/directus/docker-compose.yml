@@ -1,0 +1,156 @@
+name: directus
+
+services:
+  directus:
+    image: ghcr.io/hsinghhira/directus:latest
+    container_name: directus
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8055
+        published: "7099"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /directus/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /directus/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /directus/extensions
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8055/server/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/directus/icon.png
+    x-casaos:
+      id: com.icestore.directus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The first admin's email, used on the first
+              start only.
+      ports:
+        - container: "8055"
+          description:
+            en_US: >-
+              Directus studio (/admin) and API, published on
+              host as 7099
+      volumes:
+        - container: /directus/database
+          description:
+            en_US: >-
+              The SQLite database and this install's KEY,
+              SECRET and first admin password. Back it up.
+        - container: /directus/uploads
+          description:
+            en_US: >-
+              Uploaded files. Back it up.
+        - container: /directus/extensions
+          description:
+            en_US: >-
+              Directus extensions.
+
+x-casaos:
+  id: com.icestore.directus
+  architectures:
+    - amd64
+    - arm64
+  main: directus
+  author: HSinghHira
+  category: Developer
+  developer: "Directus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/directus/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/directus/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/directus/screenshot-1.png
+  title:
+    en_US: "Directus"
+  tagline:
+    en_US: "A headless CMS and instant API for any SQL database"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/directus/](https://icestore.hsinghhira.me/app/directus/) for full details
+
+
+      Directus turns a SQL database into a REST and GraphQL API with
+      a friendly no-code studio. Model your content, manage files,
+      set roles and permissions, build dashboards and automate with
+      flows. It uses a built-in SQLite database by default, or your
+      own PostgreSQL or MySQL.
+
+
+      **Features**
+
+
+      - Visual data modelling on SQL databases
+
+      - Instant REST and GraphQL APIs
+
+      - File library with image transformations
+
+      - Roles, permissions and multiple languages
+
+      - Flows for automation, insights dashboards and extensions
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in at /admin with that email and password.
+
+      3. Make a collection and add items.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Directus sets itself up on
+           the first start.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS
+           with the admin email and password.
+
+
+        3. Sign in at http://[ZIMAOS-IP-ADDRESS]:7099/admin
+  index: /admin
+  port_map: "7099"
+  scheme: http
+  is_uncontrolled: false
+  version: "12.7.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7099
+      - Built on directus/directus 12.7.0, with a start script that makes KEY, SECRET and the first admin password for each install
+  repo: "https://github.com/directus/directus"
+  support: "https://github.com/directus/directus/issues"
+  docs: "https://directus.io/docs"
