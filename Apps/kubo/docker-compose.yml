@@ -1,0 +1,162 @@
+name: kubo
+
+services:
+  kubo:
+    image: ghcr.io/hsinghhira/kubo:latest
+    container_name: kubo
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5001
+        published: "7070"
+        protocol: tcp
+      - target: 8080
+        published: "7071"
+        protocol: tcp
+      - target: 7072
+        published: "7072"
+        protocol: tcp
+      - target: 7072
+        published: "7072"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/ipfs
+        target: /data/ipfs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/export
+        target: /export
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/icon.png
+    x-casaos:
+      id: com.icestore.kubo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "5001"
+          description:
+            en_US: >-
+              Kubo RPC API and IPFS Web UI (/webui),
+              published on host as 7070
+        - container: "8080"
+          description:
+            en_US: >-
+              IPFS HTTP gateway, published on host as 7071
+        - container: "7072"
+          description:
+            en_US: >-
+              IPFS swarm (peers), published on host as 7072
+        - container: "7072"
+          description:
+            en_US: >-
+              IPFS swarm, QUIC (peers), published on host as
+              7072
+      volumes:
+        - container: /data/ipfs
+          description:
+            en_US: >-
+              The IPFS repository with your keys, settings
+              and pinned blocks. Back it up.
+        - container: /export
+          description:
+            en_US: >-
+              A place for files you want to add with the
+              ipfs command.
+
+x-casaos:
+  id: com.icestore.kubo
+  architectures:
+    - amd64
+    - arm64
+  main: kubo
+  author: HSinghHira
+  category: Networking
+  developer: "IPFS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kubo/screenshot-1.png
+  title:
+    en_US: "Kubo (IPFS)"
+  tagline:
+    en_US: "Run your own IPFS node to add, pin and share files"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kubo/](https://icestore.hsinghhira.me/app/kubo/) for full details
+
+
+      Kubo is the reference IPFS node. Add files and folders to
+      IPFS, pin the content you want to keep, and share it with
+      anyone by its content ID. It comes with the IPFS Web UI to
+      browse your files, see peers around the world and change
+      settings, and a gateway to open IPFS content in any browser.
+
+
+      **Features**
+
+
+      - Add, pin and share files and folders on IPFS
+
+      - IPFS Web UI with files, peers map and settings
+
+      - HTTP gateway to open IPFS and IPNS content in a browser
+
+      - IPNS names that always point to your latest version
+
+      - RPC API for apps and scripts
+
+
+      **How to use?**
+
+
+      1. Open the Web UI at http://[ZIMAOS-IP-ADDRESS]:7070/webui
+
+      2. Drag files into Files to add them to IPFS.
+
+      3. Share the CID, or open it through your gateway at http://[ZIMAOS-IP-ADDRESS]:7071/ipfs/<CID>
+  tips:
+    before_install:
+      en_US: >-
+        1. The Web UI is at
+           http://[ZIMAOS-IP-ADDRESS]:7070/webui
+
+
+        2. The API on port 7070 has no password and controls
+           your node. Keep it on your home network and never
+           forward it on your router.
+
+
+        3. To share with the world, forward port 7072 (TCP and
+           UDP) on your router. The gateway is on port 7071.
+  index: /webui
+  port_map: "7070"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.43.2"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7070
+      - Built on ipfs/kubo v0.43.2, with a start-up hook so the Web UI works at your ZimaOS IP and peers are told the published swarm port (7072)
+  repo: "https://github.com/ipfs/kubo"
+  support: "https://github.com/ipfs/kubo/issues"
+  docs: "https://docs.ipfs.tech/install/run-ipfs-inside-docker/"
