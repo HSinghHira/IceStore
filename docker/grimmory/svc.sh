@@ -8,7 +8,7 @@ case $svc in
     mkdir -p /run/mysqld
     chown mysql:mysql /run/mysqld
     exec setpriv --reuid=mysql --regid=mysql --init-groups \
-      mariadbd --datadir=/icestore/mysql \
+      mariadbd --no-defaults --datadir=/icestore/mysql \
       --bind-address=127.0.0.1 --port=3306 --socket=/run/mysqld/mysqld.sock \
       --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ;;

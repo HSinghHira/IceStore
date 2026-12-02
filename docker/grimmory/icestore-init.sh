@@ -45,7 +45,7 @@ if [ ! -d "$DATA/mysql/mysql" ]; then
     --skip-test-db > /dev/null
   mkdir -p /run/mysqld
   chown mysql:mysql /run/mysqld
-  setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --datadir="$DATA/mysql" \
+  setpriv --reuid=mysql --regid=mysql --init-groups mariadbd --no-defaults --datadir="$DATA/mysql" \
     --skip-networking --socket=/run/mysqld/mysqld.sock &
   for _ in $(seq 60); do
     mariadb-admin --socket=/run/mysqld/mysqld.sock ping >/dev/null 2>&1 && break
