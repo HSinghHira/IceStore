@@ -1,0 +1,151 @@
+name: linkwarden
+
+services:
+  linkwarden:
+    image: ghcr.io/hsinghhira/linkwarden:latest
+    container_name: linkwarden
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7069"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/curl", "--silent", "--fail", "-o", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/icon.png
+    x-casaos:
+      id: com.icestore.linkwarden
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Linkwarden web app and API, published on host
+              as 7069
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The PostgreSQL database with every link,
+              collection and user, and this install's
+              secrets. Back it up.
+        - container: /data/data
+          description:
+            en_US: >-
+              The saved copies of your pages (screenshots,
+              PDFs, web pages).
+
+x-casaos:
+  id: com.icestore.linkwarden
+  architectures:
+    - amd64
+    - arm64
+  main: linkwarden
+  author: HSinghHira
+  category: Productivity
+  developer: "Linkwarden"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/linkwarden/screenshot-1.png
+  title:
+    en_US: "Linkwarden"
+  tagline:
+    en_US: "Save bookmarks with a full copy of every page"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/linkwarden/](https://icestore.hsinghhira.me/app/linkwarden/) for full details
+
+
+      Linkwarden is a bookmark manager that keeps a copy of
+      everything you save: a screenshot, a PDF, a single-file web
+      page and a clean reading view, so links never go dead. Sort
+      them into collections with tags, share collections with
+      others, and search the full text. PostgreSQL is built in, so
+      it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Saves a screenshot, PDF, full web page and reader view of each link
+
+      - Collections, sub-collections and tags, shared with other users
+
+      - Full-text search, highlights and notes
+
+      - Browser extensions and mobile apps
+
+      - Import from your browser, Pocket, Omnivore and more
+
+      - Optional AI tagging with Ollama or cloud models
+
+
+      **How to use?**
+
+
+      1. Open Linkwarden right away and make your account.
+
+      2. Install the browser extension and point it at http://[ZIMAOS-IP-ADDRESS]:7069
+
+      3. Save a link and open its preserved copy.
+  tips:
+    before_install:
+      en_US: >-
+        1. Right after install, open Linkwarden and make your
+           account.
+
+
+        2. To stop others making accounts, add
+           NEXT_PUBLIC_DISABLE_REGISTRATION=true in the app
+           settings afterwards.
+
+
+        3. Saving copies of pages uses a browser inside the
+           app, so give it at least 2 GB of memory.
+  index: /
+  port_map: "7069"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.17.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7069
+      - Built on ghcr.io/linkwarden/linkwarden v2.17.0, with PostgreSQL 15 added inside the same container
+      - Each install makes its own NEXTAUTH_SECRET and database password on first start
+  repo: "https://github.com/linkwarden/linkwarden"
+  support: "https://github.com/linkwarden/linkwarden/issues"
+  docs: "https://docs.linkwarden.app/"
