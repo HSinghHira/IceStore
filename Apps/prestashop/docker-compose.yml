@@ -1,0 +1,160 @@
+name: prestashop
+
+services:
+  prestashop:
+    image: ghcr.io/hsinghhira/prestashop:latest
+    container_name: prestashop
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PS_DOMAIN=[ZIMAOS-IP-ADDRESS]:7102
+      - ADMIN_MAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7102"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prestashop/icon.png
+    x-casaos:
+      id: com.icestore.prestashop
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PS_DOMAIN
+          description:
+            en_US: >-
+              Required before the first start. Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              192.168.1.20:7102, or use your shop's domain.
+        - container: ADMIN_MAIL
+          description:
+            en_US: >-
+              The admin's email (sign-in name), used on the
+              first install.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              PrestaShop shop and back office, published on
+              host as 7102
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with your products,
+              orders and customers, and this install's
+              passwords. Back it up.
+        - container: /var/www/html
+          description:
+            en_US: >-
+              PrestaShop itself, its settings, images,
+              themes and modules. Back it up.
+
+x-casaos:
+  id: com.icestore.prestashop
+  architectures:
+    - amd64
+    - arm64
+  main: prestashop
+  author: HSinghHira
+  category: Others
+  developer: "PrestaShop"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prestashop/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prestashop/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prestashop/screenshot-1.png
+  title:
+    en_US: "PrestaShop"
+  tagline:
+    en_US: "Open-source e-commerce to build and run your online shop"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/prestashop/](https://icestore.hsinghhira.me/app/prestashop/) for full details
+
+
+      PrestaShop is an e-commerce platform for building an online
+      shop. Add products with variants, take orders and payments,
+      manage stock, customers, shipping and taxes, and pick from
+      thousands of themes and modules. It installs itself on the
+      first start, with MariaDB built in.
+
+
+      **Features**
+
+
+      - Products, combinations, categories and stock
+
+      - Orders, invoices, customers and carts
+
+      - Payment, shipping and tax rules for many countries
+
+      - Themes and thousands of modules
+
+      - Multi-language and multi-currency
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in PS_DOMAIN with your ZimaOS IP.
+
+      2. Open the app's logs and find the box marked CREDENTIALS with the shop and admin page addresses.
+
+      3. Sign in to the admin page and add your products.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before installing, replace [ZIMAOS-IP-ADDRESS] in
+           PS_DOMAIN with your ZimaOS IP, like
+           192.168.1.20:7102 for example. PrestaShop saves this
+           address when it installs.
+
+
+        2. Start the installation. PrestaShop installs itself
+           on the first start, which takes a few minutes.
+
+
+        3. Open the app's logs. Find the box marked CREDENTIALS
+           with the admin page address, email and password.
+  index: /
+  port_map: "7102"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.2.1-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7102
+      - Built on prestashop/prestashop 9.2.1-apache, with MariaDB added inside the same container
+      - PrestaShop installs itself on the first start with a per-install admin password and a renamed admin folder; both are in the CREDENTIALS box in the logs
+  repo: "https://github.com/PrestaShop/PrestaShop"
+  support: "https://github.com/PrestaShop/PrestaShop/issues"
+  docs: "https://docs.prestashop-project.org/"
