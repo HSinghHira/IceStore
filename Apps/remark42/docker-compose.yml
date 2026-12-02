@@ -1,0 +1,159 @@
+name: remark42
+
+services:
+  remark42:
+    image: ghcr.io/hsinghhira/remark42:latest
+    container_name: remark42
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - REMARK_URL=http://[ZIMAOS-IP-ADDRESS]:7073
+      - AUTH_ANON=true
+      - TIME_ZONE=$TZ
+    ports:
+      - target: 8080
+        published: "7073"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/var
+        target: /srv/var
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/remark42/icon.png
+    x-casaos:
+      id: com.icestore.remark42
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: REMARK_URL
+          description:
+            en_US: >-
+              Required. The address websites load Remark42
+              from. Replace [ZIMAOS-IP-ADDRESS] with your
+              ZimaOS IP, or use
+              https://comments.example.com.
+        - container: AUTH_ANON
+          description:
+            en_US: >-
+              true lets people comment without signing in.
+              Set false once you add a sign-in provider.
+        - container: TIME_ZONE
+          description:
+            en_US: >-
+              Your time zone, for log and backup times.
+              Filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Remark42 comment server, demo page (/web) and
+              API, published on host as 7073
+      volumes:
+        - container: /srv/var
+          description:
+            en_US: >-
+              Comments database, backups, avatars and this
+              install's secret. Back it up.
+
+x-casaos:
+  id: com.icestore.remark42
+  architectures:
+    - amd64
+    - arm64
+  main: remark42
+  author: HSinghHira
+  category: Social
+  developer: "Umputun"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/remark42/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/remark42/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/remark42/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/remark42/screenshot-1.png
+  title:
+    en_US: "Remark42"
+  tagline:
+    en_US: "Private, lightweight comments for your website"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/remark42/](https://icestore.hsinghhira.me/app/remark42/) for full details
+
+
+      Remark42 is a comment engine you host yourself, instead of
+      Disqus. Add a small script to your blog or website and readers
+      can comment, reply and vote, with no ads and no tracking.
+      People sign in with GitHub, Google, email, Telegram and more,
+      or comment anonymously if you allow it.
+
+
+      **Features**
+
+
+      - Threaded comments with Markdown, voting and pinning
+
+      - Sign-in with GitHub, Google, Facebook, Telegram, email and more
+
+      - Optional anonymous comments
+
+      - Moderation, blocking, read-only posts and email notifications
+
+      - Import from Disqus, WordPress and Commento
+
+      - Daily backups, no tracking, no ads
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in REMARK_URL with your ZimaOS IP, or your domain.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7073/web to try the demo page.
+
+      3. Add Remark42's embed script to your website, pointing at REMARK_URL.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in REMARK_URL with your
+           ZimaOS IP, like http://192.168.1.20:7073 for
+           example. For a public website, use a domain with
+           https that points at this port.
+
+
+        2. Anonymous comments are on so you can try it right
+           away. Add a sign-in provider (like AUTH_GITHUB_CID
+           and AUTH_GITHUB_CSEC) and set AUTH_ANON to false for
+           real use.
+
+
+        3. Try it on the demo page at /web.
+  index: /web
+  port_map: "7073"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.18.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7073
+      - Built on umputun/remark42 v1.18.0, with a start script that makes a SECRET for each install
+  repo: "https://github.com/umputun/remark42"
+  support: "https://github.com/umputun/remark42/issues"
+  docs: "https://remark42.com/docs/"
