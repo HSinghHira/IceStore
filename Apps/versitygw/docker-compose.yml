@@ -1,0 +1,145 @@
+name: versitygw
+
+services:
+  versitygw:
+    image: ghcr.io/hsinghhira/versitygw:latest
+    container_name: versitygw
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7109
+        published: "7109"
+        protocol: tcp
+      - target: 7110
+        published: "7110"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/iam
+        target: /iam
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7109/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/versitygw/icon.png
+    x-casaos:
+      id: com.icestore.versitygw
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "7109"
+          description:
+            en_US: >-
+              Versity S3 Gateway WebUI, published on host as
+              7109
+        - container: "7110"
+          description:
+            en_US: >-
+              S3 API endpoint, published on host as 7110
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your buckets. Each folder here is a bucket and
+              each file an object.
+        - container: /iam
+          description:
+            en_US: >-
+              Users, access keys and the root keys made on
+              first start. Back it up.
+
+x-casaos:
+  id: com.icestore.versitygw
+  architectures:
+    - amd64
+    - arm64
+  main: versitygw
+  author: HSinghHira
+  category: Developer
+  developer: "Versity"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/versitygw/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/versitygw/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/versitygw/screenshot-1.png
+  title:
+    en_US: "Versity S3 Gateway"
+  tagline:
+    en_US: "Turn a folder on your ZimaOS into S3 storage, with a web UI"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/versitygw/](https://icestore.hsinghhira.me/app/versitygw/) for full details
+
+
+      Versity S3 Gateway serves a plain folder as Amazon S3
+      compatible storage. Every subfolder is a bucket and every file
+      an object, so backups and apps that speak S3 (restic, Kopia,
+      Immich, Nextcloud) can use your ZimaOS disk, while the files
+      stay normal files. The built-in WebUI lets you browse buckets
+      and manage users.
+
+
+      **Features**
+
+
+      - S3 API on a normal folder - files stay readable as files
+
+      - Buckets, objects, multipart uploads, tagging and ACLs
+
+      - Users and access keys with roles
+
+      - Built-in WebUI to browse buckets and manage users
+
+      - Fast, single small binary
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the access key and secret from the box marked CREDENTIALS.
+
+      2. Sign in to the WebUI, make a bucket, and point your S3 apps at port 7110.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked
+           CREDENTIALS with the root access key and secret.
+
+
+        2. Use the S3 endpoint on port 7110 in your backup and
+           storage apps, with path-style addressing.
+  index: /
+  port_map: "7109"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.11.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7109
+      - Built on versity/versitygw v1.11.0, with a start script that makes the root keys for each install and turns on the WebUI
+  repo: "https://github.com/versity/versitygw"
+  support: "https://github.com/versity/versitygw/issues"
+  docs: "https://github.com/versity/versitygw#readme"
