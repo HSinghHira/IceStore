@@ -1,0 +1,128 @@
+name: datasette
+
+services:
+  datasette:
+    image: datasetteproject/datasette:0.65.6
+    container_name: datasette
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command: ["datasette", "serve", "-h", "0.0.0.0", "-p", "8001", "/data"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8001
+        published: "7050"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8001/-/versions.json')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/datasette/icon.png
+    x-casaos:
+      id: com.icestore.datasette
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8001"
+          description:
+            en_US: >-
+              Datasette web UI and JSON API, published on
+              host as 7050
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your SQLite databases (.db files) and optional
+              metadata.json or settings.json.
+
+x-casaos:
+  id: com.icestore.datasette
+  architectures:
+    - amd64
+  main: datasette
+  author: HSinghHira
+  category: Developer
+  developer: "Simon Willison"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/datasette/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/datasette/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/datasette/screenshot-1.png
+  title:
+    en_US: "Datasette"
+  tagline:
+    en_US: "Explore and publish the data in your SQLite databases"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/datasette/](https://icestore.hsinghhira.me/app/datasette/) for full details
+
+
+      Datasette opens SQLite databases in your browser. Browse
+      tables, filter and sort with a click, facet by any column,
+      write SQL, and get every result as JSON or CSV. Drop .db files
+      into its data folder and they show up.
+
+
+      **Features**
+
+
+      - Browse, filter, sort and facet any table
+
+      - Run SQL queries and share them as links
+
+      - JSON and CSV for every table and query
+
+      - Full-text search for tables that have it
+
+      - Maps, charts and more with plugins
+
+
+      **How to use?**
+
+
+      1. Copy a SQLite .db file into /DATA/AppData/datasette/data with the Files app.
+
+      2. Restart Datasette.
+
+      3. Open Datasette and click the database.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your SQLite .db files in
+           /DATA/AppData/datasette/data, then restart the app.
+
+
+        2. There is no password. Anyone on your home network
+           can read every database here, so only add data you
+           are happy to share.
+  index: /
+  port_map: "7050"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.65.6"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: datasetteproject/datasette:0.65.6 on port 7050
+  repo: "https://github.com/simonw/datasette"
+  support: "https://github.com/simonw/datasette/issues"
+  docs: "https://docs.datasette.io/"
