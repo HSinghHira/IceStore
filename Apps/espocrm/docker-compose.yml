@@ -21,8 +21,18 @@ services:
         bind:
           create_host_path: true
       - type: bind
-        source: /DATA/AppData/$AppID/html
-        target: /var/www/html
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/html/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom
+        target: /var/www/html/custom
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/client-custom
+        target: /var/www/html/client/custom
         bind:
           create_host_path: true
     healthcheck:
@@ -64,11 +74,18 @@ services:
             en_US: >-
               The MariaDB database with all your CRM data,
               and this install's passwords. Back it up.
-        - container: /var/www/html
+        - container: /var/www/html/data
           description:
             en_US: >-
-              EspoCRM itself, its config, uploads and
-              extensions. Back it up.
+              EspoCRM's config, uploads and cache. Back it up.
+        - container: /var/www/html/custom
+          description:
+            en_US: >-
+              Your customizations and extensions. Back it up.
+        - container: /var/www/html/client/custom
+          description:
+            en_US: >-
+              Custom front-end files from extensions.
 
 x-casaos:
   id: com.icestore.espocrm
@@ -143,6 +160,7 @@ x-casaos:
   update_at: "2026-12-02"
   release_notes:
     en_US: |-
+      - Fixed: EspoCRM 10 refuses a whole /var/www/html mount; data, custom and client/custom are now mounted instead
       - First IceStore release, on port 7095
       - Built on espocrm/espocrm 10.1.5-apache, with MariaDB and the job daemon added inside the same container
       - EspoCRM installs itself on the first start with a per-install admin password; the login is in the CREDENTIALS box in the logs
