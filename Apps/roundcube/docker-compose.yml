@@ -1,0 +1,160 @@
+name: roundcube
+
+services:
+  roundcube:
+    image: roundcube/roundcubemail:1.7.7-apache
+    container_name: roundcube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ROUNDCUBEMAIL_DEFAULT_HOST=ssl://imap.gmail.com
+      - ROUNDCUBEMAIL_DEFAULT_PORT=993
+      - ROUNDCUBEMAIL_SMTP_SERVER=tls://smtp.gmail.com
+      - ROUNDCUBEMAIL_SMTP_PORT=587
+    ports:
+      - target: 80
+        published: "7101"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/roundcube/db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/roundcube/icon.png
+    x-casaos:
+      id: com.icestore.roundcube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: ROUNDCUBEMAIL_DEFAULT_HOST
+          description:
+            en_US: >-
+              Your IMAP server, like ssl://imap.example.com.
+        - container: ROUNDCUBEMAIL_DEFAULT_PORT
+          description:
+            en_US: >-
+              The IMAP port (993 for ssl://).
+        - container: ROUNDCUBEMAIL_SMTP_SERVER
+          description:
+            en_US: >-
+              Your SMTP server, like tls://smtp.example.com.
+        - container: ROUNDCUBEMAIL_SMTP_PORT
+          description:
+            en_US: >-
+              The SMTP port (587 for tls://, 465 for
+              ssl://).
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Roundcube webmail, published on host as 7101
+      volumes:
+        - container: /var/www/html
+          description:
+            en_US: >-
+              Roundcube itself, its config (with its
+              encryption key) and plugins.
+        - container: /var/roundcube/db
+          description:
+            en_US: >-
+              The SQLite database with contacts and
+              settings.
+
+x-casaos:
+  id: com.icestore.roundcube
+  architectures:
+    - amd64
+    - arm64
+  main: roundcube
+  author: HSinghHira
+  category: Productivity
+  developer: "Roundcube"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/roundcube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/roundcube/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/roundcube/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/roundcube/screenshot-1.png
+  title:
+    en_US: "Roundcube"
+  tagline:
+    en_US: "Webmail for any IMAP email account"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/roundcube/](https://icestore.hsinghhira.me/app/roundcube/) for full details
+
+
+      Roundcube is a fast, familiar webmail client. Point it at your
+      email provider's IMAP and SMTP servers (or your own mail
+      server) and read, write and organise your email from any
+      browser, with an address book, folders, filters and themes.
+
+
+      **Features**
+
+
+      - Read and write email from any IMAP account
+
+      - Address book, folders, search and threads
+
+      - Rich text editor, attachments and drafts
+
+      - Spell check, themes and many languages
+
+      - Plugins for filters (managesieve), 2FA and more
+
+
+      **How to use?**
+
+
+      1. Set ROUNDCUBEMAIL_DEFAULT_HOST and ROUNDCUBEMAIL_SMTP_SERVER to your email provider's servers.
+
+      2. Open Roundcube.
+
+      3. Sign in with your email address and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set the IMAP and SMTP servers of your email provider
+           in the app settings. The defaults are for Gmail; for
+           Gmail, use an app password.
+
+
+        2. Open Roundcube and sign in with your email address
+           and password. Roundcube keeps no accounts of its
+           own.
+  index: /
+  port_map: "7101"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.7.7-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: roundcube/roundcubemail:1.7.7-apache on port 7101
+  repo: "https://github.com/roundcube/roundcubemail"
+  support: "https://github.com/roundcube/roundcubemail/issues"
+  docs: "https://github.com/roundcube/roundcubemail/wiki"
