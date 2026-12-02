@@ -21,7 +21,7 @@ case $svc in
     cd /var/www/html
 
     # Upstream's own start command.
-    exec docker-entrypoint.sh apache2-foreground
+    exec /entrypoint.sh apache2-foreground
     ;;
   *) echo "unknown service $svc"; exit 1 ;;
 esac
