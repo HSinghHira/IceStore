@@ -1,0 +1,153 @@
+name: monica
+
+services:
+  monica:
+    image: ghcr.io/hsinghhira/monica:latest
+    container_name: monica
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7096
+    ports:
+      - target: 80
+        published: "7096"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/monica/icon.png
+    x-casaos:
+      id: com.icestore.monica
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: APP_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7096.
+              For a domain use https://monica.example.com.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Monica web app, published on host as 7096
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with all your contacts
+              and notes, and this install's APP_KEY. Back it
+              up.
+        - container: /var/www/html/storage
+          description:
+            en_US: >-
+              Photos, documents and avatars you upload. Back
+              it up.
+
+x-casaos:
+  id: com.icestore.monica
+  architectures:
+    - amd64
+    - arm64
+  main: monica
+  author: HSinghHira
+  category: Productivity
+  developer: "Monica"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/monica/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/monica/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/monica/screenshot-1.png
+  title:
+    en_US: "Monica"
+  tagline:
+    en_US: "A personal CRM to remember everything about your friends and family"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/monica/](https://icestore.hsinghhira.me/app/monica/) for full details
+
+
+      Monica is a personal relationship manager. Keep notes about
+      the people you care about, remember birthdays, gifts, debts
+      and conversations, log calls and activities, and get reminders
+      so you stay in touch. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Contacts with relationships, notes and life events
+
+      - Birthday and custom reminders by email
+
+      - Activities, calls, conversations and gifts
+
+      - Debts, tasks and a journal
+
+      - Several users per account, and an API
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in APP_URL with your ZimaOS IP.
+
+      2. Open Monica right away and register your account.
+
+      3. Add your first contact.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in APP_URL with your
+           ZimaOS IP, like http://192.168.1.20:7096 for
+           example.
+
+
+        2. Right after install, open Monica and register your
+           account. Then add APP_DISABLE_SIGNUP=true in the app
+           settings so nobody else can.
+
+
+        3. For reminder emails, add your mail server in the app
+           settings.
+  index: /
+  port_map: "7096"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.1.2-apache"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7096
+      - Built on the official monica 4.1.2-apache image, with MariaDB added inside the same container
+      - Each install makes its own APP_KEY and database password on first start
+  repo: "https://github.com/monicahq/monica"
+  support: "https://github.com/monicahq/monica/issues"
+  docs: "https://github.com/monicahq/docker"
