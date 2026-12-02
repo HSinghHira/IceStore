@@ -1,0 +1,149 @@
+name: ampache
+
+services:
+  ampache:
+    image: ampache/ampache:8.5.0
+    container_name: ampache
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7053"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/mysql
+        target: /var/lib/mysql
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ampache/icon.png
+    x-casaos:
+      id: com.icestore.ampache
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Ampache web app and API, published on host as
+              7053
+      volumes:
+        - container: /var/lib/mysql
+          description:
+            en_US: >-
+              The MariaDB database.
+        - container: /var/www/config
+          description:
+            en_US: >-
+              Ampache settings (ampache.cfg.php).
+        - container: /media
+          description:
+            en_US: >-
+              Your music. Read only.
+
+x-casaos:
+  id: com.icestore.ampache
+  architectures:
+    - amd64
+    - arm64
+  main: ampache
+  author: HSinghHira
+  category: Media
+  developer: "Ampache"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ampache/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ampache/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ampache/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ampache/screenshot-1.png
+  title:
+    en_US: "Ampache"
+  tagline:
+    en_US: "Stream your music collection from anywhere"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ampache/](https://icestore.hsinghhira.me/app/ampache/) for full details
+
+
+      Ampache is a web music server. It reads the music in your
+      ZimaOS Music folder and lets you play it in your browser or in
+      Subsonic and Ampache apps on your phone. MariaDB is built in,
+      and a web installer sets everything up on the first visit.
+
+
+      **Features**
+
+
+      - Play your music in the browser, with playlists and smart lists
+
+      - Subsonic and Ampache APIs for phone and desktop apps
+
+      - Several users, with ratings, favourites and play history
+
+      - Live transcoding for slow connections
+
+      - Podcasts, radio streams and video
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the MySQL password shown there.
+
+      2. Open Ampache and follow the installer. The database is on localhost, user admin.
+
+      3. Add a catalog for /media and update it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music. Ampache reads
+           it and never changes it.
+
+
+        2. On the first start, open the app's logs and copy the
+           MySQL password for the user admin.
+
+
+        3. Open Ampache right away and run the installer. Use
+           localhost as the database host, admin and that
+           password, and make your own admin account.
+
+
+        4. In Ampache, add a local catalog with the path /media
+           and update it.
+  index: /
+  port_map: "7053"
+  scheme: http
+  is_uncontrolled: false
+  version: "8.5.0"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ampache/ampache:8.5.0 on port 7053
+  repo: "https://github.com/ampache/ampache"
+  support: "https://github.com/ampache/ampache/issues"
+  docs: "https://github.com/ampache/ampache/wiki"
