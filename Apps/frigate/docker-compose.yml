@@ -1,0 +1,160 @@
+name: frigate
+
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.3
+    container_name: frigate
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    shm_size: "512mb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8971
+        published: "7085"
+        protocol: tcp
+      - target: 8554
+        published: "7086"
+        protocol: tcp
+      - target: 8555
+        published: "7087"
+        protocol: tcp
+      - target: 8555
+        published: "7087"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Frigate
+        target: /media/frigate
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frigate/icon.png
+    x-casaos:
+      id: com.icestore.frigate
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8971"
+          description:
+            en_US: >-
+              Frigate web UI (https, sign-in), published on
+              host as 7085
+        - container: "8554"
+          description:
+            en_US: >-
+              RTSP restream of your cameras, published on
+              host as 7086
+        - container: "8555"
+          description:
+            en_US: >-
+              WebRTC (TCP), published on host as 7087
+        - container: "8555"
+          description:
+            en_US: >-
+              WebRTC (UDP), published on host as 7087
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              config.yml, the database and the model cache.
+              Back it up.
+        - container: /media/frigate
+          description:
+            en_US: >-
+              Recordings, clips and snapshots.
+
+x-casaos:
+  id: com.icestore.frigate
+  architectures:
+    - amd64
+    - arm64
+  main: frigate
+  author: HSinghHira
+  category: Home
+  developer: "Frigate"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frigate/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frigate/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frigate/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frigate/screenshot-1.png
+  title:
+    en_US: "Frigate"
+  tagline:
+    en_US: "NVR with real-time AI object detection for your IP cameras"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/frigate/](https://icestore.hsinghhira.me/app/frigate/) for full details
+
+
+      Frigate is a network video recorder for IP cameras with local
+      AI object detection. It records your cameras, spots people,
+      cars, animals and more in real time, and keeps clips and
+      snapshots of what matters. It works with Home Assistant and
+      runs fully on your own server.
+
+
+      **Features**
+
+
+      - Real-time object detection on your own hardware
+
+      - 24/7 recording, events, clips and snapshots
+
+      - Zones, masks and alerts for what you care about
+
+      - Live view with low-latency WebRTC
+
+      - Home Assistant integration and MQTT
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the admin password Frigate printed on first start.
+
+      2. Sign in at https://[ZIMAOS-IP-ADDRESS]:7085 (accept the self-signed certificate).
+
+      3. Add your cameras in Settings, or in the config editor.
+  tips:
+    before_install:
+      en_US: >-
+        1. On the first start Frigate makes an admin password
+           and prints it in the app's logs. Copy it.
+
+
+        2. Open Frigate with https on port 7085 and accept the
+           browser's certificate warning.
+
+
+        3. Recordings go to /DATA/Media/Frigate. Detection uses
+           the CPU unless you add a Coral or GPU in the app
+           settings.
+  index: /
+  port_map: "7085"
+  scheme: https
+  is_uncontrolled: false
+  version: "0.18.3"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/blakeblackshear/frigate:0.18.3 on port 7085
+  repo: "https://github.com/blakeblackshear/frigate"
+  support: "https://github.com/blakeblackshear/frigate/issues"
+  docs: "https://docs.frigate.video/"
