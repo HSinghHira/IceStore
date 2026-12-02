@@ -1,0 +1,143 @@
+name: snipe-it
+
+services:
+  snipe-it:
+    image: ghcr.io/hsinghhira/snipe-it:latest
+    container_name: snipe-it
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7094
+    ports:
+      - target: 80
+        published: "7094"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/snipeit
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snipe-it/icon.png
+    x-casaos:
+      id: com.icestore.snipe-it
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: APP_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP, like http://192.168.1.20:7094.
+              For a domain use https://assets.example.com.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Snipe-IT web app, published on host as 7094
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every asset and
+              user, and this install's APP_KEY. Back it up.
+        - container: /var/lib/snipeit
+          description:
+            en_US: >-
+              Uploads, images, backups and optional SSL
+              certificates. Back it up.
+
+x-casaos:
+  id: com.icestore.snipe-it
+  architectures:
+    - amd64
+    - arm64
+  main: snipe-it
+  author: HSinghHira
+  category: Productivity
+  developer: "Grokability"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snipe-it/icon.png
+  title:
+    en_US: "Snipe-IT"
+  tagline:
+    en_US: "Keep track of every laptop, licence and accessory you own"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/snipe-it/](https://icestore.hsinghhira.me/app/snipe-it/) for full details
+
+
+      Snipe-IT is an asset management system for IT teams, schools
+      and homes. Track hardware, software licences, accessories and
+      consumables, check them out to people, scan QR labels, and see
+      the history of every item. MariaDB is built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Hardware, licences, accessories, components and consumables
+
+      - Check-in and check-out to people and locations
+
+      - Printable QR and barcode labels
+
+      - Audits, maintenances, depreciation and reports
+
+      - LDAP and SAML sign-in, and a REST API
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in APP_URL with your ZimaOS IP.
+
+      2. Open Snipe-IT right away and finish the setup page to make the admin.
+
+      3. Add your first asset model and asset.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in APP_URL with your
+           ZimaOS IP, like http://192.168.1.20:7094 for
+           example.
+
+
+        2. Right after install, open Snipe-IT and run the setup
+           page. It makes the admin account. Until you do,
+           anyone on your network can.
+
+
+        3. Add your mail server in the app settings so Snipe-IT
+           can send check-out emails.
+  index: /
+  port_map: "7094"
+  scheme: http
+  is_uncontrolled: false
+  version: "v8.8.4"
+  update_at: "2026-12-02"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7094
+      - Built on snipe/snipe-it v8.8.4, with MariaDB added inside the same container
+      - Each install makes its own APP_KEY and database password on first start
+  repo: "https://github.com/grokability/snipe-it"
+  support: "https://github.com/grokability/snipe-it/issues"
+  docs: "https://snipe-it.readme.io/docs"
