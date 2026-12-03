@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM snipe/snipe-it:v8.8.4
+FROM snipe/snipe-it:v8.8.5
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

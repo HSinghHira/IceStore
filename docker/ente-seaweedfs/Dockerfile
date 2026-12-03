@@ -18,7 +18,7 @@
 #                        embed, paste, locker, memories)
 
 FROM ghcr.io/ente/server:c2e571c599222ef6f8349dcc638bf23e0d885e21 AS img-museum
-FROM ghcr.io/ente/web:b665538f70621797702313cabff0db989081eeab AS img-web
+FROM ghcr.io/ente/web:41059c2f85fc820fb3e929ff9cfee35809078a67 AS img-web
 FROM axllent/mailpit:v1.34.1 AS img-mailpit
 FROM chrislusf/seaweedfs:4.56 AS img-seaweedfs
 

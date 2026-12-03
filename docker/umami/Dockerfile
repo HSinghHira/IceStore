@@ -11,7 +11,7 @@
 #                        this install's own password, until you change it)
 #   gateway    built-in (nginx on 8080)
 
-FROM ghcr.io/umami-software/umami:3.5.0 AS img-umami
+FROM ghcr.io/umami-software/umami:3.5.1 AS img-umami
 
 FROM debian:trixie-slim
 

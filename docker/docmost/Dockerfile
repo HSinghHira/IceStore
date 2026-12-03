@@ -10,7 +10,7 @@
 #   docmost    chroot   (the upstream Node image as-is: API, web app and live collaboration)
 #   gateway    built-in (nginx on 8080)
 
-FROM docmost/docmost:0.98.0 AS img-docmost
+FROM docmost/docmost:0.98.1 AS img-docmost
 FROM axllent/mailpit:v1.34.1 AS img-mailpit
 
 FROM debian:trixie-slim

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/mealie-recipes/mealie:v3.31.0
+FROM ghcr.io/mealie-recipes/mealie:v3.32.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY mealie-admin.py /usr/local/lib/icestore/mealie-admin.py
