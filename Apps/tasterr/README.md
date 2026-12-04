@@ -122,4 +122,6 @@ Tasterr needs two things before it is useful:
 - **A TMDB API key** (free, v3) from https://www.themoviedb.org/settings/api, in TMDB_API_KEY.
 - **At least one sign-in.** Tasterr has no accounts of its own. Set SEERR_INTERNAL_URL (like http://[ZIMAOS-IP-ADDRESS]:5055) and SEERR_API_KEY for Seerr or Overseerr, or PLEX_SERVER_ID for Plex, or JELLYFIN_INTERNAL_URL and JELLYFIN_API_KEY for Jellyfin (Variables tab). Use your ZimaOS IP, not localhost: localhost is the Tasterr container itself.
 
+If Tasterr says **"Sign-in is currently unavailable"**, none of these is complete yet: a Seerr address without its API key, or a Jellyfin address without its key, counts as not set. The app's log has a line starting with `sign-in:` that says which ones are on and what is missing; fix it in the app settings and restart.
+
 Admins in Seerr, Jellyfin or the owner of the pinned Plex server are admins in Tasterr. TASTERR_SECRET_KEY is made on the first start and kept in `secrets.env` in the data folder; back that folder up. Tasterr is at http://[ZIMAOS-IP-ADDRESS]:7112.

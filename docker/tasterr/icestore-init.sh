@@ -40,6 +40,56 @@ for v in $(compgen -e); do
   [ -n "${!v}" ] || unset "$v" 2>/dev/null || true
 done
 
+# ---- sign-in settings ----
+# Tasterr quietly treats a URL without http(s):// as unset, and a URL without
+# its API key as off; with nothing left it only shows "Sign-in is currently
+# unavailable." Fix the easy mistakes here and say in the log what is on.
+trim() { local v=$1; v=${v#"${v%%[![:space:]]*}"}; v=${v%"${v##*[![:space:]]}"}; printf '%s' "$v"; }
+for v in SEERR_INTERNAL_URL SEERR_EXTERNAL_URL JELLYFIN_INTERNAL_URL \
+         SEERR_API_KEY JELLYFIN_API_KEY PLEX_SERVER_ID TMDB_API_KEY; do
+  [ -n "${!v:-}" ] || continue
+  val=$(trim "${!v}")
+  case $v in
+    *_URL)
+      case $val in
+        *"[ZIMAOS-IP-ADDRESS]"*)
+          log "$v still has [ZIMAOS-IP-ADDRESS] in it: put your ZimaOS IP there, like http://192.168.1.20:5055. Ignoring it for now."
+          unset "$v"; continue ;;
+        http://*|https://*) ;;
+        *) log "$v=$val has no http:// in front; using http://$val"
+           val="http://$val" ;;
+      esac
+      val=${val%/}
+      case $val in
+        *://localhost*|*://127.*|*://0.0.0.0*)
+          log "WARNING: $v=$val points at the Tasterr container itself, not your server. Use your ZimaOS IP instead." ;;
+      esac ;;
+  esac
+  if [ -n "$val" ]; then export "$v=$val"; else unset "$v"; fi
+done
+
+seerr=off; plex=off; jellyfin=off
+if [ -n "${SEERR_INTERNAL_URL:-}" ] && [ -n "${SEERR_API_KEY:-}" ]; then
+  seerr="on ($SEERR_INTERNAL_URL)"; plex="on (through Seerr)"
+elif [ -n "${SEERR_INTERNAL_URL:-}" ]; then
+  seerr="off: SEERR_API_KEY is empty (Seerr > Settings > General > API Key)"
+elif [ -n "${SEERR_API_KEY:-}" ]; then
+  seerr="off: SEERR_INTERNAL_URL is empty"
+fi
+[ -z "${PLEX_SERVER_ID:-}" ] || plex="on (server $PLEX_SERVER_ID)"
+if [ -n "${JELLYFIN_INTERNAL_URL:-}" ] && [ -n "${JELLYFIN_API_KEY:-}" ]; then
+  jellyfin="on ($JELLYFIN_INTERNAL_URL)"
+elif [ -n "${JELLYFIN_INTERNAL_URL:-}${JELLYFIN_API_KEY:-}" ]; then
+  jellyfin="off: needs both JELLYFIN_INTERNAL_URL and JELLYFIN_API_KEY"
+fi
+log "sign-in: Seerr $seerr; Plex $plex; Jellyfin $jellyfin"
+case "$seerr$plex$jellyfin" in
+  *on*) ;;
+  *) log "NO SIGN-IN IS SET UP, so Tasterr shows \"Sign-in is currently unavailable\"."
+     log "In the app settings, set SEERR_INTERNAL_URL (like http://192.168.1.20:5055) and SEERR_API_KEY,"
+     log "or PLEX_SERVER_ID, or JELLYFIN_INTERNAL_URL and JELLYFIN_API_KEY, then restart." ;;
+esac
+
 # The image's own paths; keep the database in the data folder.
 export DATABASE_PATH=$DATA/tasterr.db
 [ -n "${TMDB_API_KEY:-}" ] || log "TMDB_API_KEY is empty: add your TMDB API key in the app settings, or Tasterr has nothing to show."
