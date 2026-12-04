@@ -19,8 +19,9 @@ variables:
     group: Sign-up and accounts
     default: ""
     description: >-
-      Makes this existing user an admin on every start. It does not create
-      the account.
+      Makes this existing user an admin, and activates it, on every start.
+      It does not create the account. Use it when you can't log in because
+      your account "is not activated".
   - name: SERVER_ADMIN_PASSWORD
     group: Sign-up and accounts
     default: ""
@@ -200,4 +201,6 @@ GameVault is a self-hosted gaming platform that lets you and your friends enjoy 
 
 ## Before you install
 
-There is nothing you must set. The `/files` volume is your game library; point it at a games folder you already have if you like. The first start takes about five minutes. Open `http://your-zimaos-ip:6149` and register: the first account becomes the admin. Turn off sign-up afterwards with `SERVER_REGISTRATION_DISABLED`. `PUBLIC_URL` is only needed for OAuth2 sign-in; change `localhost` to your ZimaOS IP when you use it. Sign-up rules, IGDB keys, OAuth2 and the other settings are in the Variables tab; add them in the app settings.
+There is nothing you must set. The `/files` volume is your game library; point it at a games folder you already have if you like. The first start takes about five minutes. Open `http://your-zimaos-ip:6149` and register: the first account becomes the admin. Turn off sign-up afterwards with `SERVER_REGISTRATION_DISABLED`.
+
+**Can't log in after registering?** Only the very first account on a GameVault becomes the admin and works at once; every later account shows "User is not activated" until an admin turns it on. That also happens when you reinstall over an old data folder, because the old first account is still in it. To fix it, add `SERVER_ADMIN_USERNAME` with your username in the app settings and restart: GameVault makes that user an admin and activates it. If you forgot that user's password, also add `SERVER_ADMIN_PASSWORD` once, restart, log in, then take it out again. To let everyone in without activation, set `SERVER_ACCOUNT_ACTIVATION_DISABLED=true`. `PUBLIC_URL` is only needed for OAuth2 sign-in; change `localhost` to your ZimaOS IP when you use it. Sign-up rules, IGDB keys, OAuth2 and the other settings are in the Variables tab; add them in the app settings.
