@@ -2,7 +2,7 @@ name: vert
 
 services:
   vert:
-    image: ghcr.io/hsinghhira/vert:latest
+    image: ghcr.io/hsinghhira/vert:1.0.1
     container_name: vert
     restart: unless-stopped
     stop_grace_period: 40s
@@ -10,9 +10,16 @@ services:
     environment:
       - TZ=$TZ
     ports:
+      - target: 443
+        published: "7111"
+        protocol: tcp
       - target: 80
         published: "6118"
         protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /certs
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/vertd/api/version"]
       interval: 30s
@@ -40,7 +47,20 @@ services:
           description:
             en_US: >-
               VERT web app, with its own vertd video server on /vertd,
-              published on host as 6118
+              published on host as 6118. Plain http: video works,
+              but the in-browser converters need https (port 7111).
+        - container: "443"
+          description:
+            en_US: >-
+              VERT over https, published on host as 7111. This is the
+              address to use: VERT needs https for its in-browser
+              converters.
+      volumes:
+        - container: /certs
+          description:
+            en_US: >-
+              The https certificate (cert.pem and key.pem). A self-signed
+              one is made on first start; put your own here to replace it.
 
 x-casaos:
   id: com.icestore.vert
@@ -84,13 +104,17 @@ x-casaos:
       - Uses an Intel or AMD GPU for video when you pass one in, the CPU
         otherwise
 
+      - Built-in https (self-signed or your own certificate), which VERT
+        needs to convert in the browser
+
       - No ads, nothing stored, nothing to back up
 
 
       **How to use?**
 
 
-      1. Open VERT from the Zima OS dashboard.
+      1. Open VERT from the Zima OS dashboard (https, port 7111). Accept
+      the certificate warning once.
 
       2. Drop a file onto the upload box, or click it to pick one.
 
@@ -103,30 +127,41 @@ x-casaos:
         1. Start the installation. VERT is ready in a few seconds.
 
 
-        2. Open VERT and drop in a file. Videos are converted on your
-           ZimaOS, so big videos take a while on the CPU.
+        2. Open VERT from the dashboard. It opens on https (port 7111).
+           The first time, the browser warns about the certificate,
+           because it is made by the app itself. Click Advanced, then
+           Proceed. VERT needs https to convert in the browser.
 
 
-        3. Have an Intel or AMD GPU? In the app settings, add the device
+        3. Drop in a file. Videos are converted on your ZimaOS, so big
+           videos take a while on the CPU.
+
+
+        4. Have an Intel or AMD GPU? In the app settings, add the device
            /dev/dri to make video faster.
 
 
-        4. Used VERT before? If videos still go to vert.sh, open Settings
+        5. Used VERT before? If videos still go to vert.sh, open Settings
            in VERT, pick Custom under vertd and type
-           http://[ZIMAOS-IP-ADDRESS]:6118/vertd as the address.
+           https://[ZIMAOS-IP-ADDRESS]:7111/vertd as the address.
 
 
-        5. More settings (GPU choice, upload size limit) are listed on the
+        6. More settings (GPU choice, upload size limit, names for the
+           certificate) are listed on the
            VERT page at https://icestore.hsinghhira.me/app/vert/ (Variables
            tab). You can add them now or later in the app settings.
   index: /
-  port_map: "6118"
-  scheme: http
+  port_map: "7111"
+  scheme: https
   is_uncontrolled: false
   version: "sha-9bf1ea2"
-  update_at: "2026-12-01"
+  update_at: "2026-12-04"
   release_notes:
     en_US: |-
+      - 1.0.1: VERT now also runs on https, port 7111, and the dashboard opens that. Its in-browser converters (wasm-vips, the vectorizer, multi-threaded FFmpeg) need https, so they failed on plain http
+      - A self-signed certificate is made on first start in the certs folder; put your own cert.pem and key.pem there to replace it, or list your IP or domain in CERT_HOSTS
+      - Cross-origin isolation headers are now sent by the server itself, so it no longer depends on VERT's service worker
+      - Port 6118 stays plain http, for a reverse proxy that adds its own https
       - VERT and vertd now run in one container (ghcr.io/hsinghhira/vert), so video converts on your own server instead of vertd.vert.sh
       - VERT web app built from commit 5f014fb, vertd sha-9bf1ea2, built on oven/bun 1.4.5
       - vertd uses /dev/dri when you pass it in, the CPU otherwise

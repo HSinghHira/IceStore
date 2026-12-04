@@ -2,7 +2,9 @@
 #
 # VERT + vertd for IceStore, in one container:
 #   vertd   VERT's video conversion server (upstream image, the base below)
-#   nginx   serves the VERT web app on / and sends /vertd/ to vertd
+#   nginx   serves the VERT web app on / and sends /vertd/ to vertd, on
+#           http (80) and https (443, a self-signed certificate made on
+#           first start, or your own in /certs)
 # so video conversion stays on your own server instead of vertd.vert.sh.
 #
 # Upstream VERT publishes only a moving `latest` image, and its vertd address
@@ -52,7 +54,7 @@ FROM ghcr.io/vert-sh/vertd:sha-9bf1ea2
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends nginx supervisor; \
+    apt-get install -y --no-install-recommends nginx supervisor openssl; \
     rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/*
 
 COPY --from=vert-build /app/build/ /srv/vert/
@@ -66,7 +68,7 @@ LABEL org.opencontainers.image.title="vert" \
       org.opencontainers.image.licenses="AGPL-3.0 AND GPL-3.0" \
       org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 
-EXPOSE 80
+EXPOSE 80 443
 HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
   CMD curl -fsS -o /dev/null http://127.0.0.1/vertd/api/version || exit 1
 
