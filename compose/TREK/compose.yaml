@@ -1,0 +1,52 @@
+# Generated from Apps/trek/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/mos/overrides/trek.yml.
+name: trek
+services:
+  trek:
+    image: mauriceboe/trek:5.2.2
+    container_name: trek
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - |
+      if [ -n "$${TZ:-}" ] && [ ! -f "/usr/share/zoneinfo/$${TZ#:}" ]; then
+        echo "[icestore] TZ=$$TZ is not a time zone name like Pacific/Auckland; using UTC. Set TZ in the app settings to change it."
+        export TZ=UTC
+      fi
+      exec dumb-init -- /usr/local/bin/trek-entrypoint
+    environment:
+    - TZ=$TZ
+    - COOKIE_SECURE=false
+    ports:
+    - target: 3000
+      published: '7107'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /app/uploads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://localhost:3000/api/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
