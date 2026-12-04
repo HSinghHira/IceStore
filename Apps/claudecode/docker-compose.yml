@@ -2,28 +2,11 @@ name: claudecode
 
 services:
   claudecode:
-    image: ghcr.io/worph/claude-code-container:1.0.28
+    image: ghcr.io/hsinghhira/claudecode:1.0.0
     container_name: claudecode
     restart: unless-stopped
     stop_grace_period: 30s
     network_mode: bridge
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        export CLAUDE_CONFIG_DIR="$${CLAUDE_CONFIG_DIR:-/home/claude/.claude}"
-        f=/home/claude/.claude/password.txt
-        if [ -z "$$AUTH_PASSWORD" ]; then
-          if [ ! -s "$$f" ]; then
-            head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$$f" || { echo "[icestore] cannot write $$f"; exit 1; }
-            chmod 600 "$$f"
-            echo "[icestore] first start: your login password is $$(cat "$$f")"
-          fi
-          AUTH_PASSWORD=$$(cat "$$f")
-          export AUTH_PASSWORD
-          echo "[icestore] login password: see /DATA/AppData/claudecode/config/password.txt"
-        fi
-        exec /init
     environment:
       - TZ=$TZ
       - ANTHROPIC_API_KEY=
@@ -163,12 +146,15 @@ x-casaos:
   port_map: "6104"
   scheme: http
   is_uncontrolled: false
-  version: "1.0.28"
-  update_at: "2026-10-21"
+  version: "1.0.31"
+  update_at: "2026-12-04"
   release_notes:
     en_US: |-
+      - Fixed the app not starting with "cannot create : Directory nonexistent" and "[icestore] cannot write". The start script that makes the password was written in the compose file, where ZimaOS empties its shell variables; it now lives in IceStore's own image, ghcr.io/hsinghhira/claudecode, built on ghcr.io/worph/claude-code-container 1.0.31. Your workspace, settings, sign-in and password are kept.
+      - The login password is now also shown in a CREDENTIALS box in the app log.
+      - Settings left empty in the app settings (MCP_ENABLED, CLAUDE_SESSION_TTL and others) now use their defaults.
       - AUTH_PASSWORD is now blank by default, and each install makes its own random password on first start (saved in config/password.txt and shown in the log). The pre-filled value in earlier versions was the same for everyone: if you installed before, type your own AUTH_PASSWORD in the app settings.
-      - Moved to IceStore and pinned to ghcr.io/worph/claude-code-container:1.0.28.
+      - Moved to IceStore.
       - Port changed from 8443 to 6104.
       - ANTHROPIC_API_KEY is now empty by default, which is what the image expects for subscription sign-in.
       - Sign-in state is kept in the config folder through CLAUDE_CONFIG_DIR, instead of a separate .claude.json file mount that became a folder on a fresh install.
