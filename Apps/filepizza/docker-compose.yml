@@ -1,0 +1,130 @@
+name: filepizza
+
+services:
+  filepizza:
+    image: kern/filepizza:714aa8f
+    container_name: filepizza
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RATE_LIMIT_ENABLED=true
+    ports:
+      - target: 3000
+        published: "7113"
+        protocol: tcp
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filepizza/icon.png
+    x-casaos:
+      id: com.icestore.filepizza
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: RATE_LIMIT_ENABLED
+          description:
+            en_US: >-
+              true limits how often one visitor can look up or make
+              share links, so links can't be guessed. Set false to
+              turn it off.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              FilePizza web app, published on host as 7113
+
+x-casaos:
+  id: com.icestore.filepizza
+  architectures:
+    - amd64
+    - arm64
+  main: filepizza
+  author: HSinghHira
+  category: Productivity
+  developer: "kern"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filepizza/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filepizza/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filepizza/screenshot-1.png
+  title:
+    en_US: "FilePizza"
+  tagline:
+    en_US: "Send files straight from your browser to another, peer to peer"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/filepizza/](https://icestore.hsinghhira.me/app/filepizza/) for full details
+
+
+      FilePizza sends files from one browser straight to another
+      with WebRTC. Your ZimaOS only introduces the two browsers to
+      each other; the files themselves never touch the server and
+      are never stored anywhere.
+
+
+      **Features**
+
+
+      - Peer-to-peer transfers in the browser, no size limit set by
+        a server
+
+      - Several files at once, received as one zip
+
+      - Optional password on a share
+
+      - Short links and QR codes, works on phones too
+
+      - The sender sees the progress and can stop a transfer
+
+
+      **How to use?**
+
+
+      1. Open FilePizza and drop in the files you want to send.
+
+      2. Copy the link (or show the QR code) to the other person.
+
+      3. Keep the tab open until they have downloaded everything.
+  tips:
+    before_install:
+      en_US: >-
+        1. Nothing needs to be set. Install and open FilePizza.
+
+
+        2. Keep the sending tab open: the files go from your browser
+           straight to the other browser, so the transfer stops when
+           you close it.
+
+
+        3. On your home network this just works. To send to people
+           outside it, put FilePizza behind a reverse proxy or tunnel
+           with your domain. Transfers between two very strict
+           networks may not connect, since this app has no TURN relay.
+  index: /
+  port_map: "7113"
+  scheme: http
+  is_uncontrolled: false
+  version: "714aa8f"
+  update_at: "2026-12-04"
+  release_notes:
+    en_US: |-
+      - First IceStore release: kern/filepizza:714aa8f (FilePizza 2) on port 7113
+      - Without Redis or coturn: channels are kept in memory and browsers find each other with the public STUN server, which is all a home install needs
+      - Upstream tags images by commit only, so updates are made by hand
+  repo: "https://github.com/kern/filepizza"
+  support: "https://github.com/kern/filepizza/issues"
+  docs: "https://github.com/kern/filepizza#configuration"
