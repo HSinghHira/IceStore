@@ -14,7 +14,7 @@
 # ships glibc builds. Left out from upstream's rocketchat-compose: Traefik
 # (TLS), NATS and the Prometheus/Grafana monitoring stack.
 
-FROM rocketchat/rocket.chat:9.0.0 AS img-rocketchat
+FROM rocketchat/rocket.chat:9.1.0 AS img-rocketchat
 # auto-update: keep-minor (Rocket.Chat 9.0 is tested with MongoDB 8.2)
 FROM mongo:8.2.12 AS img-mongo
 
