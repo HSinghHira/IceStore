@@ -7,6 +7,14 @@ services:
     restart: unless-stopped
     stop_grace_period: 20s
     network_mode: bridge
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -n "$${TZ:-}" ] && [ ! -f "/usr/share/zoneinfo/$${TZ#:}" ]; then
+          echo "[icestore] TZ=$$TZ is not a time zone name like Pacific/Auckland; using UTC. Set TZ in the app settings to change it."
+          export TZ=UTC
+        fi
+        exec dumb-init -- /usr/local/bin/trek-entrypoint
     environment:
       - TZ=$TZ
       - COOKIE_SECURE=false
@@ -142,9 +150,10 @@ x-casaos:
   scheme: http
   is_uncontrolled: false
   version: "5.2.2"
-  update_at: "2026-12-02"
+  update_at: "2026-12-04"
   release_notes:
     en_US: |-
+      - Fixed: TREK no longer crashes on start when the time zone is not one it knows (it uses UTC and says so in the logs)
       - First IceStore release: mauriceboe/trek:5.2.2 on port 7107
   repo: "https://github.com/liketrek/TREK"
   support: "https://github.com/liketrek/TREK/issues"
