@@ -1,0 +1,216 @@
+name: lockstep
+
+services:
+  lockstep:
+    image: ghcr.io/smiei/lockstep:6.3
+    container_name: lockstep
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DATABASE_URL=file:/app/db/nuzlocke.db
+      - LOCKSTEP_BRIDGE_PORT=7116
+    ports:
+      - target: 3000
+        published: "7115"
+        protocol: tcp
+      - target: 7116
+        published: "7116"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/pokemon-sprites
+        target: /app/public/pokemon-sprites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/ball-sprites
+        target: /app/public/ball-sprites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/badges
+        target: /app/public/badges
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/trainers
+        target: /app/public/trainers
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/covers
+        target: /app/public/covers
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/icon.png
+    x-casaos:
+      id: com.icestore.lockstep
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: DATABASE_URL
+          description:
+            en_US: >-
+              Where the database lives. Leave it as
+              file:/app/db/nuzlocke.db.
+        - container: LOCKSTEP_BRIDGE_PORT
+          description:
+            en_US: >-
+              The port the emulator scripts (mGBA, BizHawk, DeSmuME)
+              connect to for auto-tracking. Keep it the same as the
+              published port 7116; the scripts Lockstep gives you have
+              this number filled in.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Lockstep web app, published on host as 7115
+        - container: "7116"
+          description:
+            en_US: >-
+              Auto-tracking from emulator scripts (mGBA, BizHawk,
+              DeSmuME), published on host as 7116. Not needed for
+              RetroArch.
+      volumes:
+        - container: /app/db
+          description:
+            en_US: >-
+              Your runs (nuzlocke.db) and imported games
+              (custom-games). Back it up.
+        - container: /app/public/pokemon-sprites
+          description:
+            en_US: >-
+              Pokemon sprites, downloaded on the first start and kept
+              across updates.
+        - container: /app/public/ball-sprites
+          description:
+            en_US: >-
+              Poke Ball item sprites, downloaded on start if missing.
+        - container: /app/public/badges
+          description:
+            en_US: >-
+              Gym badge icons, downloaded on start if missing.
+        - container: /app/public/trainers
+          description:
+            en_US: >-
+              Trainer pictures, downloaded on the first start. Your own
+              pictures go here too and are never overwritten.
+        - container: /app/public/covers
+          description:
+            en_US: >-
+              Game covers, downloaded on the first start. Your own
+              covers go here too and are never overwritten.
+
+x-casaos:
+  id: com.icestore.lockstep
+  architectures:
+    - amd64
+    - arm64
+  main: lockstep
+  author: HSinghHira
+  category: Others
+  developer: "smiei"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lockstep/screenshot-1.png
+  title:
+    en_US: "Lockstep"
+  tagline:
+    en_US: "Pokemon Nuzlocke and SoulLink tracker for 1 to 4 players, live on every device"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lockstep/](https://icestore.hsinghhira.me/app/lockstep/) for full details
+
+
+      Lockstep tracks Pokemon Nuzlocke runs, alone or as a SoulLink
+      with 2 to 4 friends. Encounters, the team, deaths, level caps and
+      catch rates show up live on every phone and laptop at the table.
+      Unofficial, non-commercial fan project.
+
+
+      **Features**
+
+
+      - SoulLink for 2 to 4 players, or a solo Nuzlocke
+
+      - Every main game from Gen 1 to 9, many ROM hacks and Infinite
+        Fusion
+
+      - Encounters per route, team, box and graveyard, with links
+        between partners
+
+      - Next level cap, type matchups and catch rates in battle
+
+      - Auto-tracking from RetroArch, mGBA, BizHawk and DeSmuME
+
+      - Optional accounts with an invite code, backups in the app
+
+
+      **How to use?**
+
+
+      1. Open Lockstep from the ZimaOS dashboard and wait for the
+      first start to finish downloading the artwork.
+
+      2. Choose accounts or no accounts, then start a new run and pick
+      your game.
+
+      3. Share the address with your friends so everyone sees the same
+      run.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start downloads the Pokemon artwork. This needs
+           internet and takes a few minutes. The page opens when it is
+           done.
+
+
+        2. On the first visit, Lockstep asks if you want accounts. Pick
+           no accounts if only friends at home use it.
+
+
+        3. Friends open the same address on their phones. Everyone sees
+           the run live.
+
+
+        4. Auto-tracking with emulator scripts uses port 7116 on your
+           ZimaOS (RetroArch does not need it).
+  index: /
+  port_map: "7115"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.3"
+  update_at: "2026-12-04"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/smiei/lockstep 6.3 on port 7115, emulator scripts on port 7116
+  repo: "https://github.com/smiei/lockstep"
+  support: "https://github.com/smiei/lockstep/issues"
+  docs: "https://github.com/smiei/lockstep/blob/master/docs/self-hosting.md"
