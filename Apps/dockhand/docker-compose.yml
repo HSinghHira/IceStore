@@ -1,0 +1,151 @@
+name: dockhand
+
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.60
+    container_name: dockhand
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7114"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/icon.png
+    x-casaos:
+      id: com.icestore.dockhand
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Dockhand web app, published on host as 7114
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket of your ZimaOS, so Dockhand can see
+              and manage its containers. This gives Dockhand full
+              control of Docker.
+        - container: /app/data
+          description:
+            en_US: >-
+              Dockhand's database, compose stacks, git checkouts and
+              the encryption key it makes on first start. Back it up.
+
+x-casaos:
+  id: com.icestore.dockhand
+  architectures:
+    - amd64
+    - arm64
+  main: dockhand
+  author: HSinghHira
+  category: Developer
+  developer: "Finsys"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockhand/screenshot-1.png
+  title:
+    en_US: "Dockhand"
+  tagline:
+    en_US: "Manage Docker containers, compose stacks and hosts from one page"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dockhand/](https://icestore.hsinghhira.me/app/dockhand/) for full details
+
+
+      Dockhand is a modern web app for managing Docker. See every
+      container with live CPU and memory, start, stop and update
+      them, write and deploy compose stacks, open a terminal or the
+      logs, browse files inside containers, and manage other Docker
+      hosts from the same page.
+
+
+      **Features**
+
+
+      - Containers, images, volumes and networks with live stats
+
+      - Compose stacks with an editor, from Git with webhooks and
+        auto-sync
+
+      - Terminal, live logs and a file browser for each container
+
+      - Several Docker hosts (socket, TCP or the Hawser agent)
+
+      - Update checks, vulnerability scans, Restic backups and an
+        activity log
+
+      - Users, SSO (OIDC) and LDAP
+
+
+      **How to use?**
+
+
+      1. Open Dockhand. Your ZimaOS Docker shows up as the first
+      environment.
+
+      2. Go to Settings, then Authentication, turn it on and make
+      your admin user.
+
+      3. Manage containers and stacks from the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Dockhand gets full control of Docker on your ZimaOS. Only
+           install it if you want that.
+
+
+        2. After it starts, open it at once and go to Settings, then
+           Authentication. Turn sign-in on and make your admin user.
+           Until you do, anyone on your network can use it.
+
+
+        3. Dockhand is free for home and personal use under its own
+           license (BSL 1.1). Business use needs a paid license.
+  index: /
+  port_map: "7114"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.0.60"
+  update_at: "2026-12-04"
+  release_notes:
+    en_US: |-
+      - First IceStore release: fnsys/dockhand:v1.0.60 on port 7114
+      - Uses SQLite in the data folder and the ZimaOS Docker socket
+  repo: "https://github.com/Finsys/dockhand"
+  support: "https://github.com/Finsys/dockhand/issues"
+  docs: "https://dockhand.pro/manual/"
