@@ -51,7 +51,9 @@ PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socke
 pg_setup /usr/libexec/postgresql17 "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"
-  pg_initdb --data-checksums
+  # Kaneo sets TMPDIR to a folder only user 1001 can open; the password
+  # file pg_initdb makes there must be readable by postgres.
+  TMPDIR=/tmp pg_initdb --data-checksums
   pg_start_local
   pg_psql -c "CREATE ROLE kaneo LOGIN PASSWORD '${DB_PASSWORD}';" \
           -c "CREATE DATABASE kaneo OWNER kaneo;"
