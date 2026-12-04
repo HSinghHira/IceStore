@@ -1,0 +1,173 @@
+name: tasterr
+
+services:
+  tasterr:
+    image: ghcr.io/hsinghhira/tasterr:1.0.0
+    container_name: tasterr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TMDB_API_KEY=
+      - SEERR_INTERNAL_URL=
+      - SEERR_API_KEY=
+    ports:
+      - target: 8000
+        published: "7112"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/icon.png
+    x-casaos:
+      id: com.icestore.tasterr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: TMDB_API_KEY
+          description:
+            en_US: >-
+              Your free TMDB API key (v3), from
+              themoviedb.org/settings/api. Tasterr shows nothing
+              without it.
+        - container: SEERR_INTERNAL_URL
+          description:
+            en_US: >-
+              Your Seerr or Overseerr address as this server reaches
+              it, like http://[ZIMAOS-IP-ADDRESS]:5055. Leave empty
+              if you sign in with Plex or Jellyfin instead.
+        - container: SEERR_API_KEY
+          description:
+            en_US: >-
+              The API key from Seerr, Settings, General. Needed with
+              SEERR_INTERNAL_URL.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Tasterr web app, published on host as 7112
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (accounts, taste profiles, settings) and
+              secrets.env with the key that encrypts linked accounts.
+              Back it up.
+
+x-casaos:
+  id: com.icestore.tasterr
+  architectures:
+    - amd64
+    - arm64
+  main: tasterr
+  author: HSinghHira
+  category: Media
+  developer: "Zachary Arthur"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tasterr/screenshot-1.png
+  title:
+    en_US: "Tasterr"
+  tagline:
+    en_US: "Netflix-style discovery for your Plex, Jellyfin and Seerr, with a taste profile per person"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tasterr/](https://icestore.hsinghhira.me/app/tasterr/) for full details
+
+
+      Tasterr is a Netflix-style discovery page for your home media
+      setup. It shows the TMDB catalog with what you already have in
+      Plex or Jellyfin, lets everyone request titles through Seerr,
+      and learns a separate taste profile for each person from what
+      they watch.
+
+
+      **Features**
+
+
+      - Discovery rails, search and title details from TMDB
+
+      - Sign in with Plex, Jellyfin or Seerr
+
+      - A taste profile for each household member, learned from Plex,
+        Jellyfin, Seerr and optional Trakt history
+
+      - Availability badges and requests through Seerr
+
+      - Continue Watching from Plex and Jellyfin
+
+      - Something for Everyone Tonight, a mix for people watching
+        together
+
+
+      **How to use?**
+
+
+      1. Add your TMDB API key and at least one sign-in (Seerr, Plex
+      or Jellyfin) in the app settings.
+
+      2. Open Tasterr and sign in with that account.
+
+      3. Like, dismiss and request titles; the picks get better as
+      Tasterr learns.
+  tips:
+    before_install:
+      en_US: >-
+        1. Get a free TMDB API key at themoviedb.org/settings/api and
+           put it in TMDB_API_KEY.
+
+
+        2. Tasterr has no accounts of its own. People sign in with
+           Seerr, Plex or Jellyfin, so set up at least one.
+
+
+        3. Seerr: fill in SEERR_INTERNAL_URL (your Seerr address, like
+           http://[ZIMAOS-IP-ADDRESS]:5055) and SEERR_API_KEY.
+
+
+        4. Plex or Jellyfin only: add PLEX_SERVER_ID, or
+           JELLYFIN_INTERNAL_URL with JELLYFIN_API_KEY, in the app
+           settings. They are listed on the Tasterr page at
+           https://icestore.hsinghhira.me/app/tasterr/ (Variables tab).
+
+
+        5. The key that protects linked accounts is made on the first
+           start. Nothing else to set.
+  index: /
+  port_map: "7112"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.0"
+  update_at: "2026-12-04"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/zacharyarthur/tasterr 2.4.0 on port 7112
+      - TASTERR_SECRET_KEY is made on first start and kept in the data folder
+      - Settings left empty are dropped, so Tasterr starts with its defaults instead of refusing empty values
+  repo: "https://github.com/ZacharyArthur/tasterr"
+  support: "https://github.com/ZacharyArthur/tasterr/issues"
+  docs: "https://github.com/ZacharyArthur/tasterr/blob/main/docs/CONFIGURATION.md"
