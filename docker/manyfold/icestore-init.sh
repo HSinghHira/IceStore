@@ -4,6 +4,7 @@
 #     /config/.icestore-secret-key-base, made on the first start. Changing it
 #     signs everybody out.
 #   - Blank settings from ZimaOS are dropped, so upstream's defaults apply.
+#   - PUID/PGID default to 1000 when blank (upstream has no default).
 set -eu
 
 KEY_FILE=/config/.icestore-secret-key-base
@@ -23,5 +24,9 @@ if [ -z "${SECRET_KEY_BASE:-}" ]; then
 fi
 [ -n "$SECRET_KEY_BASE" ] || { echo "[icestore] could not make SECRET_KEY_BASE"; exit 1; }
 export SECRET_KEY_BASE
+
+# Upstream's s6 scripts run "chown $PUID:$PGID" with no fallback, so a blank
+# or missing PUID/PGID gives "chown: unknown group" and files owned by root.
+export PUID=${PUID:-1000} PGID=${PGID:-1000}
 
 exec /init "$@"
