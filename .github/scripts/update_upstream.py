@@ -13,7 +13,8 @@ docker/<app>/VERSION means something different for each:
     (ghcr.io/hsinghhira/<app>:1.0.3). Raised by one patch on every bump.
   - tracked: the main image's current upstream tag, the same value as
     `version:` in the compose x-casaos (6.3.1, v1.2.3, 20.0-20261015, ...).
-    The main image is the `image:` whose tag equals VERSION; on a bump VERSION
+    The main image is the image of the x-casaos `main:` service; its tag must
+    equal VERSION (or the app is skipped with a warning). On a bump VERSION
     becomes its new tag.
 
 Each pinned tag (a FROM line, or a tracked app's image: line) is checked
@@ -76,7 +77,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-IMAGE_RE = re.compile(r"^(\s*image:\s*)(\S+)(\s*)$")
+# image: lines, unquoted or quoted (the checker allows no trailing comments).
+IMAGE_RE = re.compile(r"""^(\s*image:\s*)(["']?)([^\s"'#]+)\2(\s*)$""")
+# x-casaos version: / update_at:, double-, single- or unquoted.
+META_RE = r"""^(  {key}:\s*)(["']?)([^"'\s#]*)\2[ \t]*$"""
 FROM_RE = re.compile(r"^(FROM\s+(?:--platform=\S+\s+)?)(\S+?):([^\s@]+)(\s.*)?$")
 HOLD_RE = re.compile(r"#\s*auto-update:\s*hold", re.I)
 # keep-major keeps the first number of the tag, keep-minor the first two.
@@ -209,7 +213,7 @@ def next_tag(image, tag, prev_line):
         try:
             _LOOKUPS[image, tag, keep] = follow_latest(image, tag) if COMMIT_RE.match(tag) else newest(image, tag, keep)
         except Exception as e:  # one bad registry should not stop the others
-            print(f"  WARN  {image}: could not list tags ({e})", file=sys.stderr)
+            warn(f"{image}: could not list tags ({e})")
             return None
     new = _LOOKUPS[image, tag, keep]
     print(f"  bump  {image}: {tag} -> {new}" if new else f"  ok    {image}:{tag}")
@@ -234,6 +238,22 @@ def update_dockerfile(path):
     return changes, "".join(lines)
 
 
+def warn(msg):
+    """A warning in the log, and on the workflow run's summary page in GitHub Actions."""
+    print(f"  WARN  {msg}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{msg}", flush=True)
+
+
+def main_image(text):
+    """(image, tag) of the x-casaos `main:` service, or None when it is not pinned to a tag."""
+    import yaml  # only tracked apps need it
+    data = yaml.safe_load(text) or {}
+    services = data.get("services") or {}
+    svc = services.get((data.get("x-casaos") or {}).get("main")) or {}
+    return split_ref(str(svc.get("image") or ""))
+
+
 def split_ref(ref):
     """'postgres:17.6' -> ('postgres', '17.6'); None for digests and untagged images."""
     if "@" in ref or ":" not in ref.rsplit("/", 1)[-1]:
@@ -241,35 +261,34 @@ def split_ref(ref):
     return tuple(ref.rsplit(":", 1))
 
 
-def update_compose_images(text, version):
+def update_compose_images(text, main):
     """For a tracked app: bump its compose image: lines in place.
 
-    Returns (changes, main, new_text): changes is [(image, old, new)] with the main
-    image (the one tagged `version`) first; main is (image, old) or None when no
-    image has that tag. IceStore's own ghcr.io/hsinghhira/* images are left alone.
+    main is (image, tag) of the x-casaos `main:` service's image. Returns
+    (changes, new_text): changes is [(image, old, new)] with the main image first.
+    IceStore's own ghcr.io/hsinghhira/* images are left alone.
     """
     lines = text.splitlines(keepends=True)
-    changes, main = [], None
+    changes = []
     for i, line in enumerate(lines):
         body = line.rstrip("\r\n")
         m = IMAGE_RE.match(body)
-        ref = split_ref(m.group(2)) if m else None
+        ref = split_ref(m.group(3)) if m else None
         if not ref:
             continue
         image, tag = ref
         if image.lower().startswith("ghcr.io/hsinghhira/"):
             continue
-        is_main = tag == version
-        if is_main and main is None:
-            main = (image, tag)
+        is_main = (image, tag) == main
         if not pinned(tag):
             continue
         new = next_tag(image, tag, lines[i - 1] if i > 0 else "")
         if new:
-            lines[i] = f"{m.group(1)}{image}:{new}{m.group(3)}{line[len(body):]}"
+            q = m.group(2)
+            lines[i] = f"{m.group(1)}{q}{image}:{new}{q}{m.group(4)}{line[len(body):]}"
             if (image, tag, new) not in changes:
                 changes.insert(0, (image, tag, new)) if is_main else changes.append((image, tag, new))
-    return changes, main, "".join(lines)
+    return changes, "".join(lines)
 
 
 def bump_version(text):
@@ -284,20 +303,21 @@ def bump_version(text):
 def update_compose(text, changes, today, main=None):
     """main: (image, old tag) of the only image that may set `version:` (tracked
     apps); None lets the first change whose old tag equals `version:` set it."""
-    m = re.search(r'^  version:\s*"([^"]*)"', text, re.M)
-    current_version = m.group(1) if m else None
+    version_re = re.compile(META_RE.format(key="version"), re.M)
+    m = version_re.search(text)
+    current_version = m.group(3) if m else None
     for image, old, new in changes:
         short = (COMMIT_RE.match(old) and current_version and len(current_version) >= 7
                  and old.startswith(current_version))
         if (old == current_version or short) and (main is None or (image, old) == main):
             value = new[:len(current_version)] if short else new
-            text = re.sub(r'^(  version:\s*)"[^"]*"', rf'\g<1>"{value}"', text, count=1, flags=re.M)
+            text = version_re.sub(lambda m: f'{m.group(1)}"{value}"', text, count=1)
             current_version = None
         pairs = [(old, new)] + ([(old[:7], new[:7])] if COMMIT_RE.match(old) else [])
         for name in {image, image.rsplit("/", 1)[-1]}:
             for o, n in pairs:
                 text = re.sub(rf"(?<![\w/.-]){re.escape(name)} {re.escape(o)}(?![\w.])", f"{name} {n}", text)
-    text = re.sub(r'^(  update_at:\s*)"[^"]*"', rf'\g<1>"{today}"', text, count=1, flags=re.M)
+    text = re.sub(META_RE.format(key="update_at"), lambda m: f'{m.group(1)}"{today}"', text, count=1, flags=re.M)
     def show(tag):
         return tag[:7] if COMMIT_RE.match(tag) else tag
     note = "Updated " + ", ".join(f"{i.rsplit('/', 1)[-1]} {show(o)} to {show(n)}" for i, o, n in changes)
@@ -342,16 +362,22 @@ def main():
             continue
         app = version_file.parent.name
         print(f"{app} (tracked):")
+        extra = sorted(p.name for p in version_file.parent.iterdir() if p.name != "VERSION")
+        if extra:  # the checker rejects this folder, so a bump would only fail the release
+            warn(f"{app}: docker/{app}/ has VERSION and also {extra}; a tracked app holds only VERSION. Skipped")
+            continue
         compose = repo / "Apps" / app / "docker-compose.yml"
         if not compose.exists():
-            print(f"  WARN  {app}: docker/{app}/VERSION but no {compose}", file=sys.stderr)
+            warn(f"{app}: docker/{app}/VERSION but no {compose}")
             continue
         version = version_file.read_text(encoding="utf-8").strip()
-        changes, main, new_text = update_compose_images(compose.read_text(encoding="utf-8"), version)
-        if main is None:
-            print(f"  WARN  {app}: no image: in the compose file is tagged {version!r} (docker/{app}/VERSION); "
-                  "skipped", file=sys.stderr)
+        old_compose = compose.read_text(encoding="utf-8")
+        main = main_image(old_compose)
+        if main is None or main[1] != version:
+            warn(f"{app}: the x-casaos main: service's image is {':'.join(main) if main else 'not pinned'}, "
+                 f"not tagged {version!r} (docker/{app}/VERSION). Skipped")
             continue
+        changes, new_text = update_compose_images(old_compose, main)
         if not changes:
             continue
         new_compose, note = update_compose(new_text, changes, today, main=main)
@@ -361,7 +387,11 @@ def main():
         if args.write:
             compose.write_text(new_compose, encoding="utf-8")
             if new_version:
-                version_file.write_text(new_version + "\n", encoding="utf-8", newline="\n")
+                try:
+                    version_file.write_text(new_version + "\n", encoding="utf-8", newline="\n")
+                except OSError:  # keep compose and VERSION in step, or the next run cannot find the main image
+                    compose.write_text(old_compose, encoding="utf-8")
+                    raise
 
     summary = "; ".join(notes) if notes else "no upstream updates"
     print("\n" + summary)

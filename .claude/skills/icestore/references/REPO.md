@@ -186,11 +186,11 @@ Here VERSION is **the main image's upstream tag** — the same value as
 IceStore's own `x.y.z` as in all-in-one and wrapper apps. track refuses an app
 whose `version:` is not the main image's tag, whose tag is moving (`latest`,
 `main`, no digits) or a short commit hash, whose main image is
-`ghcr.io/hsinghhira/*`, that already has a Dockerfile, or where another image
-has the same tag.
+`ghcr.io/hsinghhira/*`, or that already has a Dockerfile.
 
-The bumper finds the main image as the `image:` whose tag equals VERSION and
-bumps it with the same tag rules as FROM lines; other pinned `image:` lines in
+The bumper takes the image of the x-casaos `main:` service as the main image
+(its tag must equal VERSION, which the checker enforces; otherwise the bumper
+skips the app with a warning) and bumps it with the same tag rules as FROM lines; other pinned `image:` lines in
 the compose (databases, redis, ...) are bumped too, but only the main image
 sets `version:` and VERSION. It edits the `image:` lines as text (no YAML
 reformatting), sets `update_at:`, adds the release-notes line and refreshes

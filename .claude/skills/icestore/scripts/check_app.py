@@ -524,9 +524,11 @@ def check_tracked(root, slug, data):
     if Path(root, ".github", "workflows", f"build-{slug}.yml").exists():
         err(f"build-{slug}.yml exists, but docker/{slug}/ has no Dockerfile to build")
     tags = image_tags(data)
-    if not any(t == version for _, _, t in tags):
-        err(f"docker/{slug}/VERSION is '{version}', but no image: in the compose file has that tag, "
-            f"so the daily bumper cannot find the main image")
+    main_tag = next((t for svc, _, t in tags if svc == meta.get("main")), None)
+    if main_tag != version:
+        err(f"docker/{slug}/VERSION is '{version}', but the x-casaos main: service "
+            f"({meta.get('main')}) has image {main_svc.get('image')}; VERSION must be that image's tag, "
+            f"or the daily bumper skips the app")
     elif version in ("latest", "main", "master", "stable", "nightly", "edge", "dev") or not re.search(r"\d", version):
         err(f"docker/{slug}/VERSION is the moving tag '{version}'; track a pinned version tag")
     x_version = str(meta.get("version") or "")

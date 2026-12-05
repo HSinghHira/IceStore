@@ -16,7 +16,7 @@ An app counts as changed when anything under Apps/<app>/, docker/<app>/ or
 edited, or committed but not pushed (@{u}..HEAD). With --since REV it means
 changed between the merge-base of REV and HEAD, and HEAD (git diff REV...HEAD);
 when REV is not in the history (a force push), every app is checked.
-If the checker or this script changed, every app is checked. If docker/_common/
+If the checker, this script or validate.yml changed, every app is checked. If docker/_common/
 changed, every app built on it (its Dockerfile copies --from=common) is checked.
 
 Each checked app also gets `docker compose -f Apps/<app>/docker-compose.yml
@@ -35,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = ".claude/skills/icestore/scripts/check_app.py"
 SELF = ".github/scripts/check_changed.py"
+WORKFLOW = ".github/workflows/validate.yml"
 CI = os.environ.get("GITHUB_ACTIONS") == "true"
 PATTERNS = [
     re.compile(r"^Apps/([^/]+)/"),
@@ -76,7 +77,7 @@ def pick_apps(args):
         print(f"Cannot diff {args.since}...HEAD (not in this clone's history); checking every app.")
         return all_apps()
     files = set(files)
-    if CHECKER in files or SELF in files:
+    if CHECKER in files or SELF in files or WORKFLOW in files:
         return all_apps()
     apps = {m.group(1) for f in files for p in PATTERNS if (m := p.match(f))}
     if any(f.startswith("docker/_common/") for f in files):

@@ -18,8 +18,6 @@ An app is refused, with the reason, when:
   - its tag is moving (latest, main, ... or no digits at all), or a short
     commit hash the bumper cannot put in order
   - `version:` is missing or is not the main image's tag
-  - another image in the compose file has the same tag (the bumper finds the
-    main image by its tag, so it would be ambiguous)
 --all skips already tracked apps without listing them, and lists the apps with
 a Dockerfile on one line. Exit code 1 when an app
 named on the command line is refused.
@@ -75,10 +73,6 @@ def reason_not_trackable(app):
     short = up.COMMIT_RE.match(tag) and len(str(version)) >= 7 and tag.startswith(str(version))
     if str(version) != tag and not short:
         return f"version: '{version}' is not the main image's tag '{tag}' ({image})"
-    others = [str(s.get("image")) for s in services.values() if isinstance(s, dict)
-              and (r := up.split_ref(str(s.get("image") or ""))) and r[1] == tag and r[0] != ref[0]]
-    if others:
-        return f"another image has the same tag as the main image ({', '.join(others)})"
     return None
 
 
