@@ -7,7 +7,7 @@
 #     account exists). The password is shown in the CREDENTIALS banner.
 #   - Upstream's image sets ORIGIN=http://localhost:3000, which makes form
 #     posts from any other address fail. Unless a real address is set, the
-#     script drops it, so Slink follows the address the browser used.
+#     script blanks it, so Slink follows the address the browser used.
 #
 # Then upstream's own entrypoint runs (secrets, ownership, s6 /init).
 # The daily bumper (update-upstream.yml) moves the tag below.

@@ -4,7 +4,7 @@
 #   - ADMIN_PASSWORD: one set in the app settings wins; otherwise the one in
 #     /app/var/data/keys/icestore-admin-password, made on the first start.
 #     Upstream creates the admin (ADMIN_EMAIL) only when it does not exist.
-#   - ORIGIN: dropped when it is upstream's http://localhost:3000, blank, or
+#   - ORIGIN: blanked when it is upstream's http://localhost:3000, blank, or
 #     still the [ZIMAOS-IP-ADDRESS] placeholder, so the app follows the
 #     browser's address. A real address (https://img.example.com) is kept.
 #   - Blank settings from ZimaOS are dropped, so upstream's defaults apply.
@@ -15,12 +15,19 @@ PW_FILE=$KEYS/icestore-admin-password
 mkdir -p "$KEYS"
 
 case "${ORIGIN:-}" in
-  ''|http://localhost:3000|*'[ZIMAOS-IP-ADDRESS]'*) unset ORIGIN ;;
+  ''|http://localhost:3000|*'[ZIMAOS-IP-ADDRESS]'*) ORIGIN= ;;
 esac
 
 for v in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=$/\1/p'); do
   unset "$v"
 done
+
+# The API reads %env(ORIGIN)% and fails to boot when it is missing, so it is
+# kept as an empty string: the web server (server.js, adapter-node) treats ""
+# as unset and follows the browser's address. PHP's date.timezone is ${TZ},
+# so a blank TZ becomes UTC.
+export ORIGIN="${ORIGIN:-}"
+export TZ="${TZ:-UTC}"
 
 ADMIN_EMAIL=${ADMIN_EMAIL:-admin@example.com}
 if [ -z "${ADMIN_PASSWORD:-}" ]; then
