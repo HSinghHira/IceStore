@@ -99,7 +99,7 @@ A simple, self-hosted notification service. Send alerts from any script or app t
 ## How to use
 
 1. Open ntfy from your dashboard.
-2. Sign in as **admin**. The password is in `/DATA/AppData/ntfy/password.txt` (open it with the Files app) and in the app log.
+2. Sign in as **admin**. The password is in `/DATA/AppData/ntfy/password.txt` (open it with the Files app) and in the app log, in the box marked CREDENTIALS.
 3. Subscribe to a topic.
 4. Send a test message with `curl -u admin:YOUR-PASSWORD -d "Hello" http://your-server-ip:6113/mytopic`.
 5. Add the same server and topic in the ntfy phone app.
