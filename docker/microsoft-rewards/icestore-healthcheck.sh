@@ -1,20 +1,20 @@
 #!/bin/sh
-# IceStore healthcheck for Microsoft-Rewards-Script: upstream's own check,
-# given the API token the start script made (docker exec doesn't run the
-# start script, so the token is read from its file here). A blank setting
-# counts as unset, the same as in the start script.
+# IceStore healthcheck for Microsoft-Rewards-Script: upstream's own check
+# (cron and the Control API), given the token the start script made, then
+# the IceStore dashboard on 8080. docker exec doesn't run the start script,
+# so the token is read from its file here.
 set -eu
 
 APP=/usr/src/microsoft-rewards-script
 TOKEN_FILE=$APP/config/.icestore-api-token
 
-[ -n "${API_MODE:-}" ] || unset API_MODE
-[ -n "${API_PORT:-}" ] || unset API_PORT
+API_MODE=true
+[ -n "${API_PORT:-}" ] || API_PORT=3010
 if [ -z "${API_TOKEN:-}" ] && [ -s "$TOKEN_FILE" ]; then
   API_TOKEN=$(cat "$TOKEN_FILE")
-  export API_TOKEN
 fi
-[ -n "${API_TOKEN:-}" ] || unset API_TOKEN
+export API_MODE API_PORT API_TOKEN
 
 cd "$APP"
-exec scripts/docker/healthcheck.sh
+scripts/docker/healthcheck.sh
+node -e "fetch('http://127.0.0.1:8080/healthz',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"

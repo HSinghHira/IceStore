@@ -1,7 +1,7 @@
 ---
 source: https://github.com/TheNetsky/Microsoft-Rewards-Script
 services:
-  - { name: Control API, path: /, icon: server }
+  - { name: Dashboard, path: /, icon: monitor }
 variables:
   - name: ACCOUNT_1_RECOVERY_EMAIL
     group: Account 1
@@ -158,31 +158,11 @@ variables:
     default: "true"
     description: >-
       true picks search words in your account's language; false uses English (US).
-  - name: API_MODE
-    group: Control API
-    default: "true"
-    description: >-
-      false turns the Control API off; port 7145 then has nothing on it.
-  - name: API_TOKEN
-    group: Control API
+  - name: DASHBOARD_PASSWORD
+    group: Dashboard
     default: ""
     description: >-
-      The Control API token. Empty uses the one made on the first start (CREDENTIALS box).
-  - name: API_CORS_ORIGIN
-    group: Control API
-    default: "*"
-    description: >-
-      Web pages allowed to call the API from a browser.
-  - name: API_ALLOW_CONFIG_WRITE
-    group: Control API
-    default: "false"
-    description: >-
-      true lets the API change config.json.
-  - name: API_ALLOW_SCHEDULE_WRITE
-    group: Control API
-    default: "false"
-    description: >-
-      true lets the API change the schedule. A schedule saved this way wins over CRON_SCHEDULE.
+      The dashboard password. Empty uses the one made on the first start (CREDENTIALS box in the app's logs).
   - name: CONFIG_DEBUG_LOGS
     group: Logs
     default: "false"
@@ -202,7 +182,7 @@ variables:
 
 # Microsoft Reward Claimer - Auto
 
-Runs on your server once a day and completes your Microsoft Rewards tasks, built on [Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script). It has no web page; it works in the background, and its Control API on port 7145 lets dashboards and scripts see and start runs.
+Runs on your server once a day and completes your Microsoft Rewards tasks, built on [Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script). A simple dashboard shows your points, the last runs and the log, with a Run now button.
 
 ## Features
 
@@ -211,22 +191,24 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 - Signs in with your password and authenticator secret, so nobody needs to be there
 - Several accounts: add ACCOUNT_2_EMAIL and so on
 - Stops by itself if Microsoft warns about bot activity
-- Control API with its own token, made for each install
+- Dashboard with its own password: points per account, recent runs, live log, Run now and Stop
 
 ## How to use
 
 1. Install with your Microsoft email, password and authenticator secret.
-2. The first run starts right away.
-3. Check the app's logs to see points collected.
-4. After that, it runs every day at the time you set.
-5. Change more settings later in the app settings, or in `config.json` in the app's config folder.
+2. Find the dashboard password in the app's logs, in the box marked CREDENTIALS.
+3. Open Microsoft Reward Claimer - Auto from your dashboard and type the password.
+4. The first run starts right away. Watch it and see your points there.
+5. After that, it runs every day at the time you set. Press Run now any time.
+6. Change more settings later in the app settings, or in `config.json` in the app's config folder.
 
 ## Before you install
 
 - **Set `ACCOUNT_1_EMAIL`** (it starts as `CHANGEME`), `ACCOUNT_1_PASSWORD` and `ACCOUNT_1_TOTP_SECRET`. Without the authenticator secret you must approve each sign-in on your phone.
 - Pick the daily time in `CRON_SCHEDULE` (cron format; `0 8 * * *` is 8:00 every morning, in your time zone).
-- There is no web page. Read the app's logs to see each run.
-- The Control API listens on http://[ZIMAOS-IP-ADDRESS]:7145 and needs the token from the CREDENTIALS box in the app's logs, sent as `Authorization: Bearer <token>`. You only need it for a dashboard or script. The IceStore image is upstream's image plus a start script that turns the API on and makes the token; upstream won't listen on the network without one.
+- **The dashboard password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
+- The dashboard is at http://[ZIMAOS-IP-ADDRESS]:7145: points per account, recent runs, the live log, and Run now / Stop buttons.
+- The IceStore image is upstream's image plus a start script and this small dashboard. Upstream's Control API runs inside the container only; the dashboard uses it for you, so there is no token to handle.
 - More settings live in `config.json` in the app's config folder. Restart the app after you change it.
 
 Every other setting is optional and listed in the Variables tab. To use one, add it in the app settings with your value; a setting you leave out keeps its default.
