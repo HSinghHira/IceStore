@@ -26,11 +26,13 @@ done
 mkdir -p "$CONF"
 
 # make_secret FILE COMMAND: run COMMAND once and keep its output in FILE.
+# Prints only the secret on stdout (callers capture it with $(...)); the log
+# line goes to stderr, or it would become part of the secret.
 make_secret() {
   if [ ! -s "$1" ]; then
     ( umask 077; sh -c "$2" > "$1.tmp" )
     mv "$1.tmp" "$1"
-    log "first start: made $(basename "$1") in the config folder."
+    log "first start: made $(basename "$1") in the config folder." >&2
   fi
   cat "$1"
 }
