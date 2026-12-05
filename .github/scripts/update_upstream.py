@@ -98,6 +98,8 @@ MANIFEST_TYPES = ", ".join([
 def split_image(image):
     """'appflowyinc/gotrue' -> ('registry-1.docker.io', 'appflowyinc/gotrue')."""
     first, _, rest = image.partition("/")
+    if first in ("docker.io", "index.docker.io") and rest:  # Docker Hub's API host is registry-1
+        return split_image(rest)
     if rest and ("." in first or ":" in first or first == "localhost"):
         return first, rest
     if not rest:
