@@ -1,0 +1,137 @@
+name: psitransfer
+
+services:
+  psitransfer:
+    image: psitrax/psitransfer:v2.4.6
+    container_name: psitransfer
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7117"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/icon.png
+    x-casaos:
+      id: com.icestore.psitransfer
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              PsiTransfer web page, published on host as 7117
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Every uploaded file and its share details. Files are deleted
+              by themselves when they expire.
+
+x-casaos:
+  id: com.icestore.psitransfer
+  architectures:
+    - amd64
+    - arm64
+  main: psitransfer
+  author: HSinghHira
+  category: Others
+  developer: "psi-4ward"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/psitransfer/screenshot-1.png
+  title:
+    en_US: "PsiTransfer"
+  tagline:
+    en_US: "Share files with a link: resumable uploads, expiry and passwords, no accounts"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/psitransfer/](https://icestore.hsinghhira.me/app/psitransfer/) for full details
+
+
+      PsiTransfer is a simple file sharing page, like your own
+      WeTransfer. Drop files in, choose how long they are kept, and
+      send the link. There are no accounts and no database.
+
+
+      **Features**
+
+
+      - Upload files of any size; a broken upload carries on where it
+        stopped
+
+      - Files expire after a time you pick, or after one download
+
+      - Optional password per upload, files are encrypted in the
+        browser link
+
+      - Download one file or all of them as a zip or tar.gz
+
+      - Previews for pictures, video, audio, text and PDF
+
+      - QR code for the share link
+
+
+      **How to use?**
+
+
+      1. Open PsiTransfer from the ZimaOS dashboard.
+
+      2. Drop in your files, pick how long to keep them and press
+      Upload.
+
+      3. Copy the link and send it to the person who needs the files.
+  tips:
+    before_install:
+      en_US: >-
+        1. Anyone who can open the page can upload files. To stop that,
+           add PSITRANSFER_UPLOAD_PASS with a password in the app
+           settings.
+
+
+        2. The admin page at /admin is off. To turn it on, add
+           PSITRANSFER_ADMIN_PASS with a password.
+
+
+        3. To share files with people outside your home, put PsiTransfer
+           behind a reverse proxy or tunnel.
+  index: /
+  port_map: "7117"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.4.6"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: psitrax/psitransfer v2.4.6 on port 7117
+  repo: "https://github.com/psi-4ward/psitransfer"
+  support: "https://github.com/psi-4ward/psitransfer/issues"
+  docs: "https://github.com/psi-4ward/psitransfer/blob/master/docs/configuration.md"
