@@ -1,0 +1,148 @@
+name: lingarr
+
+services:
+  lingarr:
+    image: ghcr.io/lingarr-translate/lingarr:1.5.0
+    container_name: lingarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ASPNETCORE_URLS=http://+:9876
+      - DB_CONNECTION=sqlite
+    ports:
+      - target: 9876
+        published: "7121"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lingarr/icon.png
+    x-casaos:
+      id: com.icestore.lingarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: ASPNETCORE_URLS
+          description:
+            en_US: >-
+              The address Lingarr listens on inside the container. Leave it
+              as http://+:9876.
+        - container: DB_CONNECTION
+          description:
+            en_US: >-
+              The database. sqlite keeps everything in the config folder;
+              leave it.
+      ports:
+        - container: "9876"
+          description:
+            en_US: >-
+              Lingarr web page, published on host as 7121
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              Settings, the SQLite databases, job history and encryption
+              keys. Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, at the same path Radarr and Sonarr see,
+              so Lingarr finds the subtitle files they report (like
+              /DATA/Media/Movies).
+
+x-casaos:
+  id: com.icestore.lingarr
+  architectures:
+    - amd64
+    - arm64
+  main: lingarr
+  author: HSinghHira
+  category: Media
+  developer: "lingarr-translate"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lingarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lingarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lingarr/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lingarr/screenshot-1.png
+  title:
+    en_US: "Lingarr"
+  tagline:
+    en_US: "Translates the subtitles of your Radarr and Sonarr library into other languages"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lingarr/](https://icestore.hsinghhira.me/app/lingarr/) for full details
+
+
+      Lingarr translates subtitle files into the languages you want. It
+      reads your movies and shows from Radarr and Sonarr and writes the
+      translated subtitle next to the original.
+
+
+      **Features**
+
+
+      - Works with your Radarr and Sonarr library
+
+      - LibreTranslate, DeepL, Google, Bing, Yandex and Microsoft
+
+      - AI translation with OpenAI, Anthropic, Gemini, Mistral,
+        DeepSeek, xAI, or a local model through Ollama
+
+      - Fallback services when the first one fails
+
+      - Automatic translation of new subtitles on a schedule
+
+      - Job list with progress, and statistics
+
+
+      **How to use?**
+
+
+      1. Open Lingarr from the ZimaOS dashboard and make your account.
+
+      2. In Settings, add Radarr and Sonarr with their API keys.
+
+      3. Pick a translation service and your languages, then translate
+      a movie or episode from its subtitle badge.
+  tips:
+    before_install:
+      en_US: >-
+        1. Lingarr sees all of your ZimaOS storage at /DATA, the same
+           paths Radarr and Sonarr use.
+
+
+        2. In Settings, add Radarr and Sonarr by their address and API
+           key, like http://[ZIMAOS-IP-ADDRESS]:7878 for Radarr.
+
+
+        3. You need a translation service. LibreTranslate or a local
+           Ollama model are free; the others need an API key.
+  index: /
+  port_map: "7121"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.5.0"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/lingarr-translate/lingarr 1.5.0 on port 7121, with SQLite (no separate database)
+  repo: "https://github.com/lingarr-translate/lingarr"
+  support: "https://github.com/lingarr-translate/lingarr/issues"
+  docs: "https://github.com/lingarr-translate/lingarr/blob/main/Settings.MD"
