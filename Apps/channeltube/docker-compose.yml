@@ -1,0 +1,161 @@
+name: channeltube
+
+services:
+  channeltube:
+    image: thewicklowwolf/channeltube:0.9.11
+    container_name: channeltube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - auto_update_hour=4
+    ports:
+      - target: 5000
+        published: "7128"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /channeltube/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/ChannelTube/Video
+        target: /channeltube/downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/ChannelTube/Audio
+        target: /channeltube/audio_downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/channeltube/icon.png
+    x-casaos:
+      id: com.icestore.channeltube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns downloaded files. Filled
+              in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns downloaded files. Filled
+              in by ZimaOS.
+        - container: auto_update_hour
+          description:
+            en_US: >-
+              The hour (0 to 23) to update yt-dlp each
+              night. Anything else turns updates off.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              ChannelTube web page, published on host as
+              7128
+      volumes:
+        - container: /channeltube/config
+          description:
+            en_US: >-
+              Channels, settings and cookies.txt.
+        - container: /channeltube/downloads
+          description:
+            en_US: >-
+              Downloaded videos.
+        - container: /channeltube/audio_downloads
+          description:
+            en_US: >-
+              Downloaded audio.
+
+x-casaos:
+  id: com.icestore.channeltube
+  architectures:
+    - amd64
+    - arm64
+  main: channeltube
+  author: HSinghHira
+  category: Media
+  developer: "TheWicklowWolf"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/channeltube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/channeltube/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/channeltube/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/channeltube/screenshot-1.png
+  title:
+    en_US: "ChannelTube"
+  tagline:
+    en_US: "Keeps recent videos from YouTube channels you follow on your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/channeltube/](https://icestore.hsinghhira.me/app/channeltube/) for full details
+
+
+      ChannelTube keeps the latest videos (or audio) from YouTube
+      channels you choose, using yt-dlp. Set how many days to keep
+      per channel, and it downloads new uploads on a schedule and
+      removes old ones.
+
+
+      **Features**
+
+
+      - A list of channels, each with how many days of videos to
+        keep
+
+      - Video or audio-only downloads
+
+      - Download on a schedule, clean out old videos by themselves
+
+      - Skips shorts below a length you set
+
+      - Subtitles embedded or as separate files
+
+      - Tells Plex or Jellyfin to scan when new videos arrive
+
+
+      **How to use?**
+
+
+      1. Open ChannelTube from the ZimaOS dashboard.
+
+      2. Add a channel with its link and how many days to keep.
+
+      3. Set the sync hours in the settings, or sync now.
+  tips:
+    before_install:
+      en_US: >-
+        1. Videos are saved to /DATA/Media/ChannelTube/Video and
+           audio to /DATA/Media/ChannelTube/Audio on ZimaOS. Add
+           those folders to Jellyfin or Plex.
+
+
+        2. ChannelTube has no login: keep it on your home
+           network.
+  index: /
+  port_map: "7128"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.11"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: thewicklowwolf/channeltube 0.9.11 on port 7128
+  repo: "https://github.com/TheWicklowWolf/ChannelTube"
+  support: "https://github.com/TheWicklowWolf/ChannelTube/issues"
+  docs: "https://github.com/TheWicklowWolf/ChannelTube#readme"
