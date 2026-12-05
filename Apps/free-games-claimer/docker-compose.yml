@@ -1,0 +1,195 @@
+name: free-games-claimer
+
+services:
+  free-games-claimer:
+    image: ghcr.io/hsinghhira/free-games-claimer:latest
+    container_name: free-games-claimer
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SCHEDULER_TIMEZONE=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - STORES=epic,steam,gog
+      - VNC_URL=http://[ZIMAOS-IP-ADDRESS]:7144
+      - VNC_LOGIN_TIMEOUT=1800
+      - NOTIFY=
+    ports:
+      - target: 7080
+        published: "7144"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /fgc/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep python3 && curl --fail http://localhost:7080 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/free-games-claimer/icon.png
+    x-casaos:
+      id: com.icestore.free-games-claimer
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. It is filled in from your ZimaOS time zone.
+        - container: SCHEDULER_TIMEZONE
+          description:
+            en_US: Time zone used for fixed run times. It is filled in from your ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: The user ID the app runs as. Leave it.
+        - container: PGID
+          description:
+            en_US: The group ID the app runs as. Leave it.
+        - container: STORES
+          description:
+            en_US: >-
+              Stores to claim from, separated by commas. Options: epic,
+              steam, gog, prime, microsoft, ubisoft, legacy, indiegala,
+              itchio, fanatical, fab, unity, aliexpress, alienware. Empty
+              means steam, epic, prime, gog, microsoft, ubisoft, aliexpress
+              and legacy.
+        - container: VNC_URL
+          description:
+            en_US: >-
+              The address put in the links of phone messages. Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7144, so the links open on your phone.
+        - container: VNC_LOGIN_TIMEOUT
+          description:
+            en_US: Seconds the bot waits for you to sign in or solve a captcha in the browser view. 1800 is 30 minutes.
+        - container: NOTIFY
+          description:
+            en_US: >-
+              Optional. Where to send claim reports and sign-in requests, as
+              an [Apprise URL](https://github.com/caronc/apprise#supported-notifications),
+              like tgram://bottoken/chatid or ntfy://ntfy.sh/your-topic.
+              Several are separated by commas.
+      ports:
+        - container: "7080"
+          description:
+            en_US: Browser view (noVNC) for signing in and solving captchas, published on host as 7144
+      volumes:
+        - container: /fgc/data
+          description:
+            en_US: >-
+              Saved store sign-ins, the browser profile, the list of games
+              already claimed and the browser view password. Back it up.
+
+x-casaos:
+  id: com.icestore.free-games-claimer
+  architectures:
+    - amd64
+    - arm64
+  main: free-games-claimer
+  author: HSinghHira
+  category: Others
+  developer: "P-Adamiec"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/free-games-claimer/icon.png
+  title:
+    en_US: Free Games Claimer - Auto
+  tagline:
+    en_US: Claims free games from Epic, Steam, GOG and more, on a schedule.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/free-games-claimer/](https://icestore.hsinghhira.me/app/free-games-claimer/) for full details
+
+
+      Runs on your server and adds free games to your store accounts by
+      itself, built on free-games-claimer-remaster. A real browser does the
+      work; you watch it and sign in through the browser view.
+
+
+      **Features**
+
+
+      - Epic Games weekly free games, including the free mobile games
+
+      - Steam, GOG, Prime Gaming, Microsoft Store, Ubisoft, IndieGala, itch.io and more
+
+      - Runs every 12 hours by default, or at fixed times you choose
+
+      - Browser view on port 7144 for signing in and solving the odd captcha, with its own password
+
+      - Reports and sign-in requests sent to Telegram, Discord, ntfy and others
+
+      - Sign-ins and claim history saved in the app's data folder
+
+
+      **How to use?**
+
+
+      1. Find the browser view password in the app's logs, in the box marked CREDENTIALS.
+
+      2. Open Free Games Claimer - Auto from the ZimaOS dashboard and type the password.
+
+      3. Sign in to each store when the bot asks.
+
+      4. Close the tab. The bot claims games on its schedule.
+
+      5. Change stores or run times later in the app's settings in ZimaOS.
+  tips:
+    before_install:
+      en_US: >-
+        1. Find STORES. List the stores you use, like epic,steam,gog.
+
+
+        2. Fill in NOTIFY if you want messages on your phone. They tell
+           you when the bot needs you.
+
+
+        3. Find VNC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+           like http://192.168.1.20:7144 so links in those messages work.
+
+
+        4. Install the app. The first start takes about a minute.
+
+
+        5. Open the app's logs. The password is in the box marked
+           CREDENTIALS.
+
+
+        6. Open the app from the dashboard and type that password.
+
+
+        7. Sign in to each store when it asks. You have 30 minutes each
+           time.
+
+
+        8. After that, it runs by itself. Open it again only when it asks
+           for a sign-in or a captcha.
+
+
+        9. Store emails and passwords, run times and more settings are on
+           the app page at https://icestore.hsinghhira.me/app/free-games-claimer/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /?autoconnect=true
+  port_map: "7144"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.18"
+  update_at: "2026-12-06"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/p-adamiec/free-games-claimer-remaster v1.18 on port 7144 (the old store's freegamesclaimerauto app used port 8481)
+      - The browser view password is made for each install and shown in the CREDENTIALS box
+  repo: "https://github.com/P-Adamiec/free-games-claimer-remaster"
+  support: "https://github.com/P-Adamiec/free-games-claimer-remaster/issues"
+  docs: "https://github.com/P-Adamiec/free-games-claimer-remaster#readme"
