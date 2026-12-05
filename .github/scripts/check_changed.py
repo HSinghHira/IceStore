@@ -118,6 +118,8 @@ def run_checker(apps, keep_going):
                 return [app]
         return []
     # One run for all apps: the checker reads every compose file once for the port scan.
+    # A list of arguments, no shell: sys.executable, a fixed path and Apps/ folder names.
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
     p = subprocess.Popen([sys.executable, CHECKER, ".", *apps], cwd=ROOT, stdout=subprocess.PIPE,
                          text=True, encoding="utf-8", errors="replace")
     pending = []
