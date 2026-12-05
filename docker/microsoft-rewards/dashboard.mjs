@@ -215,6 +215,19 @@ function table(head, rows) {
   rows.forEach(r => { const row = el('tr'); r.forEach(([v, cls]) => row.appendChild(el('td', v, cls || ''))); t.appendChild(row) })
   return t
 }
+// Plain-words help for the sign-in problems people hit most.
+function explain(err) {
+  const e = String(err || '')
+  if (/EMAIL_VERIFICATION|email.?code|verify your email/i.test(e))
+    return 'Microsoft asked for a code sent to your email, which the bot cannot read. In the app settings, fill in ACCOUNT_1_PASSWORD and ACCOUNT_1_TOTP_SECRET (your authenticator secret), then press Run now.'
+  if (/OTP|TOTP|2FA|authenticator/i.test(e))
+    return 'Microsoft asked for an authenticator code. Fill in ACCOUNT_1_TOTP_SECRET in the app settings, then press Run now.'
+  if (/PASSWORD/i.test(e))
+    return 'Microsoft asked for your password. Check ACCOUNT_1_PASSWORD in the app settings.'
+  if (/locked|suspend|ban/i.test(e))
+    return 'Microsoft has locked or limited this account. Sign in at rewards.microsoft.com in your own browser to see why.'
+  return 'Problem: ' + e.slice(0, 160)
+}
 function fill(id, node) { const box = $(id); box.className = ''; box.replaceChildren(node) }
 let running = false, lastLog = null, logLines = []
 async function refresh() {
@@ -235,7 +248,7 @@ async function refresh() {
     if (live.length) {
       fill('points', table([['Account'], ['Points now', 1], ['Earned last run', 1], ['Result']],
         live.map(a => [[a.email], [num(a.balance), 'num'], [num(a.got), 'num'],
-          [a.ok === false ? (a.err ? 'Problem: ' + String(a.err).slice(0, 120) : 'Problem') : a.ok ? 'OK' : '-', a.ok === false ? 'bad' : a.ok ? 'ok' : 'mut']])))
+          [a.ok === false ? (a.err ? explain(a.err) : 'Problem') : a.ok ? 'OK' : '-', a.ok === false ? 'bad' : a.ok ? 'ok' : 'mut']])))
     } else { $('points').textContent = 'No points yet. They show up after the first run.' }
     if (runs.length) {
       fill('runs', table([['Started'], ['Finished'], ['Result'], ['Points earned', 1]],

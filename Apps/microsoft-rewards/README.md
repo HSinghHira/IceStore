@@ -204,7 +204,7 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 
 ## Before you install
 
-- **Set `ACCOUNT_1_EMAIL`** (it starts as `CHANGEME`), `ACCOUNT_1_PASSWORD` and `ACCOUNT_1_TOTP_SECRET`. Without the authenticator secret you must approve each sign-in on your phone.
+- **Set `ACCOUNT_1_EMAIL`** (it starts as `CHANGEME`), `ACCOUNT_1_PASSWORD` and `ACCOUNT_1_TOTP_SECRET`. Without the authenticator secret you must approve each sign-in on your phone, and Microsoft may ask for a code sent to your email, which the bot cannot read (the dashboard then says so). If your account has no password (Microsoft's passwordless accounts), add a password and an authenticator app in your Microsoft account security settings first.
 - Pick the daily time in `CRON_SCHEDULE` (cron format; `0 8 * * *` is 8:00 every morning, in your time zone).
 - **The dashboard password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
 - The dashboard is at http://[ZIMAOS-IP-ADDRESS]:7145: points per account, recent runs, the live log, and Run now / Stop buttons.
