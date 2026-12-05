@@ -1,5 +1,11 @@
 name: Build and publish app store
 
+# Every publish is checked first: the `check` job runs validate.yml (the
+# IceStore checker and `docker compose config` on the changed apps, or on every
+# app for workflow_dispatch runs) and `build` needs it, so an app with an ERROR
+# stops the store from publishing. Pull requests are checked by validate.yml
+# itself, without deploying. Nothing runs the checker locally any more.
+
 on:
   push:
     branches: [main]
@@ -19,7 +25,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    uses: ./.github/workflows/validate.yml
+
   build:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

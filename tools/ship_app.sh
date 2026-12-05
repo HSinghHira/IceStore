@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Ship one IceStore app: check it, commit only its own files, rebase, push.
+# Ship one IceStore app: commit only its own files, rebase, push.
+# The IceStore checker is not run here: GitHub Actions runs it on the push
+# (release-store.yml needs validate.yml). Run `just check` first if you like.
 #
 #   tools/ship_app.sh <app> [--message "Add Foo (port 6874)"] [--dry-run]
 #
@@ -10,11 +12,11 @@
 # rewrite them on main after the push.
 #
 # Default message: "Add <Title> (port <port_map>)" for a new app, else
-# "Update <Title>". Exit codes: 0 pushed (or dry run ok), 1 check failed,
+# "Update <Title>". Exit codes: 0 pushed (or dry run ok), 1 MOS preview failed,
 # 2 usage, 3 nothing to ship, 4 git refused (dirty tree, conflict, push).
 set -euo pipefail
 
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 
 APP="" MSG="" DRY=0
 while [ $# -gt 0 ]; do
@@ -32,9 +34,6 @@ ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT"
 PY=$(command -v python3 || command -v python)
 [ -d "Apps/$APP" ] || { echo "no Apps/$APP folder" >&2; exit 2; }
-
-echo "== check Apps/$APP"
-"$PY" .claude/skills/icestore/scripts/check_app.py . "$APP" || { echo "checker found errors: fix them first" >&2; exit 1; }
 
 echo "== MOS preview"
 if ! "$PY" platforms/generate.py --check --app "$APP" >/dev/null; then

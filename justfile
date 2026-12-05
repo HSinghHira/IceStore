@@ -1,16 +1,29 @@
 alias d := deploy
 
-# check changed apps, then commit everything and push: `just deploy "Add Immich"`
-deploy msg="Building": check platforms
+# The IceStore checker runs in GitHub Actions only (validate.yml): on every pull
+# request, and before every publish of the store (release-store.yml needs it).
+# Nothing runs it on this machine by itself; `just check` / `just check-all`
+# are optional manual runs.
+
+# commit everything and push: `just deploy "Add Immich"` (GitHub Actions checks it)
+deploy msg="Building": platforms
     git add -A && (git diff --cached --quiet || git commit -m "{{msg}}") && git push
 
-# run the IceStore checker on new or changed apps only; stops on the first app with an ERROR
+# optional: run the IceStore checker on new or changed apps only; stops on the first app with an ERROR
 check:
     python .github/scripts/check_changed.py
 
-# run the IceStore checker on every app
+# optional: run the IceStore checker on every app (all errors, not just the first)
 check-all:
-    python .github/scripts/check_changed.py --all
+    python .github/scripts/check_changed.py --all --keep-going
+
+# let the daily bumper keep a plain third-party app current: writes docker/<app>/VERSION
+track app:
+    python .github/scripts/track_app.py {{app}}
+
+# `just track` every app that has no docker/<app>/ yet; lists the ones it skips and why
+track-all:
+    python .github/scripts/track_app.py --all
 
 # trial run of an all-in-one app's start-up, no Docker needed: `just test k7`
 test app:
