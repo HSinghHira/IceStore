@@ -1,8 +1,14 @@
 name: Update upstream images
 
 # Once a day, look for newer tags of the images the all-in-one apps are built
-# from (docker/*/Dockerfile FROM lines). If there are any, commit the bumps and
-# start the build for each changed app, then rebuild the store.
+# from (docker/*/Dockerfile FROM lines) and of the images tracked third-party
+# apps run (docker/<app>/ holding only VERSION: their compose image: lines).
+# If there are any, commit the bumps, start the build for each changed app that
+# has a Dockerfile (tracked apps have nothing to build), then rebuild the store.
+#
+# This workflow does not run the IceStore checker: release-store.yml checks
+# every app (validate.yml) before it publishes, so a bad bump is pushed to
+# main but never published to the store.
 #
 # It only commits under docker/ and Apps/: GITHUB_TOKEN may not push changes to
 # .github/workflows, which is why each app's version is in docker/<app>/VERSION.
@@ -53,9 +59,9 @@ jobs:
         if: steps.bump.outputs.apps != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          APPS: ${{ steps.bump.outputs.apps }}
+          BUILDS: ${{ steps.bump.outputs.builds }}
         run: |
-          for app in $APPS; do
+          for app in $BUILDS; do
             gh workflow run "build-$app.yml" --ref main
           done
           for wf in release-store.yml platforms.yml update-readme-svgs.yml; do

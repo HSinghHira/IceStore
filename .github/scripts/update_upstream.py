@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
-"""Bump the upstream images that IceStore's all-in-one apps are built from.
+"""Bump the upstream images of IceStore apps.
 
-For every docker/<app>/Dockerfile, each pinned `FROM image:tag` line is checked
+Two kinds of app are kept current:
+  - all-in-one and wrapper apps: docker/<app>/Dockerfile. Its pinned
+    `FROM image:tag` lines are bumped, and the app's image is rebuilt.
+  - tracked third-party apps: docker/<app>/ holds only a VERSION file (made by
+    `just track <app>`). The `image:` lines in Apps/<app>/docker-compose.yml
+    are bumped in place; there is nothing to build.
+
+docker/<app>/VERSION means something different for each:
+  - all-in-one / wrapper: IceStore's own x.y.z version of the image it builds
+    (ghcr.io/hsinghhira/<app>:1.0.3). Raised by one patch on every bump.
+  - tracked: the main image's current upstream tag, the same value as
+    `version:` in the compose x-casaos (6.3.1, v1.2.3, 20.0-20261015, ...).
+    The main image is the `image:` whose tag equals VERSION; on a bump VERSION
+    becomes its new tag.
+
+Each pinned tag (a FROM line, or a tracked app's image: line) is checked
 against its registry. A newer tag is taken only when it has the same shape as
 the current one (0.19.2 -> 0.19.3, v1.31.4 -> v1.32.0, RELEASE.<date> -> a later
 date), so betas, nightlies and `latest` are never picked up. Tags with no digits
@@ -14,7 +29,8 @@ points somewhere else, the line moves to the commit tag with the same digest.
 For them, `version:` in the compose file may be the first 7 characters of the
 main image's commit tag.
 
-To keep an image where it is, put this comment on the line above its FROM:
+To keep an image where it is, put this comment on the line above its FROM
+(or, in a tracked app's compose file, above its image: line):
     # auto-update: hold
 To take newer tags only while the first number stays the same (odoo
 20.0-20261015 -> 20.0-20261101, never 21.0-...), put this one there instead:
@@ -23,7 +39,7 @@ To take newer tags only while the first two numbers stay the same (php
 8.5.12 -> 8.5.13, never 8.6.0), use:
     # auto-update: keep-minor
 
-When something changes in an app, this also:
+When something changes in an all-in-one / wrapper app, this also:
   - raises the patch number in docker/<app>/VERSION (the image's x.y.z tag;
     it lives there, not in build-<app>.yml, because GITHUB_TOKEN may not push
     changes to workflow files)
@@ -34,9 +50,19 @@ It does not move a compose pin (image: ghcr.io/hsinghhira/<app>:1.2.3): the
 build does that with move_pin.sh once the new image is pushed, so a failed
 build never points installs at a missing tag.
 
+When something changes in a tracked app, this:
+  - rewrites the image: lines in Apps/<app>/docker-compose.yml as text (no YAML
+    reformatting). Other services' pinned tags (databases, redis, ...) are
+    bumped by the same rules.
+  - sets docker/<app>/VERSION and `version:` to the main image's new tag
+    (other images never change `version:`), sets `update_at:`, adds a
+    release-notes line and refreshes "<image> <tag>" mentions, as above.
+No build and no move_pin.sh: the store release is enough.
+
 Usage: update_upstream.py [--write] [--repo DIR]
 Without --write it only prints what it would change. With GITHUB_OUTPUT set it
-writes `apps=<space separated app names>` and `summary=<one line>` there.
+writes `apps=<every changed app>`, `builds=<changed apps that have a
+Dockerfile, to rebuild>` (both space separated) and `summary=<one line>` there.
 """
 
 import argparse
@@ -50,6 +76,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+IMAGE_RE = re.compile(r"^(\s*image:\s*)(\S+)(\s*)$")
 FROM_RE = re.compile(r"^(FROM\s+(?:--platform=\S+\s+)?)(\S+?):([^\s@]+)(\s.*)?$")
 HOLD_RE = re.compile(r"#\s*auto-update:\s*hold", re.I)
 # keep-major keeps the first number of the tag, keep-minor the first two.
@@ -162,6 +189,31 @@ def newest(image, current, keep=0):
 
 # ------------------------------------------------------------------- files ---
 
+_LOOKUPS = {}  # (image, tag, keep) -> new tag or None; images shared by several apps are listed once
+
+
+def pinned(tag):
+    return bool(NUM_RE.search(tag)) and tag != "latest"
+
+
+def next_tag(image, tag, prev_line):
+    """The tag to move to, or None. prev_line may hold an `# auto-update:` comment."""
+    if HOLD_RE.search(prev_line or ""):
+        print(f"  hold  {image}:{tag}")
+        return None
+    m = KEEP_RE.search(prev_line or "")
+    keep = {"major": 1, "minor": 2}[m.group(1).lower()] if m else 0
+    if (image, tag, keep) not in _LOOKUPS:
+        try:
+            _LOOKUPS[image, tag, keep] = follow_latest(image, tag) if COMMIT_RE.match(tag) else newest(image, tag, keep)
+        except Exception as e:  # one bad registry should not stop the others
+            print(f"  WARN  {image}: could not list tags ({e})", file=sys.stderr)
+            return None
+    new = _LOOKUPS[image, tag, keep]
+    print(f"  bump  {image}: {tag} -> {new}" if new else f"  ok    {image}:{tag}")
+    return new
+
+
 def update_dockerfile(path):
     """Return [(image, old, new)] and the new text."""
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -171,25 +223,51 @@ def update_dockerfile(path):
         if not m:
             continue
         prefix, image, tag, rest = m.group(1), m.group(2), m.group(3), m.group(4) or ""
-        if not NUM_RE.search(tag) or tag == "latest":
+        if not pinned(tag):
             continue
-        if i > 0 and HOLD_RE.search(lines[i - 1]):
-            print(f"  hold  {image}:{tag}")
-            continue
-        try:
-            m = KEEP_RE.search(lines[i - 1]) if i > 0 else None
-            keep = {"major": 1, "minor": 2}[m.group(1).lower()] if m else 0
-            new = follow_latest(image, tag) if COMMIT_RE.match(tag) else newest(image, tag, keep)
-        except Exception as e:  # one bad registry should not stop the others
-            print(f"  WARN  {image}: could not list tags ({e})", file=sys.stderr)
-            continue
+        new = next_tag(image, tag, lines[i - 1] if i > 0 else "")
         if new:
-            print(f"  bump  {image}: {tag} -> {new}")
             lines[i] = f"{prefix}{image}:{new}{rest}\n"
             changes.append((image, tag, new))
-        else:
-            print(f"  ok    {image}:{tag}")
     return changes, "".join(lines)
+
+
+def split_ref(ref):
+    """'postgres:17.6' -> ('postgres', '17.6'); None for digests and untagged images."""
+    if "@" in ref or ":" not in ref.rsplit("/", 1)[-1]:
+        return None
+    return tuple(ref.rsplit(":", 1))
+
+
+def update_compose_images(text, version):
+    """For a tracked app: bump its compose image: lines in place.
+
+    Returns (changes, main, new_text): changes is [(image, old, new)] with the main
+    image (the one tagged `version`) first; main is (image, old) or None when no
+    image has that tag. IceStore's own ghcr.io/hsinghhira/* images are left alone.
+    """
+    lines = text.splitlines(keepends=True)
+    changes, main = [], None
+    for i, line in enumerate(lines):
+        body = line.rstrip("\r\n")
+        m = IMAGE_RE.match(body)
+        ref = split_ref(m.group(2)) if m else None
+        if not ref:
+            continue
+        image, tag = ref
+        if image.lower().startswith("ghcr.io/hsinghhira/"):
+            continue
+        is_main = tag == version
+        if is_main and main is None:
+            main = (image, tag)
+        if not pinned(tag):
+            continue
+        new = next_tag(image, tag, lines[i - 1] if i > 0 else "")
+        if new:
+            lines[i] = f"{m.group(1)}{image}:{new}{m.group(3)}{line[len(body):]}"
+            if (image, tag, new) not in changes:
+                changes.insert(0, (image, tag, new)) if is_main else changes.append((image, tag, new))
+    return changes, main, "".join(lines)
 
 
 def bump_version(text):
@@ -201,13 +279,15 @@ def bump_version(text):
     return f"{major}.{minor}.{int(patch) + 1}"
 
 
-def update_compose(text, changes, today):
+def update_compose(text, changes, today, main=None):
+    """main: (image, old tag) of the only image that may set `version:` (tracked
+    apps); None lets the first change whose old tag equals `version:` set it."""
     m = re.search(r'^  version:\s*"([^"]*)"', text, re.M)
     current_version = m.group(1) if m else None
     for image, old, new in changes:
         short = (COMMIT_RE.match(old) and current_version and len(current_version) >= 7
                  and old.startswith(current_version))
-        if old == current_version or short:
+        if (old == current_version or short) and (main is None or (image, old) == main):
             value = new[:len(current_version)] if short else new
             text = re.sub(r'^(  version:\s*)"[^"]*"', rf'\g<1>"{value}"', text, count=1, flags=re.M)
             current_version = None
@@ -233,7 +313,7 @@ def main():
     repo = Path(args.repo)
     today = datetime.date.today().isoformat()
 
-    changed, notes = [], []
+    changed, builds, notes = [], [], []
     for dockerfile in sorted(repo.glob("docker/*/Dockerfile")):
         app = dockerfile.parent.name
         print(f"{app}:")
@@ -247,17 +327,45 @@ def main():
             sys.exit(f"{version_file}: missing or not x.y.z, so the image version cannot be raised")
         new_compose, note = update_compose(compose.read_text(encoding="utf-8"), changes, today)
         changed.append(app)
+        builds.append(app)
         notes.append(f"{app}: {note.removeprefix('Updated ')}")
         if args.write:
             dockerfile.write_text(new_dockerfile, encoding="utf-8")
             version_file.write_text(new_version + "\n", encoding="utf-8", newline="\n")
             compose.write_text(new_compose, encoding="utf-8")
 
+    # Tracked third-party apps: docker/<app>/ holds only VERSION (the main image's tag).
+    for version_file in sorted(repo.glob("docker/*/VERSION")):
+        if (version_file.parent / "Dockerfile").exists():
+            continue
+        app = version_file.parent.name
+        print(f"{app} (tracked):")
+        compose = repo / "Apps" / app / "docker-compose.yml"
+        if not compose.exists():
+            print(f"  WARN  {app}: docker/{app}/VERSION but no {compose}", file=sys.stderr)
+            continue
+        version = version_file.read_text(encoding="utf-8").strip()
+        changes, main, new_text = update_compose_images(compose.read_text(encoding="utf-8"), version)
+        if main is None:
+            print(f"  WARN  {app}: no image: in the compose file is tagged {version!r} (docker/{app}/VERSION); "
+                  "skipped", file=sys.stderr)
+            continue
+        if not changes:
+            continue
+        new_compose, note = update_compose(new_text, changes, today, main=main)
+        new_version = next((new for image, old, new in changes if (image, old) == main), None)
+        changed.append(app)
+        notes.append(f"{app}: {note.removeprefix('Updated ')}")
+        if args.write:
+            compose.write_text(new_compose, encoding="utf-8")
+            if new_version:
+                version_file.write_text(new_version + "\n", encoding="utf-8", newline="\n")
+
     summary = "; ".join(notes) if notes else "no upstream updates"
     print("\n" + summary)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write(f"apps={' '.join(changed)}\nsummary={summary}\n")
+            f.write(f"apps={' '.join(changed)}\nbuilds={' '.join(builds)}\nsummary={summary}\n")
 
 
 if __name__ == "__main__":

@@ -68,6 +68,10 @@ Then check by hand what it can't see:
     `python .github/scripts/update_upstream.py` from the repo root (dry run, no
     writes). The new app is listed, each FROM shows `ok` or `bump`, and none
     shows `WARN`. A tag it should not move has `# auto-update: hold` above it.
+    Simple apps with a pinned upstream tag: `just track <app>` (writes
+    `docker/<app>/VERSION` = the main image's tag, the same as `version:`);
+    the dry run then lists `<app> (tracked):`. Hold or keep comments go on the
+    line above the compose `image:`.
 
 13. **MOS template**: `just platforms-preview --app <app>` shows no error for
     the app in `_platforms/report.md`, every "not carried into the MOS form"
