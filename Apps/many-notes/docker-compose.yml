@@ -1,0 +1,160 @@
+name: many-notes
+
+services:
+  many-notes:
+    image: ghcr.io/hsinghhira/many-notes:latest
+    container_name: many-notes
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_TIMEZONE=$TZ
+    ports:
+      - target: 8080
+        published: "7118"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /var/www/html/database/sqlite
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/vaults
+        target: /var/www/html/storage/app/private
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/typesense
+        target: /var/www/html/typesense
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/many-notes/icon.png
+    x-casaos:
+      id: com.icestore.many-notes
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+        - container: APP_TIMEZONE
+          description:
+            en_US: >-
+              The time zone Many Notes shows dates in. It is filled in from
+              your ZimaOS time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Many Notes web app, published on host as 7118
+      volumes:
+        - container: /var/www/html/database/sqlite
+          description:
+            en_US: >-
+              The SQLite database and .icestore-secrets, the app's own
+              secret key made on the first start. Back up both.
+        - container: /var/www/html/storage/app/private
+          description:
+            en_US: >-
+              Your vaults: every note and file as plain Markdown files, one
+              folder per user and vault.
+        - container: /var/www/html/typesense
+          description:
+            en_US: >-
+              The search index. It can be rebuilt from your notes.
+
+x-casaos:
+  id: com.icestore.many-notes
+  architectures:
+    - amd64
+    - arm64
+  main: many-notes
+  author: HSinghHira
+  category: Productivity
+  developer: "brufdev"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/many-notes/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/many-notes/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/many-notes/screenshot-1.png
+  title:
+    en_US: "Many Notes"
+  tagline:
+    en_US: "Markdown notes in vaults, saved as plain files, with search and sharing"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/many-notes/](https://icestore.hsinghhira.me/app/many-notes/) for full details
+
+
+      Many Notes is a Markdown note-taking app for the browser. Notes
+      live in vaults and are saved as plain Markdown files too, so you
+      always have them outside the app.
+
+
+      **Features**
+
+
+      - Several users, each with their own vaults
+
+      - Invite other users to work in a vault together, with live
+        updates
+
+      - Fast search that forgives typos
+
+      - Markdown editor with automatic saving, templates, links,
+        backlinks and tags
+
+      - Export notes to PDF; import and export whole vaults as zip
+
+      - Sign in with OpenID Connect (Pocket ID, Authentik, Keycloak),
+        GitHub and more
+
+      - Light and dark theme
+
+
+      **How to use?**
+
+
+      1. Open Many Notes from the ZimaOS dashboard.
+
+      2. Register. The first account becomes the admin.
+
+      3. Make a vault, or start from the starter vault, and write.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no default login. Open the page and register; the
+           first account becomes the admin.
+
+
+        2. Turn off sign-ups for others in the admin settings once your
+           people have accounts.
+
+
+        3. Copying code blocks and installing it as an app on a phone
+           need HTTPS, for example a reverse proxy.
+  index: /
+  port_map: "7118"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.18"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: brufdev/many-notes 0.18 on port 7118, with a per-install APP_KEY (upstream's image ships one shared key)
+  repo: "https://github.com/brufdev/many-notes"
+  support: "https://github.com/brufdev/many-notes/issues"
+  docs: "https://github.com/brufdev/many-notes#readme"
