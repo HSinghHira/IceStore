@@ -1,6 +1,6 @@
 ---
 name: app-request
-description: Use when the user types /app-request, pastes a link to an IceStore GitHub issue titled "[App request] ...", or asks to handle, answer, reply to or close an app request. Reads the issue, adds the app with the icestore skill, waits until the store build is green and the app page and badges answer, then replies on the issue with the IceStore app badge (dark and light) and what was set up, and closes it. Also used for any reply on an app-request issue, including declines.
+description: Use when the user types /app-request, pastes a link to an IceStore GitHub issue titled "[App request] ...", or asks to handle, answer, reply to or close an app request. Reads the issue, adds the app with the icestore skill, waits until the store build is green and the app page and badges answer, then replies on the issue with the IceStore app badge (one <picture> tag, light and dark) and what was set up, and closes it. Also used for any reply on an app-request issue, including declines.
 ---
 
 # /app-request: add a requested app and answer the issue
@@ -35,13 +35,16 @@ upstream anyway.
 
 ## The reply
 
-**Always start with the app badge, both lines, exactly this shape** (slug =
+**Always start with the app badge, exactly this shape** (slug =
 the `Apps/` folder name, Name = the x-casaos title):
 
-```markdown
-[![<Name> on IceStore](https://icestore.hsinghhira.me/app-badge/<slug>.svg#gh-dark-mode-only)](https://icestore.hsinghhira.me/app/<slug>/)
-[![<Name> on IceStore](https://icestore.hsinghhira.me/app-badge/light/<slug>.svg#gh-light-mode-only)](https://icestore.hsinghhira.me/app/<slug>/)
+```html
+<a href="https://icestore.hsinghhira.me/app/<slug>/"><picture><source media="(prefers-color-scheme: light)" srcset="https://icestore.hsinghhira.me/app-badge/light/<slug>.svg"><img src="https://icestore.hsinghhira.me/app-badge/<slug>.svg" alt="<Name> on IceStore" height="80"></picture></a>
 ```
+
+One line, one badge: the `<picture>` picks the light or dark image itself.
+Never the two `#gh-dark-mode-only` / `#gh-light-mode-only` markdown images:
+GitHub shows both of them in issue comments.
 
 Then a short thank-you and a list of what was set up, in plain words:
 
