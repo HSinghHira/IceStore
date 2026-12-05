@@ -1,0 +1,145 @@
+name: plik
+
+services:
+  plik:
+    image: rootgg/plik:1.4.3
+    container_name: plik
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PLIKD_FEATURE_AUTHENTICATION=forced
+      - PLIKD_DEFAULT_ADMIN_LOGIN=admin
+      - PLIKD_DATA_BACKEND_CONFIG={"Directory":"/data/files"}
+      - PLIKD_METADATA_BACKEND_CONFIG={"Driver":"sqlite3","ConnectionString":"/data/plik.db"}
+    ports:
+      - target: 8080
+        published: "7136"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plik/icon.png
+    x-casaos:
+      id: com.icestore.plik
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: PLIKD_FEATURE_AUTHENTICATION
+          description:
+            en_US: >-
+              forced needs a login to upload; default also
+              allows anonymous uploads; disabled turns
+              accounts off.
+        - container: PLIKD_DEFAULT_ADMIN_LOGIN
+          description:
+            en_US: >-
+              The admin user made on the first start. Its
+              password is printed in the app log.
+        - container: PLIKD_DATA_BACKEND_CONFIG
+          description:
+            en_US: >-
+              Where uploaded files are kept. Leave it.
+        - container: PLIKD_METADATA_BACKEND_CONFIG
+          description:
+            en_US: >-
+              Where the database is kept. Leave it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Plik web page, published on host as 7136
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Uploaded files and the database. Back it up.
+
+x-casaos:
+  id: com.icestore.plik
+  architectures:
+    - amd64
+    - arm64
+  main: plik
+  author: HSinghHira
+  category: Others
+  developer: "root-gg"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plik/icon.png
+  title:
+    en_US: "Plik"
+  tagline:
+    en_US: "Temporary file uploads with expiry, one-shot links, passwords and a command-line client"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/plik/](https://icestore.hsinghhira.me/app/plik/) for full details
+
+
+      Plik is a temporary file upload system. Upload files from
+      the web page or the command line, choose how long they stay,
+      and share the link. Uploads can be one-shot, password
+      protected, streamed or end-to-end encrypted.
+
+
+      **Features**
+
+
+      - Upload from the browser or with the plik command-line
+        client
+
+      - Expiry dates, one-shot downloads and removable uploads
+
+      - Password protection and end-to-end encryption
+
+      - Streaming uploads that are never stored on the server
+
+      - Text and Markdown comments on uploads
+
+      - Users, API tokens and sign-in with OpenID Connect, Google
+        or GitHub
+
+
+      **How to use?**
+
+
+      1. Find the admin password in the app log (Plik prints it on
+      the first start).
+
+      2. Open Plik from the ZimaOS dashboard and log in as admin.
+
+      3. Drop in files, pick the options and share the link.
+  tips:
+    before_install:
+      en_US: >-
+        1. Uploads need a login. Plik makes the user admin on
+           the first start and prints its password in the app log.
+
+
+        2. Downloads never need a login; anyone with a link can
+           get the files.
+  index: /
+  port_map: "7136"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.3"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: rootgg/plik 1.4.3 on port 7136
+  repo: "https://github.com/root-gg/plik"
+  support: "https://github.com/root-gg/plik/issues"
+  docs: "https://github.com/root-gg/plik/blob/master/docs/guide/configuration.md"
