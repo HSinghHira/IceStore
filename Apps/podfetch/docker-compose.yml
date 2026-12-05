@@ -1,0 +1,142 @@
+name: podfetch
+
+services:
+  podfetch:
+    image: samuel19982/podfetch:v6.0.1
+    container_name: podfetch
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - POLLING_INTERVAL=60
+      - DATABASE_URL=sqlite:///app/db/podcast.db
+    ports:
+      - target: 8000
+        published: "7138"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Podcasts
+        target: /app/podcasts
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/icon.png
+    x-casaos:
+      id: com.icestore.podfetch
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: POLLING_INTERVAL
+          description:
+            en_US: >-
+              Minutes between checks for new episodes.
+        - container: DATABASE_URL
+          description:
+            en_US: >-
+              Where the database is kept. Leave it.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              PodFetch web page, published on host as 7138
+      volumes:
+        - container: /app/db
+          description:
+            en_US: >-
+              The database. Back it up.
+        - container: /app/podcasts
+          description:
+            en_US: >-
+              Downloaded episodes on ZimaOS.
+
+x-casaos:
+  id: com.icestore.podfetch
+  architectures:
+    - amd64
+    - arm64
+  main: podfetch
+  author: HSinghHira
+  category: Media
+  developer: "SamTV12345"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podfetch/screenshot-1.png
+  title:
+    en_US: "PodFetch"
+  tagline:
+    en_US: "Podcast manager that downloads your podcasts and plays them in the browser"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/podfetch/](https://icestore.hsinghhira.me/app/podfetch/) for full details
+
+
+      PodFetch subscribes to podcasts, downloads new episodes to
+      your server and plays them in a web player. Search the
+      iTunes and Podcast Index directories, and sync your
+      listening with gPodder-compatible phone apps.
+
+
+      **Features**
+
+
+      - Search and subscribe to podcasts, or add any RSS feed
+
+      - New episodes downloaded on a schedule
+
+      - Web player that remembers where you stopped
+
+      - Sync with gPodder-compatible apps like AntennaPod
+
+      - Your own RSS feeds of downloaded episodes
+
+      - Users with roles, basic auth or OpenID Connect
+
+
+      **How to use?**
+
+
+      1. Open PodFetch from the ZimaOS dashboard.
+
+      2. Search for a podcast and subscribe.
+
+      3. Play an episode, or wait for new ones to download.
+  tips:
+    before_install:
+      en_US: >-
+        1. Episodes are saved to /DATA/Media/Podcasts on ZimaOS.
+
+
+        2. PodFetch has no login by default. Set BASIC_AUTH,
+           USERNAME and PASSWORD in the app settings to add one.
+  index: /
+  port_map: "7138"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.0.1"
+  update_at: "2026-12-05"
+  release_notes:
+    en_US: |-
+      - First IceStore release: samuel19982/podfetch v6.0.1 on port 7138
+  repo: "https://github.com/SamTV12345/PodFetch"
+  support: "https://github.com/SamTV12345/PodFetch/issues"
+  docs: "https://github.com/SamTV12345/PodFetch/tree/main/docs/src"
