@@ -1,0 +1,200 @@
+name: microsoft-rewards
+
+services:
+  microsoft-rewards:
+    image: ghcr.io/hsinghhira/microsoft-rewards:latest
+    container_name: microsoft-rewards
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CRON_SCHEDULE=0 8 * * *
+      - RUN_ON_START=true
+      - ACCOUNT_1_EMAIL=CHANGEME
+      - ACCOUNT_1_PASSWORD=
+      - ACCOUNT_1_TOTP_SECRET=
+    ports:
+      - target: 3010
+        published: "7145"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /usr/src/microsoft-rewards-script/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/sessions
+        target: /usr/src/microsoft-rewards-script/sessions
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/diagnostics
+        target: /usr/src/microsoft-rewards-script/diagnostics
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/icestore-healthcheck"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/microsoft-rewards/icon.png
+    x-casaos:
+      id: com.icestore.microsoft-rewards
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. It is filled in from your ZimaOS time zone. The daily run follows it.
+        - container: CRON_SCHEDULE
+          description:
+            en_US: >-
+              When to run each day, in cron format. 0 8 * * * means 8:00
+              every morning. Make your own at [crontab.guru](https://crontab.guru/).
+        - container: RUN_ON_START
+          description:
+            en_US: true runs once as soon as the app starts. false waits for the schedule.
+        - container: ACCOUNT_1_EMAIL
+          description:
+            en_US: Your Microsoft account email. Replace CHANGEME with it.
+        - container: ACCOUNT_1_PASSWORD
+          description:
+            en_US: Your Microsoft account password. Leave it empty for passwordless accounts.
+        - container: ACCOUNT_1_TOTP_SECRET
+          description:
+            en_US: >-
+              Your authenticator secret, so sign-in needs nobody. In your
+              Microsoft account security settings, add an authenticator app
+              and choose to enter the code by hand to see it.
+      ports:
+        - container: "3010"
+          description:
+            en_US: >-
+              Control API for dashboards and scripts (needs the API token
+              from the CREDENTIALS box), published on host as 7145. There is
+              no web page.
+      volumes:
+        - container: /usr/src/microsoft-rewards-script/config
+          description:
+            en_US: Settings (config.json, made on first start), the saved schedule and the Control API token.
+        - container: /usr/src/microsoft-rewards-script/sessions
+          description:
+            en_US: Saved sign-ins and browser identities, so you stay signed in.
+        - container: /usr/src/microsoft-rewards-script/diagnostics
+          description:
+            en_US: Screenshots and logs saved when something goes wrong.
+
+x-casaos:
+  id: com.icestore.microsoft-rewards
+  architectures:
+    - amd64
+    - arm64
+  main: microsoft-rewards
+  author: HSinghHira
+  category: Others
+  developer: "TheNetsky"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/microsoft-rewards/icon.png
+  title:
+    en_US: Microsoft Reward Claimer - Auto
+  tagline:
+    en_US: Collects your daily Microsoft Rewards points by itself.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/microsoft-rewards/](https://icestore.hsinghhira.me/app/microsoft-rewards/) for full details
+
+
+      Runs on your server once a day and completes your Microsoft Rewards
+      tasks, built on Microsoft-Rewards-Script. It has no web page; it works
+      in the background, and its Control API on port 7145 lets dashboards
+      and scripts see and start runs.
+
+
+      **Features**
+
+
+      - Daily Bing searches on desktop and mobile
+
+      - Daily set, punch cards, quizzes and Read to Earn
+
+      - Signs in with your password and authenticator secret, so nobody needs to be there
+
+      - Several accounts: add ACCOUNT_2_EMAIL and so on
+
+      - Stops by itself if Microsoft warns about bot activity
+
+      - Control API with its own token, made for each install
+
+
+      **How to use?**
+
+
+      1. Install with your Microsoft email, password and authenticator secret.
+
+      2. The first run starts right away.
+
+      3. Check the app's logs in ZimaOS to see points collected.
+
+      4. After that, it runs every day at the time you set.
+
+      5. Change more settings later in the app settings, or in config.json in the app's config folder.
+
+
+      **Use at your own risk.** Microsoft's Rewards terms do not allow bots.
+      Microsoft can remove points or close accounts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Find ACCOUNT_1_EMAIL. Change CHANGEME to your Microsoft email.
+
+
+        2. Find ACCOUNT_1_PASSWORD. Type your Microsoft password.
+
+
+        3. Find ACCOUNT_1_TOTP_SECRET. Paste your authenticator secret.
+           Without it, you must approve sign-in on your phone.
+
+
+        4. Find CRON_SCHEDULE. Pick the time to run each day.
+
+
+        5. Install the app.
+
+
+        6. It has no web page. Open the app's logs in ZimaOS to see it
+           work.
+
+
+        7. The Control API token is in the logs, in the box marked
+           CREDENTIALS. You only need it for a dashboard or script.
+
+
+        8. More accounts and settings are on the app page at
+           https://icestore.hsinghhira.me/app/microsoft-rewards/ (Variables
+           tab). You can add them now or later in the app settings.
+
+
+        9. Microsoft does not allow bots. Use it at your own risk.
+  index: /
+  port_map: "7145"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.0.0"
+  update_at: "2026-12-06"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ghcr.io/thenetsky/microsoft-rewards-script 5.0.0, with its Control API on port 7145 and a token made for each install (the old store's microsoftrewardclaimerauto app had no port)
+  repo: "https://github.com/TheNetsky/Microsoft-Rewards-Script"
+  support: "https://github.com/TheNetsky/Microsoft-Rewards-Script/issues"
+  docs: "https://github.com/TheNetsky/Microsoft-Rewards-Script/blob/v5/docs/usage.md"
