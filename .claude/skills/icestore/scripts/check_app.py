@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Check one IceStore app before pushing.
 
-    python3 check_app.py <repo root> <app folder name>
+    python3 check_app.py <repo root> <app folder name> [<app> ...]
     python3 check_app.py ~/IceStore appflowy
 
 Checks Apps/<app>/ (compose, README, images) and, for apps whose image is
 ghcr.io/hsinghhira/<app>, also docker/<app>/ and the build workflow: the full
 all-in-one layout, or a wrapper image (upstream image + an IceStore start
 script, no aio-init.sh) as Pocket ID uses to make per-install secrets.
-Prints ERROR / WARN lines. Exit code 1 when there is any ERROR.
+A docker/<app>/ that holds only a VERSION file is a tracked third-party app:
+no build, the daily bumper moves its compose image: tags (check_tracked).
+Prints ERROR / WARN lines and "<app>: N error(s), M warning(s)" per app.
+Exit code 1 when any app has an ERROR. Several apps in one run share the
+port scan of Apps/, which is most of the run time.
 """
 import re
 import shutil
@@ -59,6 +63,9 @@ HOW_TO_USE = re.compile(r"(?i)\*\*\s*how to use\??\s*\*\*")
 PLACEHOLDER = re.compile(r"(?<![A-Za-z0-9])__[A-Z][A-Z0-9_]*__(?![A-Za-z0-9])")
 
 errors, warns = [], []
+# Above an image: line, the daily bumper reads these (update_upstream.py).
+AUTO_UPDATE = re.compile(r"#\s*auto-update:\s*(?:hold|keep-major|keep-minor)\s*$", re.I)
+IMAGE_LINE = re.compile(r"^\s*image:\s*\S")
 
 
 COMPOSE_ENV = set()
@@ -105,23 +112,27 @@ def url_port(url):
     return m.group(1) if m else None
 
 
+_PORTS = None  # [(port, app)] of every app, read once per run
+
+
 def other_apps_ports(root, slug):
-    taken = {}
-    for f in Path(root, "Apps").glob("*/docker-compose.y*ml"):
-        if f.parent.name == slug:
-            continue
-        try:
-            data = yaml.safe_load(f.read_text(encoding="utf-8-sig")) or {}
-        except yaml.YAMLError:
-            continue
-        for svc in (data.get("services") or {}).values():
-            for pub, _ in published(svc or {}):
-                if pub:
-                    taken[pub] = f.parent.name
-        pm = (data.get("x-casaos") or {}).get("port_map")
-        if pm not in (None, ""):  # host-network apps only show their port here (same as ports.py)
-            taken[str(pm)] = f.parent.name
-    return taken
+    global _PORTS
+    if _PORTS is None:
+        loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # libyaml: ~10x faster
+        _PORTS = []
+        for f in sorted(Path(root, "Apps").glob("*/docker-compose.y*ml")):
+            try:
+                data = yaml.load(f.read_text(encoding="utf-8-sig"), Loader=loader) or {}
+            except yaml.YAMLError:
+                continue
+            for svc in (data.get("services") or {}).values():
+                for pub, _ in published(svc or {}):
+                    if pub:
+                        _PORTS.append((pub, f.parent.name))
+            pm = (data.get("x-casaos") or {}).get("port_map")
+            if pm not in (None, ""):  # host-network apps only show their port here (same as ports.py)
+                _PORTS.append((str(pm), f.parent.name))
+    return {pub: app for pub, app in _PORTS if app != slug}
 
 
 def check_compose(root, slug, app_dir):
@@ -136,8 +147,16 @@ def check_compose(root, slug, app_dir):
         err(f"docker-compose.yml is not valid YAML: {ex}")
         return None
 
-    for n, line in enumerate(raw.splitlines(), 1):
+    lines = raw.splitlines()
+    for n, line in enumerate(lines, 1):
         s = line.strip()
+        if AUTO_UPDATE.match(s):
+            if n >= len(lines) or not IMAGE_LINE.match(lines[n]):
+                err(f"docker-compose.yml line {n}: '{s}' must be on the line right above an image: line")
+            elif not tracked(root, slug):
+                warn(f"docker-compose.yml line {n}: '{s}' does nothing: only apps with a VERSION-only "
+                     f"docker/{slug}/ are bumped from the compose file")
+            continue
         if s.startswith("#") and not re.match(r"#\s*(thumbnail|screenshot_link)\b|#\s*-\s*https://", s):
             err(f"docker-compose.yml line {n}: explanatory # comment (put it in an x-casaos field)")
     if PLACEHOLDER.search(raw):
@@ -455,7 +474,7 @@ def check_bumper_shapes(root, slug, data, tags):
     """The daily bumper (.github/scripts/update_upstream.py) edits these in place."""
     for tag in tags:
         if tag != "latest" and not re.search(r"\d", tag):
-            warn(f"FROM tag '{tag}' has no numbers, so the daily bumper never updates it")
+            warn(f"upstream tag '{tag}' has no numbers, so the daily bumper never updates it")
     version = str((data.get("x-casaos") or {}).get("version") or "")
     commit_short = len(version) >= 7 and any(
         re.fullmatch(r"[0-9a-f]{40}", t) and t.startswith(version) for t in tags)
@@ -465,6 +484,59 @@ def check_bumper_shapes(root, slug, data, tags):
     compose_text = Path(root, "Apps", slug, "docker-compose.yml").read_text(encoding="utf-8")
     if not re.search(r"(?m)^  release_notes:\n    en_US: \|-?\n", compose_text):
         warn("release_notes is not written as 'en_US: |-' with bullets, so the daily bumper cannot add notes")
+
+
+def tracked(root, slug):
+    """docker/<app>/ holds only VERSION: a third-party app the daily bumper keeps current."""
+    d = Path(root, "docker", slug)
+    return d.is_dir() and (d / "VERSION").is_file() and not (d / "Dockerfile").exists()
+
+
+def image_tags(data):
+    """[(service, image, tag)] for every service image with a tag (no digest pins)."""
+    out = []
+    for name, svc in (data.get("services") or {}).items():
+        image = str((svc or {}).get("image") or "")
+        last = image.rsplit("/", 1)[-1]
+        if "@" in image or ":" not in last:
+            continue
+        out.append((name, image.rsplit(":", 1)[0], image.rsplit(":", 1)[1]))
+    return out
+
+
+def check_tracked(root, slug, data):
+    """VERSION-only docker/<app>/: VERSION is the main image's upstream tag (any shape:
+    6.3.1, v1.2.3, 20.0-20261015), not an IceStore x.y.z. There is no build workflow."""
+    d = Path(root, "docker", slug)
+    extra = sorted(f.name for f in d.iterdir() if f.name != "VERSION")
+    if extra:
+        err(f"docker/{slug}/ has VERSION and no Dockerfile, so it must hold only VERSION "
+            f"(a tracked third-party app); also found {extra}")
+    version = (d / "VERSION").read_text(encoding="utf-8").strip()
+    if not version or re.search(r"\s", version):
+        err(f"docker/{slug}/VERSION must be one line: the main image's upstream tag")
+        return
+    meta = data.get("x-casaos") or {}
+    main_svc = (data.get("services") or {}).get(meta.get("main")) or {}
+    if str(main_svc.get("image", "")).lower().startswith("ghcr.io/hsinghhira/"):
+        err(f"docker/{slug}/ holds only VERSION, but the main image is IceStore's own "
+            f"({main_svc.get('image')}); tracked apps run an upstream image")
+    if Path(root, ".github", "workflows", f"build-{slug}.yml").exists():
+        err(f"build-{slug}.yml exists, but docker/{slug}/ has no Dockerfile to build")
+    tags = image_tags(data)
+    main_tag = next((t for svc, _, t in tags if svc == meta.get("main")), None)
+    if main_tag != version:
+        err(f"docker/{slug}/VERSION is '{version}', but the x-casaos main: service "
+            f"({meta.get('main')}) has image {main_svc.get('image')}; VERSION must be that image's tag, "
+            f"or the daily bumper skips the app")
+    elif version in ("latest", "main", "master", "stable", "nightly", "edge", "dev") or not re.search(r"\d", version):
+        err(f"docker/{slug}/VERSION is the moving tag '{version}'; track a pinned version tag")
+    x_version = str(meta.get("version") or "")
+    short = len(x_version) >= 7 and version.startswith(x_version) and re.fullmatch(r"[0-9a-f]{40}", version)
+    if x_version != version and not short:
+        warn(f"x-casaos.version '{x_version}' is not docker/{slug}/VERSION '{version}'; the bumper "
+             f"sets version: only when it equals the main image's tag")
+    check_bumper_shapes(root, slug, data, [t for _, _, t in tags])
 
 
 def check_wrapper(root, slug, data):
@@ -683,40 +755,55 @@ def check_aio(root, slug, data):
     check_bumper_shapes(root, slug, data, tags)
 
 
-def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    root, slug = Path(sys.argv[1]).resolve(), sys.argv[2]
+def check_one(root, slug):
+    """Check one app; returns its number of errors."""
+    errors.clear()
+    warns.clear()
+    COMPOSE_ENV.clear()
+    README_VARS.clear()
     app_dir = root / "Apps" / slug
     if not app_dir.is_dir():
-        sys.exit(f"{app_dir} does not exist")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
-        err(f"folder name '{slug}' must be lowercase letters, digits and dashes")
+        err(f"{app_dir} does not exist")
+    else:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+            err(f"folder name '{slug}' must be lowercase letters, digits and dashes")
 
-    data = check_compose(root, slug, app_dir)
-    check_readme(slug, app_dir)
-    if data:
-        main_svc = (data.get("services") or {}).get((data.get("x-casaos") or {}).get("main")) or {}
-        # An image built in another HSinghHira repo (x-casaos.repo points there,
-        # e.g. HSinghHira/IceTools) has no docker/<app>/ here: check it as a
-        # simple app.
-        repo = str((data.get("x-casaos") or {}).get("repo") or "")
-        built_elsewhere = (re.match(r"https://github\.com/HSinghHira/(?!IceStore(?:[/\"]|$))[\w.-]+/?$", repo, re.I)
-                           and not Path(root, "docker", slug).exists())
-        if built_elsewhere:
-            if not re.search(r":\d+\.\d+\.\d+$", str(main_svc.get("image", ""))):
-                warn(f"image {main_svc.get('image')} is built in {repo}; pin it to a version tag (x.y.z)")
-        elif str(main_svc.get("image", "")).lower().startswith(f"ghcr.io/hsinghhira/{slug}"):
-            check_aio(root, slug, data)
-        elif str(main_svc.get("image", "")).lower().startswith("ghcr.io/hsinghhira/"):
-            err(f"image {main_svc.get('image')} should be named ghcr.io/hsinghhira/{slug}")
+        data = check_compose(root, slug, app_dir)
+        check_readme(slug, app_dir)
+        if data:
+            main_svc = (data.get("services") or {}).get((data.get("x-casaos") or {}).get("main")) or {}
+            # An image built in another HSinghHira repo (x-casaos.repo points there,
+            # e.g. HSinghHira/IceTools) has no docker/<app>/ here: check it as a
+            # simple app.
+            repo = str((data.get("x-casaos") or {}).get("repo") or "")
+            built_elsewhere = (re.match(r"https://github\.com/HSinghHira/(?!IceStore(?:[/\"]|$))[\w.-]+/?$", repo, re.I)
+                               and not Path(root, "docker", slug).exists())
+            if tracked(root, slug):
+                check_tracked(root, slug, data)
+            elif built_elsewhere:
+                if not re.search(r":\d+\.\d+\.\d+$", str(main_svc.get("image", ""))):
+                    warn(f"image {main_svc.get('image')} is built in {repo}; pin it to a version tag (x.y.z)")
+            elif str(main_svc.get("image", "")).lower().startswith(f"ghcr.io/hsinghhira/{slug}"):
+                check_aio(root, slug, data)
+            elif str(main_svc.get("image", "")).lower().startswith("ghcr.io/hsinghhira/"):
+                err(f"image {main_svc.get('image')} should be named ghcr.io/hsinghhira/{slug}")
 
     for w in warns:
         print(f"WARN  {w}")
     for e in errors:
         print(f"ERROR {e}")
-    print(f"\n{slug}: {len(errors)} error(s), {len(warns)} warning(s)")
-    sys.exit(1 if errors else 0)
+    print(f"\n{slug}: {len(errors)} error(s), {len(warns)} warning(s)", flush=True)
+    return len(errors)
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    root = Path(sys.argv[1]).resolve()
+    failed = 0
+    for slug in sys.argv[2:]:
+        failed += check_one(root, slug) > 0
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

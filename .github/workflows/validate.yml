@@ -1,0 +1,55 @@
+name: Check apps
+
+# The one place the IceStore checker runs (.github/scripts/check_changed.py,
+# which runs .claude/skills/icestore/scripts/check_app.py and
+# `docker compose config -q` on each changed app). Nothing runs it on the
+# maintainer's machine any more; `just check` / `just check-all` are optional.
+#
+# - On a pull request: checks the apps the PR changes (from the merge-base
+#   with the base branch). Nothing is deployed.
+# - release-store.yml calls it as its first job, so a failing check stops the
+#   store from publishing. There it checks every app (on a push too, so an app
+#   an earlier push broke cannot be published by a later push that does not
+#   touch it), including workflow_dispatch runs (update-upstream.yml and
+#   move_pin.sh start the store with `gh workflow run`, because GITHUB_TOKEN
+#   pushes trigger nothing).
+#
+# Every ERROR is also printed as a ::error file=...:: annotation, and every
+# app is checked before the job fails (not just the first one with an ERROR).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: IceStore checker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the range below needs the history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml==6.0.2
+
+      - name: Check the apps
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # pull request: the apps it changes. Push and workflow_dispatch: every app.
+          case "$EVENT" in
+            pull_request) range="--since $BASE_SHA" ;;
+            *) range="--all" ;;
+          esac
+          echo "Range: $range"
+          python .github/scripts/check_changed.py $range --keep-going

@@ -3,10 +3,14 @@
 ```
 .github/workflows/
   build-<app>.yml        one per all-in-one or wrapper app: builds docker/<app>/ and pushes ghcr.io/hsinghhira/<app>
-  release-store.yml      builds the store and the website on every push to main
-  update-upstream.yml    daily: bumps the FROM tags of every AIO app, then starts its build
+  release-store.yml      builds the store and the website on every push to main; its first job is validate.yml
+  validate.yml           the IceStore checker, the one place it runs: on pull requests and before every store publish
+  update-upstream.yml    daily: bumps the FROM tags of every AIO app (then starts its build) and the
+                         compose image: tags of tracked third-party apps
 .github/scripts/
+  check_changed.py       runs check_app.py + `docker compose config` on changed apps (--since REV, --all, --keep-going)
   update_upstream.py     the bumper that update-upstream.yml runs (dry run without --write)
+  track_app.py           `just track <app>` / `just track-all`: writes docker/<app>/VERSION for a third-party app
 Apps/<app>/
   docker-compose.yml     the store manifest (x-casaos)
   README.md              the app page's Introduction tab (+ front matter)
@@ -16,13 +20,15 @@ docker/<app>/            all-in-one and wrapper apps: the image's build context
   all-in-one: Dockerfile  aio-init.sh  run-svc.sh  supervisord.conf  nginx.conf.tpl  .gitignore
   shared by all-in-one apps, docker/_common/: capture-meta.sh  lib.sh  credentials.sh (AIO.md 3.8)
   wrapper:    Dockerfile (one FROM, the upstream image)  icestore-init.sh
+  tracked:    VERSION only (third-party app, upstream image in the compose; no build)
 site/
   build.py  requirements.txt  site.json  static/  templates/
   roadmap.json           planned apps for /roadmap/ (icons in static/img/roadmap/); every Apps/ app is shown after them, faded, as "Live" (SKILL.md 6c)
 store-config.json        store id com.icestore, name, maintainer, url
 supported-languages.json ["en_US"] — write every x-casaos text as en_US only
-justfile                 `just check` runs the checker on new/changed apps only (`just check-all` = every app); `just deploy ["message"]`
-                         (alias `just d`) = check, then git add -A, commit, push
+justfile                 `just deploy ["message"]` (alias `just d`) = MOS templates, git add -A, commit, push (no checker:
+                         GitHub Actions runs it). `just check` / `just check-all` = optional local checker runs.
+                         `just track <app>` / `just track-all` = let the bumper keep third-party apps current
 .gitattributes           forces LF line endings on shell, Dockerfile, nginx and compose files
 README.md                intro + a generated block of SVG pictures (store, app list)
 readme/*.svg             the pictures, drawn by .github/scripts/readme_svgs.py
@@ -103,10 +109,26 @@ relies on the conventions in COMPOSE.md: `x-casaos.main` and `port_map` naming
 the web port, data under `/DATA/AppData/$AppID`, and `[ZIMAOS-IP-ADDRESS]` for
 the server address.
 
+## Where the checker runs
+
+Only in GitHub Actions: `validate.yml` runs `.github/scripts/check_changed.py`
+(check_app.py on each changed app, plus `docker compose -f
+Apps/<app>/docker-compose.yml config -q`). On a pull request it checks the apps
+changed since the merge-base and deploys nothing. `release-store.yml` calls it
+as its first job and `build` needs it, so an app with an ERROR stops the store
+from publishing. There it checks every app, on a push as well as on
+workflow_dispatch (update-upstream.yml and move_pin.sh start the store with `gh
+workflow run`), so an app an earlier push broke cannot slip out with a later
+push that does not touch it. Every app is checked and each ERROR becomes a
+`::error file=...::` annotation. Nothing runs it locally on its own (`just
+deploy` and `tools/ship_app.sh` don't); `just check` (stops at the first app
+with an ERROR) and `just check-all` are optional.
+
 ## update-upstream.yml
 
 Runs every day at 03:00 UTC, or by hand. It finds every `docker/*/Dockerfile`
-by itself, so a new AIO app needs no change here — only the shapes below.
+and every VERSION-only `docker/<app>/` by itself, so a new app needs no change
+here — only the shapes below.
 
 1. `python .github/scripts/update_upstream.py --write`. For each
    `FROM <image>:<tag>` line it lists the registry's tags (Docker Hub, GHCR or
@@ -129,8 +151,9 @@ by itself, so a new AIO app needs no change here — only the shapes below.
    `- Updated <name> <old> to <new>, ...` first under `release_notes.en_US: |-`,
    and rewrites every `<image> <old>` / `<basename> <old>` mention to the new tag.
 3. Commits as github-actions[bot], pushes to main, then `gh workflow run
-   build-<app>.yml` for each changed app and `release-store.yml` (a
-   GITHUB_TOKEN push does not trigger workflows on its own).
+   build-<app>.yml` for each changed app that has a Dockerfile, and
+   `release-store.yml` (a GITHUB_TOKEN push does not trigger workflows on its
+   own; release-store checks every app before it publishes).
 4. It never touches a compose pin (`image: ghcr.io/hsinghhira/<app>:1.2.3`).
    `build-image.yml` moves the pin with `.github/scripts/move_pin.sh` after the
    image is pushed (forward only; `<version>-<commit>` rollback pins and
@@ -152,8 +175,34 @@ So for the bumper to keep an AIO app current, the app must have:
 Wrapper apps (`WRAPPER.md`) are bumped the same way: their single
 `FROM <image>:<tag>` line needs no `AS img-`, and `x-casaos.version` is that tag.
 
-`check_app.py` warns when one of these is off. Simple apps (upstream image in
-the compose, no `docker/<app>/`) are not touched: with `:latest` ZimaOS sees
+`check_app.py` warns when one of these is off.
+
+### Tracked third-party apps (VERSION-only docker/<app>/)
+
+A simple app (upstream image in the compose) is bumped too once it has a
+`docker/<app>/` holding **only** a `VERSION` file: `just track <app>` writes it
+from `version:` (`just track-all` does every app that has no `docker/<app>/`).
+Here VERSION is **the main image's upstream tag** — the same value as
+`x-casaos.version` (`6.3.1`, `v1.2.3`, `20.0-20261015`, any shape) — not
+IceStore's own `x.y.z` as in all-in-one and wrapper apps. track refuses an app
+whose `version:` is not the main image's tag, whose tag is moving (`latest`,
+`main`, no digits) or a short commit hash, whose main image is
+`ghcr.io/hsinghhira/*`, or that already has a Dockerfile.
+
+The bumper takes the image of the x-casaos `main:` service as the main image
+(its tag must equal VERSION, which the checker enforces; otherwise the bumper
+skips the app with a warning) and bumps it with the same tag rules as FROM lines; other pinned `image:` lines in
+the compose (databases, redis, ...) are bumped too, but only the main image
+sets `version:` and VERSION. It edits the `image:` lines as text (no YAML
+reformatting), sets `update_at:`, adds the release-notes line and refreshes
+`<image> <tag>` mentions. Nothing is built and `move_pin.sh` is not involved.
+To hold or limit an image, put `# auto-update: hold`, `keep-major` or
+`keep-minor` on the line right above its `image:` line: the only `#` comment
+the checker allows in a compose file besides the thumbnail/screenshot ones.
+The checker requires VERSION-only folders to hold nothing else, VERSION to be
+the tag of some `image:` in the compose, and no `build-<app>.yml`.
+
+Simple apps without `docker/<app>/` are not touched: with `:latest` ZimaOS sees
 new digests on its own; a pinned tag is bumped by hand.
 
 Besides one page per app and the homepage, `build.py` writes `404.html`

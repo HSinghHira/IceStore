@@ -121,7 +121,11 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    `compose/`, `docker/*.json` or `maintainer.json`; `just deploy` and the
    `platforms.yml` workflow rewrite them.
 7. **Run the checker**: `python3 scripts/check_app.py <repo root> <app>`. Fix every
-   ERROR. Read each WARN and fix it or tell the user why it stays. Then go through
+   ERROR. The real check is in GitHub Actions (`validate.yml`: on every pull
+   request and before every store publish; an ERROR there stops the store).
+   Nothing runs it locally on its own; running it here while you write the app
+   is optional but catches errors before they block the store. Read each WARN
+   and fix it or tell the user why it stays. Then go through
    `references/CHECKLIST.md` for what the script cannot see.
 8. **Deliver** the files in the repo's own layout (`Apps/<app>/...`,
    `docker/<app>/...`, `.github/workflows/build-<app>.yml`). If the repo is attached
@@ -129,7 +133,8 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    Tell the user which port you used, how many screenshots the app got (or
    why none), what the MOS report said, and what to verify on first install
    (below).
-   To push with the repo script, run `bash tools/ship_app.sh <app>`: the
+   To push with the repo script, run `bash tools/ship_app.sh <app>` (it does
+   not run the checker; GitHub Actions does after the push): the
    `tools/*.sh` files are committed without the executable bit (100644), so a
    direct call in a fresh worktree says Permission denied. It also needs no
    uncommitted changes to tracked files outside that app: it commits first, then
@@ -380,6 +385,10 @@ folder, the compose `name:`, the main service name, the image name
   starts the build. Write a new AIO app in the shapes it reads (`REPO.md`
   § update-upstream.yml) and don't tell the user to bump versions by hand. A
   new app needs no change to the workflow.
+- **Simple apps with a pinned upstream tag**: run `just track <app>` so the
+  daily bumper keeps them current too (it writes `docker/<app>/VERSION` = the
+  main image's upstream tag, which must equal `version:`; REPO.md § Tracked
+  third-party apps). Their VERSION is the upstream tag, not an IceStore x.y.z.
 - **Write `tips.before_install` for a 4th grader**: short steps, everyday words,
   a blank line between steps.
 - **Validate before calling it done**: the checker, plus `bash -n` on shell files
