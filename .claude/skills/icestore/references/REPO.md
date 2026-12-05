@@ -116,9 +116,10 @@ Only in GitHub Actions: `validate.yml` runs `.github/scripts/check_changed.py`
 Apps/<app>/docker-compose.yml config -q`). On a pull request it checks the apps
 changed since the merge-base and deploys nothing. `release-store.yml` calls it
 as its first job and `build` needs it, so an app with an ERROR stops the store
-from publishing: on a push it checks `before..sha`; on workflow_dispatch
-(update-upstream.yml and move_pin.sh start the store with `gh workflow run`) or
-a missing `before`, every app. Every app is checked and each ERROR becomes a
+from publishing. There it checks every app, on a push as well as on
+workflow_dispatch (update-upstream.yml and move_pin.sh start the store with `gh
+workflow run`), so an app an earlier push broke cannot slip out with a later
+push that does not touch it. Every app is checked and each ERROR becomes a
 `::error file=...::` annotation. Nothing runs it locally on its own (`just
 deploy` and `tools/ship_app.sh` don't); `just check` (stops at the first app
 with an ERROR) and `just check-all` are optional.
