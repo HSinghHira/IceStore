@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/busnes-app/kydns-server:0.6.1.2
+FROM ghcr.io/busnes-app/kydns-server:0.6.1.3
 
 USER 0:0
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
