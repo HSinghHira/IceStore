@@ -3,6 +3,21 @@ source: https://github.com/TheNetsky/Microsoft-Rewards-Script
 services:
   - { name: Dashboard, path: /, icon: monitor }
 variables:
+  - name: ACCOUNT_1_EMAIL
+    group: Account 1
+    default: ""
+    description: >-
+      Only if you prefer settings to the page: your Microsoft email. Accounts added on the page replace this.
+  - name: ACCOUNT_1_PASSWORD
+    group: Account 1
+    default: ""
+    description: >-
+      Only with ACCOUNT_1_EMAIL: your Microsoft password.
+  - name: ACCOUNT_1_TOTP_SECRET
+    group: Account 1
+    default: ""
+    description: >-
+      Only with ACCOUNT_1_EMAIL: your authenticator secret key.
   - name: ACCOUNT_1_RECOVERY_EMAIL
     group: Account 1
     default: ""
@@ -53,21 +68,6 @@ variables:
     default: "true"
     description: >-
       false makes a new mobile browser identity each run.
-  - name: ACCOUNT_2_EMAIL
-    group: More accounts
-    default: ""
-    description: >-
-      A second Microsoft account. Add ACCOUNT_2_PASSWORD, ACCOUNT_2_TOTP_SECRET and the other ACCOUNT_2_ settings the same way as account 1; ACCOUNT_3_ and up work too.
-  - name: ACCOUNT_2_PASSWORD
-    group: More accounts
-    default: ""
-    description: >-
-      The second account's password.
-  - name: ACCOUNT_2_TOTP_SECRET
-    group: More accounts
-    default: ""
-    description: >-
-      The second account's authenticator secret.
   - name: SKIP_RANDOM_SLEEP
     group: Schedule
     default: "false"
@@ -189,26 +189,25 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 - Daily Bing searches on desktop and mobile
 - Daily set, punch cards, quizzes and Read to Earn
 - Signs in with your password and authenticator secret, so nobody needs to be there
-- Several accounts: add ACCOUNT_2_EMAIL and so on
+- Add one or more Microsoft accounts right on the page, no settings to edit
 - Stops by itself if Microsoft warns about bot activity
-- Dashboard with its own password: points per account, recent runs, live log, Run now and Stop
+- Its own page with a password: accounts, points per account, recent runs, live log, Run now and Stop
 
 ## How to use
 
-1. Install with your Microsoft email, password and authenticator secret.
-2. Find the dashboard password in the app's logs, in the box marked CREDENTIALS.
-3. Open Microsoft Reward Claimer - Auto from your dashboard and type the password.
-4. The first run starts right away. Watch it and see your points there.
-5. After that, it runs every day at the time you set. Press Run now any time.
-6. Change more settings later in the app settings, or in `config.json` in the app's config folder.
+1. Find the page password in the app's logs, in the box marked CREDENTIALS.
+2. Open Microsoft Reward Claimer - Auto from your dashboard and type the password.
+3. Under **Microsoft accounts**, type your Microsoft email, password and authenticator key, and save.
+4. Press **Run now**. Watch the log and see your points on the page.
+5. After that, it runs every day at the time you set in `CRON_SCHEDULE`.
 
 ## Before you install
 
-- **Set `ACCOUNT_1_EMAIL`** (it starts as `CHANGEME`), `ACCOUNT_1_PASSWORD` and `ACCOUNT_1_TOTP_SECRET`. Without the authenticator secret you must approve each sign-in on your phone, and Microsoft may ask for a code sent to your email, which the bot cannot read (the dashboard then says so). If your account has no password (Microsoft's passwordless accounts), add a password and an authenticator app in your Microsoft account security settings first.
-- Pick the daily time in `CRON_SCHEDULE` (cron format; `0 8 * * *` is 8:00 every morning, in your time zone).
-- **The dashboard password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
-- The dashboard is at http://[ZIMAOS-IP-ADDRESS]:7145: points per account, recent runs, the live log, and Run now / Stop buttons.
-- The IceStore image is upstream's image plus a start script and this small dashboard. Upstream's Control API runs inside the container only; the dashboard uses it for you, so there is no token to handle.
+- Pick the daily time in `CRON_SCHEDULE` (`0 8 * * *` is 8:00 every morning, in your time zone). That is the only setting on the install screen.
+- **The page password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
+- **Your Microsoft accounts are added on the page** at http://[ZIMAOS-IP-ADDRESS]:7145, not in settings: email, password and authenticator key. They are saved on your server only, in the config folder, and the page never shows the password or key again. Changes apply from the next run.
+- Add the authenticator key. Without it you must approve each sign-in on your phone, and Microsoft may ask for a code sent to your email, which the bot cannot read. If your account has no password (Microsoft's passwordless accounts), turn the password back on in your Microsoft account security settings first. The page explains how to get the key.
+- The IceStore image is upstream's image plus a start script and this small page. Upstream's Control API runs inside the container only; the page uses it for you.
 - More settings live in `config.json` in the app's config folder. Restart the app after you change it.
 
 Every other setting is optional and listed in the Variables tab. To use one, add it in the app settings with your value; a setting you leave out keeps its default.

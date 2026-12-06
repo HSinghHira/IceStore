@@ -1,0 +1,38 @@
+// IceStore: accounts added on the dashboard, handed to the bot.
+//
+// Loaded into every Node process in the image with NODE_OPTIONS=--import
+// (Dockerfile). Upstream reads accounts only from ACCOUNT_N_* variables, when
+// a run starts; this fills those variables from the file the dashboard
+// writes (config/.icestore-accounts.json), so an account added or changed on
+// the dashboard is used from the next run, with no restart.
+//
+// When the file lists at least one account it is the source of truth for
+// sign-in: every ACCOUNT_N_EMAIL / _PASSWORD / _TOTP_SECRET / _RECOVERY_EMAIL
+// from the app settings is replaced. Other per-slot settings (GEO_LOCALE,
+// LANG_CODE, PROXY_*) are kept and still apply by slot number. Without the
+// file, the app settings are used as before.
+import fs from 'node:fs'
+
+const FILE = '/usr/src/microsoft-rewards-script/config/.icestore-accounts.json'
+const KEYS = ['EMAIL', 'PASSWORD', 'TOTP_SECRET', 'RECOVERY_EMAIL']
+
+try {
+    const list = JSON.parse(fs.readFileSync(FILE, 'utf8')).accounts
+    if (Array.isArray(list) && list.some(a => a && a.email)) {
+        for (const name of Object.keys(process.env)) {
+            const m = /^ACCOUNT_\d+_(.+)$/.exec(name)
+            if (m && KEYS.includes(m[1])) delete process.env[name]
+        }
+        list.filter(a => a && a.email).forEach((a, i) => {
+            const set = (key, value) => {
+                if (value != null && value !== '') process.env[`ACCOUNT_${i + 1}_${key}`] = String(value)
+            }
+            set('EMAIL', a.email)
+            set('PASSWORD', a.password)
+            set('TOTP_SECRET', a.totp)
+            set('RECOVERY_EMAIL', a.recovery)
+        })
+    }
+} catch {
+    // No file yet, or unreadable: the app settings apply.
+}

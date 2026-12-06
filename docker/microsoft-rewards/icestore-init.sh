@@ -9,6 +9,10 @@
 #   - DASHBOARD_PASSWORD set: used as is. Blank: the password in
 #     config/.icestore-password, made on the first start and shown in the
 #     CREDENTIALS banner.
+#   - Microsoft accounts are added on the dashboard (config/.icestore-
+#     accounts.json, handed to each run by accounts-env.mjs); the ACCOUNT_N_*
+#     app settings still work when the page has none.
+#   - RUN_ON_START only runs when there is an account to run.
 #   - Then upstream's entrypoint runs (config.json, cron, first run).
 set -eu
 
@@ -58,8 +62,17 @@ if [ -z "${DASHBOARD_PASSWORD:-}" ]; then
 else
   cred_add PASSWORD "(the one you set in DASHBOARD_PASSWORD)"
 fi
-if [ -z "${ACCOUNT_1_EMAIL:-}" ] || [ "${ACCOUNT_1_EMAIL:-}" = "CHANGEME" ]; then
-  cred_note "Set ACCOUNT_1_EMAIL to your Microsoft email in the app settings."
+# Is there an account to run? Asked through Node so the preload's view of
+# the accounts file counts, the same as for the bot.
+if node -e 'process.exit(Object.keys(process.env).some(k => /^ACCOUNT_\d+_EMAIL$/.test(k) && process.env[k] && process.env[k] !== "CHANGEME") ? 0 : 1)'; then
+  :
+else
+  cred_note "Open the page and add your Microsoft account under Microsoft accounts."
+  if [ "${RUN_ON_START:-false}" = "true" ]; then
+    log "no Microsoft account yet: skipping the run on start. Add one on the dashboard, then press Run now."
+    RUN_ON_START=false
+    export RUN_ON_START
+  fi
 fi
 /usr/local/lib/icestore/credentials.sh &
 

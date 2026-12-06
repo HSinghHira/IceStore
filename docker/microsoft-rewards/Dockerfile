@@ -3,7 +3,9 @@
 # Microsoft-Rewards-Script, as upstream ships it, plus an IceStore start
 # script and a small dashboard (dashboard.mjs, plain Node, no packages) on
 # port 8080: sign in with one password (made per install, shown in the
-# CREDENTIALS banner), see status, points, runs and the log, press Run now.
+# CREDENTIALS banner), add Microsoft accounts on the page (no variables),
+# see status, points, runs and the log, press Run now. accounts-env.mjs
+# hands the accounts saved on the page to every run.
 # Upstream's Control API runs on 127.0.0.1 only, with a per-install token
 # that only the dashboard uses, so nobody has to handle tokens.
 #
@@ -13,7 +15,7 @@ FROM ghcr.io/thenetsky/microsoft-rewards-script:5.0.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY icestore-healthcheck.sh /usr/local/bin/icestore-healthcheck
-COPY dashboard.mjs /usr/local/lib/icestore/dashboard.mjs
+COPY dashboard.mjs accounts-env.mjs /usr/local/lib/icestore/
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/
 RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/icestore-healthcheck \
              /usr/local/lib/icestore/credentials.sh
