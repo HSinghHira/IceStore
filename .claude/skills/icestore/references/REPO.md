@@ -3,7 +3,7 @@
 ```
 .github/workflows/
   build-<app>.yml        one per all-in-one or wrapper app: builds docker/<app>/ and pushes ghcr.io/hsinghhira/<app>
-  release-store.yml      builds the store and the website on every push to main; its first job is validate.yml
+  release-store.yml      builds the store and the website on pushes to main that touch the store; runs validate.yml alongside
   validate.yml           the IceStore checker, the one place it runs: on pull requests and before every store publish
   update-upstream.yml    daily: bumps the FROM tags of every AIO app (then starts its build) and the
                          compose image: tags of tracked third-party apps
@@ -57,9 +57,15 @@ compose files.
 
 ## release-store.yml
 
-Runs on every push to `main`:
+Runs on every push to `main` except one that changes only files outside the
+store and the website (`paths-ignore`: `docker/`, `platforms/`, `compose/`,
+`.claude/`, `tools/`, `readme/`, the per-app build workflows, ...). Start it
+by hand with `gh workflow run release-store.yml` if one of those must go out now.
 
-1. `IceWhaleTech/build-appstore-action` over the whole repo → `dist/store.json`.
+1. `build_appstore.py` from `IceWhaleTech/build-appstore-action` (pinned commit),
+   run through `.github/scripts/build_store_cached.py`, over the whole repo →
+   `dist/store.json`. The wrapper keeps the screenshots' WebP conversions in
+   `.cache/webp` (actions/cache), so only new or changed screenshots are encoded.
    Fails the run if an app has no `x-casaos.id`.
 2. `zip -r dist/store.zip .` minus `.git`, `.github`, `.claude`, `.history`,
    `dist`, `_site`, `site`, `docker` and `justfile`, so only the store files ship.
@@ -115,7 +121,7 @@ Only in GitHub Actions: `validate.yml` runs `.github/scripts/check_changed.py`
 (check_app.py on each changed app, plus `docker compose -f
 Apps/<app>/docker-compose.yml config -q`). On a pull request it checks the apps
 changed since the merge-base and deploys nothing. `release-store.yml` calls it
-as its first job and `build` needs it, so an app with an ERROR stops the store
+alongside `build` and `deploy` needs both, so an app with an ERROR stops the store
 from publishing. There it checks every app, on a push as well as on
 workflow_dispatch (update-upstream.yml and move_pin.sh start the store with `gh
 workflow run`), so an app an earlier push broke cannot slip out with a later

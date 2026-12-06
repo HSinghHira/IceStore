@@ -1,14 +1,37 @@
 name: Build and publish app store
 
-# Every publish is checked first: the `check` job runs validate.yml (the
-# IceStore checker and `docker compose config` on every app) and `build`
-# needs it, so an app with an ERROR
-# stops the store from publishing. Pull requests are checked by validate.yml
+# Every publish is checked: the `check` job runs validate.yml (the IceStore
+# checker and `docker compose config` on every app) alongside `build`, and
+# `deploy` needs both, so an app with an ERROR stops the store from publishing. Pull requests are checked by validate.yml
 # itself, without deploying. Nothing runs the checker locally any more.
 
 on:
   push:
     branches: [main]
+    # Nothing in these folders goes into the store, its zip or the website
+    # (site/build.py reads only Apps/ and site/), so a push that changes only
+    # them does not rebuild it. The next push that does change something picks
+    # them up. Keep this list in step with the zip excludes below.
+    paths-ignore:
+      - "docker/**"
+      - "platforms/**"
+      - "_platforms/**"
+      - "compose/**"
+      - ".claude/**"
+      - ".task/**"
+      - ".history/**"
+      - "tools/**"
+      - "readme/**"
+      - "README.md"
+      - "maintainer.json"
+      - "justfile"
+      - ".github/workflows/build-*.yml"
+      - ".github/workflows/bump-report.yml"
+      - ".github/workflows/platforms.yml"
+      - ".github/workflows/smoke-test.yml"
+      - ".github/workflows/update-readme-svgs.yml"
+      - ".github/workflows/update-upstream.yml"
+      - ".github/workflows/weekly-report.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -29,7 +52,6 @@ jobs:
     uses: ./.github/workflows/validate.yml
 
   build:
-    needs: check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -60,14 +82,49 @@ jobs:
           MOVING_TTL_HOURS: "6"
         run: python3 .github/scripts/prune_image_cache.py
 
-      - name: Build app store bundle
-        uses: IceWhaleTech/build-appstore-action@c9bb47fad5b32d7928a07978fad68801f52e910f # main, 2026-10-21
+      # The same weekly idea for screenshots: build_appstore.py re-encodes every
+      # PNG/JPEG screenshot to WebP on every run, which took ~3 minutes.
+      # build_store_cached.py keeps each WebP under the hash of its source, so
+      # only new or changed screenshots are encoded. A new cache is saved only
+      # when a screenshot changes.
+      - name: Restore the screenshot WebP cache
+        uses: actions/cache@v4
         with:
-          source: .
-          output: dist
-          base-url: ${{ steps.cfg.outputs.base }}
-          cache-file: .cache/build_appstore/image-size-cache.json
-          digest-cache-file: .cache/build_appstore/image-digest-cache.json
+          path: .cache/webp
+          key: appstore-webp-v1-${{ hashFiles('Apps/**/*.png', 'Apps/**/*.jpg', 'Apps/**/*.jpeg') }}
+          restore-keys: appstore-webp-v1-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: site/requirements.txt
+
+      - name: Install the build tools
+        run: |
+          pip install -r site/requirements.txt "ruamel.yaml>=0.18,<0.20" pillow==13.0.0 fonttools==4.67.0
+          # rsvg-convert is only needed for an icon.svg (none at the moment)
+          if compgen -G "Apps/*/icon.svg" > /dev/null; then
+            sudo apt-get install -y --no-install-recommends librsvg2-bin \
+              || { sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin; }
+          fi
+
+      # IceWhaleTech/build-appstore-action's script, pinned to the same commit the
+      # action was pinned to, run through build_store_cached.py (screenshot cache).
+      - name: Build app store bundle
+        env:
+          ACTION_SHA: c9bb47fad5b32d7928a07978fad68801f52e910f   # main, 2026-10-21
+          BASE_URL: ${{ steps.cfg.outputs.base }}
+        run: |
+          script="$RUNNER_TEMP/build_appstore.py"
+          curl -fsSL --retry 3 -o "$script" \
+            "https://raw.githubusercontent.com/IceWhaleTech/build-appstore-action/$ACTION_SHA/scripts/build_appstore.py"
+          python -u .github/scripts/build_store_cached.py "$script" \
+            --source . \
+            --output dist \
+            --base-url "$BASE_URL" \
+            --cache-file .cache/build_appstore/image-size-cache.json \
+            --digest-cache-file .cache/build_appstore/image-digest-cache.json
 
       - name: Record when the moving-tag lookups were made
         run: python3 .github/scripts/prune_image_cache.py --stamp
@@ -100,30 +157,20 @@ jobs:
           cp dist/store.zip dist/latest.zip   # old name, kept as a fallback
           ls -la dist
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: site/requirements.txt
-
       - name: Build the website into the same bundle
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub stars for the app pages (higher API limit)
-        run: |
-          pip install -r site/requirements.txt
-          python site/build.py --out dist --no-clean
+        run: python site/build.py --out dist --no-clean
 
       - name: Draw the app badges (app-badge/<app>.svg)
-        run: |
-          pip install pillow==13.0.0 fonttools==4.67.0
-          python .github/scripts/app_badges.py --out dist
+        run: python .github/scripts/app_badges.py --out dist
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

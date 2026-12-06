@@ -7,7 +7,7 @@ description: Use when adding or updating an app in IceStore (the HSinghHira/IceS
 
 IceStore is a GitHub repo (`HSinghHira/IceStore`) that is three things at once:
 
-1. **An app store.** `release-store.yml` runs `IceWhaleTech/build-appstore-action`
+1. **An app store.** `release-store.yml` runs `IceWhaleTech/build-appstore-action`'s script
    over `Apps/*/docker-compose.yml` and publishes `store.json` (ZimaOS) and
    `store.zip` (CasaOS, ReCasaOS, Homeio) to GitHub Pages at `https://icestore.hsinghhira.me/`.
 2. **A website.** The same workflow runs `site/build.py`, which makes one page per
