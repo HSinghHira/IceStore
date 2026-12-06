@@ -4,7 +4,7 @@
 # script and a small dashboard (dashboard.mjs, plain Node, no packages) on
 # port 8080: sign in with one password (made per install, shown in the
 # CREDENTIALS banner), add Microsoft accounts on the page (no variables),
-# see status, points, runs and the log, press Run now. accounts-env.mjs
+# see status, points, runs and the log, press Run now. accounts-env.cjs
 # hands the accounts saved on the page to every run.
 # Upstream's Control API runs on 127.0.0.1 only, with a per-install token
 # that only the dashboard uses, so nobody has to handle tokens.
@@ -15,7 +15,7 @@ FROM ghcr.io/thenetsky/microsoft-rewards-script:5.0.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY icestore-healthcheck.sh /usr/local/bin/icestore-healthcheck
-COPY dashboard.mjs accounts-env.mjs /usr/local/lib/icestore/
+COPY dashboard.mjs accounts-env.cjs /usr/local/lib/icestore/
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/
 RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/icestore-healthcheck \
              /usr/local/lib/icestore/credentials.sh
@@ -26,6 +26,16 @@ ENV API_MODE=true \
     API_PORT=3010
 
 EXPOSE 8080
+
+# Every run starts at dist/index.js (CommonJS): Run now on the page, the
+# daily cron run and cluster workers. Load the accounts saved on the page
+# first, after "use strict" when tsc wrote it so strict mode stays on. The
+# last check fails the build if upstream moves the entry.
+RUN f=/usr/src/microsoft-rewards-script/dist/index.js \
+ && test -f "$f" \
+ && line='require("/usr/local/lib/icestore/accounts-env.cjs");' \
+ && if head -n1 "$f" | grep -q '^"use strict";'; then sed -i "1a $line" "$f"; else sed -i "1i $line" "$f"; fi \
+ && grep -q 'accounts-env.cjs' "$f"
 
 # Upstream's healthcheck needs the token, which only the start script knows.
 HEALTHCHECK --interval=60s --timeout=5s --start-period=60s --retries=3 \

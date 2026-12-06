@@ -1,7 +1,10 @@
 // IceStore: accounts added on the dashboard, handed to the bot.
 //
-// Loaded into every Node process in the image with NODE_OPTIONS=--import
-// (Dockerfile). Upstream reads accounts only from ACCOUNT_N_* variables, when
+// Required at the very top of the bot's entry, dist/index.js (the Dockerfile
+// adds the line), so every run gets it: Run now on the page, the daily cron
+// run and cluster workers. (NODE_OPTIONS was tried first, but an app updated
+// in ZimaOS can keep the old image's NODE_OPTIONS and lose the preload.)
+// Upstream reads accounts only from ACCOUNT_N_* variables, when
 // a run starts; this fills those variables from the file the dashboard
 // writes (config/.icestore-accounts.json), so an account added or changed on
 // the dashboard is used from the next run, with no restart.
@@ -11,7 +14,8 @@
 // from the app settings is replaced. Other per-slot settings (GEO_LOCALE,
 // LANG_CODE, PROXY_*) are kept and still apply by slot number. Without the
 // file, the app settings are used as before.
-import fs from 'node:fs'
+'use strict'
+const fs = require('node:fs')
 
 const FILE = '/usr/src/microsoft-rewards-script/config/.icestore-accounts.json'
 const KEYS = ['EMAIL', 'PASSWORD', 'TOTP_SECRET', 'RECOVERY_EMAIL']
