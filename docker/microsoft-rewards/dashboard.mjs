@@ -131,7 +131,8 @@ async function accountsRoute(req, res, path) {
                 email: a.email,
                 hasPassword: !!a.password,
                 hasTotp: !!a.totp,
-                recovery: a.recovery || ''
+                recovery: a.recovery || '',
+                method: a.method || 'auto'
             })),
             fromSettings: settingsAccounts()
         }))
@@ -156,6 +157,7 @@ async function accountsRoute(req, res, path) {
             throw new Error('The authenticator key has only letters A-Z and numbers 2-7. Copy it again from your Microsoft account.')
         const recovery = String(body.recovery || '').trim()
         if (recovery && !isEmail(recovery)) throw new Error('The recovery email does not look right.')
+        const method = ['auto', 'phone', 'sms', 'email'].includes(body.method) ? body.method : 'auto'
         const i = m ? Number(m[1]) : -1
         if (m && !list[i]) throw new Error('That account is not there any more. Reload the page.')
         if (list.some((a, j) => j !== i && a.email.toLowerCase() === email.toLowerCase()))
@@ -165,7 +167,8 @@ async function accountsRoute(req, res, path) {
             email,
             password: body.password ? String(body.password) : body.clearPassword ? '' : old.password || '',
             totp: totp || (body.clearTotp ? '' : old.totp || ''),
-            recovery
+            recovery,
+            method
         }
         if (m) list[i] = next
         else list.push(next)
@@ -173,6 +176,49 @@ async function accountsRoute(req, res, path) {
         return view()
     }
 
+    return send(res, 404, 'application/json', '{"error":"not found"}')
+}
+
+// ---- Questions from the bot while it signs in (login-bridge.cjs) ---------
+// The bot writes <id>.json (a code to type, an email to confirm) and
+// approve.json (the Microsoft Authenticator number) to PROMPT_DIR and waits;
+// the page shows them and writes <id>.answer.
+const PROMPT_DIR = process.env.ICESTORE_PROMPT_DIR || '/run/icestore/prompts'
+
+function openPrompts() {
+    let names = []
+    try {
+        names = fs.readdirSync(PROMPT_DIR).filter(n => n.endsWith('.json'))
+    } catch {
+        return []
+    }
+    const now = Date.now()
+    return names
+        .map(n => {
+            try {
+                return JSON.parse(fs.readFileSync(`${PROMPT_DIR}/${n}`, 'utf8'))
+            } catch {
+                return null
+            }
+        })
+        .filter(p => p && p.expiresAt > now)
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map(p => ({ ...p, secondsLeft: Math.max(0, Math.round((p.expiresAt - now) / 1000)) }))
+}
+
+async function promptsRoute(req, res, path) {
+    if (req.method === 'GET' && path === '/app/prompts')
+        return send(res, 200, 'application/json', JSON.stringify({ prompts: openPrompts() }))
+    const m = /^\/app\/prompts\/([a-f0-9]{16})$/.exec(path)
+    if (req.method === 'POST' && m) {
+        if (!openPrompts().some(p => p.id === m[1])) throw new Error('That question has expired. Press Run now to try again.')
+        const answer = String(JSON.parse((await readBody(req)) || '{}').answer || '').trim()
+        if (!answer || answer.length > 200) throw new Error('Type the answer first.')
+        const tmp = `${PROMPT_DIR}/${m[1]}.answer.tmp`
+        fs.writeFileSync(tmp, answer, { mode: 0o600 })
+        fs.renameSync(tmp, `${PROMPT_DIR}/${m[1]}.answer`)
+        return send(res, 200, 'application/json', '{"ok":true}')
+    }
     return send(res, 404, 'application/json', '{"error":"not found"}')
 }
 
@@ -219,6 +265,16 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (path === '/' || path === '/index.html') return send(res, 200, 'text/html; charset=utf-8', PAGE)
+
+    if (path === '/app/prompts' || path.startsWith('/app/prompts/')) {
+        if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'dashboard')
+            return send(res, 403, 'application/json', '{"error":"forbidden"}')
+        try {
+            return await promptsRoute(req, res, path)
+        } catch (e) {
+            return send(res, 400, 'application/json', JSON.stringify({ error: e.message }))
+        }
+    }
 
     if (path === '/app/accounts' || path.startsWith('/app/accounts/')) {
         if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'dashboard')
@@ -277,6 +333,8 @@ input.f{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px so
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media (max-width:640px){.grid{grid-template-columns:1fr}}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}details summary{cursor:pointer;color:var(--acc)}
 .call{border-color:var(--acc)}
+#ask{display:none;border:2px solid var(--warn)}#ask h2{color:var(--warn)}.bignum{font-size:56px;font-weight:700;letter-spacing:.04em;margin:6px 0}
+select.f{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 `
 
 function loginPage(wrong) {
@@ -296,11 +354,19 @@ const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <div class="top"><h1>Microsoft Rewards</h1><span id="state" class="pill mut">...</span><span class="sp"></span>
 <button id="run" class="main">Run now</button><button id="stop">Stop</button><a class="btn" href="/logout">Sign out</a></div>
 <div id="msg" class="msg mut"></div>
+<div class="card" id="ask"><h2>The bot needs you</h2><div id="askbody"></div></div>
 <div class="card call" id="acctcard"><h2>Microsoft accounts</h2>
 <div id="acctlist" class="mut">Loading...</div>
 <form id="acctform" autocomplete="off">
 <h3 id="formtitle" style="font-size:16px;margin:16px 0 0">Add an account</h3>
 <div class="grid">
+<div style="grid-column:1/-1"><label for="f_method">How should the bot sign in?</label>
+<select class="f" id="f_method">
+<option value="auto">Automatic: password and authenticator key (recommended, no help needed)</option>
+<option value="phone">Approve on my phone (Microsoft Authenticator app)</option>
+<option value="sms">Code by text message (I type it on this page)</option>
+<option value="email">Code by email (I type it on this page)</option>
+</select><p class="hint" id="methodhint"></p></div>
 <div><label for="f_email">Microsoft email</label><input class="f" id="f_email" type="email" required placeholder="you@outlook.com"></div>
 <div><label for="f_password">Password</label><input class="f" id="f_password" type="password" autocomplete="new-password">
 <p class="hint" id="pwhint">The password you use at account.microsoft.com.</p></div>
@@ -348,7 +414,7 @@ function table(head, rows) {
 function explain(err) {
   const e = String(err || '')
   if (/EMAIL_VERIFICATION|email.?code|verify your email/i.test(e))
-    return 'Microsoft asked for a code sent to your email, which the bot cannot read. Under Microsoft accounts above, press Change and add your password and authenticator key, then press Run now.'
+    return 'Microsoft asked for a code sent to your email. Under Microsoft accounts, press Change and either add your password and authenticator key, or pick "Code by email" and type the code here when the page asks. Then press Run now.'
   if (/OTP|TOTP|2FA|authenticator/i.test(e))
     return 'Microsoft asked for an authenticator code. Add your authenticator key under Microsoft accounts above, then press Run now.'
   if (/PASSWORD/i.test(e))
@@ -428,7 +494,7 @@ $('stop').onclick = () => { if (confirm('Stop the run that is going now?')) act(
 
 let accts = [], editing = -1
 function resetForm() {
-  editing = -1; $('acctform').reset(); $('formtitle').textContent = 'Add an account'
+  editing = -1; $('acctform').reset(); methodChanged(); $('formtitle').textContent = 'Add an account'
   $('pwhint').textContent = 'The password you use at account.microsoft.com.'
   $('totphint').textContent = 'So the bot can sign in without your phone. Strongly recommended.'
   $('cancelbtn').style.display = 'none'
@@ -444,16 +510,17 @@ function drawAccounts(d) {
     }
     return
   }
-  const t = table([['Account'], ['Password'], ['Authenticator'], ['']], [])
+  const t = table([['Account'], ['Sign-in'], ['Password'], ['Authenticator'], ['']], [])
   accts.forEach((a, i) => {
     const row = el('tr')
     row.appendChild(el('td', a.email))
-    row.appendChild(el('td', a.hasPassword ? 'Saved' : 'None', a.hasPassword ? 'ok' : 'warn'))
-    row.appendChild(el('td', a.hasTotp ? 'Saved' : 'None (approve on your phone)', a.hasTotp ? 'ok' : 'warn'))
+    row.appendChild(el('td', METHOD_TEXT[a.method] || 'Automatic'))
+    row.appendChild(el('td', a.hasPassword ? 'Saved' : 'None', a.hasPassword ? 'ok' : (a.method && a.method !== 'auto') ? 'mut' : 'warn'))
+    row.appendChild(el('td', a.hasTotp ? 'Saved' : 'None', a.hasTotp ? 'ok' : (a.method && a.method !== 'auto') ? 'mut' : 'warn'))
     const td = el('td'); td.style.textAlign = 'right'
     const ch = el('button', 'Change'); ch.type = 'button'; ch.onclick = () => {
       editing = i; $('formtitle').textContent = 'Change ' + a.email
-      $('f_email').value = a.email; $('f_recovery').value = a.recovery || ''; $('f_password').value = ''; $('f_totp').value = ''
+      $('f_email').value = a.email; $('f_method').value = a.method || 'auto'; methodChanged(); $('f_recovery').value = a.recovery || ''; $('f_password').value = ''; $('f_totp').value = ''
       $('pwhint').textContent = a.hasPassword ? 'Saved. Leave empty to keep it.' : 'The password you use at account.microsoft.com.'
       $('totphint').textContent = a.hasTotp ? 'Saved. Leave empty to keep it.' : 'So the bot can sign in without your phone. Strongly recommended.'
       $('cancelbtn').style.display = ''; $('f_email').focus()
@@ -475,7 +542,7 @@ async function acctCall(method, suffix, body) {
 }
 $('acctform').onsubmit = async ev => {
   ev.preventDefault()
-  const body = { email: $('f_email').value, password: $('f_password').value, totp: $('f_totp').value, recovery: $('f_recovery').value }
+  const body = { method: $('f_method').value, email: $('f_email').value, password: $('f_password').value, totp: $('f_totp').value, recovery: $('f_recovery').value }
   $('acctmsg').textContent = 'Saving...'; $('acctmsg').className = 'mut'
   try {
     drawAccounts(await acctCall('POST', editing >= 0 ? '/' + editing : '', body)); resetForm()
@@ -484,5 +551,74 @@ $('acctform').onsubmit = async ev => {
 }
 $('cancelbtn').onclick = () => { resetForm(); $('acctmsg').textContent = '' }
 acctCall('GET').then(drawAccounts).catch(e => { $('acctlist').textContent = e.message })
+
+const METHOD_TEXT = { auto: 'Automatic', phone: 'Approve on phone', sms: 'Text message code', email: 'Email code' }
+const METHOD_HINT = {
+  auto: 'The bot signs in by itself with your password and authenticator key. Nobody needs to be there.',
+  phone: 'When the bot signs in, this page shows a number. Tap the same number in the Microsoft Authenticator app on your phone. Password is optional.',
+  sms: 'Microsoft texts a code to your phone. This page asks for it; type it in within 3 minutes. Password is optional.',
+  email: 'Microsoft emails a code. This page asks for it; type it in within 3 minutes. Password is optional.'
+}
+function methodChanged() {
+  const m = $('f_method').value
+  $('methodhint').textContent = METHOD_HINT[m] || ''
+  $('f_totp').closest('div').style.display = m === 'auto' ? '' : 'none'
+}
+$('f_method').onchange = methodChanged; methodChanged()
+async function pollAsk() {
+  let d
+  try {
+    const r = await fetch('/app/prompts'); if (r.status === 401) return
+    d = await r.json()
+  } catch { return }
+  const list = d.prompts || [], card = $('ask'), body = $('askbody')
+  if (!list.length) { card.style.display = 'none'; body.replaceChildren(); return }
+  card.style.display = 'block'
+  const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.pid
+  const ids = list.map(p => p.id || 'approve').join(',')
+  if (body.dataset.ids === ids) {
+    list.forEach(p => { const t = document.getElementById('left_' + (p.id || 'approve')); if (t) t.textContent = p.secondsLeft + ' seconds left' })
+    return
+  }
+  body.dataset.ids = ids; body.replaceChildren()
+  list.forEach(p => {
+    const box = el('div'); box.style.marginBottom = '14px'
+    const who = p.account ? ' for ' + p.account : ''
+    if (p.kind === 'approve') {
+      box.appendChild(el('p', 'Open the Microsoft Authenticator app on your phone and approve the sign-in' + who + '.'))
+      if (p.number) { box.appendChild(el('p', 'Tap this number:', 'mut')); box.appendChild(el('div', p.number, 'bignum')) }
+      else box.appendChild(el('p', 'If it shows numbers, pick the one on the sign-in request.', 'mut'))
+    } else {
+      let q = p.kind === 'email-address'
+        ? 'Microsoft wants to send a code' + who + '. Type the full email address it hints at:'
+        : p.via === 'sms' ? 'Type the code Microsoft sent to your phone by text message' + who + ':'
+        : p.via === 'email' ? 'Type the code Microsoft sent to your email' + who + ':'
+        : 'Microsoft sent a code' + who + ' (by email or text message). Type it here:'
+      box.appendChild(el('p', q))
+      box.appendChild(el('p', p.question, 'hint'))
+      const f = el('form'); f.className = 'row'
+      const inp = el('input'); inp.className = 'f'; inp.style.maxWidth = '280px'; inp.dataset.pid = p.id
+      if (p.kind === 'code') { inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.placeholder = '6-digit code' } else { inp.type = 'email' }
+      const b = el('button', 'Send'); b.className = 'main'
+      const msg = el('span', '', 'mut')
+      f.append(inp, b, msg)
+      f.onsubmit = async ev => {
+        ev.preventDefault(); b.disabled = true; msg.textContent = 'Sending...'
+        try {
+          const r = await fetch('/app/prompts/' + p.id, { method: 'POST', headers: { 'X-Requested-With': 'dashboard', 'Content-Type': 'application/json' }, body: JSON.stringify({ answer: inp.value }) })
+          const j = await r.json().catch(() => ({}))
+          if (!r.ok) throw new Error(j.error || 'Error ' + r.status)
+          msg.textContent = 'Sent. Watch the log below.'; msg.className = 'ok'
+        } catch (e) { msg.textContent = e.message; msg.className = 'bad'; b.disabled = false }
+      }
+      box.appendChild(f)
+      if (keep === p.id) setTimeout(() => inp.focus(), 0)
+    }
+    const left = el('p', p.secondsLeft + ' seconds left', 'hint'); left.id = 'left_' + (p.id || 'approve')
+    box.appendChild(left)
+    body.appendChild(box)
+  })
+}
+pollAsk(); setInterval(pollAsk, 2000)
 refresh(); setInterval(refresh, 5000)
 </script></body></html>`

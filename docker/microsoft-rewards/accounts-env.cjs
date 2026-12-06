@@ -19,6 +19,10 @@ const fs = require('node:fs')
 
 const FILE = '/usr/src/microsoft-rewards-script/config/.icestore-accounts.json'
 const KEYS = ['EMAIL', 'PASSWORD', 'TOTP_SECRET', 'RECOVERY_EMAIL']
+const METHODS = ['auto', 'phone', 'sms', 'email']
+
+// Sign-in choice per account (lowercase email -> method), read by login-bridge.cjs.
+globalThis.__icestoreMethods = {}
 
 try {
     const list = JSON.parse(fs.readFileSync(FILE, 'utf8')).accounts
@@ -35,8 +39,12 @@ try {
             set('PASSWORD', a.password)
             set('TOTP_SECRET', a.totp)
             set('RECOVERY_EMAIL', a.recovery)
+            if (METHODS.includes(a.method)) globalThis.__icestoreMethods[String(a.email).toLowerCase()] = a.method
         })
     }
 } catch {
     // No file yet, or unreadable: the app settings apply.
 }
+
+// Codes and phone approvals answered on the dashboard page.
+require('./login-bridge.cjs')

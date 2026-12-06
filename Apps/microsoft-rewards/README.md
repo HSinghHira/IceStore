@@ -188,7 +188,7 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 
 - Daily Bing searches on desktop and mobile
 - Daily set, punch cards, quizzes and Read to Earn
-- Signs in with your password and authenticator secret, so nobody needs to be there
+- Signs in by itself with your password and authenticator key, or with your help on the page: approve on your phone, or type a code from a text message or email
 - Add one or more Microsoft accounts right on the page, no settings to edit
 - Stops by itself if Microsoft warns about bot activity
 - Its own page with a password: accounts, points per account, recent runs, live log, Run now and Stop
@@ -206,7 +206,13 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 - Pick the daily time in `CRON_SCHEDULE` (`0 8 * * *` is 8:00 every morning, in your time zone). That is the only setting on the install screen.
 - **The page password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
 - **Your Microsoft accounts are added on the page** at http://[ZIMAOS-IP-ADDRESS]:7145, not in settings: email, password and authenticator key. They are saved on your server only, in the config folder, and the page never shows the password or key again. Changes apply from the next run.
-- Add the authenticator key. Without it you must approve each sign-in on your phone, and Microsoft may ask for a code sent to your email, which the bot cannot read. If your account has no password (Microsoft's passwordless accounts), turn the password back on in your Microsoft account security settings first. The page explains how to get the key.
+- Pick how each account signs in:
+  - **Automatic** (recommended): password and authenticator key. Nobody has to help. The page explains how to get the key.
+  - **Approve on my phone**: when the bot signs in, the page shows a number; tap the same number in the Microsoft Authenticator app.
+  - **Code by text message** or **Code by email**: Microsoft sends a code and the page asks for it. Type it within 3 minutes.
+
+  The last three need someone at the page when the bot signs in. Microsoft usually remembers the sign-in for a while, so it doesn't ask every day.
+- Microsoft app passwords can't be used: Microsoft's web sign-in doesn't accept them.
 - The IceStore image is upstream's image plus a start script and this small page. Upstream's Control API runs inside the container only; the page uses it for you.
 - More settings live in `config.json` in the app's config folder. Restart the app after you change it.
 
