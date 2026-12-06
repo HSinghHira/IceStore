@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/busnes-app/kypulse-server:0.6.1.3
+FROM ghcr.io/busnes-app/kypulse-server:0.6.1.4
 
 # The start script runs as root (ZimaOS makes the bind folders as root) and
 # drops to 10001:10001, upstream's user, with setpriv.

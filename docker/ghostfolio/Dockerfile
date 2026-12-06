@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghostfolio/ghostfolio:3.102.0
+FROM ghostfolio/ghostfolio:3.103.0
 
 USER root
 # PostgreSQL's major version is pinned (17), so a newer Debian under the
