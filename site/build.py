@@ -437,7 +437,7 @@ def load_app(folder):
         "arch": [str(x) for x in (meta.get("architectures") or [])],
         # the app's own version and release date from x-casaos (the image tag is often just "latest")
         "app_version": str(meta.get("version") or "").strip(), "update_at": str(meta.get("update_at") or "").strip(),
-        "site": site, "src": repo or site, "svcs": svcs, "env": env, "more": more, "captions": captions,
+        "site": site, "src": repo or site, "demo": str(fm.get("demo") or ""), "svcs": svcs, "env": env, "more": more, "captions": captions,
         "compose": redact_text(raw).rstrip(), "intro": intro,
         # the id in index.json (com.icestore.<compose name>) and the Featured flag
         "store_id": "com.icestore." + str(data.get("name") or slug), "featured": fm.get("featured") is True,
@@ -1036,6 +1036,8 @@ def app_page(a, apps, cfg, tpl, layout):
     if stars is not None:
         chips.append(("star", f"{short_num(stars)} stars", f"{stars:,} GitHub stars for the upstream project"))
     links = []
+    if a.get("demo"):  # a public demo or clickable mockup of the app (README front matter "demo:")
+        links.append(f'<a class="btn p" href="{e(a["demo"])}" rel="noopener">{icon("monitor")}Try the demo</a>')
     if a["site"]:
         links.append(f'<a class="btn p" href="{e(a["site"])}" rel="noopener">{icon("external-link")}Visit project site</a>')
     if a["src"]:

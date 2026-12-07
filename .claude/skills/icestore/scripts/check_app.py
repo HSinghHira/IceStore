@@ -340,7 +340,7 @@ def check_readme(slug, app_dir):
         except yaml.YAMLError as ex:
             err(f"README.md front matter is not valid YAML: {ex}")
             return
-        unknown = set(fm) - {"name", "tagline", "category", "site", "source", "services", "screenshots", "variables", "featured"}
+        unknown = set(fm) - {"name", "tagline", "category", "site", "demo", "source", "services", "screenshots", "variables", "featured"}
         if unknown:
             warn(f"README.md front matter keys the site ignores: {sorted(unknown)}")
         if "featured" in fm and not isinstance(fm["featured"], bool):
