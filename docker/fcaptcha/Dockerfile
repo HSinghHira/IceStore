@@ -1,4 +1,4 @@
-FROM ghcr.io/webdecoy/fcaptcha:1.54.1
+FROM ghcr.io/webdecoy/fcaptcha:1.55.0
 
 USER 0:0
 RUN apk add --no-cache su-exec

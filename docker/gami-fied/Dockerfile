@@ -14,9 +14,9 @@
 #   dashboard  chroot   (gami-dashboard on 3000)
 #   gateway    built-in (nginx on 8080: upstream's Caddyfile.example routes)
 
-FROM ghcr.io/gami-fied/gami-api:1.3.2 AS img-api
-FROM ghcr.io/gami-fied/gami-worker:1.3.2 AS img-worker
-FROM ghcr.io/gami-fied/gami-dashboard:1.3.2 AS img-dashboard
+FROM ghcr.io/gami-fied/gami-api:1.3.3 AS img-api
+FROM ghcr.io/gami-fied/gami-worker:1.3.3 AS img-worker
+FROM ghcr.io/gami-fied/gami-dashboard:1.3.3 AS img-dashboard
 
 FROM debian:trixie-slim
 

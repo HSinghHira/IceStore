@@ -5,7 +5,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/muety/wakapi:2.18.2
+FROM ghcr.io/muety/wakapi:2.19.0
 USER root
 # Upstream's image has no shell; a static busybox runs the start script.
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox

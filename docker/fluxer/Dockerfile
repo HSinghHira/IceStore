@@ -34,19 +34,19 @@
 # Every Fluxer image is versioned on its own (year.monthday.build). The
 # release's compose file pins them by digest; these are the same images.
 
-FROM ghcr.io/fluxerapp/fluxer-api:2026.1206.24008 AS img-api
-FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1205.183024 AS img-realtime
-FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1205.191504 AS img-media
-FROM ghcr.io/fluxerapp/fluxer-push:2026.1205.191509 AS img-push
+FROM ghcr.io/fluxerapp/fluxer-api:2026.1207.44120 AS img-api
+FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1206.234455 AS img-realtime
+FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1207.12650 AS img-media
+FROM ghcr.io/fluxerapp/fluxer-push:2026.1207.24457 AS img-push
 FROM ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted:2026.1124.195247 AS img-app
-FROM ghcr.io/fluxerapp/fluxer-admin:2026.1205.205511 AS img-admin
+FROM ghcr.io/fluxerapp/fluxer-admin:2026.1207.12715 AS img-admin
 FROM ghcr.io/fluxerapp/fluxer-snowflakes:2026.1205.191536 AS img-snowflakes
-FROM ghcr.io/fluxerapp/fluxer-users:2026.1205.191528 AS img-users
-FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1205.191500 AS img-gifs
-FROM ghcr.io/fluxerapp/fluxer-messages:2026.1206.24015 AS img-messages
-FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1205.191537 AS img-unfurl
+FROM ghcr.io/fluxerapp/fluxer-users:2026.1207.12656 AS img-users
+FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1207.12703 AS img-gifs
+FROM ghcr.io/fluxerapp/fluxer-messages:2026.1207.12712 AS img-messages
+FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1207.12655 AS img-unfurl
 FROM livekit/livekit-server:v1.13.11 AS img-livekit
-FROM getmeili/meilisearch:v1.59 AS img-meilisearch
+FROM getmeili/meilisearch:v1.60 AS img-meilisearch
 FROM chrislusf/seaweedfs:4.56 AS img-seaweedfs
 FROM nats:2.15.3-alpine AS img-nats
 

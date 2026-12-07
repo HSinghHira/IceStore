@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM rommapp/romm:5.4.1
+FROM rommapp/romm:5.5.1
 
 RUN apk add --no-cache bash mariadb mariadb-client setpriv openssl curl
 

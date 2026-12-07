@@ -39,7 +39,7 @@ FROM ghcr.io/stoatchat/livekit-server:v1.9.14 AS img-livekit
 FROM mongo:8.3.17 AS img-mongo
 # auto-update: keep-major
 FROM rabbitmq:4.4.1 AS img-rabbit
-FROM pgsty/silo:RELEASE.2026-11-12T00-00-00Z AS img-silo
+FROM pgsty/silo:RELEASE.2026-12-07T07-00-00Z AS img-silo
 
 # for-web is tagged by git commit (607a0ce = stoat-for-web v0.16.2), and its
 # CI pushes some commits for one architecture only. The files are the same

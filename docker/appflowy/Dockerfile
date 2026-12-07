@@ -8,9 +8,9 @@ FROM appflowyinc/appflowy_worker:0.22.6 AS img-worker
 FROM appflowyinc/appflowy_search:0.22.6 AS img-search
 FROM appflowyinc/gotrue:0.22.4 AS img-gotrue
 FROM appflowyinc/admin_frontend:0.22.0 AS img-admin
-FROM appflowyinc/appflowy_web:0.22.1 AS img-web
+FROM appflowyinc/appflowy_web:0.22.4 AS img-web
 FROM axllent/mailpit:v1.34.1 AS img-mailpit
-FROM pgsty/silo:RELEASE.2026-11-12T00-00-00Z AS img-silo
+FROM pgsty/silo:RELEASE.2026-12-07T07-00-00Z AS img-silo
 
 FROM debian:bookworm-slim AS silo-bin
 COPY --from=img-silo / /silo-root

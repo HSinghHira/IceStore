@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/yoloyash/overtchat-app:0.38.0
+FROM ghcr.io/yoloyash/overtchat-app:0.38.1
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init
