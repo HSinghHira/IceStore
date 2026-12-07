@@ -1,17 +1,28 @@
 # syntax=docker/dockerfile:1.7
 #
-# Microsoft-Rewards-Script, as upstream ships it, plus an IceStore start
-# script and a small dashboard (dashboard.mjs, plain Node, no packages) on
-# port 8080: sign in with one password (made per install, shown in the
-# CREDENTIALS banner), add Microsoft accounts on the page (no variables),
-# see status, points, runs and the log, press Run now. accounts-env.cjs
-# hands the accounts saved on the page to every run.
+# Microsoft-Rewards-Script, as upstream ships it, plus Apprise for
+# notifications, an IceStore start script and a small dashboard
+# (dashboard.mjs, plain Node, no packages) on port 8080: sign in with one
+# password (made per install, shown in the CREDENTIALS banner), then six
+# steps: accounts, sign-in (codes and approvals answered on the page),
+# points, settings, notifications and the log. accounts-env.cjs hands the
+# accounts and settings saved on the page to every run.
 # Upstream's Control API runs on 127.0.0.1 only, with a per-install token
 # that only the dashboard uses, so nobody has to handle tokens.
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
 FROM ghcr.io/thenetsky/microsoft-rewards-script:5.0.0
+
+# Apprise sends the page's notifications (Discord, Telegram, ntfy, email and
+# 100+ more). Its own Python venv, so the Debian Python stays untouched.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv \
+ && python3 -m venv /opt/apprise \
+ && /opt/apprise/bin/pip install --no-cache-dir apprise \
+ && ln -s /opt/apprise/bin/apprise /usr/local/bin/apprise \
+ && apprise --version | head -n1 \
+ && apt-get clean && rm -rf /var/lib/apt/lists/* /root/.cache
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY icestore-healthcheck.sh /usr/local/bin/icestore-healthcheck

@@ -12,6 +12,11 @@
 #   - Microsoft accounts are added on the dashboard (config/.icestore-
 #     accounts.json, handed to each run by accounts-env.cjs); the ACCOUNT_N_*
 #     app settings still work when the page has none.
+#   - Time zone and "run when the app starts" saved on the page (config/
+#     .icestore-settings.json) win over the app settings; the page's other
+#     settings are applied to each run by accounts-env.cjs.
+#   - The page password can be changed on the page (it rewrites
+#     .icestore-password) unless DASHBOARD_PASSWORD is set.
 #   - RUN_ON_START only runs when there is an account to run.
 #   - Then upstream's entrypoint runs (config.json, cron, first run).
 set -eu
@@ -50,16 +55,31 @@ fi
 [ -n "$API_TOKEN" ] || { log "could not make the Control API token"; exit 1; }
 export API_MODE API_HOST API_PORT API_TOKEN
 
+# Settings saved on the page that only apply at start.
+SETTINGS=$CONF/.icestore-settings.json
+if [ -s "$SETTINGS" ]; then
+  page_tz=$(node -e 'try{const t=require(process.argv[1]).tz||"";if(/^[A-Za-z0-9_+\-\/]+$/.test(t))process.stdout.write(t)}catch{}' "$SETTINGS")
+  if [ -n "$page_tz" ] && [ -f "/usr/share/zoneinfo/$page_tz" ]; then
+    TZ=$page_tz; export TZ
+  fi
+  page_ros=$(node -e 'try{const v=require(process.argv[1]).runOnStart;if(typeof v==="boolean")process.stdout.write(String(v))}catch{}' "$SETTINGS")
+  if [ -n "$page_ros" ]; then
+    RUN_ON_START=$page_ros; export RUN_ON_START
+  fi
+fi
+
 LOG_TAG=icestore
 . /usr/local/lib/icestore/lib.sh
 cred_reset
 cred_add URL "http://<your ZimaOS IP>:$PORT"
+PASSWORD_FROM_ENV=0
 if [ -z "${DASHBOARD_PASSWORD:-}" ]; then
   DASHBOARD_PASSWORD=$(make_secret "$PASS_FILE" "head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-16")
   [ -n "$DASHBOARD_PASSWORD" ] || { log "could not make the dashboard password"; exit 1; }
   cred_add PASSWORD "$DASHBOARD_PASSWORD"
   cred_note "Also in the app's config folder as .icestore-password"
 else
+  PASSWORD_FROM_ENV=1
   cred_add PASSWORD "(the one you set in DASHBOARD_PASSWORD)"
 fi
 # Is there an account to run? Asked through Node with the same loader the
@@ -81,7 +101,10 @@ fi
 (
   set +e
   while :; do
-    DASHBOARD_PASSWORD="$DASHBOARD_PASSWORD" DASHBOARD_PORT=8080 \
+    # Changed on the page? The file has the new one (when not set in env).
+    if [ "$PASSWORD_FROM_ENV" = 0 ] && [ -s "$PASS_FILE" ]; then DASHBOARD_PASSWORD=$(cat "$PASS_FILE"); fi
+    DASHBOARD_PASSWORD="$DASHBOARD_PASSWORD" DASHBOARD_PASSWORD_FILE="$PASS_FILE" \
+      DASHBOARD_PASSWORD_FROM_ENV="$PASSWORD_FROM_ENV" DASHBOARD_PORT=8080 \
       node /usr/local/lib/icestore/dashboard.mjs
     log "dashboard stopped; starting it again in 3 seconds"
     sleep 3

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/TheNetsky/Microsoft-Rewards-Script
+demo: https://claude.ai/artifact/5cjVJxSY6X8s5x78EbBpNG#play-15dd8cd198dd
 services:
   - { name: Dashboard, path: /, icon: monitor }
 variables:
@@ -182,7 +183,7 @@ variables:
 
 # Microsoft Reward Claimer - Auto
 
-Runs on your server once a day and completes your Microsoft Rewards tasks, built on [Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script). A simple dashboard shows your points, the last runs and the log, with a Run now button.
+Runs on your server once a day and completes your Microsoft Rewards tasks, built on [Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script). Its page walks you through six steps: add your accounts, follow each sign-in (and answer Microsoft's codes right there), see your points, change settings, get notifications on your phone with Apprise, and read the log.
 
 ## Features
 
@@ -191,19 +192,23 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
 - Signs in by itself with your password and authenticator key, or with your help on the page: approve on your phone, or type a code from a text message or email
 - Add one or more Microsoft accounts right on the page, no settings to edit
 - Stops by itself if Microsoft warns about bot activity
-- Its own page with a password: accounts, points per account, recent runs, live log, Run now and Stop
+- Follow each account's sign-in step by step, for the desktop and the phone browser
+- Settings on the page: daily time, time zone, waits between tasks and more, no restart needed
+- Notifications with Apprise (Discord, Telegram, ntfy, email and 100+ more): when the bot needs a code, when a run ends or fails, and on a Microsoft bot warning
+- Its own page with a password: accounts, sign-in, points, recent runs, settings, notifications, live log with Copy, Run now and Stop
 
 ## How to use
 
 1. Find the page password in the app's logs, in the box marked CREDENTIALS.
 2. Open Microsoft Reward Claimer - Auto from your dashboard and type the password.
-3. Under **Microsoft accounts**, type your Microsoft email, password and authenticator key, and save.
-4. Press **Run now**. Watch the log and see your points on the page.
-5. After that, it runs every day at the time you set in `CRON_SCHEDULE`.
+3. In step 1, press **Add account**, pick how it signs in, type your Microsoft email (and password and authenticator key for Automatic), and save.
+4. In step 5, add an Apprise URL (like `ntfy://ntfy.sh/your-topic`) and press **Send a test**, so you hear when the bot needs a code.
+5. Press **Run now**. Step 2 shows the sign-in; answer there if it asks. Then see your points in step 3.
+6. After that, it runs every day at the time set in step 4.
 
 ## Before you install
 
-- Pick the daily time in `CRON_SCHEDULE` (`0 8 * * *` is 8:00 every morning, in your time zone). That is the only setting on the install screen.
+- Pick the daily time in `CRON_SCHEDULE` (`0 8 * * *` is 8:00 every morning, in your time zone). You can change it later on the page; once saved there, the page's time is used.
 - **The page password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the config folder as `.icestore-password`). Set `DASHBOARD_PASSWORD` to choose your own.
 - **Your Microsoft accounts are added on the page** at http://[ZIMAOS-IP-ADDRESS]:7145, not in settings: email, password and authenticator key. They are saved on your server only, in the config folder, and the page never shows the password or key again. Changes apply from the next run.
 - Pick how each account signs in:
@@ -212,8 +217,11 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
   - **Code by text message** or **Code by email**: Microsoft sends a code and the page asks for it. Type it within 3 minutes.
 
   The last three need someone at the page when the bot signs in. The bot signs in twice, once as a desktop browser and once as a phone (for mobile searches and app points), so on the first run the page asks twice. With text message, Microsoft may first ask for the last 4 digits of your phone number; the page asks for those too. If the account has no phone number, the bot uses an email code instead. Microsoft remembers the sign-ins, so it doesn't ask every day.
+- **Turn on notifications** (step 5) if an account signs in with a code or phone approval. The daily run happens when nobody is watching; a "needs you" message with a link to the page means you can answer in time.
+- Settings saved on the page (step 4) win over the app settings and `config.json`: daily time, time zone (applies after a restart), run on start, waits between tasks, Search on Bing tries, Read to Earn, search language, bot warning and the experimental search report. Each shows the app setting it replaces.
+- Per account you can also set the country, language and a proxy, under **More options**.
 - Microsoft app passwords can't be used: Microsoft's web sign-in doesn't accept them.
-- The IceStore image is upstream's image plus a start script and this small page. Upstream's Control API runs inside the container only; the page uses it for you.
+- The IceStore image is upstream's image plus Apprise, a start script and this small page. Upstream's Control API runs inside the container only; the page uses it for you.
 - More settings live in `config.json` in the app's config folder. Restart the app after you change it.
 
 Every other setting is optional and listed in the Variables tab. To use one, add it in the app settings with your value; a setting you leave out keeps its default.

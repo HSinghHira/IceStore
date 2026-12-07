@@ -18,6 +18,10 @@
 //   - Every question says which browser signs in: the desktop one, or the
 //     phone one (mobile searches and app points), which upstream signs in
 //     separately and so asks again.
+//   - Sign-in progress for the page: upstream's log lines (debug ones too)
+//     and the questions above are turned into one small file per account in
+//     /run/icestore/signin/, which the page draws as steps (open, choose,
+//     confirm, code, signed in) for the desktop and the phone browser.
 //   - Kept sign-ins on the first run: with geoLocale "auto" upstream saves the
 //     first sign-in with a bare language ("en"), learns the country later
 //     ("en-NZ") and then throws the saved sign-in away on the next run because
@@ -41,10 +45,102 @@ const current = { email: null, mobile: false, smsTile: true }
 const methodFor = email => (globalThis.__icestoreMethods || {})[String(email || '').toLowerCase()] || 'auto'
 
 function writeJson(file, data) {
-    fs.mkdirSync(DIR, { recursive: true, mode: 0o700 })
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
     const tmp = `${file}.${process.pid}.tmp`
     fs.writeFileSync(tmp, JSON.stringify(data), { mode: 0o600 })
     fs.renameSync(tmp, file)
+}
+
+// ---- Sign-in progress (read by dashboard.mjs) ---------------------------
+const SIGNIN_DIR = process.env.ICESTORE_SIGNIN_DIR || '/run/icestore/signin'
+const tracks = new Map()
+const fileFor = email => path.join(SIGNIN_DIR, crypto.createHash('sha1').update(email).digest('hex').slice(0, 16) + '.json')
+
+function blankTrack(email) {
+    return { email, startedAt: Date.now(), current: 'desktop', devices: { desktop: { status: 'idle' }, mobile: { status: 'idle' } } }
+}
+
+// patch: { status: idle|working|needs|done|failed, step: open|choose|password|
+// totp|request|approve|confirm|code|done, note }
+function track(email, device, patch) {
+    if (!email) return
+    const key = String(email).toLowerCase()
+    let t = tracks.get(key)
+    if (!t || patch === 'reset') {
+        t = blankTrack(key)
+        tracks.set(key, t)
+    }
+    if (patch !== 'reset') {
+        const d = t.devices[device] || (t.devices[device] = {})
+        // A finished sign-in stays finished until a new one starts.
+        if (d.status === 'done' && patch.step !== 'open') return
+        Object.assign(d, patch, { at: Date.now() })
+        t.current = device
+    }
+    t.method = methodFor(key)
+    t.updatedAt = Date.now()
+    try {
+        writeJson(fileFor(key), t)
+    } catch {}
+}
+
+const deviceOf = (bot, isMobile) =>
+    (isMobile === 'main' ? bot && bot.isMobile : isMobile) ? 'mobile' : 'desktop'
+
+function observeLog(bot, level, isMobile, title, message) {
+    const msg = message instanceof Error ? message.message : String(message == null ? '' : message)
+    if (title === 'ACCOUNT-START') {
+        const m = /Starting account:\s*(\S+)/.exec(msg)
+        if (m) track(m[1], 'desktop', 'reset')
+        return
+    }
+    if (!/^(LOGIN|LOGIN-CODE|LOGIN-TOTP|LOGIN-PASSWORDLESS|SESSION|FLOW)$/.test(title)) return
+    const email = (bot && (bot.currentAccountEmail || (bot.userData && bot.userData.userName))) || current.email
+    if (!email || email === 'MAIN') return
+    const dev = deviceOf(bot, isMobile)
+    const set = patch => track(email, dev, patch)
+    if (title === 'LOGIN') {
+        if (/^Starting login process/.test(msg)) return set({ status: 'working', step: 'open', note: '' })
+        if (/^(Entering password|Password sign-in)/.test(msg)) return set({ status: 'working', step: 'password' })
+        if (/^Selecting email-code sign-in|^Falling back to interactive email/.test(msg)) return set({ status: 'working', step: 'choose' })
+        if (/Microsoft Authenticator|passwordless authentication/i.test(msg) && !/^Could not/.test(msg)) return set({ status: 'working', step: 'request' })
+        if (/^TOTP 2FA authentication required/.test(msg)) return set({ status: 'working', step: 'totp' })
+        if (/^(Successfully logged in|Login completed)/.test(msg)) return set({ status: 'done', step: 'done', note: '' })
+        if (level === 'error') return set({ status: 'failed', note: msg.replace(/^Fatal error:\s*/, '').slice(0, 200) })
+        return
+    }
+    if (title === 'LOGIN-TOTP') {
+        if (/requested|Generated TOTP/.test(msg)) return set({ status: 'working', step: 'totp' })
+        if (level === 'error') return set({ status: 'failed', note: msg.slice(0, 200) })
+        return
+    }
+    if (title === 'LOGIN-PASSWORDLESS') {
+        if (/requested/.test(msg)) return set({ status: 'working', step: 'approve' })
+        return
+    }
+    if (title === 'LOGIN-CODE') {
+        if (/^Code login authentication requested/.test(msg)) return set({ status: 'working', step: 'confirm' })
+        if (/^Email accepted/.test(msg)) return set({ status: 'working', step: 'code' })
+        if (/^Error occurred:/.test(msg)) return set({ status: 'failed', note: msg.replace(/^Error occurred:\s*/, '').slice(0, 200) })
+        return
+    }
+    if (title === 'SESSION' && /^Restoring saved browser session/.test(msg)) return set({ note: 'Using the saved sign-in' })
+    if (title === 'FLOW' && /failed/i.test(msg)) {
+        const t = tracks.get(String(email).toLowerCase())
+        if (t) for (const d of ['desktop', 'mobile']) if (['working', 'needs'].includes(t.devices[d].status)) track(email, d, { status: 'failed', note: msg.replace(/^Account flow failed for \S+:\s*/, '').slice(0, 200) })
+    }
+}
+
+function patchLogger(exp) {
+    const proto = exp.Logger && exp.Logger.prototype
+    if (!proto) return
+    const write = proto.write
+    proto.write = function (level, isMobile, title, message, ...rest) {
+        try {
+            observeLog(this.bot, level, isMobile, title, message)
+        } catch {}
+        return write.call(this, level, isMobile, title, message, ...rest)
+    }
 }
 
 function kindOf(question) {
@@ -62,10 +158,13 @@ function promptInput({ question, timeoutSeconds = 60, validate, transform }) {
     const file = path.join(DIR, `${id}.json`)
     const answerFile = path.join(DIR, `${id}.answer`)
     const method = methodFor(current.email)
+    const kind = kindOf(question)
+    const device = current.mobile ? 'mobile' : 'desktop'
+    track(current.email, device, { status: 'needs', step: kind === 'code' ? 'code' : 'confirm' })
     try {
         writeJson(file, {
             id,
-            kind: kindOf(question),
+            kind,
             question: String(question).replace(/\s*\(waiting \d+s\):\s*$/, '').trim(),
             account: current.email,
             device: current.mobile ? 'mobile' : 'desktop',
@@ -84,6 +183,7 @@ function promptInput({ question, timeoutSeconds = 60, validate, transform }) {
         const done = value => {
             clearInterval(timer)
             for (const f of [file, answerFile]) fs.rmSync(f, { force: true })
+            track(current.email, device, { status: 'working' })
             resolve(value)
         }
         const deadline = Date.now() + seconds * 1000
@@ -230,6 +330,7 @@ function patchPasswordless(exp) {
     const getNumber = proto.getDisplayedNumber
     proto.getDisplayedNumber = async function (page) {
         const number = await getNumber.call(this, page)
+        track(current.email, current.mobile ? 'mobile' : 'desktop', { status: 'needs', step: 'approve' })
         try {
             writeJson(approveFile, {
                 kind: 'approve',
@@ -250,6 +351,7 @@ function patchPasswordless(exp) {
             return await handle.call(this, page)
         } finally {
             fs.rmSync(approveFile, { force: true })
+            track(current.email, current.mobile ? 'mobile' : 'desktop', { status: 'working' })
         }
     }
 }
@@ -298,6 +400,7 @@ function patchSessionStore(exp) {
 }
 
 const PATCHES = {
+    '/dist/logging/Logger.js': patchLogger,
     '/dist/session/SessionStore.js': patchSessionStore,
     '/dist/browser/auth/methods/LoginUtils.js': patchLoginUtils,
     '/dist/browser/auth/Login.js': patchLogin,
@@ -320,4 +423,4 @@ Module._extensions['.js'] = function (mod, filename) {
     }
 }
 
-module.exports = { PATCHES, promptInput, looksLikeSms, relocaleFingerprint }
+module.exports = { PATCHES, promptInput, looksLikeSms, relocaleFingerprint, observeLog, track }

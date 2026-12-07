@@ -6,6 +6,7 @@ const base = '/usr/src/microsoft-rewards-script/dist/browser/auth/'
 const fns = (obj, names) => obj && names.every(k => typeof obj[k] === 'function')
 
 const need = {
+    '../../logging/Logger.js': m => fns(m.Logger && m.Logger.prototype, ['write']),
     '../../session/SessionStore.js': m => fns(m, ['saveResolvedRegion', 'loadSession', 'saveFingerprint']),
     'methods/LoginUtils.js': m => fns(m, ['promptInput', 'canPromptForInput']),
     'Login.js': m => fns(m.Login && m.Login.prototype, ['handleState', 'classifySignInMethod', 'getSignInMethodOptions']),
