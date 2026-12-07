@@ -63,26 +63,28 @@ jobs:
         id: cfg
         run: |
           echo "base=$(jq -r .base_url site/site.json)" >> "$GITHUB_OUTPUT"
-          echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
-      # The build looks up each image's digest and size in its registry, one at a
-      # time, and that is most of its run time. Keep the answers between runs. A
-      # new cache starts every week. Exact-version tags are kept all week; moving
-      # tags (latest, main, ...) only for MOVING_TTL_HOURS, so a rebuilt :latest
-      # image reaches the store within that time (prune_image_cache.py).
+      # The build looks up each image's digest and size in its registry. Keep the
+      # answers between runs, so only new images are looked up (in parallel, by
+      # build_store_cached.py). Exact-version tags are kept for as long as an app
+      # uses them; moving tags (latest, main, ...) only for MOVING_TTL_HOURS, so a
+      # rebuilt :latest image reaches the store within that time
+      # (prune_image_cache.py). The cache used to start again every week, which
+      # looked up ~1,000 images on the week's first build and got rate-limited
+      # by Docker Hub.
       - name: Restore the image lookup cache
         uses: actions/cache@v4
         with:
           path: .cache/build_appstore
-          key: appstore-images-${{ steps.cfg.outputs.week }}-${{ github.run_id }}
-          restore-keys: appstore-images-${{ steps.cfg.outputs.week }}-
+          key: appstore-images-run-${{ github.run_id }}
+          restore-keys: appstore-images-
 
       - name: Drop expired image lookups from the cache
         env:
           MOVING_TTL_HOURS: "6"
         run: python3 .github/scripts/prune_image_cache.py
 
-      # The same weekly idea for screenshots: build_appstore.py re-encodes every
+      # The same idea for screenshots: build_appstore.py re-encodes every
       # PNG/JPEG screenshot to WebP on every run, which took ~3 minutes.
       # build_store_cached.py keeps each WebP under the hash of its source, so
       # only new or changed screenshots are encoded. A new cache is saved only
@@ -110,7 +112,8 @@ jobs:
           fi
 
       # IceWhaleTech/build-appstore-action's script, pinned to the same commit the
-      # action was pinned to, run through build_store_cached.py (screenshot cache).
+      # action was pinned to, run through build_store_cached.py (screenshot cache,
+      # parallel image lookups, unused cache entries dropped).
       - name: Build app store bundle
         env:
           ACTION_SHA: c9bb47fad5b32d7928a07978fad68801f52e910f   # main, 2026-10-21

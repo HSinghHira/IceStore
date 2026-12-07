@@ -65,7 +65,10 @@ by hand with `gh workflow run release-store.yml` if one of those must go out now
 1. `build_appstore.py` from `IceWhaleTech/build-appstore-action` (pinned commit),
    run through `.github/scripts/build_store_cached.py`, over the whole repo →
    `dist/store.json`. The wrapper keeps the screenshots' WebP conversions in
-   `.cache/webp` (actions/cache), so only new or changed screenshots are encoded.
+   `.cache/webp` (actions/cache), so only new or changed screenshots are encoded,
+   and looks up images missing from the image cache 12 at a time before the
+   script's own one-app-at-a-time loop. Both caches persist (no weekly reset);
+   entries no app uses are dropped after each successful build.
    Fails the run if an app has no `x-casaos.id`.
 2. `zip -r dist/store.zip .` minus `.git`, `.github`, `.claude`, `.history`,
    `dist`, `_site`, `site`, `docker` and `justfile`, so only the store files ship.

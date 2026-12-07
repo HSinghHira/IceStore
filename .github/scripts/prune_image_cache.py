@@ -1,12 +1,12 @@
 """Trim the build-appstore-action image caches before a store build.
 
-The action looks up every image's digest and size in its registry, one by one,
-which is most of the store build time. It keeps the answers in
-.cache/build_appstore/*.json, keyed "<image>|<arch>", and never expires them.
-The workflow keeps that folder between runs and starts a new cache every week.
+The action looks up every image's digest and size in its registry. It keeps
+the answers in .cache/build_appstore/*.json, keyed "<image>|<arch>", and never
+expires them. The workflow keeps that folder between runs, and
+build_store_cached.py drops the entries no app uses any more.
 
 Tags that name an exact release (x.y or a commit sha, or an @digest) never
-move, so their answers are kept for the whole week.
+move, so their answers are kept.
 
 Tags that can move (latest, main, 16-alpine, ...) are kept for a few hours
 only (MOVING_TTL_HOURS, default 6), so a rebuilt :latest image reaches the
