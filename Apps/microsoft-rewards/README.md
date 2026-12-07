@@ -211,7 +211,7 @@ Runs on your server once a day and completes your Microsoft Rewards tasks, built
   - **Approve on my phone**: when the bot signs in, the page shows a number; tap the same number in the Microsoft Authenticator app.
   - **Code by text message** or **Code by email**: Microsoft sends a code and the page asks for it. Type it within 3 minutes.
 
-  The last three need someone at the page when the bot signs in. Microsoft usually remembers the sign-in for a while, so it doesn't ask every day.
+  The last three need someone at the page when the bot signs in. The bot signs in twice, once as a desktop browser and once as a phone (for mobile searches and app points), so on the first run the page asks twice. With text message, Microsoft may first ask for the last 4 digits of your phone number; the page asks for those too. If the account has no phone number, the bot uses an email code instead. Microsoft remembers the sign-ins, so it doesn't ask every day.
 - Microsoft app passwords can't be used: Microsoft's web sign-in doesn't accept them.
 - The IceStore image is upstream's image plus a start script and this small page. Upstream's Control API runs inside the container only; the page uses it for you.
 - More settings live in `config.json` in the app's config folder. Restart the app after you change it.

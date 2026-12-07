@@ -584,6 +584,7 @@ async function pollAsk() {
   list.forEach(p => {
     const box = el('div'); box.style.marginBottom = '14px'
     const who = p.account ? ' for ' + p.account : ''
+    if (p.device === 'mobile') box.appendChild(el('p', 'Phone browser sign-in: the bot signs in a second time as a phone, for mobile searches and app points. Answer this one too.', 'mut'))
     if (p.kind === 'approve') {
       box.appendChild(el('p', 'Open the Microsoft Authenticator app on your phone and approve the sign-in' + who + '.'))
       if (p.number) { box.appendChild(el('p', 'Tap this number:', 'mut')); box.appendChild(el('div', p.number, 'bignum')) }
@@ -591,6 +592,7 @@ async function pollAsk() {
     } else {
       let q = p.kind === 'email-address'
         ? 'Microsoft wants to send a code' + who + '. Type the full email address it hints at:'
+        : p.kind === 'phone-digits' ? 'Microsoft wants to text a code' + who + '. Type the last 4 digits of the phone number it hints at:'
         : p.via === 'sms' ? 'Type the code Microsoft sent to your phone by text message' + who + ':'
         : p.via === 'email' ? 'Type the code Microsoft sent to your email' + who + ':'
         : 'Microsoft sent a code' + who + ' (by email or text message). Type it here:'
@@ -598,7 +600,7 @@ async function pollAsk() {
       box.appendChild(el('p', p.question, 'hint'))
       const f = el('form'); f.className = 'row'
       const inp = el('input'); inp.className = 'f'; inp.style.maxWidth = '280px'; inp.dataset.pid = p.id
-      if (p.kind === 'code') { inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.placeholder = '6-digit code' } else { inp.type = 'email' }
+      if (p.kind === 'phone-digits') { inp.inputMode = 'numeric'; inp.placeholder = 'last 4 digits' } else if (p.kind === 'code') { inp.inputMode = 'numeric'; inp.autocomplete = 'one-time-code'; inp.placeholder = '6-digit code' } else { inp.type = 'email' }
       const b = el('button', 'Send'); b.className = 'main'
       const msg = el('span', '', 'mut')
       f.append(inp, b, msg)
