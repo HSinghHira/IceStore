@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM bugsink/bugsink:2.7.1
+FROM bugsink/bugsink:2.7.2
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

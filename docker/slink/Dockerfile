@@ -12,7 +12,7 @@
 # Then upstream's own entrypoint runs (secrets, ownership, s6 /init).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM anirdev/slink:v1.14.6
+FROM anirdev/slink:v1.14.7
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/

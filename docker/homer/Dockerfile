@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM b4bz/homer:v26.11.4
+FROM b4bz/homer:v26.12.1
 
 USER root
 RUN apk add --no-cache su-exec
