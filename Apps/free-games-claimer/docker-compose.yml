@@ -27,7 +27,7 @@ services:
         bind:
           create_host_path: true
     healthcheck:
-      test: ["CMD-SHELL", "pgrep python3 && curl --fail http://localhost:7080 || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7080/healthz || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -71,6 +71,7 @@ services:
               The address put in the links of phone messages. Replace
               [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
               http://192.168.1.20:7144, so the links open on your phone.
+              Can also be set on the setup page.
         - container: VNC_LOGIN_TIMEOUT
           description:
             en_US: Seconds the bot waits for you to sign in or solve a captcha in the browser view. 1800 is 30 minutes.
@@ -84,13 +85,14 @@ services:
       ports:
         - container: "7080"
           description:
-            en_US: Browser view (noVNC) for signing in and solving captchas, published on host as 7144
+            en_US: Setup page (stores, browser view, schedule, notifications), published on host as 7144
       volumes:
         - container: /fgc/data
           description:
             en_US: >-
-              Saved store sign-ins, the browser profile, the list of games
-              already claimed and the browser view password. Back it up.
+              Saved store sign-ins, the settings from the setup page, the
+              browser profile, the list of games already claimed and the
+              passwords. Back it up.
 
 x-casaos:
   id: com.icestore.free-games-claimer
@@ -113,7 +115,8 @@ x-casaos:
 
       Runs on your server and adds free games to your store accounts by
       itself, built on free-games-claimer-remaster. A real browser does the
-      work; you watch it and sign in through the browser view.
+      work. Everything is set up on one page: store sign-ins, the browser
+      view, the schedule and notifications.
 
 
       **Features**
@@ -125,69 +128,69 @@ x-casaos:
 
       - Runs every 12 hours by default, or at fixed times you choose
 
-      - Browser view on port 7144 for signing in and solving the odd captcha, with its own password
+      - A setup page on port 7144 with one password: switch stores on and off, add each store's sign-in, set the schedule and notifications, no app settings needed
+
+      - Browser view on the same page for signing in and solving the odd captcha
 
       - Reports and sign-in requests sent to Telegram, Discord, ntfy and others
 
-      - Sign-ins and claim history saved in the app's data folder
+      - Claimed games and the log on the page; sign-ins and history saved in the app's data folder
 
 
       **How to use?**
 
 
-      1. Find the browser view password in the app's logs, in the box marked CREDENTIALS.
+      1. Find the password in the app's logs, in the box marked CREDENTIALS.
 
       2. Open Free Games Claimer - Auto from the ZimaOS dashboard and type the password.
 
-      3. Sign in to each store when the bot asks.
+      3. Under Stores, switch on your stores. Press a store to add its email and password, or sign in yourself in the browser view.
 
-      4. Close the tab. The bot claims games on its schedule.
+      4. Press Run now. The bot claims games on its schedule after that.
 
-      5. Change stores or run times later in the app's settings in ZimaOS.
+      5. Change stores, run times and notifications on the same page at any time.
   tips:
     before_install:
       en_US: >-
-        1. Find STORES. List the stores you use, like epic,steam,gog.
+        1. Install the app. You can leave every setting as it is. The first
+           start takes about a minute.
 
 
-        2. Fill in NOTIFY if you want messages on your phone. They tell
-           you when the bot needs you.
-
-
-        3. Find VNC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
-           like http://192.168.1.20:7144 so links in those messages work.
-
-
-        4. Install the app. The first start takes about a minute.
-
-
-        5. Open the app's logs. The password is in the box marked
+        2. Open the app's logs. The password is in the box marked
            CREDENTIALS.
 
 
-        6. Open the app from the dashboard and type that password.
+        3. Open the app from the dashboard and type that password.
 
 
-        7. Sign in to each store when it asks. You have 30 minutes each
-           time.
+        4. In step 1, switch on the stores you use. Press a store to type
+           its email and password, so the bot signs in by itself.
 
 
-        8. After that, it runs by itself. Open it again only when it asks
+        5. Stores with no password: press Run now, then sign in yourself
+           in step 2, the browser view. You have 30 minutes each time.
+
+
+        6. In step 4, add an Apprise URL if you want messages on your
+           phone when the bot needs you. Set the page address there too:
+           replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, so the links
+           in the messages open the page.
+
+
+        7. After that, it runs by itself. Open it again only when it asks
            for a sign-in or a captcha.
-
-
-        9. Store emails and passwords, run times and more settings are on
-           the app page at https://icestore.hsinghhira.me/app/free-games-claimer/
-           (Variables tab). You can add them now or later in the app
-           settings.
-  index: /?autoconnect=true
+  index: /
   port_map: "7144"
   scheme: http
   is_uncontrolled: false
   version: "v1.18"
-  update_at: "2026-12-06"
+  update_at: "2026-12-08"
   release_notes:
     en_US: |-
+      - New setup page on port 7144, with one password (in the CREDENTIALS box): switch stores on and off with each store's own logo, add each store's sign-in (email, password, authenticator key, backup codes) and options, set the schedule and notifications, send a test message, see claimed games and the log. No app settings needed.
+      - Settings saved on the page win over the app settings. Saving restarts the bot with them; during a claim run, when the run ends.
+      - The browser view is now step 2 of the page and fills in its own password. The page says at the top when a store needs you, and links in messages open it.
+      - Run now button. noVNC moved inside the container (7081) and is reached only through the page.
       - First IceStore release: ghcr.io/p-adamiec/free-games-claimer-remaster v1.18 on port 7144 (the old store's freegamesclaimerauto app used port 8481)
       - The browser view password is made for each install and shown in the CREDENTIALS box
   repo: "https://github.com/P-Adamiec/free-games-claimer-remaster"

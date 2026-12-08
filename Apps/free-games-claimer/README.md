@@ -1,13 +1,18 @@
 ---
 source: https://github.com/P-Adamiec/free-games-claimer-remaster
 services:
-  - { name: Browser view, path: "/?autoconnect=true", icon: monitor }
+  - { name: Setup page, path: "/", icon: monitor }
 variables:
-  - name: VNC_PASSWORD
-    group: Browser view
+  - name: DASHBOARD_PASSWORD
+    group: Setup page
     default: ""
     description: >-
-      Password for the browser view. Empty uses the one made on the first start (CREDENTIALS box). Only the first 8 characters count.
+      Password for the setup page. Empty uses the one made on the first start (CREDENTIALS box).
+  - name: VNC_PASSWORD
+    group: Setup page
+    default: ""
+    description: >-
+      Password of the browser view inside the page. The page fills it in, so nobody types it. Empty uses one made on the first start. Only the first 8 characters count.
   - name: SCHEDULER_HOURS
     group: Schedule
     default: "12"
@@ -362,33 +367,36 @@ variables:
 
 # Free Games Claimer - Auto
 
-Runs on your server and adds free games to your store accounts by itself, built on [free-games-claimer-remaster](https://github.com/P-Adamiec/free-games-claimer-remaster). A real browser does the work; you watch it and sign in through the browser view.
+Runs on your server and adds free games to your store accounts by itself, built on [free-games-claimer-remaster](https://github.com/P-Adamiec/free-games-claimer-remaster). A real browser does the work. Everything is set up on one page: store sign-ins, the browser view, the schedule and notifications.
 
 ## Features
 
 - Epic Games weekly free games, including the free mobile games
 - Steam, GOG, Prime Gaming, Microsoft Store, Ubisoft, IndieGala, itch.io and more
+- A setup page on port 7144 with one password: switch stores on and off, add each store's sign-in, set the schedule and notifications, no app settings needed
+- Browser view on the same page for signing in and solving the odd captcha
 - Runs every 12 hours by default, or at fixed times you choose
-- Browser view on port 7144 for signing in and solving the odd captcha, with its own password
 - Reports and sign-in requests sent to Telegram, Discord, ntfy and others
-- Sign-ins and claim history saved in the app's data folder
+- Claimed games and the log on the page; sign-ins and history saved in the app's data folder
 
 ## How to use
 
-1. Find the browser view password in the app's logs, in the box marked CREDENTIALS.
+1. Find the password in the app's logs, in the box marked CREDENTIALS.
 2. Open Free Games Claimer - Auto from your dashboard and type the password.
-3. Sign in to each store when the bot asks.
-4. Close the tab. The bot claims games on its schedule.
-5. Change stores or run times later in the app's settings.
+3. **Step 1, Stores:** switch on the stores you use. Press a store to type its email, password and, if it has one, authenticator key, so the bot signs in by itself.
+4. Press **Run now**. Stores with no password open in **step 2, the browser view**; sign in there once. The top of the page says when a store needs you.
+5. **Steps 3 and 4:** change the run times, and add an [Apprise URL](https://github.com/caronc/apprise#supported-notifications) for messages on your phone, then press Send a test.
+6. **Steps 5 and 6** show the games claimed and the log.
 
 ## Before you install
 
-- Set `STORES` to the stores you use, like `epic,steam,gog`.
-- Set `NOTIFY` to an [Apprise URL](https://github.com/caronc/apprise#supported-notifications) if you want messages on your phone when the bot needs you, and set `VNC_URL` to `http://[ZIMAOS-IP-ADDRESS]:7144` with your ZimaOS IP filled in, like `http://192.168.1.20:7144`, so the links in those messages open.
-- **The browser view password is made for you** and shown in the CREDENTIALS box in the app's logs (also in the data folder as `.icestore-vnc-password`). Set `VNC_PASSWORD` to choose your own; only 8 characters count.
-- You can give the bot your store emails, passwords and authenticator keys (Variables tab), or leave them out and sign in yourself in the browser view. The bot waits 30 minutes (`VNC_LOGIN_TIMEOUT`) each time it needs you.
-- The IceStore image is upstream's image plus a start script that makes the browser view password; upstream leaves the view open to anyone when no password is set.
+- Nothing has to be set before you install: stores, sign-ins, run times and notifications are all on the setup page. Its password is made for you and shown in the CREDENTIALS box in the app's logs (also in the data folder as `.icestore-password`); set `DASHBOARD_PASSWORD` to choose your own.
+- For messages on your phone, replace [ZIMAOS-IP-ADDRESS] in `VNC_URL` (or in "This page's address" in step 4) with your ZimaOS IP, like `http://192.168.1.20:7144`, so the links in them open the page.
+- Settings saved on the page win over the app settings. Saving restarts the bot with them, or waits until a claim run ends. Store passwords and keys are saved in the app's data folder and never shown on the page again.
+- The browser view (noVNC) is reached only through the page, after its password. The bot waits 30 minutes (`VNC_LOGIN_TIMEOUT`) each time it needs you there.
+- The IceStore image is upstream's image plus the setup page and a start script that makes its passwords; upstream leaves the browser view open to anyone when no password is set.
+- Store logos come from [Simple Icons](https://simpleicons.org) and the stores' own sites, and only name each store.
 
-Every other setting is optional and listed in the Variables tab. To use one, add it in the app settings with your value; a setting you leave out keeps its default.
+Every setting is also listed in the Variables tab and still works as an app setting, for anyone who prefers that.
 
-The browser view is at http://[ZIMAOS-IP-ADDRESS]:7144.
+The setup page is at http://[ZIMAOS-IP-ADDRESS]:7144.
