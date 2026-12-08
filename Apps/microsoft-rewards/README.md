@@ -1,5 +1,6 @@
 ---
 source: https://github.com/TheNetsky/Microsoft-Rewards-Script
+screenshots: [Accounts, Sign in to Microsoft, Points and runs, Settings]
 demo: https://claude.ai/artifact/5cjVJxSY6X8s5x78EbBpNG#play-15dd8cd198dd
 services:
   - { name: Dashboard, path: /, icon: monitor }
