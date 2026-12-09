@@ -36,7 +36,7 @@ FROM ghcr.io/stoatchat/voice-ingress:v0.16.5 AS img-voice
 FROM ghcr.io/stoatchat/livekit-server:v1.9.14 AS img-livekit
 # Upstream pins mongo:8 "until 9 is supported".
 # auto-update: keep-major
-FROM mongo:8.3.17 AS img-mongo
+FROM mongo:8.3.18 AS img-mongo
 # auto-update: keep-major
 FROM rabbitmq:4.4.1 AS img-rabbit
 FROM pgsty/silo:RELEASE.2026-12-07T07-00-00Z AS img-silo

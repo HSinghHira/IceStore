@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM sintan1729/chhoto-url:7.11.12-alpine
+FROM sintan1729/chhoto-url:7.11.13-alpine
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/

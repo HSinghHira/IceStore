@@ -5,7 +5,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM langflowai/langflow:1.13.5
+FROM langflowai/langflow:1.14.0
 USER root
 
 COPY icestore-init.sh /usr/local/bin/icestore-init

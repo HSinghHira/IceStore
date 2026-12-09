@@ -15,7 +15,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM brufdev/many-notes:0.18
+FROM brufdev/many-notes:0.19
 
 USER root
 RUN sed -i -e '/^APP_KEY=/d' -e '/^REVERB_APP_SECRET=/d' -e 's|^APP_URL=.*|APP_URL=|' /var/www/html/.env \
