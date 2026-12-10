@@ -1,0 +1,157 @@
+name: huginn
+
+services:
+  huginn:
+    image: ghcr.io/hsinghhira/huginn:latest
+    container_name: huginn
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TIMEZONE=Pacific Time (US & Canada)
+    ports:
+      - target: 3000
+        published: "7190"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/mysql
+        target: /var/lib/mysql
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/users/sign_in"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/icon.png
+    x-casaos:
+      id: com.icestore.huginn
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: TIMEZONE
+          description:
+            en_US: >-
+              Huginn's own time zone for schedules, by its
+              Rails name (like London, Berlin, Eastern Time
+              (US & Canada), Auckland).
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Huginn web app, published on host as 7190
+      volumes:
+        - container: /var/lib/mysql
+          description:
+            en_US: >-
+              Huginn's built-in MySQL database with your
+              agents, scenarios and events. Back it up.
+        - container: /icestore
+          description:
+            en_US: >-
+              This install's secrets, admin password and
+              invitation code (secrets.env).
+
+x-casaos:
+  id: com.icestore.huginn
+  architectures:
+    - amd64
+    - arm64
+  main: huginn
+  author: HSinghHira
+  category: Productivity
+  developer: "Huginn"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/huginn/screenshot-1.png
+  title:
+    en_US: "Huginn"
+  tagline:
+    en_US: "Build agents that watch the web and act for you"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/huginn/](https://icestore.hsinghhira.me/app/huginn/) for full details
+
+
+      Huginn lets you build agents that do online tasks for
+      you, like a hackable IFTTT or Zapier on your own server.
+      Agents watch websites, RSS feeds, APIs, weather and
+      email, turn what they find into events, and pass them
+      along chains to filter, combine, send notifications,
+      post to services or call webhooks. This app runs Huginn
+      with its built-in MySQL and gives every install its own
+      secrets and admin password.
+
+
+      **Features**
+
+
+      - Dozens of agent types: website, RSS, JSON API, email, weather, webhooks
+
+      - Chain agents into scenarios that pass events along
+
+      - Notifications by email, Telegram, Slack, Pushover and more
+
+      - Scheduling, filtering, de-duplication and digests
+
+      - A diagram of how your agents connect
+
+      - Import and share scenarios as JSON
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in as admin with that password. Huginn adds a few example agents.
+
+      3. Make a new agent, or import a scenario, and watch its events.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start sets up
+           the database, which takes a few minutes.
+
+
+        2. Open the app's logs and find the box marked
+           CREDENTIALS. It has the admin password and the
+           invitation code others need to sign up.
+
+
+        3. Open the app and sign in as admin.
+  index: /
+  port_map: "7190"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2026.11.30"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7190
+      - Built on the official huginn/huginn v2026.11.30 image, with its built-in MySQL
+      - Every install gets its own Rails secret, MySQL password, admin password and sign-up invitation code (upstream's default code is public)
+  repo: "https://github.com/huginn/huginn"
+  support: "https://github.com/huginn/huginn/issues"
+  docs: "https://github.com/huginn/huginn/wiki"
