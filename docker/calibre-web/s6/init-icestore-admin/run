@@ -1,0 +1,20 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Runs after linuxserver's init-calibre-web-config, which makes /config/app.db
+# with the default login admin / admin123. Once per install, give that user
+# this install's password (CW_ADMIN_PASSWORD, set by icestore-init).
+FLAG=/config/icestore/admin-set
+if [[ -f "$FLAG" ]]; then
+    exit 0
+fi
+if [[ -z "${CW_ADMIN_PASSWORD:-}" ]]; then
+    echo "[icestore] no admin password to set; the login stays admin / admin123"
+    exit 0
+fi
+cd /app/calibre-web || exit 0
+if CALIBRE_DBPATH=/config s6-setuidgid abc python3 /app/calibre-web/cps.py -s "admin:${CW_ADMIN_PASSWORD}"; then
+    touch "$FLAG"
+else
+    echo "[icestore] could not set the admin password (was the user admin renamed?); touch config/icestore/admin-set to stop trying"
+fi
+exit 0
