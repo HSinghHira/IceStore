@@ -1,0 +1,149 @@
+name: owntracks-recorder
+
+services:
+  owntracks-recorder:
+    image: owntracks/recorder:1.0.7
+    container_name: owntracks-recorder
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OTR_PORT=0
+    ports:
+      - target: 8083
+        published: "7206"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/store
+        target: /store
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owntracks-recorder/icon.png
+    x-casaos:
+      id: com.icestore.owntracks-recorder
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: OTR_PORT
+          description:
+            en_US: >-
+              MQTT broker port. 0 turns MQTT off, so phones
+              send locations over HTTP to this app.
+      ports:
+        - container: "8083"
+          description:
+            en_US: >-
+              Recorder web page, map and HTTP endpoint,
+              published on host as 7206
+      volumes:
+        - container: /store
+          description:
+            en_US: >-
+              Every location point, by user and device. Back
+              it up.
+        - container: /config
+          description:
+            en_US: >-
+              Optional recorder.conf and TLS files.
+
+x-casaos:
+  id: com.icestore.owntracks-recorder
+  architectures:
+    - amd64
+    - arm64
+  main: owntracks-recorder
+  author: HSinghHira
+  category: Home
+  developer: "OwnTracks"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owntracks-recorder/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owntracks-recorder/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owntracks-recorder/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/owntracks-recorder/screenshot-1.png
+  title:
+    en_US: "OwnTracks Recorder"
+  tagline:
+    en_US: "Store and view your phone's location history"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/owntracks-recorder/](https://icestore.hsinghhira.me/app/owntracks-recorder/) for full details
+
+
+      OwnTracks Recorder keeps the location history your
+      phones send from the free OwnTracks app (iOS and
+      Android) on your own server, instead of a cloud service.
+      See where you were on a map, follow tracks day by day,
+      look at the last position of every family member, and
+      export the data as GeoJSON or GPX.
+
+
+      **Features**
+
+
+      - Location history from the OwnTracks app on iOS and Android
+
+      - Map with last positions and day-by-day tracks
+
+      - Works over plain HTTP, no MQTT broker needed
+
+      - Several users and devices
+
+      - Export to GeoJSON, GPX and CSV
+
+      - Reverse geocoding of places (optional)
+
+
+      **How to use?**
+
+
+      1. Install the OwnTracks app on your phone.
+
+      2. In the app, choose HTTP mode and enter http://[ZIMAOS-IP-ADDRESS]:7206/pub as the URL, with a user and device name.
+
+      3. Open the app on ZimaOS to see your locations.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Install the OwnTracks app on your phone. In its
+           settings choose the HTTP mode.
+
+
+        3. As the URL enter http://[ZIMAOS-IP-
+           ADDRESS]:7206/pub (replace [ZIMAOS-IP-ADDRESS]
+           with your ZimaOS IP) and fill in a user ID and
+           device ID.
+
+
+        4. Open the app on ZimaOS to see the map.
+  index: /
+  port_map: "7206"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.7"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7206
+      - Uses the official owntracks/recorder 1.0.7 image in HTTP mode (no MQTT broker needed)
+  repo: "https://github.com/owntracks/recorder"
+  support: "https://github.com/owntracks/recorder/issues"
+  docs: "https://owntracks.org/booklet/"
