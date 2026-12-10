@@ -1,0 +1,170 @@
+name: reactive-resume
+
+services:
+  reactive-resume:
+    image: ghcr.io/hsinghhira/reactive-resume:latest
+    container_name: reactive-resume
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7152
+    ports:
+      - target: 8080
+        published: "7152"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reactive-resume/icon.png
+    x-casaos:
+      id: com.icestore.reactive-resume
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7152. Sign-in only works at exactly this
+              address, and shared resume links use it. Use your own https
+              address instead if you put Reactive Resume behind a reverse
+              proxy.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Reactive Resume web app, published on host as 7152
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (accounts and resumes), uploaded pictures
+              (uploads) and the secrets made on first start. Back it up.
+
+x-casaos:
+  id: com.icestore.reactive-resume
+  architectures:
+    - amd64
+    - arm64
+  main: reactive-resume
+  author: HSinghHira
+  category: Productivity
+  developer: amruthpillai
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reactive-resume/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reactive-resume/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reactive-resume/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reactive-resume/screenshot-1.png
+  title:
+    en_US: Reactive Resume
+  tagline:
+    en_US: Free resume builder with templates, PDF export and sharing links
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/reactive-resume/](https://icestore.hsinghhira.me/app/reactive-resume/) for full details
+
+
+      Reactive Resume is a resume builder that keeps your data on your own
+      box. Fill in your details once, pick a template, see the page update
+      as you type, and download a PDF or share a link. PostgreSQL is built
+      in, in one container.
+
+
+      **Features**
+
+
+      - Many templates, colors, fonts and layouts, with a live preview
+
+      - PDF export made by the app itself, no extra service
+
+      - Public share links, with an optional password
+
+      - Cover letters and a job application tracker
+
+      - Optional AI help with your own OpenAI, Anthropic, Gemini or Ollama
+        key
+
+      - Sign in with email and password, Google, GitHub, LinkedIn or your
+        own OpenID Connect
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7152 with your ZimaOS
+         IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7152 and choose Sign up.
+
+      3. Create your account with your email and a password.
+
+      4. Make a new resume, fill it in and pick a template.
+
+      5. Download a PDF, or share a link from Share.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set PUBLIC_URL. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7152. Put your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7152. You must do
+           this, or sign-in won't work.
+
+
+        2. Start the installation. Wait about 2 minutes for the first start.
+
+
+        3. Open Reactive Resume and choose Sign up. Make your account with
+           your email and a password. No email is sent, so you can use it
+           right away.
+
+
+        4. Without a mail server, "forgot password" can't send you a link.
+           Keep your password safe, or add a mail server.
+
+
+        5. After your own account is made, you can turn off sign-up with
+           FLAG_DISABLE_SIGNUPS set to true.
+
+
+        6. More settings, like a mail server, sign-in with Google or GitHub,
+           and AI help, are listed on the Reactive Resume page at
+           https://icestore.hsinghhira.me/app/reactive-resume/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7152"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.1.2"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7152
+      - Inside: amruthpillai/reactive-resume v6.1.2, PostgreSQL 18 and nginx in one container
+      - Uploads are stored in /data/uploads; Redis and SeaweedFS are left out (optional upstream)
+      - Emails (password reset, verification) need your own mail server, set in the Variables tab
+  repo: "https://github.com/reactive-resume/reactive-resume"
+  support: "https://github.com/reactive-resume/reactive-resume/issues"
+  docs: "https://docs.rxresu.me"
