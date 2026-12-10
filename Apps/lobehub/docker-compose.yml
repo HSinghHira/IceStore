@@ -1,0 +1,174 @@
+name: lobehub
+
+services:
+  lobehub:
+    image: ghcr.io/hsinghhira/lobehub:latest
+    container_name: lobehub
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7156
+      - OPENAI_API_KEY=
+    ports:
+      - target: 8080
+        published: "7156"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/icon.png
+    x-casaos:
+      id: com.icestore.lobehub
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7156. Sign-in only works at exactly this
+              address, and uploaded files are linked under it. Use your own
+              https address instead if you put LobeHub behind a reverse
+              proxy.
+        - container: OPENAI_API_KEY
+          description:
+            en_US: >-
+              Optional. An OpenAI key for everyone on this LobeHub. Leave it
+              empty and each person adds their own key (OpenAI, Anthropic,
+              Google, Ollama and many more) in Settings.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              LobeHub web app and file storage, published on host as 7156
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (postgres), uploaded files (s3), Redis (redis) and
+              the secrets made on first start (state/secrets.env, with the
+              key that encrypts saved API keys). Back it up.
+
+x-casaos:
+  id: com.icestore.lobehub
+  architectures:
+    - amd64
+    - arm64
+  main: lobehub
+  author: HSinghHira
+  category: AI
+  developer: LobeHub
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lobehub/screenshot-1.png
+  title:
+    en_US: LobeHub
+  tagline:
+    en_US: AI chat workspace for many model providers, with agents and files
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lobehub/](https://icestore.hsinghhira.me/app/lobehub/) for full details
+
+
+      LobeHub is a chat workspace for AI models. Talk to OpenAI, Anthropic,
+      Google, DeepSeek, Ollama and dozens of other providers from one place,
+      build agents with their own prompts and tools, and chat about your own
+      files. Several people can each have an account. The database, file
+      storage and Redis are built in, in one container.
+
+
+      **Features**
+
+
+      - One chat app for many AI providers, including local Ollama models
+
+      - Agents with their own instructions, model and plugins
+
+      - Upload files and images and ask about them (knowledge base)
+
+      - Image making, voice input and read-aloud
+
+      - Accounts with email and password, or GitHub, Google and other
+        sign-in
+
+      - Your chats and keys stay on your ZimaOS
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7156 with your ZimaOS
+         IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7156 and choose Sign up.
+
+      3. Make your account with an email and a password.
+
+      4. Open Settings, add the key of your AI provider, and start a chat.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set PUBLIC_URL. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7156 and you put your ZimaOS IP in
+           place of [ZIMAOS-IP-ADDRESS] (like http://192.168.1.20:7156 for
+           an IP of 192.168.1.20). You must do this, or sign-in won't work.
+
+
+        2. Start the installation. The first start takes about 3 minutes
+           while the database is set up.
+
+
+        3. Open LobeHub and choose Sign up. Make your account with an email
+           and a password.
+
+
+        4. Add your AI provider key in Settings, or put an OpenAI key in
+           OPENAI_API_KEY for everyone.
+
+
+        5. Anyone who can open the page can sign up. To stop that, list the
+           allowed emails in AUTH_ALLOWED_EMAILS. This and more settings are
+           on the LobeHub page at
+           https://icestore.hsinghhira.me/app/lobehub/ (Variables tab).
+  index: /
+  port_map: "7156"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.3.7"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7156
+      - Inside: lobehub/lobehub 2.3.7, ParadeDB (PostgreSQL 17), Redis, RustFS and nginx in one container
+      - Uploaded files are served at PUBLIC_URL/lobehub-files through the same port
+      - Left out: the agent gateway, SearXNG (set SEARXNG_URL to your own) and Elasticsearch
+  repo: "https://github.com/lobehub/lobehub"
+  support: "https://github.com/lobehub/lobehub/issues"
+  docs: "https://lobehub.com/docs/self-hosting/start"
