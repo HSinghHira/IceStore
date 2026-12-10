@@ -1,0 +1,174 @@
+name: seafile
+
+services:
+  seafile:
+    image: ghcr.io/hsinghhira/seafile:latest
+    container_name: seafile
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7154
+      - INIT_SEAFILE_ADMIN_EMAIL=admin@example.com
+      - INIT_SEAFILE_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7154"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /shared
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/api2/ping/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.05"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seafile/icon.png
+    x-casaos:
+      id: com.icestore.seafile
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7154. Seafile only works at exactly this
+              address: uploads, downloads and share links use it. Use your
+              own https address instead if you put Seafile behind a reverse
+              proxy.
+        - container: INIT_SEAFILE_ADMIN_EMAIL
+          description:
+            en_US: >-
+              The admin's email, used to sign in. The admin is made with it
+              on the very first start.
+        - container: INIT_SEAFILE_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The admin's password. Leave it empty and a password is made for
+              you and shown in the app log (CREDENTIALS). Only used on the
+              very first start.
+      ports:
+        - container: "80"
+          description:
+            en_US: Seafile web app, sync and WebDAV, published on host as 7154
+      volumes:
+        - container: /shared
+          description:
+            en_US: >-
+              Everything Seafile keeps: your libraries and files (seafile),
+              the MariaDB database (mysql), logs and the secrets made on
+              first start (state/secrets.env). Back it up.
+
+x-casaos:
+  id: com.icestore.seafile
+  architectures:
+    - amd64
+    - arm64
+  main: seafile
+  author: HSinghHira
+  category: Productivity
+  developer: Seafile Ltd.
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seafile/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seafile/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seafile/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seafile/screenshot-1.png
+  title:
+    en_US: Seafile
+  tagline:
+    en_US: File sync and share with libraries, versions and encryption
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/seafile/](https://icestore.hsinghhira.me/app/seafile/) for full details
+
+
+      Seafile keeps your files in libraries and syncs them to your
+      computers and phones. It keeps old versions, shares files and folders
+      with links or other people, and can encrypt a library with a password
+      only you know. MariaDB and Redis are built in, in one container.
+
+
+      **Features**
+
+
+      - Libraries that sync with the Seafile desktop and mobile apps
+
+      - File history, snapshots and a trash to get things back
+
+      - Share links with passwords and expiry dates, and upload links
+
+      - Libraries encrypted on your own device
+
+      - Groups, sharing with other people and folder permissions
+
+      - Web previews and WebDAV
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7154 with your ZimaOS
+         IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7154 and sign in with the email
+         and password from the app log (CREDENTIALS).
+
+      3. Make a library and upload files, or install the Seafile desktop app
+         and add the same address as the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set PUBLIC_URL. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7154. Put your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7154. You must do
+           this, or uploads and downloads won't work.
+
+
+        2. Put your own email in INIT_SEAFILE_ADMIN_EMAIL. Leave
+           INIT_SEAFILE_ADMIN_PASSWORD empty to get a made password, or type
+           your own.
+
+
+        3. Start the installation. The first start takes about 3 minutes.
+
+
+        4. Open the app log and look for CREDENTIALS. It shows the address,
+           email and password to sign in with.
+
+
+        5. More settings, like email and WebDAV, are listed on the Seafile
+           page at https://icestore.hsinghhira.me/app/seafile/ (Variables
+           tab).
+  index: /
+  port_map: "7154"
+  scheme: http
+  is_uncontrolled: false
+  version: "14.0.12"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7154
+      - Built on seafileltd/seafile-mc 14.0.12 (Community Edition), with MariaDB and Redis inside the same container
+      - Each install makes its own database, Redis and JWT secrets and first admin password on first start
+      - SeaDoc and the notification server are left out
+  repo: "https://github.com/haiwen/seafile"
+  support: "https://forum.seafile.com"
+  docs: "https://manual.seafile.com"
