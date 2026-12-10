@@ -1,0 +1,185 @@
+name: rustdesk-server
+
+services:
+  rustdesk-server:
+    image: rustdesk/rustdesk-server-s6:1.1.16
+    container_name: rustdesk-server
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RELAY=[ZIMAOS-IP-ADDRESS]:7159
+      - ENCRYPTED_ONLY=1
+    ports:
+      - target: 21116
+        published: "7158"
+        protocol: tcp
+      - target: 21116
+        published: "7158"
+        protocol: udp
+      - target: 21115
+        published: "7157"
+        protocol: tcp
+      - target: 21117
+        published: "7159"
+        protocol: tcp
+      - target: 21118
+        published: "7160"
+        protocol: tcp
+      - target: 21119
+        published: "7161"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk-server/icon.png
+    x-casaos:
+      id: com.icestore.rustdesk-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: RELAY
+          description:
+            en_US: >-
+              Required. The relay address the server hands to RustDesk apps.
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              192.168.1.20:7159, or your public address and port if you
+              connect from outside your home.
+        - container: ENCRYPTED_ONLY
+          description:
+            en_US: >-
+              1 lets only RustDesk apps that have this server's key connect.
+              0 also lets apps without the key in.
+      ports:
+        - container: "21115"
+          description:
+            en_US: NAT type test (TCP), published on host as 7157
+        - container: "21116"
+          description:
+            en_US: >-
+              ID server (TCP and UDP), published on host as 7158. This is the
+              ID server port you type in the RustDesk app.
+        - container: "21117"
+          description:
+            en_US: Relay server (TCP), published on host as 7159
+        - container: "21118"
+          description:
+            en_US: ID server for the RustDesk web client (WebSocket), published on host as 7160
+        - container: "21119"
+          description:
+            en_US: Relay for the RustDesk web client (WebSocket), published on host as 7161
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The server's key pair (id_ed25519 and id_ed25519.pub, made on
+              first start) and its database of devices. Back it up: a new key
+              means every RustDesk app must be set up again.
+
+x-casaos:
+  id: com.icestore.rustdesk-server
+  architectures:
+    - amd64
+    - arm64
+  main: rustdesk-server
+  author: HSinghHira
+  category: Networking
+  developer: RustDesk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk-server/icon.png
+  title:
+    en_US: RustDesk Server
+  tagline:
+    en_US: Your own ID and relay server for RustDesk remote desktop
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/rustdesk-server/](https://icestore.hsinghhira.me/app/rustdesk-server/) for full details
+
+
+      RustDesk Server is the ID server (hbbs) and relay server (hbbr) for
+      the RustDesk remote desktop apps. Point your RustDesk apps at your
+      ZimaOS and your remote sessions go through your own server instead of
+      the public ones. Both run in one container.
+
+
+      This app has no web page. You set it up in the RustDesk apps on your
+      computers and phones.
+
+
+      **Features**
+
+
+      - Your own ID server: devices find each other through your ZimaOS
+
+      - Your own relay for when two devices can't connect directly
+
+      - Only apps with your server's key can use it (ENCRYPTED_ONLY)
+
+      - Works with the RustDesk apps for Windows, macOS, Linux, Android and
+        iOS
+
+
+      **How to use?**
+
+
+      1. Set RELAY to [ZIMAOS-IP-ADDRESS]:7159 with your ZimaOS IP before
+         you install.
+
+      2. Open the Files app and copy the text in
+         /DATA/AppData/rustdesk-server/data/id_ed25519.pub (the key).
+
+      3. In each RustDesk app open Settings, Network, ID/Relay server and
+         set ID server to [ZIMAOS-IP-ADDRESS]:7158 and Key to that text.
+
+      4. Connect to another device by its RustDesk ID as usual.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set RELAY. Put your ZimaOS IP in place
+           of [ZIMAOS-IP-ADDRESS] (for an IP of 192.168.1.20 it becomes
+           192.168.1.20:7159 in the box).
+
+
+        2. Start the installation. This app has no web page.
+
+
+        3. Open the Files app, go to AppData, rustdesk-server, data and open
+           id_ed25519.pub. Copy the text in it: this is your server's key.
+
+
+        4. In every RustDesk app open Settings, Network, ID/Relay server.
+           Put your ZimaOS IP with port 7158 as ID server and paste the
+           key in Key. Leave Relay server empty.
+
+
+        5. To use it from outside your home, forward ports 7157 to 7161 (TCP)
+           and 7158 (UDP) on your router and use your public address.
+  index: /
+  port_map: "7158"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.16"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on ports 7157 to 7161 (ID server 7158)
+      - rustdesk/rustdesk-server-s6 1.1.16: hbbs and hbbr in one container
+      - The key pair is made on first start in the data folder
+  repo: "https://github.com/rustdesk/rustdesk-server"
+  support: "https://github.com/rustdesk/rustdesk-server/issues"
+  docs: "https://rustdesk.com/docs/en/self-host/rustdesk-server-oss/docker/"
