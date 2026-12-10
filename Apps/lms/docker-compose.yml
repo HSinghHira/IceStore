@@ -1,0 +1,148 @@
+name: lms
+
+services:
+  lms:
+    image: epoupon/lms:3.84.0
+    container_name: lms
+    restart: unless-stopped
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5082
+        published: "7198"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lms
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5082/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lms/icon.png
+    x-casaos:
+      id: com.icestore.lms
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "5082"
+          description:
+            en_US: >-
+              LMS web player and Subsonic API, published on
+              host as 7198
+      volumes:
+        - container: /var/lms
+          description:
+            en_US: >-
+              LMS's database, cover cache and settings.
+        - container: /music
+          description:
+            en_US: >-
+              Your music. LMS only reads it.
+
+x-casaos:
+  id: com.icestore.lms
+  architectures:
+    - amd64
+    - arm64
+  main: lms
+  author: HSinghHira
+  category: Media
+  developer: "Emeric Poupon"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lms/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "LMS"
+  tagline:
+    en_US: "Lightweight music server with a web player and Subsonic API"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lms/](https://icestore.hsinghhira.me/app/lms/) for full details
+
+
+      LMS (Lightweight Music Server) plays your own music
+      collection in the browser and on your phone. It reads
+      your tags (MusicBrainz IDs, multiple artists, release
+      types, moods), builds artist, album and track pages,
+      makes radio-style recommendations, and serves the
+      Subsonic / OpenSubsonic API so apps like Symfonium,
+      DSub, Ultrasonic and Feishin can stream from it.
+
+
+      **Features**
+
+
+      - Web player with playlists and radio mode
+
+      - Subsonic and OpenSubsonic API for phone and desktop apps
+
+      - Rich tag support: MusicBrainz IDs, multi-valued artists, genres, moods
+
+      - Recommendations from your own listening
+
+      - ListenBrainz and Last.fm scrobbling
+
+      - Several users with their own settings
+
+
+      **How to use?**
+
+
+      1. Put your music in /DATA/Media/Music.
+
+      2. Open the app and create the admin account (the first visitor does this).
+
+      3. In Settings, add a library for /music and start a scan.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music before you
+           install. LMS reads it from /music and never
+           changes it.
+
+
+        2. Start the installation, then open the app right
+           away and create the admin account: the first
+           person to open it does this.
+
+
+        3. In the admin settings, add a media library with
+           the path /music and start a scan.
+  index: /
+  port_map: "7198"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.84.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7198
+      - Uses the official epoupon/lms 3.84.0 image, run as root so it can write the AppData folder ZimaOS makes
+      - Music is read from /DATA/Media/Music, read-only
+  repo: "https://github.com/epoupon/lms"
+  support: "https://github.com/epoupon/lms/issues"
+  docs: "https://github.com/epoupon/lms"
