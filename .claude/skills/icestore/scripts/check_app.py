@@ -37,8 +37,10 @@ PORT_LOW, PORT_HIGH = 6101, 6199
 # Once 61xx filled up (Nov 2026), single apps continue from 6690 to 6899.
 BLOCK_LOW, BLOCK_HIGH = 6600, 6899
 # 6600-6899 filled up too (Nov 2026); the user opened 7000-7099 next,
-# then 7100-7199 straight on (Dec 2026).
-THEN_LOW, THEN_HIGH = 7000, 7199
+# then 7100-7199 straight on (Dec 2026). The user then let new apps run on
+# through 7200-7299, 7300-7399 and so on without asking (Dec 2026); 8000+ is
+# crowded with common app ports, so ask before going past 7999.
+THEN_LOW, THEN_HIGH = 7000, 7999
 # Ports Chrome, Edge and Firefox refuse to open (ERR_UNSAFE_PORT), from
 # Chromium's kRestrictedPorts list. KyDNS on 6697 hit this in Nov 2026.
 BROWSER_BLOCKED = {1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566,
