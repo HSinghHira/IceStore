@@ -1,0 +1,189 @@
+name: rallly
+
+services:
+  rallly:
+    image: ghcr.io/hsinghhira/rallly:latest
+    container_name: rallly
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7151
+      - INITIAL_ADMIN_EMAIL=CHANGEME@example.com
+    ports:
+      - target: 8080
+        published: "7151"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/icon.png
+    x-casaos:
+      id: com.icestore.rallly
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7151. Sign-in and the links in emails use
+              this address, so Rallly only works at exactly this address. Use
+              your own https address instead if you put Rallly behind a
+              reverse proxy.
+        - container: INITIAL_ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email you will sign in with. That account can claim admin
+              rights at /control-panel, to manage users and settings. Replace
+              CHANGEME@example.com with your email.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Rallly web app and the mail viewer at /mail, published on host
+              as 7151
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (polls, people, settings), the secrets made on
+              first start and the mail viewer login (mail-password.txt).
+              Back it up.
+
+x-casaos:
+  id: com.icestore.rallly
+  architectures:
+    - amd64
+    - arm64
+  main: rallly
+  author: HSinghHira
+  category: Productivity
+  developer: lukevella
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rallly/screenshot-1.png
+  title:
+    en_US: Rallly
+  tagline:
+    en_US: Meeting polls to find the best date and time with a group
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/rallly/](https://icestore.hsinghhira.me/app/rallly/) for full details
+
+
+      Rallly helps a group pick a date. Make a poll with a few times, share
+      the link, and everyone marks when they can come. No account is needed
+      to vote. PostgreSQL and a mail viewer are built in, in one container.
+
+
+      Rallly is free for one user (the person who makes polls). Teams with
+      more users buy a license from Rallly; people who only vote never count.
+
+
+      **Features**
+
+
+      - Polls with dates or exact times, across time zones
+
+      - Guests vote with just a name, no sign-up
+
+      - Comments, a final date pick and email updates
+
+      - Sign in with a code by email, or Google, Microsoft or your own OpenID
+        Connect
+
+      - Built-in mail viewer at /mail when you have no mail server
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7151 with your ZimaOS
+         IP, and INITIAL_ADMIN_EMAIL to your email, before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7151 and sign in with your email.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:7151/mail, log in with the mail
+         viewer login from the app's logs, and copy the sign-in code.
+
+      4. Create a poll, add some times and share the link.
+
+      5. To manage settings, open
+         http://[ZIMAOS-IP-ADDRESS]:7151/control-panel and claim admin
+         rights.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set PUBLIC_URL. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7151. Put your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7151. You must do
+           this, or sign-in won't work.
+
+
+        2. Set INITIAL_ADMIN_EMAIL to the email you will sign in with.
+
+
+        3. Start the installation. Wait about 3 minutes for the first start.
+
+
+        4. Open the app's logs and find the box marked CREDENTIALS. It has
+           the login for the mail viewer.
+
+
+        5. Open Rallly and sign in with your email. Rallly sends a code.
+
+
+        6. Open http://[ZIMAOS-IP-ADDRESS]:7151/mail and log in with the
+           mail viewer login. Copy the code into Rallly.
+
+
+        7. To be the admin, open
+           http://[ZIMAOS-IP-ADDRESS]:7151/control-panel and claim admin
+           rights.
+
+
+        8. More settings, like your own mail server, sign-up rules and Google
+           or Microsoft sign-in, are listed on the Rallly page at
+           https://icestore.hsinghhira.me/app/rallly/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7151"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.17.3"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7151
+      - Inside: rallly 4.17.3, mailpit v1.34.1, PostgreSQL 18 and nginx in one container
+      - Emails go to the built-in mail viewer at /mail until you set SMTP_HOST
+      - Image uploads (profile pictures) need S3 storage, set in the Variables tab
+  repo: "https://github.com/lukevella/rallly"
+  support: "https://github.com/lukevella/rallly/issues"
+  docs: "https://support.rallly.co/self-hosting/introduction"
