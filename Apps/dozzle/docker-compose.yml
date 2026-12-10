@@ -1,0 +1,147 @@
+name: dozzle
+
+services:
+  dozzle:
+    image: ghcr.io/hsinghhira/dozzle:latest
+    container_name: dozzle
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7220"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dozzle/icon.png
+    x-casaos:
+      id: com.icestore.dozzle
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Dozzle web page, published on host as 7220
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              users.yml (who can sign in), settings and the
+              made password.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The ZimaOS Docker socket, read-only, so Dozzle
+              can read the logs and stats of your containers.
+
+x-casaos:
+  id: com.icestore.dozzle
+  architectures:
+    - amd64
+    - arm64
+  main: dozzle
+  author: HSinghHira
+  category: Developer
+  developer: "amir20"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dozzle/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dozzle/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dozzle/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dozzle/screenshot-1.png
+  title:
+    en_US: "Dozzle"
+  tagline:
+    en_US: "Live log viewer for your Docker containers"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dozzle/](https://icestore.hsinghhira.me/app/dozzle/) for full details
+
+
+      Dozzle is a small, fast web page that shows the logs of
+      every container on your ZimaOS live, as they happen.
+      Pick a container (or a whole app) on the left and watch
+      its log stream, search and filter it, split the screen
+      to follow several at once, and see live CPU and memory
+      use. It stores no logs itself: it reads them straight
+      from Docker.
+
+
+      **Features**
+
+
+      - Live logs of every container
+
+      - Search, filter and highlight
+
+      - Several logs side by side
+
+      - Live CPU and memory graphs
+
+      - Groups containers by app (compose project)
+
+      - Sign-in on from the start
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as admin with the password from the app log.
+
+      2. Pick a container on the left.
+
+      3. Search with the magnifier or Ctrl+F.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app log
+           and copy the PASSWORD from the CREDENTIALS box.
+
+
+        2. Sign in with the user admin and that password.
+
+
+        3. Logs can hold passwords of other apps, so keep
+           this sign-in to yourself.
+  index: /
+  port_map: "7220"
+  scheme: http
+  is_uncontrolled: false
+  version: "v11.6.1"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7220
+      - Built on the official amir20/dozzle v11.6.1 image
+      - Sign-in is on from the first start, with an admin and a password made for each install
+  repo: "https://github.com/amir20/dozzle"
+  support: "https://github.com/amir20/dozzle/issues"
+  docs: "https://dozzle.dev/guide/getting-started"
