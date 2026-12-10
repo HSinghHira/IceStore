@@ -1,0 +1,144 @@
+name: anythingllm
+
+services:
+  anythingllm:
+    image: ghcr.io/hsinghhira/anythingllm:latest
+    container_name: anythingllm
+    restart: unless-stopped
+    network_mode: bridge
+    cap_add:
+      - SYS_ADMIN
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3001
+        published: "7191"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /app/server/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/usr/local/bin/docker-healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anythingllm/icon.png
+    x-casaos:
+      id: com.icestore.anythingllm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              AnythingLLM web app and API, published on host
+              as 7191
+      volumes:
+        - container: /app/server/storage
+          description:
+            en_US: >-
+              Everything AnythingLLM keeps: settings (.env
+              with your API keys), workspaces, chats,
+              documents, the built-in vector database and
+              downloaded models. Back it up.
+
+x-casaos:
+  id: com.icestore.anythingllm
+  architectures:
+    - amd64
+    - arm64
+  main: anythingllm
+  author: HSinghHira
+  category: AI
+  developer: "Mintplex Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anythingllm/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anythingllm/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anythingllm/screenshot-1.png
+  title:
+    en_US: "AnythingLLM"
+  tagline:
+    en_US: "Chat with your documents using local or hosted AI models"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/anythingllm/](https://icestore.hsinghhira.me/app/anythingllm/) for full details
+
+
+      AnythingLLM is an all-in-one AI app. Put your documents,
+      websites and notes into workspaces and chat with them
+      using a local model (Ollama, LM Studio, LocalAI) or a
+      hosted one (OpenAI, Anthropic, Gemini and many more). It
+      has a built-in vector database, agents that can browse
+      the web and use tools, multiple users, and an API and
+      embeddable chat widget.
+
+
+      **Features**
+
+
+      - Chat with PDFs, Word files, web pages, YouTube and more
+
+      - Works with Ollama, LM Studio and dozens of hosted model providers
+
+      - Built-in vector database (LanceDB), no setup needed
+
+      - AI agents with web browsing, tools and MCP servers
+
+      - Multiple users with roles, or a single password
+
+      - Developer API and an embeddable chat widget
+
+
+      **How to use?**
+
+
+      1. Open the app and follow the setup: pick your AI provider and model.
+
+      2. Set a password (or turn on multi-user mode) under Settings, Security.
+
+      3. Make a workspace, upload documents and start chatting.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation and open the app right
+           away.
+
+
+        2. Follow the setup: choose your AI model
+           provider. For a model on your own network, use
+           its address, like http://192.168.1.20:11434 for
+           Ollama.
+
+
+        3. Then open Settings, Security and set a
+           password, so others on your network can't use
+           it.
+  index: /
+  port_map: "7191"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.20.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7191
+      - Built on the official mintplexlabs/anythingllm 1.20.0 image
+      - Its settings file (.env) is kept in the storage folder, so your provider keys and secrets survive updates
+  repo: "https://github.com/Mintplex-Labs/anything-llm"
+  support: "https://github.com/Mintplex-Labs/anything-llm/issues"
+  docs: "https://docs.anythingllm.com/"
