@@ -1,0 +1,157 @@
+name: kept
+
+services:
+  kept:
+    image: ghcr.io/ericerkz/kept:1.9.10
+    container_name: kept
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - KEPT_CORS_ALLOW_ALL=1
+    ports:
+      - target: 6767
+        published: "7186"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6767/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/icon.png
+    x-casaos:
+      id: com.icestore.kept
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns Kept's files. Filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns Kept's files. Filled in by
+              ZimaOS.
+        - container: KEPT_CORS_ALLOW_ALL
+          description:
+            en_US: >-
+              1 lets the Kept phone apps connect to this
+              server (upstream's default for self-hosting).
+              Browser sign-ins are not affected.
+      ports:
+        - container: "6767"
+          description:
+            en_US: >-
+              Kept web app and API for the phone apps,
+              published on host as 7186
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Kept's database, images, attachments and
+              backups. Back it up.
+
+x-casaos:
+  id: com.icestore.kept
+  architectures:
+    - amd64
+    - arm64
+  main: kept
+  author: HSinghHira
+  category: Productivity
+  developer: "ericerkz"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kept/screenshot-1.png
+  title:
+    en_US: "Kept"
+  tagline:
+    en_US: "Colourful notes, checklists and drawings, synced to your server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kept/](https://icestore.hsinghhira.me/app/kept/) for full details
+
+
+      Kept is a notes app in the style of Google Keep, for the
+      web, iOS and Android. Write notes and checklists, draw,
+      add images and files, set reminders, and sort everything
+      with labels and binders. It works offline and syncs to
+      this server, and it can import your notes from Google
+      Keep.
+
+
+      **Features**
+
+
+      - Notes, nested checklists, drawings, images and attachments
+
+      - Labels, binders, colours, pins and archive
+
+      - Reminders with web push notifications
+
+      - Share notes and binders with other users
+
+      - Offline-first web app plus iOS and Android apps
+
+      - Google Keep import, backups and optional single sign-on
+
+
+      **How to use?**
+
+
+      1. Open the app and create the first account: it becomes the admin.
+
+      2. Write a note or a checklist.
+
+      3. Add more people under Users/Admin settings, or connect the phone apps to this server's address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation and open the app right
+           away.
+
+
+        2. Create the first account. The first account is
+           the admin, so do it before anyone else on your
+           network does.
+
+
+        3. To use the phone apps, enter http://[ZIMAOS-IP-
+           ADDRESS]:7186 as the server address.
+  index: /
+  port_map: "7186"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.9.10"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7186
+      - The official ghcr.io/ericerkz/kept 1.9.10 image
+  repo: "https://github.com/ericerkz/kept"
+  support: "https://github.com/ericerkz/kept/issues"
+  docs: "https://github.com/ericerkz/kept"
