@@ -1,0 +1,152 @@
+name: libredesk
+
+services:
+  libredesk:
+    image: ghcr.io/hsinghhira/libredesk:latest
+    container_name: libredesk
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7174
+      - LIBREDESK_SYSTEM_USER_PASSWORD=
+    ports:
+      - target: 9000
+        published: "7174"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/libredesk/icon.png
+    x-casaos:
+      id: com.icestore.libredesk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Libredesk at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP, like http://192.168.1.20:7174, or use
+              your https domain. Links in emails and the website chat
+              widget use it.
+        - container: LIBREDESK_SYSTEM_USER_PASSWORD
+          description:
+            en_US: >-
+              The first password of the System (admin) account, 10 or more
+              characters with upper and lower case, a number and a symbol.
+              Leave it empty to have one made for you: it is shown in the
+              app's logs (CREDENTIALS). Only used on the first start.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              Libredesk web app, published on host as 7174.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Libredesk keeps: the PostgreSQL database
+              (postgres), Redis (redis), uploaded files (uploads), the
+              encryption key (secrets.env) and the first password
+              (.admin_password). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.libredesk
+  architectures:
+    - amd64
+    - arm64
+  main: libredesk
+  author: HSinghHira
+  category: Productivity
+  developer: Libredesk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/libredesk/icon.png
+  title:
+    en_US: Libredesk
+  tagline:
+    en_US: Customer support desk for email, live chat and WhatsApp
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/libredesk/](https://icestore.hsinghhira.me/app/libredesk/) for full details
+
+
+      Libredesk is a customer support desk you host yourself. Email, live chat
+      on your website and WhatsApp come into one shared inbox, where your
+      team answers, assigns and tracks every conversation. Automations,
+      SLAs, canned replies, a help center and an optional AI assistant cut
+      down repeat work. PostgreSQL and Redis are built in, so it is one
+      container with nothing else to set up.
+
+
+      **Features**
+
+
+      - One shared inbox for email, live chat and WhatsApp
+
+      - Teams, tags, custom statuses, snoozing and search
+
+      - Automation rules, auto-assign, SLAs and business hours
+
+      - Canned replies, macros, private notes and CSAT surveys
+
+      - Help center and an AI assistant that answers from it
+
+      - Roles and permissions, OpenID Connect sign-in, webhooks
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7174 and sign in with the email
+         System and the password from the app log (CREDENTIALS).
+
+      3. Add your own agent account under Admin, then Agents.
+
+      4. Add an inbox (email, live chat or WhatsApp) under Admin, then
+         Inboxes.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and replace [ZIMAOS-IP-ADDRESS] in
+           PUBLIC_URL with the IP address of this ZimaOS. Links in emails
+           and the chat widget use it.
+
+
+        2. Start the installation. Open the app log and look for
+           CREDENTIALS.
+
+
+        3. Sign in with the word System as the email and that password.
+           Then make your own agent account under Admin.
+  index: /
+  port_map: "7174"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.10.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7174
+      - Built on libredesk/libredesk v2.10.0, with PostgreSQL 17 and Redis inside
+      - Each install gets its own encryption key, database password and System password, shown in the CREDENTIALS box
+  repo: "https://github.com/abhinavxd/libredesk"
+  support: "https://github.com/abhinavxd/libredesk/issues"
+  docs: "https://docs.libredesk.io/"
