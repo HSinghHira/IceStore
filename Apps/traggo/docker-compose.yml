@@ -1,0 +1,134 @@
+name: traggo
+
+services:
+  traggo:
+    image: ghcr.io/hsinghhira/traggo:latest
+    container_name: traggo
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3030
+        published: "7199"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/traggo/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3030/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/icon.png
+    x-casaos:
+      id: com.icestore.traggo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "3030"
+          description:
+            en_US: >-
+              Traggo web page, published on host as 7199
+      volumes:
+        - container: /opt/traggo/data
+          description:
+            en_US: >-
+              Traggo's SQLite database and the made admin
+              password (icestore folder). Back it up.
+
+x-casaos:
+  id: com.icestore.traggo
+  architectures:
+    - amd64
+    - arm64
+  main: traggo
+  author: HSinghHira
+  category: Productivity
+  developer: "traggo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traggo/screenshot-1.png
+  title:
+    en_US: "Traggo"
+  tagline:
+    en_US: "Tag-based time tracking"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/traggo/](https://icestore.hsinghhira.me/app/traggo/) for full details
+
+
+      Traggo is a time tracker built on tags instead of fixed
+      projects. Start a timer, add tags like project:website
+      or type:review, and Traggo adds up your time any way you
+      slice it. Build dashboards with pie, bar and line charts
+      and tables, see your days in a list or a calendar, and
+      share the server with other users.
+
+
+      **Features**
+
+
+      - Time tracking with free-form tags (key:value)
+
+      - List and calendar views
+
+      - Dashboards with pie, bar, line charts and tables
+
+      - Several users, with an admin
+
+      - Light and dark themes
+
+      - One small program with SQLite
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the admin password from the box marked CREDENTIALS.
+
+      2. Sign in as admin.
+
+      3. Make your tags and start a timer.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app's
+           logs and find the box marked CREDENTIALS. It
+           has the admin user and password.
+
+
+        2. Open the app and sign in. Change the password
+           under Settings if you like.
+  index: /
+  port_map: "7199"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.8.3"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7199
+      - Built on the official traggo/server 0.8.3 image, with BusyBox added for the start script
+      - The first admin gets a password made for each install instead of upstream's admin/admin
+  repo: "https://github.com/traggo/server"
+  support: "https://github.com/traggo/server/issues"
+  docs: "https://traggo.net/"
