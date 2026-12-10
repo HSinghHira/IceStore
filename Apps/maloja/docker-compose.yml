@@ -1,0 +1,156 @@
+name: maloja
+
+services:
+  maloja:
+    image: krateng/maloja:3.2.12
+    container_name: maloja
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - MALOJA_DATA_DIRECTORY=/data
+    ports:
+      - target: 42010
+        published: "7196"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:42010/apis/mlj_1/serverinfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/maloja/icon.png
+    x-casaos:
+      id: com.icestore.maloja
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              User ID Maloja runs as. Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              Group ID Maloja runs as. Filled in by ZimaOS.
+        - container: MALOJA_DATA_DIRECTORY
+          description:
+            en_US: >-
+              Where Maloja keeps its settings, database and
+              images. Leave it as /data.
+      ports:
+        - container: "42010"
+          description:
+            en_US: >-
+              Maloja web page and scrobble API, published on
+              host as 7196
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Maloja's settings, scrobble database, images,
+              logs and backups.
+
+x-casaos:
+  id: com.icestore.maloja
+  architectures:
+    - amd64
+    - arm64
+  main: maloja
+  author: HSinghHira
+  category: Media
+  developer: "krateng"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/maloja/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/maloja/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/maloja/screenshot-1.png
+  title:
+    en_US: "Maloja"
+  tagline:
+    en_US: "Self-hosted music scrobble database and stats"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/maloja/](https://icestore.hsinghhira.me/app/maloja/) for full details
+
+
+      Maloja keeps a record of every song you listen to
+      (scrobbles) and turns it into charts, top artists, pulse
+      graphs and listening history, like Last.fm but on your
+      own server. Send scrobbles from Navidrome, Jellyfin,
+      Plex, multi-scrobbler, Pano Scrobbler or anything that
+      speaks the Last.fm or ListenBrainz API, and import your
+      old Last.fm, Spotify or ListenBrainz history.
+
+
+      **Features**
+
+
+      - Charts, top artists, tracks and albums for any time range
+
+      - Pulse and performance graphs
+
+      - Works with Last.fm and ListenBrainz compatible scrobblers
+
+      - Import from Last.fm, Spotify, ListenBrainz and Libre.fm
+
+      - Artist and album images from Last.fm or Spotify
+
+      - Your data stays on your server
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the generated admin password.
+
+      2. Open the web page, go to the admin area and sign in.
+
+      3. Make an API key in the admin area and give it to your scrobbler.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app's
+           logs and find the line Generated password. That
+           is your admin password (or set
+           MALOJA_FORCE_PASSWORD before you install).
+
+
+        2. Open the app, go to the admin area (the cog)
+           and sign in with it.
+
+
+        3. In the admin area make an API key and enter it
+           in your music player or scrobbler, with
+           http://[ZIMAOS-IP-ADDRESS]:7196 as the server.
+  index: /
+  port_map: "7196"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.12"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7196
+      - Uses the official krateng/maloja 3.2.12 image
+      - The admin password is made by Maloja on the first start and printed in the logs
+  repo: "https://github.com/krateng/maloja"
+  support: "https://github.com/krateng/maloja/issues"
+  docs: "https://github.com/krateng/maloja"
