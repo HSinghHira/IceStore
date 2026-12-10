@@ -1,0 +1,154 @@
+name: wallabag
+
+services:
+  wallabag:
+    image: ghcr.io/hsinghhira/wallabag:latest
+    container_name: wallabag
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SYMFONY__ENV__DOMAIN_NAME=http://[ZIMAOS-IP-ADDRESS]:7223
+    ports:
+      - target: 80
+        published: "7223"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/wallabag/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /var/www/wallabag/web/assets/images
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/api/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wallabag/icon.png
+    x-casaos:
+      id: com.icestore.wallabag
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: SYMFONY__ENV__DOMAIN_NAME
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP.
+              wallabag builds its page links from it, so pages
+              look broken until it is right.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              wallabag web page, published on host as 7223
+      volumes:
+        - container: /var/www/wallabag/data
+          description:
+            en_US: >-
+              SQLite database and the made secret and
+              password.
+        - container: /var/www/wallabag/web/assets/images
+          description:
+            en_US: >-
+              Images saved with your articles.
+
+x-casaos:
+  id: com.icestore.wallabag
+  architectures:
+    - amd64
+    - arm64
+  main: wallabag
+  author: HSinghHira
+  category: Productivity
+  developer: "wallabag"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wallabag/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wallabag/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wallabag/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wallabag/screenshot-1.png
+  title:
+    en_US: "wallabag"
+  tagline:
+    en_US: "Save web articles to read later, without the clutter"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wallabag/](https://icestore.hsinghhira.me/app/wallabag/) for full details
+
+
+      wallabag is a self-hosted read-it-later app. Save any
+      web page with the browser extension, bookmarklet or
+      phone app, and wallabag keeps a clean copy of the
+      article text and images, without ads or menus, so you
+      can read it later on any device, even offline. Tag, star
+      and archive articles, search them, annotate them, and
+      export them as EPUB, PDF and more.
+
+
+      **Features**
+
+
+      - Save articles from browser extensions and phone apps
+
+      - Clean reading view without ads
+
+      - Tags, stars, archive and search
+
+      - Annotations
+
+      - Export to EPUB, PDF, CSV and more
+
+      - Import from Pocket, Instapaper and others
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as wallabag with the password from the app log.
+
+      2. Install the wallabag browser extension or phone app and point it at this address.
+
+      3. Save an article and read it later.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+           in SYMFONY__ENV__DOMAIN_NAME. Pages look broken
+           until this is right.
+
+
+        2. Start the installation, then open the app log
+           and copy the PASSWORD from the CREDENTIALS box.
+
+
+        3. Sign in with the user wallabag and that
+           password.
+  index: /
+  port_map: "7223"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.6.19"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7223
+      - Built on the official wallabag/wallabag 2.6.19 image with SQLite
+      - Makes the app secret and the user's password for each install instead of wallabag/wallabag
+  repo: "https://github.com/wallabag/wallabag"
+  support: "https://github.com/wallabag/wallabag/issues"
+  docs: "https://doc.wallabag.org/"
