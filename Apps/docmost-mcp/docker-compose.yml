@@ -1,0 +1,154 @@
+name: docmost-mcp
+
+services:
+  docmost-mcp:
+    image: ghcr.io/hsinghhira/docmost-mcp:latest
+    container_name: docmost-mcp
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOCMOST_BASE_URL=
+      - DOCMOST_EMAIL=
+      - DOCMOST_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7181"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docmost-mcp/icon.png
+    x-casaos:
+      id: com.icestore.docmost-mcp
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, for the log. It is filled in from your ZimaOS
+              time zone.
+        - container: DOCMOST_BASE_URL
+          description:
+            en_US: >-
+              The address of your Docmost, like http://192.168.1.20:6147 for
+              Docmost from IceStore (use your ZimaOS IP). Only used on the
+              first start; later change it on the settings page.
+        - container: DOCMOST_EMAIL
+          description:
+            en_US: >-
+              The email of the Docmost account the AI works as. Best a
+              separate account that only sees the spaces the AI may use.
+              Only used on the first start.
+        - container: DOCMOST_PASSWORD
+          description:
+            en_US: >-
+              That account's password. Only used on the first start; you can
+              also enter it on the settings page.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Settings page (password) and the MCP endpoint /mcp (bearer
+              token), published on host as 7181.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              config.json with your Docmost address and login, the cached
+              Docmost sign-in, and icestore-secrets.env with the settings
+              page password and the MCP token.
+
+x-casaos:
+  id: com.icestore.docmost-mcp
+  architectures:
+    - amd64
+    - arm64
+  main: docmost-mcp
+  author: HSinghHira
+  category: AI
+  developer: Yundera
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docmost-mcp/icon.png
+  title:
+    en_US: Docmost MCP
+  tagline:
+    en_US: Let AI assistants read, search and edit your Docmost pages
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/docmost-mcp/](https://icestore.hsinghhira.me/app/docmost-mcp/) for full details
+
+
+      Docmost MCP connects AI assistants like Claude, Cursor or VS Code to
+      your own Docmost wiki through the Model Context Protocol (MCP). The
+      assistant can list spaces, search, read pages as Markdown, write new
+      pages, update, move and copy them, and add comments. It works with
+      any self-hosted Docmost, including Docmost from IceStore, through
+      Docmost's normal API.
+
+
+      **Features**
+
+
+      - Search and read Docmost pages as Markdown
+
+      - Create, update, move and copy pages, and make spaces
+
+      - Add and resolve comments
+
+      - A settings page to enter the Docmost address and test the login
+
+      - MCP over streamable HTTP (/mcp) and SSE (/sse)
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7181 and sign in with the login
+         from the app log (CREDENTIALS).
+
+      2. Enter your Docmost address, email and password, and press Test.
+
+      3. In your AI app add an MCP server with the URL
+         http://[ZIMAOS-IP-ADDRESS]:7181/mcp and the header Authorization
+         Bearer with the MCP_TOKEN from the app log.
+  tips:
+    before_install:
+      en_US: >-
+        1. You need Docmost running (IceStore has it). Make a Docmost account
+           for the AI that only sees the spaces it may use.
+
+
+        2. Open the app settings and put your Docmost address in
+           DOCMOST_BASE_URL, and that account in DOCMOST_EMAIL and
+           DOCMOST_PASSWORD. You can also enter them later on the settings
+           page.
+
+
+        3. Start the installation. Open the app log and look for
+           CREDENTIALS: the settings page login and the MCP_TOKEN for your
+           AI app.
+  index: /
+  port_map: "7181"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.2.1"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7181
+      - Built on ghcr.io/yundera/docmost-mcp 1.2.1
+      - nginx in front: a password for the settings page and a bearer token for the MCP endpoints, made per install and shown in the CREDENTIALS box
+  repo: "https://github.com/Yundera/docmost-mcp"
+  support: "https://github.com/Yundera/docmost-mcp/issues"
+  docs: "https://github.com/Yundera/docmost-mcp#readme"
