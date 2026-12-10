@@ -1,0 +1,146 @@
+name: gerbera
+
+services:
+  gerbera:
+    image: ghcr.io/hsinghhira/gerbera:latest
+    container_name: gerbera
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/run/gerbera
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /mnt/content
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7221/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerbera/icon.png
+    x-casaos:
+      id: com.icestore.gerbera
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "7221"
+          description:
+            en_US: >-
+              Gerbera web page on the host network, port 7221
+      volumes:
+        - container: /var/run/gerbera
+          description:
+            en_US: >-
+              config.xml, the media database and the made
+              password.
+        - container: /mnt/content
+          description:
+            en_US: >-
+              Your media. Gerbera scans it and shares it on
+              your network; it never changes it.
+
+x-casaos:
+  id: com.icestore.gerbera
+  architectures:
+    - amd64
+    - arm64
+  main: gerbera
+  author: HSinghHira
+  category: Media
+  developer: "gerbera"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerbera/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerbera/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerbera/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerbera/screenshot-1.png
+  title:
+    en_US: "Gerbera"
+  tagline:
+    en_US: "UPnP/DLNA media server for TVs, consoles and players"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gerbera/](https://icestore.hsinghhira.me/app/gerbera/) for full details
+
+
+      Gerbera is a UPnP media server. It shares the music,
+      videos and photos in /DATA/Media with smart TVs, game
+      consoles, phones and media players on your home network,
+      which find it on their own and can browse and play
+      everything. It reads tags and cover art, watches the
+      folder for new files, and has a web page to browse the
+      library and change settings.
+
+
+      **Features**
+
+
+      - Shares music, video and photos with DLNA/UPnP devices
+
+      - Found by TVs and players on their own
+
+      - Reads tags, cover art and photo data
+
+      - Watches /DATA/Media for new files
+
+      - Web page to browse and set up
+
+      - Signs in to the web page with a password
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in with the user and password from the app log.
+
+      2. Wait for the first scan of /DATA/Media to finish.
+
+      3. On your TV or player, open the media or DLNA source named Gerbera.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app log
+           and copy the PASSWORD from the CREDENTIALS box.
+
+
+        2. Put your media in /DATA/Media. Gerbera scans it
+           by itself.
+
+
+        3. Gerbera uses the host network so TVs can find
+           it. Only one DLNA server can answer on port
+           1900 at a time.
+  index: /
+  port_map: "7221"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.3.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7221 (host network, for DLNA discovery)
+      - Built on the official gerbera/gerbera 3.3.0 image
+      - Turns the web page's sign-in on with a password made for each install
+      - Shares /DATA/Media read-only
+  repo: "https://github.com/gerbera/gerbera"
+  support: "https://github.com/gerbera/gerbera/issues"
+  docs: "https://docs.gerbera.io/"
