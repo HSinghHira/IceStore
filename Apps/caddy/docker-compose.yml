@@ -1,0 +1,168 @@
+name: caddy
+
+services:
+  caddy:
+    image: ghcr.io/hsinghhira/caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7178"
+        protocol: tcp
+      - target: 443
+        published: "7179"
+        protocol: tcp
+      - target: 443
+        published: "7179"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/caddy
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/site
+        target: /srv
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/caddy/icon.png
+    x-casaos:
+      id: com.icestore.caddy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, for the log. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Caddy http, published on host as 7178. Forward port 80 in your
+              router to it for certificates and http to https redirects.
+        - container: "443"
+          description:
+            en_US: >-
+              Caddy https (tcp, and udp for HTTP/3), published on host as
+              7179. Forward port 443 in your router to it.
+      volumes:
+        - container: /etc/caddy
+          description:
+            en_US: >-
+              The Caddyfile with your sites. A starter one is written on the
+              first start; edit it, then restart the app.
+        - container: /srv
+          description:
+            en_US: >-
+              Your web site files, served by the starter Caddyfile.
+        - container: /data
+          description:
+            en_US: >-
+              Certificates and keys Caddy gets for your domains. Back it up
+              so they are not requested again.
+        - container: /config
+          description:
+            en_US: >-
+              Caddy's own saved state (the last config it loaded).
+
+x-casaos:
+  id: com.icestore.caddy
+  architectures:
+    - amd64
+    - arm64
+  main: caddy
+  author: HSinghHira
+  category: Networking
+  developer: Caddy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/caddy/icon.png
+  title:
+    en_US: Caddy
+  tagline:
+    en_US: Web server and reverse proxy with automatic HTTPS
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/caddy/](https://icestore.hsinghhira.me/app/caddy/) for full details
+
+
+      Caddy is a web server that gets and renews HTTPS certificates for your
+      domains by itself. Use it to host web sites from a folder, or as a
+      reverse proxy that puts your other apps on their own https addresses
+      (like photos.example.com). Everything is set in one short text file,
+      the Caddyfile.
+
+
+      **Features**
+
+
+      - Automatic HTTPS from Let's Encrypt and ZeroSSL, renewed by itself
+
+      - Reverse proxy with load balancing and health checks
+
+      - Static file server with directory listings and compression
+
+      - HTTP/2 and HTTP/3
+
+      - A simple Caddyfile, or a JSON config and an admin API
+
+
+      **How to use?**
+
+
+      1. Install Caddy and open http://[ZIMAOS-IP-ADDRESS]:7178 to see the
+         welcome page.
+
+      2. Edit the Caddyfile in AppData/caddy/config with the Files app, then
+         restart the app.
+
+      3. For https, point your domain at your public IP and forward ports 80
+         and 443 in your router to 7178 and 7179.
+  tips:
+    before_install:
+      en_US: >-
+        1. Caddy uses ports 7178 (http) and 7179 (https) on this ZimaOS.
+
+
+        2. For automatic https certificates, your domain must point at your
+           public IP. Forward port 80 in your router to 7178 and port 443 to
+           7179 on this ZimaOS.
+
+
+        3. After the install, edit the Caddyfile in AppData/caddy/config with
+           the Files app and restart the app.
+  index: /
+  port_map: "7178"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.11.9"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on ports 7178 (http) and 7179 (https)
+      - Built on the official caddy 2.11.9 image
+      - A starter Caddyfile and welcome page are written on the first start
+  repo: "https://github.com/caddyserver/caddy"
+  support: "https://caddy.community/"
+  docs: "https://caddyserver.com/docs/"
