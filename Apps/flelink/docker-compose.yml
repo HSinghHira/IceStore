@@ -1,0 +1,163 @@
+name: flelink
+
+services:
+  flelink:
+    image: ghcr.io/sirfyyn/flelink:0.1.21
+    container_name: flelink
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8642
+        published: "7150"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "8.00"
+          memory: 16G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flelink/icon.png
+    x-casaos:
+      id: com.icestore.flelink
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8642"
+          description:
+            en_US: >-
+              FLE Link Studio (chat, models, engine) and its OpenAI and
+              Anthropic compatible API, published on host as 7150
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Settings, the access key (settings.json), engines and
+              downloaded models. Models can be tens of GB, so keep room on
+              this disk. Back up settings.json.
+
+x-casaos:
+  id: com.icestore.flelink
+  architectures:
+    - amd64
+  main: flelink
+  author: HSinghHira
+  category: AI
+  developer: sirfyyn
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flelink/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flelink/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flelink/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flelink/screenshot-1.png
+  title:
+    en_US: FLE Link
+  tagline:
+    en_US: Run open AI models on your own box with a chat Studio and an OpenAI compatible API
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/flelink/](https://icestore.hsinghhira.me/app/flelink/) for full details
+
+
+      FLE Link checks what your machine can do, picks an open AI model that
+      fits, downloads it and serves it. Chat with it in the browser Studio,
+      or point your own tools and coding agents at its OpenAI and Anthropic
+      compatible API.
+
+
+      In this app the model runs on the CPU: graphics cards are not passed
+      in. Small models (1B to 8B) work well; big ones need a GPU machine.
+
+
+      **Features**
+
+
+      - Shows which models fit your memory before it downloads anything
+
+      - Browser Studio: chat, model search on Hugging Face, downloads,
+        engine log
+
+      - OpenAI (Chat Completions and Responses) and Anthropic (Messages)
+        API on the same address
+
+      - Measured start settings (recipes) for each model, as plain
+        llama-server commands
+
+      - Access key sign-in for other devices on your network
+
+
+      **How to use?**
+
+
+      1. Open the app logs and copy the access key under "Access key for
+         other machines".
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7150 and sign in with the key.
+
+      3. Go to Models, pick a small model that shows as fitting, and
+         download it.
+
+      4. Load it and chat in the Studio, or use
+         http://[ZIMAOS-IP-ADDRESS]:7150/v1 with the access key as the API
+         key in your own apps.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. FLE Link is ready in a few seconds.
+
+
+        2. Open the app's logs. On the first start it prints a line "Access
+           key for other machines" with the key under it. Copy it.
+
+
+        3. Lost the key? Open the Files app, go to AppData, flelink, data
+           and open settings.json. The key is the access_key value.
+
+
+        4. Open FLE Link and sign in with the key.
+
+
+        5. Go to Models and choose a small model that says it fits. Models
+           are big downloads, from 1 GB to many GB.
+
+
+        6. Your graphics card is not used here, so the model runs on the
+           CPU. Pick small models for good speed.
+
+
+        7. Other apps use the address http://[ZIMAOS-IP-ADDRESS]:7150/v1
+           with the access key as their API key.
+
+
+        8. More settings are listed on the FLE Link page at
+           https://icestore.hsinghhira.me/app/flelink/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7150"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.21"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7150
+      - The official ghcr.io/sirfyyn/flelink 0.1.21 image, Studio and API on one port
+      - amd64 only: upstream publishes no ARM image
+      - Graphics cards are not passed in, so models run on the CPU
+  repo: "https://github.com/sirfyyn/flelink"
+  support: "https://github.com/sirfyyn/flelink/issues"
+  docs: "https://github.com/sirfyyn/flelink/blob/main/docs/HOW-IT-WORKS.md"
