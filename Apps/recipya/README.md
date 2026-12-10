@@ -4,11 +4,6 @@ screenshots: [Recipes]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
-  - name: RECIPYA_SERVER_NO_SIGNUPS
-    group: Sign-in
-    default: "false"
-    description: >-
-      true turns off new sign-ups.
   - name: RECIPYA_SERVER_AUTOLOGIN
     group: Sign-in
     default: "false"
