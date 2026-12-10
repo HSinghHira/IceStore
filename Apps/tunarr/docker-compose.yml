@@ -1,0 +1,167 @@
+name: tunarr
+
+services:
+  tunarr:
+    image: ghcr.io/chrisbenincasa/tunarr:2026.11.3
+    container_name: tunarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "7146"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /config/tunarr
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/icon.png
+    x-casaos:
+      id: com.icestore.tunarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used for the TV guide and schedules. It is
+              filled in from your ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Tunarr runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Tunarr runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Tunarr web app, channel list (M3U), TV guide (XMLTV) and the
+              HDHomeRun tuner address, published on host as 7146
+      volumes:
+        - container: /config/tunarr
+          description:
+            en_US: >-
+              Tunarr's database, channels, schedules, search index and logs.
+              Back it up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, at the same path inside, so local media
+              libraries can point at folders like /DATA/Media/Movies.
+
+x-casaos:
+  id: com.icestore.tunarr
+  architectures:
+    - amd64
+  main: tunarr
+  author: HSinghHira
+  category: Media
+  developer: chrisbenincasa
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tunarr/screenshot-1.png
+  title:
+    en_US: Tunarr
+  tagline:
+    en_US: Turn your Plex, Jellyfin or Emby library into live TV channels
+  description:
+    en_US: >-
+      Tunarr makes your own live TV channels out of the movies and shows you
+      already have. Pick what plays and when, and watch it like cable TV in
+      Plex, Jellyfin, Emby or any IPTV app, with a full TV guide.
+
+
+      **Features**
+
+
+      - Channels built from Plex, Jellyfin, Emby or local folders
+
+      - Schedules by time slot, random slots, or a simple ordered list
+
+      - Filler between shows: commercials, trailers, music videos
+
+      - Works as an HDHomeRun tuner in Plex, Jellyfin and Emby
+
+      - M3U channel list and XMLTV guide for any IPTV app
+
+      - Watermarks, channel logos and on-the-fly video conversion
+
+
+      **How to use?**
+
+
+      1. Open Tunarr from the ZimaOS dashboard.
+
+      2. Under Settings, add your Plex, Jellyfin or Emby server, or a local
+         folder under /DATA.
+
+      3. Make a channel and add shows or movies to it.
+
+      4. In Plex, Jellyfin or Emby, add an HDHomeRun tuner at
+         http://[ZIMAOS-IP-ADDRESS]:7146 and the guide at
+         http://[ZIMAOS-IP-ADDRESS]:7146/api/xmltv.xml.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about a minute.
+
+
+        2. Open Tunarr. Go to Settings and add your Plex, Jellyfin or Emby
+           server. For files on this box, use a local folder that starts
+           with /DATA.
+
+
+        3. Make a channel and add some shows to it.
+
+
+        4. To watch, add an HDHomeRun tuner in Plex, Jellyfin or Emby with
+           the address http://[ZIMAOS-IP-ADDRESS]:7146 as the tuner.
+
+
+        5. IPTV apps use http://[ZIMAOS-IP-ADDRESS]:7146/api/channels.m3u
+           as the channel list.
+
+
+        6. Tunarr has no login. Keep it on your home network.
+
+
+        7. More settings are listed on the Tunarr page at
+           https://icestore.hsinghhira.me/app/tunarr/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7146"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.11.3"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7146
+      - The official ghcr.io/chrisbenincasa/tunarr 2026.11.3 image; /DATA is shared at the same path for local media
+      - amd64 only: upstream ships ARM as separate -arm64 tags
+      - Hardware transcoding (/dev/dri) is not passed in, so video converts on the CPU
+  repo: "https://github.com/chrisbenincasa/tunarr"
+  support: "https://github.com/chrisbenincasa/tunarr/issues"
+  docs: "https://tunarr.com/"

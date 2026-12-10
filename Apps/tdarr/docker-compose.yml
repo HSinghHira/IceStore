@@ -1,0 +1,240 @@
+name: tdarr
+
+services:
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:3.12.00
+    container_name: tdarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true
+      - ffmpegVersion=7
+    ports:
+      - target: 8265
+        published: "7148"
+        protocol: tcp
+      - target: 8266
+        published: "7149"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/server
+        target: /app/server
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/configs
+        target: /app/configs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /temp
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8265/"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tdarr/icon.png
+    x-casaos:
+      id: com.icestore.tdarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used by the scheduler. It is filled in from your
+              ZimaOS time zone.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Tdarr runs as, which owns the files it writes. It is
+              filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Tdarr runs as. It is filled in by ZimaOS.
+        - container: serverIP
+          description:
+            en_US: >-
+              The address the Tdarr server listens on inside the container.
+              Leave it as 0.0.0.0.
+        - container: serverPort
+          description:
+            en_US: >-
+              The port other Tdarr nodes connect to inside the container.
+              Leave it as 8266; on your network it is 7149.
+        - container: webUIPort
+          description:
+            en_US: >-
+              The web app port inside the container. Leave it as 8265; on
+              your network it is 7148.
+        - container: internalNode
+          description:
+            en_US: >-
+              true runs a worker node in this same container, so Tdarr can
+              convert files right away. Set to false if you only use nodes
+              on other machines.
+        - container: ffmpegVersion
+          description:
+            en_US: >-
+              Which bundled FFmpeg the node uses. 7 is the newest.
+      ports:
+        - container: "8265"
+          description:
+            en_US: Tdarr web app, published on host as 7148
+        - container: "8266"
+          description:
+            en_US: >-
+              Tdarr server port that nodes on other computers connect to,
+              published on host as 7149
+      volumes:
+        - container: /app/server
+          description:
+            en_US: >-
+              Tdarr's database, libraries, flows and backups. Back it up.
+        - container: /app/configs
+          description:
+            en_US: >-
+              The server and node config files.
+        - container: /app/logs
+          description:
+            en_US: >-
+              Server and node logs.
+        - container: /temp
+          description:
+            en_US: >-
+              The transcode cache, where files are written while they are
+              converted. Use /temp as the cache folder in each library.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, at the same path inside, so libraries can
+              point at folders like /DATA/Media/Movies.
+
+x-casaos:
+  id: com.icestore.tdarr
+  architectures:
+    - amd64
+    - arm64
+  main: tdarr
+  author: HSinghHira
+  category: Media
+  developer: HaveAGitGat
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tdarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tdarr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tdarr/screenshot-1.png
+  title:
+    en_US: Tdarr
+  tagline:
+    en_US: Convert and clean up your whole video library automatically
+  description:
+    en_US: >-
+      Tdarr goes through your movies and shows and converts them to the
+      formats you choose, for example H.264 to H.265 (HEVC), which often
+      saves 40 to 50 percent of the space. It also checks files for damage
+      and removes unwanted audio and subtitle tracks. A worker node is built
+      in, and more computers can help as extra nodes.
+
+
+      **Features**
+
+
+      - Rules per library for codecs, containers, languages and more
+
+      - Flows and plugins, with FFmpeg or HandBrake
+
+      - Health checks to find broken video files
+
+      - Scheduler for the hours Tdarr may work
+
+      - Folder watcher for new files from Sonarr and Radarr
+
+      - Library stats and search on hundreds of file details
+
+      - Extra nodes on other Windows, Linux or macOS computers
+
+
+      **How to use?**
+
+
+      1. Open Tdarr from the ZimaOS dashboard.
+
+      2. Go to Libraries and add one. Set Source to a folder under /DATA, like
+         /DATA/Media/Movies, and Transcode cache to /temp.
+
+      3. Pick a flow or plugins that say how files should be converted.
+
+      4. Turn on the scan, then watch the workers on the Home tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open Tdarr and go to Libraries. Add a library.
+
+
+        3. Set the source folder to a folder that starts with /DATA, like
+           /DATA/Media/Movies.
+
+
+        4. Set the transcode cache to /temp. Do not pick a folder under /DATA.
+
+
+        5. Choose a flow or plugins, then start a scan. Back up your media
+           before you let Tdarr replace files.
+
+
+        6. Tdarr has no login. Keep it on your home network.
+
+
+        7. Nodes on other computers connect to the server at
+           [ZIMAOS-IP-ADDRESS] on port 7149.
+
+
+        8. More settings are listed on the Tdarr page at
+           https://icestore.hsinghhira.me/app/tdarr/ (Variables tab). You can
+           add them now or later in the app settings.
+  index: /
+  port_map: "7148"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.12.00"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, web app on port 7148 and node port on 7149
+      - The official ghcr.io/haveagitgat/tdarr 3.12.00 image with the built-in node on
+      - /DATA is shared at the same path for your media; the transcode cache is /temp
+      - Hardware transcoding (/dev/dri, NVIDIA) is not passed in, so workers use the CPU
+  repo: "https://github.com/HaveAGitGat/Tdarr"
+  support: "https://github.com/HaveAGitGat/Tdarr/issues"
+  docs: "https://docs.tdarr.io/"
