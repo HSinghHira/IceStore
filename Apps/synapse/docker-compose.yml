@@ -1,0 +1,152 @@
+name: synapse
+
+services:
+  synapse:
+    image: ghcr.io/hsinghhira/synapse:latest
+    container_name: synapse
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SYNAPSE_SERVER_NAME=[ZIMAOS-IP-ADDRESS]:7194
+    ports:
+      - target: 8008
+        published: "7194"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/synapse/icon.png
+    x-casaos:
+      id: com.icestore.synapse
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: SYNAPSE_SERVER_NAME
+          description:
+            en_US: >-
+              Required, and it can never change. Your Matrix
+              server's name: your domain (like
+              matrix.example.com) or, for home use only,
+              replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like 192.168.1.20:7194. No http:// in front. It
+              becomes part of every user ID (@you:name).
+      ports:
+        - container: "8008"
+          description:
+            en_US: >-
+              Matrix client and server API, published on host
+              as 7194
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              homeserver.yaml, the signing key, the SQLite
+              database, uploaded media and the made admin
+              password (icestore folder). Back it up.
+
+x-casaos:
+  id: com.icestore.synapse
+  architectures:
+    - amd64
+    - arm64
+  main: synapse
+  author: HSinghHira
+  category: Social
+  developer: "Element"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/synapse/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Synapse"
+  tagline:
+    en_US: "The Matrix homeserver by the Matrix team"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/synapse/](https://icestore.hsinghhira.me/app/synapse/) for full details
+
+
+      Synapse is the reference homeserver for Matrix, the open
+      and federated chat network, made by Element. Run your
+      own chat server for family, friends or a team, use any
+      Matrix app (Element, FluffyChat, Cinny, Element X), and
+      talk to people on other Matrix servers if you want. This
+      app writes Synapse's config on the first start and makes
+      an admin account with a password made for your install.
+
+
+      **Features**
+
+
+      - The most complete Matrix homeserver
+
+      - Works with Element, FluffyChat, Cinny and other Matrix apps
+
+      - End-to-end encrypted rooms and direct messages
+
+      - Federation with the rest of the Matrix network (with a domain)
+
+      - An admin account made on the first start
+
+      - Full admin API and a homeserver.yaml you can edit
+
+
+      **How to use?**
+
+
+      1. Set SYNAPSE_SERVER_NAME before you install.
+
+      2. Open the app's logs and copy the admin user and password from the box marked CREDENTIALS.
+
+      3. In a Matrix app, sign in on homeserver http://[ZIMAOS-IP-ADDRESS]:7194 with that account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set SYNAPSE_SERVER_NAME.
+           Use your domain, or for home use your ZimaOS IP
+           and port in place of [ZIMAOS-IP-ADDRESS], like
+           192.168.1.20:7194 (it can never change later).
+
+
+        2. Start the installation, then open the app's
+           logs and find the box marked CREDENTIALS. It
+           has the admin user and password.
+
+
+        3. In a Matrix app like Element, pick another
+           homeserver, enter http://[ZIMAOS-IP-
+           ADDRESS]:7194 and sign in with that account.
+  index: /_matrix/client/versions
+  port_map: "7194"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.167.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7194
+      - Built on the official matrixdotorg/synapse v1.167.0 image
+      - homeserver.yaml is written by upstream's own generate step on the first start, with SQLite
+      - An admin account is made with a password made for each install, shown in the CREDENTIALS box in the logs
+  repo: "https://github.com/element-hq/synapse"
+  support: "https://github.com/element-hq/synapse/issues"
+  docs: "https://element-hq.github.io/synapse/latest/"
