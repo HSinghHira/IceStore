@@ -1,0 +1,150 @@
+name: uptime-kuma-mcp
+
+services:
+  uptime-kuma-mcp:
+    image: ghcr.io/hsinghhira/uptime-kuma-mcp:latest
+    container_name: uptime-kuma-mcp
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - UPTIME_KUMA_URL=
+      - UPTIME_KUMA_USERNAME=
+      - UPTIME_KUMA_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7187"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptime-kuma-mcp/icon.png
+    x-casaos:
+      id: com.icestore.uptime-kuma-mcp
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: UPTIME_KUMA_URL
+          description:
+            en_US: >-
+              Required. Your Uptime Kuma 2 address, like
+              http://192.168.1.20:3001 (Uptime Kuma in
+              IceStore uses its own port).
+        - container: UPTIME_KUMA_USERNAME
+          description:
+            en_US: >-
+              Your Uptime Kuma user name. Leave empty if
+              Uptime Kuma has sign-in turned off or you use a
+              JWT.
+        - container: UPTIME_KUMA_PASSWORD
+          description:
+            en_US: >-
+              Your Uptime Kuma password.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              MCP endpoint (/mcp) and health check (/health),
+              published on host as 7187
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The bearer token clients use (secrets.env).
+
+x-casaos:
+  id: com.icestore.uptime-kuma-mcp
+  architectures:
+    - amd64
+  main: uptime-kuma-mcp
+  author: HSinghHira
+  category: AI
+  developer: "David Fuchs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptime-kuma-mcp/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Uptime Kuma MCP"
+  tagline:
+    en_US: "Let AI assistants read and manage your Uptime Kuma monitors"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/uptime-kuma-mcp/](https://icestore.hsinghhira.me/app/uptime-kuma-mcp/) for full details
+
+
+      Uptime Kuma MCP is a Model Context Protocol server for
+      Uptime Kuma 2. Connect Claude, ChatGPT desktop, Cursor,
+      VS Code or another MCP client, and the assistant can
+      list monitors, read heartbeats and uptime, pause and
+      resume checks, and add or change monitors, notifications
+      and status pages for you. This app runs it as a shared
+      HTTP server with its own bearer token.
+
+
+      **Features**
+
+
+      - Monitors, heartbeats, uptime and response times
+
+      - Add, edit, pause and resume monitors
+
+      - Notifications, status pages, maintenance and tags
+
+      - Read-only mode and tool sets to limit what it can do
+
+      - Passwords and tokens hidden from assistant transcripts
+
+      - Bearer token, origin checks and rate limiting
+
+
+      **How to use?**
+
+
+      1. Set UPTIME_KUMA_URL and your Uptime Kuma user name and password in the app settings.
+
+      2. Open the app's logs and copy the MCP address and token from the box marked CREDENTIALS.
+
+      3. Add the server to your MCP client with the header Authorization: Bearer <token>.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set UPTIME_KUMA_URL to your
+           Uptime Kuma 2 address, like
+           http://192.168.1.20:3001, and its user name and
+           password.
+
+
+        2. Start the installation. This app has no web
+           page; it is a server for AI assistants.
+
+
+        3. Open the app's logs and find the box marked
+           CREDENTIALS. It has the MCP address and the
+           token your AI client must send.
+  index: /health
+  port_map: "7187"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7187
+      - Built on the official davidfuchs/mcp-uptime-kuma 0.9.0 image (amd64 only), run as a streamable HTTP server
+      - Every install gets its own bearer token (MCP_AUTH_TOKEN); it is in the CREDENTIALS box in the logs
+  repo: "https://github.com/DavidFuchs/mcp-uptime-kuma"
+  support: "https://github.com/DavidFuchs/mcp-uptime-kuma/issues"
+  docs: "https://github.com/DavidFuchs/mcp-uptime-kuma"
