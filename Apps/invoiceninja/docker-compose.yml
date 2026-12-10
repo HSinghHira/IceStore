@@ -1,0 +1,189 @@
+name: invoiceninja
+
+services:
+  invoiceninja:
+    image: ghcr.io/hsinghhira/invoiceninja:latest
+    container_name: invoiceninja
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7153
+      - IN_USER_EMAIL=admin@example.com
+      - IN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7153"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.05"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/icon.png
+    x-casaos:
+      id: com.icestore.invoiceninja
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7153. Invoice Ninja only works at exactly
+              this address, and links in emails and the client portal use
+              it. Use your own https address instead if you put Invoice
+              Ninja behind a reverse proxy.
+        - container: IN_USER_EMAIL
+          description:
+            en_US: >-
+              The email you sign in with. The first account is made with it
+              on the very first start.
+        - container: IN_PASSWORD
+          description:
+            en_US: >-
+              The first account's password. Leave it empty and a password is
+              made for you and shown in the app log (CREDENTIALS). Only used
+              on the very first start.
+      ports:
+        - container: "80"
+          description:
+            en_US: Invoice Ninja web app and API, published on host as 7153
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database (mysql) and the secrets made on first
+              start (state/secrets.env, with the APP_KEY that encrypts your
+              data). Back it up.
+        - container: /var/www/html/storage
+          description:
+            en_US: >-
+              Invoice Ninja's files: logos, uploaded documents, made PDFs
+              and logs. Back it up.
+
+x-casaos:
+  id: com.icestore.invoiceninja
+  architectures:
+    - amd64
+    - arm64
+  main: invoiceninja
+  author: HSinghHira
+  category: Finance
+  developer: Invoice Ninja
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceninja/screenshot-1.png
+  title:
+    en_US: Invoice Ninja
+  tagline:
+    en_US: Invoices, quotes, payments, expenses and time tracking
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/invoiceninja/](https://icestore.hsinghhira.me/app/invoiceninja/) for full details
+
+
+      Invoice Ninja sends invoices and quotes, takes payments and keeps
+      track of clients, expenses and hours worked. Clients get their own
+      portal to see and pay invoices. MariaDB and the web server are built
+      in, in one container.
+
+
+      **Features**
+
+
+      - Invoices, quotes, credits and recurring invoices, as PDF or by
+        email
+
+      - Online payments with Stripe, PayPal and many more gateways
+
+      - Client portal where clients view, approve and pay
+
+      - Expenses, vendors, purchase orders and products
+
+      - Projects, tasks and a time tracker that turns hours into invoices
+
+      - Reports, many currencies and languages, and several companies in
+        one account
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7153 with your ZimaOS
+         IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7153 and sign in with the email
+         and password from the app log (CREDENTIALS).
+
+      3. Fill in your company details and logo in Settings.
+
+      4. Add a client, then make your first invoice.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and set PUBLIC_URL. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7153. Put your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7153. You must do
+           this, or Invoice Ninja won't work.
+
+
+        2. Put your own email in IN_USER_EMAIL. Leave IN_PASSWORD empty to
+           get a made password, or type your own.
+
+
+        3. Start the installation. The first start takes about 5 minutes
+           while the database is set up.
+
+
+        4. Open the app log and look for CREDENTIALS. It shows the address,
+           email and password to sign in with.
+
+
+        5. Emails stay in the log until you add a mail server. The mail
+           settings are listed on the Invoice Ninja page at
+           https://icestore.hsinghhira.me/app/invoiceninja/ (Variables
+           tab).
+  index: /
+  port_map: "7153"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.14.1"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7153
+      - Built on invoiceninja/invoiceninja-debian 5.14.1, with MariaDB and nginx inside the same container
+      - Each install makes its own APP_KEY, database password and first admin password on first start
+      - Redis is left out: cache and sessions use files and the queue uses the database
+  repo: "https://github.com/invoiceninja/invoiceninja"
+  support: "https://github.com/invoiceninja/invoiceninja/issues"
+  docs: "https://invoiceninja.github.io/en/self-host-installation/"
