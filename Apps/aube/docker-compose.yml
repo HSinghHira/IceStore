@@ -1,0 +1,172 @@
+name: aube
+
+services:
+  aube:
+    image: ghcr.io/hsinghhira/aube:latest
+    container_name: aube
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7177
+      - AUBE_USER=admin
+      - AUBE_PASSWORD=
+      - LLM_API_KEY=
+    ports:
+      - target: 8080
+        published: "7177"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/icon.png
+    x-casaos:
+      id: com.icestore.aube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. The brief is prepared and sent on this clock.
+              It is filled in from your ZimaOS time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Aube at, for the links in notifications.
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7177, or your https address.
+        - container: AUBE_USER
+          description:
+            en_US: >-
+              The user name of the sign-in in front of Aube.
+        - container: AUBE_PASSWORD
+          description:
+            en_US: >-
+              The sign-in password. Leave it empty to have one made for you:
+              it is shown in the app's logs (CREDENTIALS).
+        - container: LLM_API_KEY
+          description:
+            en_US: >-
+              Optional. The API key of your LLM (any OpenAI-compatible API).
+              You can also enter it in Aube under Settings, then Secrets; a
+              key here wins.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Aube web app behind its sign-in, published on host as 7177.
+              The MCP endpoints (/mcp, /mcp/admin) use their own tokens.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Aube keeps: settings (config.yaml), the master
+              prompt, the memory folder, past briefs (SQLite), secrets.env
+              with its MCP tokens and your LLM key, and the sign-in password.
+
+x-casaos:
+  id: com.icestore.aube
+  architectures:
+    - amd64
+    - arm64
+  main: aube
+  author: HSinghHira
+  category: AI
+  developer: worph
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aube/screenshot-1.png
+  title:
+    en_US: Aube
+  tagline:
+    en_US: A morning brief an AI prepares for you every night
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/aube/](https://icestore.hsinghhira.me/app/aube/) for full details
+
+
+      Aube is a self-hosted morning brief. Each night it gives an LLM your
+      master prompt ("organise my day, sport on Monday, check my calendar,
+      mail and Trello") together with Aube's memory. The LLM gathers what it
+      needs with the tools it is connected to, and in the morning one brief
+      with a timeline of your day is waiting, with a notification.
+
+
+      You bring the LLM: any OpenAI-compatible API (a cloud service or a
+      model on your own machine), plus any MCP servers for your mail,
+      calendar or tasks. IceStore adds a password sign-in in front of Aube.
+
+
+      **Features**
+
+
+      - A master prompt in your own words, with versions and a preview
+
+      - One brief a day, with a timeline of events and a proposed plan
+
+      - A memory folder of notes the AI reads and updates
+
+      - An admin chat that helps set everything up
+
+      - Web push notifications and an evening preview with a wake-up time
+
+      - Its own MCP endpoints for other assistants
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7177 and sign in with the login from
+         the app log (CREDENTIALS).
+
+      2. Open Settings and connect your LLM (base URL, model and key).
+
+      3. Write your master prompt and press Preview.
+
+      4. Set the time the brief is prepared and sent in Settings, then
+         Schedule.
+  tips:
+    before_install:
+      en_US: >-
+        1. Aube needs an LLM with an OpenAI-compatible API (a cloud service
+           or a model on your own machine). Have its address and key ready.
+
+
+        2. Open the app settings and replace [ZIMAOS-IP-ADDRESS] in
+           PUBLIC_URL with the IP address of this ZimaOS.
+
+
+        3. Start the installation. Open the app log and look for
+           CREDENTIALS: that is the sign-in.
+
+
+        4. Phone notifications need https: open Aube through an https
+           reverse proxy to turn them on.
+  index: /
+  port_map: "7177"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.2.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7177
+      - Built on ghcr.io/worph/aube 1.2.0
+      - A password sign-in (nginx) in front of Aube, made per install and shown in the CREDENTIALS box; the MCP endpoints keep their own tokens
+  repo: "https://github.com/worph/Aube"
+  support: "https://github.com/worph/Aube/issues"
+  docs: "https://github.com/worph/Aube#readme"
