@@ -1,7 +1,7 @@
 ---
 site: https://anythingllm.com/
 source: https://github.com/Mintplex-Labs/anything-llm
-screenshots: [Chatting with a document, then asking the agent to search the web]
+screenshots: [Chatting with a document and asking the agent to search the web]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:
