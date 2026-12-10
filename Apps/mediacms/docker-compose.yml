@@ -1,0 +1,176 @@
+name: mediacms
+
+services:
+  mediacms:
+    image: ghcr.io/hsinghhira/mediacms:latest
+    container_name: mediacms
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7175
+      - PORTAL_NAME=MediaCMS
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7175"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /home/mediacms.io/mediacms/media_files
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/icon.png
+    x-casaos:
+      id: com.icestore.mediacms
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open MediaCMS at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP, like http://192.168.1.20:7175, or use your
+              https domain. Links in emails, feeds and shares use it.
+        - container: PORTAL_NAME
+          description:
+            en_US: >-
+              The name of your site, shown in the header and page titles.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email of the admin account. Only used on the first start.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The first password of the admin account. Leave it empty to
+              have one made for you: it is shown in the app's logs
+              (CREDENTIALS). Only used on the first start.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              MediaCMS web site, published on host as 7175.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (postgres), Redis (redis), the secret
+              key (secrets.env) and the first password (.admin_password).
+        - container: /home/mediacms.io/mediacms/media_files
+          description:
+            en_US: >-
+              Every uploaded file and the versions MediaCMS makes of it
+              (videos in several sizes, HLS streams, thumbnails). This folder
+              grows large; point it at a big disk if you have one.
+
+x-casaos:
+  id: com.icestore.mediacms
+  architectures:
+    - amd64
+  main: mediacms
+  author: HSinghHira
+  category: Media
+  developer: MediaCMS
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediacms/screenshot-1.png
+  title:
+    en_US: MediaCMS
+  tagline:
+    en_US: Your own video and media sharing site, like a private YouTube
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mediacms/](https://icestore.hsinghhira.me/app/mediacms/) for full details
+
+
+      MediaCMS is a video and media sharing site you host yourself. Upload
+      videos, audio, pictures and documents; MediaCMS makes every video play
+      well on any device in several sizes, with adaptive streaming,
+      thumbnails and subtitles. People can browse, search, comment, like and
+      make playlists, and you decide who may upload and who may see what.
+      PostgreSQL and Redis are built in, so it is one container with nothing
+      else to set up.
+
+
+      **Features**
+
+
+      - Videos, audio, pictures and PDFs, with categories, tags and search
+
+      - Videos made in several sizes with HLS adaptive streaming
+
+      - Playlists, comments, likes, subtitles and chapters
+
+      - Public, private or unlisted media, and a workflow for review
+
+      - Roles for who may upload, comment or register
+
+      - Embed codes, RSS feeds and a REST API
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS IP before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7175 and sign in as admin with the
+         password from the app log (CREDENTIALS).
+
+      3. Press Upload media and add your first video.
+
+      4. Change who may sign up and upload in the Variables tab settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app settings and replace [ZIMAOS-IP-ADDRESS] in
+           PUBLIC_URL with the IP address of this ZimaOS. Links in emails
+           and shares use it.
+
+
+        2. Anyone who opens the site can sign up and upload by default. To
+           stop that, add REGISTER_ALLOWED=false (and CAN_ADD_MEDIA=advancedUser)
+           in the app settings.
+
+
+        3. Start the installation. The first start takes a few minutes.
+           Open the app log and look for CREDENTIALS: sign in as admin with
+           that password.
+  index: /
+  port_map: "7175"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.2.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7175
+      - Built on mediacms/mediacms 7.2.0 (amd64), with PostgreSQL 17 and Redis inside
+      - Each install gets its own secret key, database password and admin password, shown in the CREDENTIALS box
+      - Sign-up, upload, comment and email settings can be set as variables
+  repo: "https://github.com/mediacms-io/mediacms"
+  support: "https://github.com/mediacms-io/mediacms/issues"
+  docs: "https://github.com/mediacms-io/mediacms/blob/main/docs/admins_docs.md"
