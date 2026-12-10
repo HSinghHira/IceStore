@@ -1,0 +1,150 @@
+name: wikidocs
+
+services:
+  wikidocs:
+    image: ghcr.io/hsinghhira/wikidocs:latest
+    container_name: wikidocs
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MODE=public
+    ports:
+      - target: 3210
+        published: "7215"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/datasets
+        target: /var/lib/wikidocs/datasets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /var/lib/wikidocs/icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3210/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/icon.png
+    x-casaos:
+      id: com.icestore.wikidocs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: MODE
+          description:
+            en_US: >-
+              public: anyone can read the wiki, signing in is
+              needed to edit. private: signing in is needed to
+              read too.
+      ports:
+        - container: "3210"
+          description:
+            en_US: >-
+              Wiki|Docs web page, published on host as 7215
+      volumes:
+        - container: /var/lib/wikidocs/datasets
+          description:
+            en_US: >-
+              Your wiki: Markdown pages, attachments, versions
+              and accounts.
+        - container: /var/lib/wikidocs/icestore
+          description:
+            en_US: >-
+              The secret made for this install. Keep it:
+              changing it breaks every password.
+
+x-casaos:
+  id: com.icestore.wikidocs
+  architectures:
+    - amd64
+    - arm64
+  main: wikidocs
+  author: HSinghHira
+  category: Productivity
+  developer: "Zavy86"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/screenshot-1.png
+  title:
+    en_US: "Wiki|Docs"
+  tagline:
+    en_US: "Databaseless Markdown flat-file wiki"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wikidocs/](https://icestore.hsinghhira.me/app/wikidocs/) for full details
+
+
+      Wiki|Docs is a simple wiki that keeps every page as a
+      plain Markdown file in folders, with no database. Write
+      pages in a Markdown editor with a toolbar, nest them in
+      namespaces, attach files, pin important pages, see older
+      versions and restore them, and print or export pages.
+      Accounts and roles decide who can read and edit.
+
+
+      **Features**
+
+
+      - Pages as plain Markdown files, no database
+
+      - Editor with toolbar and live preview
+
+      - Attachments, versions and trash
+
+      - Pinned pages and full-text search
+
+      - Accounts with roles
+
+      - Public or private wiki
+
+
+      **How to use?**
+
+
+      1. Open the app and follow the setup page to make the administrator.
+
+      2. Add pages with the + button.
+
+      3. Edit any page with the pencil button.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation and open the app right
+           away.
+
+
+        2. The first person to open it makes the
+           administrator account on the setup page, so do
+           it yourself first.
+  index: /
+  port_map: "7215"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0.7"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7215
+      - Built on the official zavy86/wikidocs 2.0.7 image
+      - Makes the SECRET for each install instead of the image's insecure default
+  repo: "https://github.com/Zavy86/WikiDocs"
+  support: "https://github.com/Zavy86/WikiDocs/issues"
+  docs: "https://github.com/Zavy86/WikiDocs#readme"
