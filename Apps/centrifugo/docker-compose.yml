@@ -1,0 +1,148 @@
+name: centrifugo
+
+services:
+  centrifugo:
+    image: ghcr.io/hsinghhira/centrifugo:latest
+    container_name: centrifugo
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=
+    ports:
+      - target: 8000
+        published: "7217"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /centrifugo/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/centrifugo/icon.png
+    x-casaos:
+      id: com.icestore.centrifugo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: CENTRIFUGO_CLIENT_ALLOWED_ORIGINS
+          description:
+            en_US: >-
+              Web addresses (origins) allowed to connect from
+              a browser, for example http://[ZIMAOS-IP-
+              ADDRESS]:3000. Blank means browsers from other
+              sites can't connect.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Admin page, WebSocket/SSE client connections and
+              HTTP API, published on host as 7217
+      volumes:
+        - container: /centrifugo/data
+          description:
+            en_US: >-
+              The keys and admin password made for this
+              install.
+
+x-casaos:
+  id: com.icestore.centrifugo
+  architectures:
+    - amd64
+    - arm64
+  main: centrifugo
+  author: HSinghHira
+  category: Developer
+  developer: "centrifugal"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/centrifugo/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Centrifugo"
+  tagline:
+    en_US: "Real-time messaging server for WebSocket, SSE and more"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/centrifugo/](https://icestore.hsinghhira.me/app/centrifugo/) for full details
+
+
+      Centrifugo is a fast real-time messaging server. Your
+      apps publish messages to channels through its HTTP or
+      gRPC API, and Centrifugo pushes them right away to every
+      connected browser or phone over WebSocket, Server-Sent
+      Events, HTTP streaming or WebTransport. Use it for chat,
+      live comments, notifications, dashboards and multiplayer
+      features. It has a built-in admin page to watch
+      connections and send test messages.
+
+
+      **Features**
+
+
+      - WebSocket, SSE, HTTP streaming and WebTransport
+
+      - Channels with history, recovery and presence
+
+      - HTTP and gRPC server API
+
+      - JWT sign-in for clients
+
+      - Admin web page
+
+      - Client SDKs for JavaScript, Dart, Swift, Java, Go and more
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in to the admin page with the password from the app log.
+
+      2. Publish to channels with the HTTP API key from data/icestore/secrets.env.
+
+      3. Connect clients to ws://[ZIMAOS-IP-ADDRESS]:7217/connection/websocket with a JWT signed with the HMAC key.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app log
+           and copy the PASSWORD from the CREDENTIALS box.
+
+
+        2. The HTTP API key and the HMAC key for client
+           tokens are in /DATA/AppData/centrifugo/data/ice
+           store/secrets.env.
+
+
+        3. If you want to connect from a web page on
+           another address, put that address in
+           CENTRIFUGO_CLIENT_ALLOWED_ORIGINS. Replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS address.
+  index: /
+  port_map: "7217"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.10.5"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7217
+      - Built on the official centrifugo/centrifugo v6.10.5 image
+      - Turns on the admin page and makes the admin password, API key and HMAC key for each install
+  repo: "https://github.com/centrifugal/centrifugo"
+  support: "https://github.com/centrifugal/centrifugo/issues"
+  docs: "https://centrifugal.dev/docs/getting-started/introduction"
