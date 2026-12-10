@@ -1,0 +1,153 @@
+name: ezbookkeeping
+
+services:
+  ezbookkeeping:
+    image: ghcr.io/hsinghhira/ezbookkeeping:latest
+    container_name: ezbookkeeping
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7197"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /ezbookkeeping/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /ezbookkeeping/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/log
+        target: /ezbookkeeping/log
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz.json"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ezbookkeeping/icon.png
+    x-casaos:
+      id: com.icestore.ezbookkeeping
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ezBookkeeping web page, published on host as
+              7197
+      volumes:
+        - container: /ezbookkeeping/data
+          description:
+            en_US: >-
+              The SQLite database with all your books, and the
+              made secret key (icestore folder). Back it up.
+        - container: /ezbookkeeping/storage
+          description:
+            en_US: >-
+              Uploaded avatars and transaction pictures.
+        - container: /ezbookkeeping/log
+          description:
+            en_US: >-
+              Log files.
+
+x-casaos:
+  id: com.icestore.ezbookkeeping
+  architectures:
+    - amd64
+    - arm64
+  main: ezbookkeeping
+  author: HSinghHira
+  category: Finance
+  developer: "mayswind"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ezbookkeeping/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ezbookkeeping/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ezbookkeeping/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ezbookkeeping/screenshot-1.png
+  title:
+    en_US: "ezBookkeeping"
+  tagline:
+    en_US: "Lightweight personal finance and bookkeeping app"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ezbookkeeping/](https://icestore.hsinghhira.me/app/ezbookkeeping/) for full details
+
+
+      ezBookkeeping is a light, self-hosted app for your
+      personal or family money. Record income, expenses and
+      transfers across many accounts and currencies, sort them
+      with categories and tags, and see where your money goes
+      with charts, trends, a calendar heatmap and an insights
+      explorer. It has a desktop page and a phone page you can
+      add to your home screen.
+
+
+      **Features**
+
+
+      - Accounts, categories, tags and many currencies
+
+      - Charts, trends, asset reports and an insights explorer
+
+      - Scheduled and template transactions
+
+      - Import from CSV, OFX, QIF, Firefly III and others; export to CSV
+
+      - Two-factor sign-in and optional OIDC
+
+      - Phone layout you can add to your home screen
+
+
+      **How to use?**
+
+
+      1. Open the app and create an account.
+
+      2. Add your accounts (bank, cash, cards).
+
+      3. Record transactions and watch the charts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open the app and
+           create an account (sign up).
+
+
+        2. When everyone has an account, add
+           EBK_USER_ENABLE_REGISTER with the value false
+           in the app settings so nobody else can sign up.
+  index: /
+  port_map: "7197"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7197
+      - Built on the official mayswind/ezbookkeeping 2.2.0 image
+      - The signing secret key is made for each install
+  repo: "https://github.com/mayswind/ezbookkeeping"
+  support: "https://github.com/mayswind/ezbookkeeping/issues"
+  docs: "https://ezbookkeeping.mayswind.net/"
