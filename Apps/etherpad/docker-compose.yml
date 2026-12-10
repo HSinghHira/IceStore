@@ -1,0 +1,151 @@
+name: etherpad
+
+services:
+  etherpad:
+    image: ghcr.io/hsinghhira/etherpad:latest
+    container_name: etherpad
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7203
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 9001
+        published: "7203"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/var
+        target: /opt/etherpad-lite/var
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/etherpad/icon.png
+    x-casaos:
+      id: com.icestore.etherpad
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Etherpad at. Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. Needed
+              for the admin page; pads work without it.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Optional. Password of the admin user. Empty
+              makes one for you (shown in the logs).
+      ports:
+        - container: "9001"
+          description:
+            en_US: >-
+              Etherpad web page, published on host as 7203
+      volumes:
+        - container: /opt/etherpad-lite/var
+          description:
+            en_US: >-
+              The SQLite database with every pad, and the made
+              secrets (icestore folder). Back it up.
+
+x-casaos:
+  id: com.icestore.etherpad
+  architectures:
+    - amd64
+    - arm64
+  main: etherpad
+  author: HSinghHira
+  category: Productivity
+  developer: "The Etherpad Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/etherpad/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/etherpad/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/etherpad/screenshot-1.png
+  title:
+    en_US: "Etherpad"
+  tagline:
+    en_US: "Real-time collaborative text editor"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/etherpad/](https://icestore.hsinghhira.me/app/etherpad/) for full details
+
+
+      Etherpad is a web editor where many people write in the
+      same document at once, each in their own colour, with
+      every keystroke saved. Make a pad, share the link and
+      write together: notes for a meeting, a plan, a draft. It
+      has chat, a timeline to replay a pad's history, import
+      and export (Word, PDF, ODT, HTML, text) and hundreds of
+      plugins.
+
+
+      **Features**
+
+
+      - Many people editing one pad live, each in their own colour
+
+      - Chat beside every pad
+
+      - Timeslider to replay and restore history
+
+      - Import and export Word, PDF, ODT, HTML and text
+
+      - Admin page for plugins and settings
+
+      - Hundreds of plugins
+
+
+      **How to use?**
+
+
+      1. Open the app, type a pad name and press OK.
+
+      2. Share the pad's address with others to write together.
+
+      3. Open /admin and sign in as admin to manage plugins.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL: replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (needed
+           for the admin page).
+
+
+        2. Start the installation, then open the app's
+           logs and find the box marked CREDENTIALS. It
+           has the admin password for /admin.
+
+
+        3. Open the app, make a pad and share its address.
+           Anyone who can open the page can write in pads.
+  index: /
+  port_map: "7203"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.3.24"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7203
+      - Built on the official etherpad/etherpad 3.3.24 image
+      - The admin password, SSO client secrets and cookie key are made for each install; pads are kept in SQLite
+  repo: "https://github.com/ether/etherpad-lite"
+  support: "https://github.com/ether/etherpad-lite/issues"
+  docs: "https://docs.etherpad.org/"
