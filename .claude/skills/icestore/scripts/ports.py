@@ -30,9 +30,11 @@ LOW, HIGH = 6101, 6199
 BLOCK_LOW, BLOCK_HIGH, BLOCK = 6600, 6699, 30
 # 61xx is full (Nov 2026): single apps continue here, after the Ente blocks,
 # then on into 6800-6899. When that filled up (Nov 2026) the user opened 7000-7099,
-# and 7100-7199 followed straight on (Dec 2026).
+# and 7100-7199 followed straight on (Dec 2026). The user then let new apps run on
+# through 7200-7299, 7300-7399 and so on without asking (Dec 2026); 8000+ is
+# crowded with common app ports, so ask before going past 7999.
 NEXT_LOW, NEXT_HIGH = 6690, 6899
-THEN_LOW, THEN_HIGH = 7000, 7199
+THEN_LOW, THEN_HIGH = 7000, 7999
 FIXED_PORTS = {"53"}  # DNS servers (KyDNS): clients can't use another port
 # Ports Chrome, Edge and Firefox refuse to open (ERR_UNSAFE_PORT), from
 # Chromium's kRestrictedPorts list. KyDNS on 6697 hit this in Nov 2026.
