@@ -1,0 +1,149 @@
+name: grist
+
+services:
+  grist:
+    image: ghcr.io/hsinghhira/grist:latest
+    container_name: grist
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GRIST_DEFAULT_EMAIL=admin@example.com
+      - GRIST_SINGLE_ORG=docs
+    ports:
+      - target: 8484
+        published: "7205"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/persist
+        target: /persist
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8484/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/grist/icon.png
+    x-casaos:
+      id: com.icestore.grist
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: GRIST_DEFAULT_EMAIL
+          description:
+            en_US: >-
+              The email of the user everyone works as when no
+              sign-in is set up. It owns your documents, so
+              pick it once (your own email is fine).
+        - container: GRIST_SINGLE_ORG
+          description:
+            en_US: >-
+              Keeps everything in one team site called docs.
+              Leave it as is.
+      ports:
+        - container: "8484"
+          description:
+            en_US: >-
+              Grist web page, published on host as 7205
+      volumes:
+        - container: /persist
+          description:
+            en_US: >-
+              All Grist documents, the home database, and the
+              made secrets (icestore folder). Back it up.
+
+x-casaos:
+  id: com.icestore.grist
+  architectures:
+    - amd64
+    - arm64
+  main: grist
+  author: HSinghHira
+  category: Productivity
+  developer: "Grist Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/grist/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Grist"
+  tagline:
+    en_US: "Spreadsheet-database hybrid for your data"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/grist/](https://icestore.hsinghhira.me/app/grist/) for full details
+
+
+      Grist is a modern spreadsheet that is also a relational
+      database. Keep tables of anything (inventory, contacts,
+      projects, budgets) with typed columns, references
+      between tables and Python formulas, then build custom
+      views: cards, charts, forms, calendars and linked
+      widgets. Documents are SQLite files you own, kept on
+      your server.
+
+
+      **Features**
+
+
+      - Spreadsheet feel with database columns and references
+
+      - Python formulas and the full Python standard library
+
+      - Cards, charts, forms, calendars and custom widgets
+
+      - Access rules down to rows and columns
+
+      - Import from Excel, CSV and Google Sheets
+
+      - Each document is a plain SQLite file
+
+
+      **How to use?**
+
+
+      1. Open the app and click Add New to make a document.
+
+      2. Import a spreadsheet or start from a template.
+
+      3. Open the admin panel with the link in the CREDENTIALS box when you need it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set GRIST_DEFAULT_EMAIL to
+           your email. Everyone who opens the page works
+           as this user.
+
+
+        2. Start the installation, then open the app and
+           make your first document.
+
+
+        3. The admin panel link with its boot key is in
+           the box marked CREDENTIALS in the app's logs.
+  index: /
+  port_map: "7205"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.7.23"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7205
+      - Built on the official gristlabs/grist 1.7.23 image
+      - The session secret (upstream falls back to a fixed one) and the admin boot key are made for each install
+  repo: "https://github.com/gristlabs/grist-core"
+  support: "https://github.com/gristlabs/grist-core/issues"
+  docs: "https://support.getgrist.com/self-managed/"
