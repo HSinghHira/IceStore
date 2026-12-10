@@ -1,0 +1,150 @@
+name: guacamole
+
+services:
+  guacamole:
+    image: ghcr.io/hsinghhira/guacamole:latest
+    container_name: guacamole
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - EXTENSIONS=auth-totp
+    ports:
+      - target: 8080
+        published: "7189"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/guacamole/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/guacamole/icon.png
+    x-casaos:
+      id: com.icestore.guacamole
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: EXTENSIONS
+          description:
+            en_US: >-
+              Extra Guacamole extensions to turn on, comma
+              separated with no spaces. auth-totp adds two-
+              factor sign-in codes. Others: auth-ldap, auth-
+              sso-openid, auth-quickconnect, history-
+              recording-storage...
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Guacamole web app (/guacamole), published on
+              host as 7189
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Guacamole's PostgreSQL database with your
+              connections and users, its settings
+              (guacamole.properties), extensions and the made
+              password. Back it up.
+
+x-casaos:
+  id: com.icestore.guacamole
+  architectures:
+    - amd64
+    - arm64
+  main: guacamole
+  author: HSinghHira
+  category: Networking
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/guacamole/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/guacamole/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/guacamole/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/guacamole/screenshot-1.png
+  title:
+    en_US: "Guacamole"
+  tagline:
+    en_US: "Remote desktop gateway for RDP, VNC and SSH in your browser"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/guacamole/](https://icestore.hsinghhira.me/app/guacamole/) for full details
+
+
+      Apache Guacamole is a clientless remote desktop gateway.
+      Reach your Windows, Linux and Mac machines over RDP,
+      VNC, SSH, Telnet or Kubernetes from any web browser,
+      with no software to install on the device you sit at.
+      This all-in-one build has guacd, the web app and
+      PostgreSQL in one container, and this app gives the
+      guacadmin account its own password.
+
+
+      **Features**
+
+
+      - RDP, VNC, SSH, Telnet and Kubernetes in the browser
+
+      - No plugins or client software needed
+
+      - Users, groups and per-connection permissions
+
+      - Clipboard, file transfer, audio and printing over RDP
+
+      - Session recording and connection history
+
+      - Two-factor sign-in, LDAP and single sign-on extensions
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Open the app and sign in as guacadmin with that password.
+
+      3. Under Settings, Connections, add a computer to reach over RDP, VNC or SSH.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start sets up
+           the database, which takes a minute or two.
+
+
+        2. Open the app's logs and find the box marked
+           CREDENTIALS. It has the guacadmin password.
+
+
+        3. Open the app and sign in, then add your first
+           connection under Settings.
+  index: /guacamole/
+  port_map: "7189"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.6.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7189
+      - Built on the flcontainers/guacamole 1.6.0 all-in-one image (guacd, Tomcat and PostgreSQL)
+      - The well-known guacadmin/guacadmin login is replaced by a per-install password, shown in the CREDENTIALS box in the logs
+  repo: "https://github.com/apache/guacamole-client"
+  support: "https://github.com/apache/guacamole-client/issues"
+  docs: "https://guacamole.apache.org/doc/gug/"
