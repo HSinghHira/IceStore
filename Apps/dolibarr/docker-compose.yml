@@ -1,0 +1,176 @@
+name: dolibarr
+
+services:
+  dolibarr:
+    image: ghcr.io/hsinghhira/dolibarr:latest
+    container_name: dolibarr
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOLI_COMPANY_NAME=My Company
+      - DOLI_COMPANY_COUNTRYCODE=US
+    ports:
+      - target: 80
+        published: "7182"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/documents
+        target: /var/www/documents
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom
+        target: /var/www/html/custom
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/icon.png
+    x-casaos:
+      id: com.icestore.dolibarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone.
+        - container: DOLI_COMPANY_NAME
+          description:
+            en_US: >-
+              Your company's name, set on the first install.
+              You can change it later in Dolibarr.
+        - container: DOLI_COMPANY_COUNTRYCODE
+          description:
+            en_US: >-
+              Your country as a two-letter code (US, GB, FR,
+              IN, NZ...). Dolibarr turns on the tax and
+              accounting rules for it on the first install.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Dolibarr web app, published on host as 7182
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with all your records,
+              and this install's passwords. Back it up.
+        - container: /var/www/documents
+          description:
+            en_US: >-
+              Invoices, PDFs, uploaded files and logs.
+              Back it up.
+        - container: /var/www/html/custom
+          description:
+            en_US: >-
+              Extra modules you install from the Dolistore
+              or elsewhere.
+
+x-casaos:
+  id: com.icestore.dolibarr
+  architectures:
+    - amd64
+    - arm64
+  main: dolibarr
+  author: HSinghHira
+  category: Finance
+  developer: "Dolibarr"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dolibarr/screenshot-1.png
+  title:
+    en_US: "Dolibarr"
+  tagline:
+    en_US: "ERP and CRM for invoices, stock, orders and customers"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dolibarr/](https://icestore.hsinghhira.me/app/dolibarr/) for full details
+
+
+      Dolibarr is an all-in-one ERP and CRM for small businesses,
+      freelancers and associations. Keep customers and suppliers,
+      send quotes and invoices, follow orders and stock, run
+      projects and do your accounting in one web app. This app
+      installs Dolibarr for you on the first start, with MariaDB
+      built in and its own admin password.
+
+
+      **Features**
+
+
+      - Customers, suppliers, contacts and a sales pipeline
+
+      - Quotes, orders, invoices and payments, with PDF output
+
+      - Products, services, stock and warehouses
+
+      - Projects, tasks, time sheets and expense reports
+
+      - Accounting, banks, taxes and HR modules
+
+      - Hundreds of modules you turn on as you need them
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the box marked CREDENTIALS.
+
+      2. Sign in with that user name and password.
+
+      3. Go to Home > Setup > Modules and turn on the modules you need.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set your company name and two-letter country code
+           below. Dolibarr uses the country for its tax rules.
+
+
+        2. Start the installation. Dolibarr sets itself up on
+           the first start, which takes a few minutes.
+
+
+        3. Open the app's logs and find the box marked
+           CREDENTIALS. It has the admin user name and
+           password.
+
+
+        4. Sign in at http://[ZIMAOS-IP-ADDRESS]:7182 and
+           turn on the modules you need under Setup.
+  index: /
+  port_map: "7182"
+  scheme: http
+  is_uncontrolled: false
+  version: "24.0.4"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7182
+      - Built on the official dolibarr/dolibarr 24.0.4 image, with MariaDB added inside the same container
+      - Dolibarr installs itself on the first start with a per-install admin password, cron key and instance key; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/Dolibarr/dolibarr"
+  support: "https://github.com/Dolibarr/dolibarr/issues"
+  docs: "https://wiki.dolibarr.org/"
