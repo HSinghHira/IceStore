@@ -1,0 +1,159 @@
+name: lychee
+
+services:
+  lychee:
+    image: ghcr.io/hsinghhira/lychee:latest
+    container_name: lychee
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7219
+    ports:
+      - target: 8000
+        published: "7219"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/public/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/storage/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lychee/icon.png
+    x-casaos:
+      id: com.icestore.lychee
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: APP_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP.
+              It is the address you open Lychee at, used in
+              share links.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Lychee web page, published on host as 7219
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              SQLite database and the made secrets.
+        - container: /app/public/uploads
+          description:
+            en_US: >-
+              Your uploaded photos and their sizes.
+        - container: /app/storage/logs
+          description:
+            en_US: >-
+              Lychee logs.
+
+x-casaos:
+  id: com.icestore.lychee
+  architectures:
+    - amd64
+    - arm64
+  main: lychee
+  author: HSinghHira
+  category: Media
+  developer: "LycheeOrg"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lychee/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lychee/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lychee/screenshot-1.png
+  title:
+    en_US: "Lychee"
+  tagline:
+    en_US: "Beautiful self-hosted photo gallery and album manager"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lychee/](https://icestore.hsinghhira.me/app/lychee/) for full details
+
+
+      Lychee is a free photo-management tool for your own
+      server. Upload photos, sort them into albums and tags,
+      see their EXIF data and location on a map, and share
+      single photos or whole albums with a link or with other
+      users. It has a clean, fast gallery, full-screen
+      slideshows, smart albums, watermarks and several gallery
+      layouts.
+
+
+      **Features**
+
+
+      - Albums, sub-albums, tags and smart albums
+
+      - Share albums by link, password or user
+
+      - EXIF data and map view
+
+      - Several gallery layouts and slideshows
+
+      - Import from a folder or URL
+
+      - Several users with their own rights
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as admin with the password from the app log.
+
+      2. Upload photos with the + button.
+
+      3. Share an album from its menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. In APP_URL, replace [ZIMAOS-IP-ADDRESS] with
+           your ZimaOS address so share links work.
+
+
+        2. Start the installation, then open the app log
+           and copy the PASSWORD from the CREDENTIALS box.
+
+
+        3. Sign in with the user admin and that password.
+  index: /
+  port_map: "7219"
+  scheme: http
+  is_uncontrolled: false
+  version: "v7.13.1"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7219
+      - Built on the official lycheeorg/lychee v7.13.1 image, as one container with SQLite
+      - Makes APP_KEY and the admin account for each install
+  repo: "https://github.com/LycheeOrg/Lychee"
+  support: "https://github.com/LycheeOrg/Lychee/issues"
+  docs: "https://lycheeorg.dev/docs/"
