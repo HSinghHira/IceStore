@@ -1,0 +1,155 @@
+name: segment-stremio-addon
+
+services:
+  segment-stremio-addon:
+    image: ghcr.io/hsinghhira/segment-stremio-addon:latest
+    container_name: segment-stremio-addon
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7000
+        published: "7188"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Media
+        target: /data/media
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /data/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /data/state
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/segment-stremio-addon/icon.png
+    x-casaos:
+      id: com.icestore.segment-stremio-addon
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+      ports:
+        - container: "7000"
+          description:
+            en_US: >-
+              Add-on setup page, Stremio API and video
+              streams, published on host as 7188
+      volumes:
+        - container: /data/media
+          description:
+            en_US: >-
+              Your videos, read only. Change it to the folder
+              with your films and shows.
+        - container: /data/cache
+          description:
+            en_US: >-
+              Transcoded video pieces, kept so seeking and
+              replays are instant. Safe to empty.
+        - container: /data/state
+          description:
+            en_US: >-
+              This install's API key seed (secrets.env).
+
+x-casaos:
+  id: com.icestore.segment-stremio-addon
+  architectures:
+    - amd64
+    - arm64
+  main: segment-stremio-addon
+  author: HSinghHira
+  category: Media
+  developer: "worph"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/segment-stremio-addon/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Segment Stremio Addon"
+  tagline:
+    en_US: "Watch your own videos in Stremio, transcoded on the fly"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/segment-stremio-addon/](https://icestore.hsinghhira.me/app/segment-stremio-addon/) for full details
+
+
+      Segment Stremio Addon puts the videos on your server
+      into Stremio. It scans a folder, shows your films and
+      shows as a catalog, and streams them as HLS, transcoding
+      with FFmpeg on the fly in several qualities, or plays
+      the original file directly when Stremio can. Each audio
+      language gets its own stream and subtitles come along
+      too. This app turns on the add-on's API key for each
+      install.
+
+
+      **Features**
+
+
+      - Your media folder as a Stremio catalog
+
+      - On-the-fly HLS transcoding in several qualities
+
+      - Direct Play of the original file with seeking
+
+      - Separate streams per audio language
+
+      - Embedded subtitles as WebVTT
+
+      - Cached segments for instant seeking and replay
+
+
+      **How to use?**
+
+
+      1. Open the app: the setup page shows the add-on's manifest URL.
+
+      2. Click Install in Stremio, or paste the URL in Stremio under Settings, Addons.
+
+      3. Find your videos under SSA in Stremio's catalogs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change the media folder to
+           the folder with your videos (it is read only).
+
+
+        2. Start the installation and open the app. The
+           setup page shows the add-on address with this
+           install's key.
+
+
+        3. Install it in the Stremio app on your computer
+           or TV. Stremio on the web and on phones only
+           takes https add-ons, so they need a reverse
+           proxy with your domain and SCHEME set to https.
+  index: /
+  port_map: "7188"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.3.1"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7188
+      - Built on the official ghcr.io/worph/segment-stremio-addon 1.3.1 image
+      - API key protection is on: every install gets its own HASH_API_SEED
+      - SCHEME defaults to http, so add-on links work on your home network
+  repo: "https://github.com/worph/segment-stremio-addon"
+  support: "https://github.com/worph/segment-stremio-addon/issues"
+  docs: "https://github.com/worph/segment-stremio-addon"
