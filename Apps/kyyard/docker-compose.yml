@@ -1,0 +1,196 @@
+name: kyyard
+
+services:
+  kyyard:
+    image: ghcr.io/hsinghhira/kyyard:latest
+    container_name: kyyard
+    restart: unless-stopped
+    stop_grace_period: 240s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KY_APP_URL=https://yard.example.com
+      - KY_TRUSTED_PROXIES=
+      - KY_ADMIN_PASSWORD=
+    ports:
+      - target: 9273
+        published: "7155"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "/app/kyyard-server", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyyard/icon.png
+    x-casaos:
+      id: com.icestore.kyyard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: KY_APP_URL
+          description:
+            en_US: >-
+              Required. Replace https://yard.example.com with the https
+              address of your reverse proxy (like Nginx Proxy Manager) that
+              points at http://[ZIMAOS-IP-ADDRESS]:7155. KyYard only allows
+              plain http on localhost, so sign-in needs https. It must be the
+              exact address you open in the browser.
+        - container: KY_TRUSTED_PROXIES
+          description:
+            en_US: >-
+              The address of your reverse proxy, like 172.17.0.1 or
+              192.168.1.20, so KyYard sees each visitor's real address.
+              Comma separated for more than one.
+        - container: KY_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The first password of the admin account, at least 12
+              characters. Leave it empty to have one made for you: it is
+              shown in the app's logs (CREDENTIALS) and saved as
+              initial-admin-password in the data folder. KyYard asks for a
+              new one at the first sign-in.
+      ports:
+        - container: "9273"
+          description:
+            en_US: >-
+              KyYard web app, published on host as 7155. Plain http, for your
+              https reverse proxy to point at: sign-in only works through the
+              proxy's https address.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, KyYard's own keys (made on first start), local
+              backup capsules (backups) and initial-admin-password until you
+              delete it. Back up the whole folder.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The ZimaOS Docker socket, so KyYard shows and controls the
+              containers on this ZimaOS (Local Docker). It gives KyYard full
+              control of Docker, which is the same as root on this machine.
+              Remove it to manage only remote hosts.
+
+x-casaos:
+  id: com.icestore.kyyard
+  architectures:
+    - amd64
+  main: kyyard
+  author: HSinghHira
+  category: Developer
+  developer: Busnes-app
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyyard/icon.png
+  title:
+    en_US: KyYard
+  tagline:
+    en_US: A simple control panel for your Docker and Kubernetes containers
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kyyard/](https://icestore.hsinghhira.me/app/kyyard/) for full details
+
+
+      KyYard is the container control panel of the Busnes Ky Suite. It shows
+      the containers on this ZimaOS right away (Local Docker), with their
+      logs and resource use, and lets you start, stop, update and back them
+      up. More Docker hosts and Kubernetes clusters can be added. Local
+      accounts with two-step sign-in work on their own; KyIdentity (also in
+      IceStore) sign-in is optional.
+
+
+      KyYard needs https: it only allows plain http on localhost, so put it
+      behind a reverse proxy (like Nginx Proxy Manager or a Cloudflare
+      tunnel) with your own domain. It uses the ZimaOS Docker socket, which
+      gives it full control of Docker on this machine.
+
+
+      **Features**
+
+
+      - Containers, images, logs and resource use on one page
+
+      - Start, stop, restart, edit and update containers, and compose
+        projects
+
+      - More Docker hosts and Kubernetes clusters through an agent
+
+      - Organizations, roles, local accounts with two-step sign-in, or
+        KyIdentity and other OpenID Connect sign-in
+
+      - Sealed backups of KyYard itself, with KyRecovery
+
+      - An MCP link so an AI agent can look at (and, if you allow it,
+        restart) your containers
+
+
+      **How to use?**
+
+
+      1. Point an https reverse proxy at http://[ZIMAOS-IP-ADDRESS]:7155
+         and set KY_APP_URL to its address before you install.
+
+      2. Open that https address and sign in as admin with the password from
+         the app log (CREDENTIALS).
+
+      3. Choose a new password and turn on two-step sign-in.
+
+      4. Open Containers: Local Docker shows the containers on this ZimaOS.
+  tips:
+    before_install:
+      en_US: >-
+        1. KyYard needs https to sign in. Make an https address for it in
+           your reverse proxy (like Nginx Proxy Manager) that points at
+           http://[ZIMAOS-IP-ADDRESS]:7155 on this ZimaOS.
+
+
+        2. Open the app settings and put that https address in KY_APP_URL,
+           in place of https://yard.example.com. Put your proxy's address in
+           KY_TRUSTED_PROXIES.
+
+
+        3. KyYard gets the ZimaOS Docker socket, so it can control every
+           app on this ZimaOS. Only give the admin account to people you
+           trust.
+
+
+        4. Start the installation. Open the app log and look for
+           CREDENTIALS: sign in as admin with that password, then choose a
+           new one.
+  index: /
+  port_map: "7155"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.6.1.5"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7155
+      - Built on ghcr.io/busnes-app/kyyard 0.6.1.5 (amd64), with SQLite in the data folder
+      - The ZimaOS Docker socket is mounted, so Local Docker shows this machine's containers
+      - KyYard makes its own keys and first admin password; the password is shown in the CREDENTIALS box
+  repo: "https://github.com/Busnes-app/KyYard-server"
+  support: "https://github.com/Busnes-app/KyYard-server/issues"
+  docs: "https://busnes.app/manuals/kyyard-server/"
