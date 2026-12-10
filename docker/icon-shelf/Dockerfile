@@ -12,7 +12,7 @@ ARG ICON_SHELF_COMMIT=f72dfbc9c0049742445ca9be74d5b0fb991f48d0
 
 # Same base as upstream's Dockerfile (node:22-alpine), pinned.
 # auto-update: keep-major
-FROM node:22.23.5-alpine
+FROM node:22.24.0-alpine
 
 ARG ICON_SHELF_COMMIT
 ADD https://github.com/billyj80/icon-shelf/archive/${ICON_SHELF_COMMIT}.tar.gz /tmp/src.tar.gz

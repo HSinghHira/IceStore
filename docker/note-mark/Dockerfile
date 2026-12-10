@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/enchant97/note-mark:1.1.2
+FROM ghcr.io/enchant97/note-mark:1.1.3
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
 RUN ["/bin/busybox", "--install", "-s", "/bin"]

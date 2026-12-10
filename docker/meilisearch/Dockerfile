@@ -8,7 +8,7 @@
 # lets each new version open the database the previous one wrote, instead of
 # refusing to start until you export and import a dump.
 
-FROM getmeili/meilisearch:v1.60.0
+FROM getmeili/meilisearch:v1.60.1
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
