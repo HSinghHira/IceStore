@@ -1,0 +1,165 @@
+name: ersatztv
+
+services:
+  ersatztv:
+    image: ghcr.io/ersatztv/legacy:v26.15.0
+    container_name: ersatztv
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8409
+        published: "7147"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/transcode
+        target: /transcode
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ersatztv/icon.png
+    x-casaos:
+      id: com.icestore.ersatztv
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used for the TV guide and schedules. It is
+              filled in from your ZimaOS time zone.
+      ports:
+        - container: "8409"
+          description:
+            en_US: >-
+              ErsatzTV web app, channel list (M3U), TV guide (XMLTV) and the
+              HDHomeRun tuner address, published on host as 7147
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              ErsatzTV's database, channels, schedules, artwork cache and
+              logs. Back it up.
+        - container: /transcode
+          description:
+            en_US: >-
+              Live stream segments while a channel is playing. Safe to
+              delete.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, at the same path inside, so local
+              libraries can point at folders like /DATA/Media/Movies.
+
+x-casaos:
+  id: com.icestore.ersatztv
+  architectures:
+    - amd64
+    - arm64
+  main: ersatztv
+  author: HSinghHira
+  category: Media
+  developer: ErsatzTV
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ersatztv/icon.png
+  title:
+    en_US: ErsatzTV
+  tagline:
+    en_US: Make live TV channels, with a TV guide, from your own media
+  description:
+    en_US: >-
+      ErsatzTV turns your media library into live TV channels, complete with
+      a TV guide. Build channels from local folders, Plex, Jellyfin or Emby,
+      schedule what plays, and stream them to any IPTV app or as a tuner in
+      your media server. The new ErsatzTV next engine is built in and is the
+      default for streaming.
+
+
+      **Features**
+
+
+      - Channels from local folders, Plex, Jellyfin, Emby
+
+      - Schedules with blocks, playlists, filler and scripted schedules
+
+      - M3U channel list and XMLTV guide for any IPTV app
+
+      - Works as an HDHomeRun tuner in Plex, Jellyfin and Emby
+
+      - Music videos, subtitles, watermarks and channel logos
+
+      - Video conversion on the fly, with the ErsatzTV next engine
+
+
+      **How to use?**
+
+
+      1. Open ErsatzTV from the ZimaOS dashboard.
+
+      2. Under Media Sources, add a local library pointing at a folder under
+         /DATA, or connect Plex, Jellyfin or Emby.
+
+      3. Make a channel and a schedule, then build its playout.
+
+      4. In an IPTV app, use http://[ZIMAOS-IP-ADDRESS]:7147/iptv/channels.m3u
+         for channels and http://[ZIMAOS-IP-ADDRESS]:7147/iptv/xmltv.xml for
+         the guide.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about a minute.
+
+
+        2. Open ErsatzTV. Go to Media Sources and add a local library. Pick a
+           folder that starts with /DATA, like /DATA/Media/Shows. You can also
+           connect Plex, Jellyfin or Emby.
+
+
+        3. Make a channel, give it a schedule and build its playout.
+
+
+        4. IPTV apps use http://[ZIMAOS-IP-ADDRESS]:7147/iptv/channels.m3u
+           as the channel list.
+
+
+        5. Plex, Jellyfin and Emby can add it as an HDHomeRun tuner at
+           http://[ZIMAOS-IP-ADDRESS]:7147 as the address.
+
+
+        6. ErsatzTV has no login. Keep it on your home network.
+
+
+        7. More settings are listed on the ErsatzTV page at
+           https://icestore.hsinghhira.me/app/ersatztv/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7147"
+  scheme: http
+  is_uncontrolled: false
+  version: "v26.15.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7147
+      - The official ghcr.io/ersatztv/legacy v26.15.0 image, the full ErsatzTV app with the ErsatzTV next streaming engine built in
+      - /DATA is shared at the same path for local media; stream segments go to /DATA/AppData/ersatztv/transcode
+      - Hardware transcoding (/dev/dri) is not passed in, so video converts on the CPU
+  repo: "https://github.com/ErsatzTV/legacy"
+  support: "https://github.com/ErsatzTV/legacy/issues"
+  docs: "https://ersatztv.org/docs/"
