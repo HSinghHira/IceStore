@@ -1,0 +1,172 @@
+name: photoview
+
+services:
+  photoview:
+    image: photoview/photoview:2.4.0
+    container_name: photoview
+    restart: unless-stopped
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PHOTOVIEW_LISTEN_IP=0.0.0.0
+      - PHOTOVIEW_DATABASE_DRIVER=sqlite
+      - PHOTOVIEW_SQLITE_PATH=/home/photoview/database/photoview.db
+    ports:
+      - target: 80
+        published: "7201"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /home/photoview/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /home/photoview/media-cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /photos
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/icon.png
+    x-casaos:
+      id: com.icestore.photoview
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: PHOTOVIEW_LISTEN_IP
+          description:
+            en_US: >-
+              Address Photoview listens on inside the
+              container. Leave it as 0.0.0.0.
+        - container: PHOTOVIEW_DATABASE_DRIVER
+          description:
+            en_US: >-
+              Database type. sqlite keeps everything in the
+              AppData folder.
+        - container: PHOTOVIEW_SQLITE_PATH
+          description:
+            en_US: >-
+              Where the SQLite database is kept. Leave it as
+              is.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Photoview web page, published on host as 7201
+      volumes:
+        - container: /home/photoview/database
+          description:
+            en_US: >-
+              The SQLite database with users, albums and
+              shares.
+        - container: /home/photoview/media-cache
+          description:
+            en_US: >-
+              Thumbnails and web-sized copies Photoview makes.
+        - container: /photos
+          description:
+            en_US: >-
+              Your photos and videos. Photoview only reads
+              them.
+
+x-casaos:
+  id: com.icestore.photoview
+  architectures:
+    - amd64
+    - arm64
+  main: photoview
+  author: HSinghHira
+  category: Media
+  developer: "Photoview"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/screenshot-1.png
+  title:
+    en_US: "Photoview"
+  tagline:
+    en_US: "Simple photo gallery for your own server"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/photoview/](https://icestore.hsinghhira.me/app/photoview/) for full details
+
+
+      Photoview is a fast, simple photo gallery for the
+      pictures already on your server. Point it at a folder
+      and it shows your albums just as they are on disk, plus
+      a timeline, places on a map from GPS data, and people
+      found with face recognition. Share albums or single
+      photos with a link, give family members their own
+      accounts, and play videos in the browser.
+
+
+      **Features**
+
+
+      - Albums that follow your folders
+
+      - Timeline and map of places
+
+      - Face recognition to group people
+
+      - Share albums and photos by link, with optional password
+
+      - RAW and video support with thumbnails
+
+      - Several users, each with their own folders
+
+
+      **How to use?**
+
+
+      1. Open the app: the first visitor sees the setup page.
+
+      2. Make the admin user and enter /photos as the photo path.
+
+      3. Wait for the first scan, then browse your albums.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your photos in /DATA/Gallery before you
+           install. Photoview reads them from /photos and
+           never changes them.
+
+
+        2. Start the installation, then open the app right
+           away: the first person to open it makes the
+           admin account.
+
+
+        3. On the setup page enter /photos as the photo
+           path.
+  index: /
+  port_map: "7201"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.0"
+  update_at: "2026-12-10"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7201
+      - Uses the official photoview/photoview 2.4.0 image with SQLite, run as root so it can write the AppData folders ZimaOS makes
+      - Photos are read from /DATA/Gallery, read-only
+  repo: "https://github.com/photoview/photoview"
+  support: "https://github.com/photoview/photoview/issues"
+  docs: "https://photoview.github.io/"
