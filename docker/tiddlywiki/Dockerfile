@@ -8,9 +8,8 @@
 
 FROM nicolaw/tiddlywiki:5.3.6
 USER root
-RUN if command -v apk >/dev/null; then apk add --no-cache setpriv; \
-    else apt-get update && apt-get install -y --no-install-recommends util-linux && rm -rf /var/lib/apt/lists/*; fi \
- && command -v setpriv >/dev/null
+# The image already has setpriv (BusyBox Alpine without apk).
+RUN command -v setpriv >/dev/null
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
