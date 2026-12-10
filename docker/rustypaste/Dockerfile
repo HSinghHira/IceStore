@@ -9,6 +9,7 @@
 # The daily bumper (update-upstream.yml) moves the tag below.
 
 FROM orhunp/rustypaste:0.18.2
+USER 0:0
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
 RUN ["/bin/busybox", "mkdir", "-p", "/usr/local/bin", "/usr/local/lib/icestore", "/usr/share/icestore", "/tmp", "/data"]
@@ -29,7 +30,6 @@ LABEL org.opencontainers.image.title="rustypaste" \
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     CONFIG=/data/config.toml \
     AIO_CRED_FILE=/tmp/icestore-credentials
-USER 0:0
 WORKDIR /app
 EXPOSE 8000
 ENTRYPOINT ["/usr/local/bin/icestore-init"]
