@@ -42,12 +42,13 @@ RUN set -eux; \
     tar -xzf /tmp/helpdesk.tar.gz -C /tmp/src --strip-components=1; \
     cd /tmp/src; \
     corepack enable; \
+    export CI=true; \
     pnpm install --frozen-lockfile --ignore-scripts --filter @helpdesk/api... --filter @helpdesk/web...; \
     pnpm --filter @helpdesk/api build; \
+    pnpm --filter @helpdesk/web build; \
     pnpm --filter @helpdesk/api --prod deploy --legacy /app/api; \
     test -f /app/api/dist/main.js; \
     test -f /app/api/migrations/001_initial_schema.sql; \
-    pnpm --filter @helpdesk/web build; \
     mkdir -p /app/web; \
     cp -a apps/web/dist/. /app/web/; \
     test -f /app/web/index.html; \
