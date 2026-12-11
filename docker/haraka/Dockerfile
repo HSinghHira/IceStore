@@ -28,12 +28,12 @@ WORKDIR /app
 RUN set -eux; \
     tar -xzf /tmp/haraka.tar.gz --strip-components=1 -C /app; \
     rm /tmp/haraka.tar.gz; \
+    cp packages/kernel/bundle/docker/entrypoint.sh /usr/local/bin/haraka-entrypoint; \
+    chmod +x /usr/local/bin/haraka-entrypoint; \
     npm ci --no-audit --no-fund; \
     npm run build; \
     node tools/dist-stage.ts; \
     npm prune --omit=dev --no-audit --no-fund; \
-    cp packages/kernel/bundle/docker/entrypoint.sh /usr/local/bin/haraka-entrypoint; \
-    chmod +x /usr/local/bin/haraka-entrypoint; \
     rm -rf tools tsconfig.json tsconfig.build.json docs bench conformance examples test coverage; \
     npm cache clean --force; \
     mkdir -p /data; chown node:node /data
