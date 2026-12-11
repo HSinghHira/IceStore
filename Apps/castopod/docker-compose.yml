@@ -1,0 +1,156 @@
+name: castopod
+
+services:
+  castopod:
+    image: ghcr.io/hsinghhira/castopod:latest
+    container_name: castopod
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CP_BASEURL=http://[ZIMAOS-IP-ADDRESS]:7256
+    ports:
+      - target: 8080
+        published: "7256"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /app/public/media
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/castopod/icon.png
+    x-casaos:
+      id: com.icestore.castopod
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: CP_BASEURL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS
+              address. Use your https domain here when a
+              reverse proxy serves Castopod. Feeds and links
+              use this address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Castopod web app, published on host as 7256
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database and the made secrets.
+        - container: /app/public/media
+          description:
+            en_US: >-
+              Podcast episodes, images and other uploaded
+              media.
+
+x-casaos:
+  id: com.icestore.castopod
+  architectures:
+    - amd64
+    - arm64
+  main: castopod
+  author: HSinghHira
+  category: Media
+  developer: "Ad Aures"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/castopod/icon.png
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_US: "Castopod"
+  tagline:
+    en_US: "Host your own podcasts"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/castopod/](https://icestore.hsinghhira.me/app/castopod/) for full details
+
+
+      Castopod is a free podcast hosting platform for people
+      who make podcasts. Upload episodes with show notes,
+      chapters and transcripts, publish an RSS feed for Apple
+      Podcasts, Spotify and other apps, and see listening
+      numbers that respect listeners' privacy. Each podcast
+      also gets its own fediverse account, so people on
+      Mastodon can follow, comment and share. This IceStore
+      version runs MariaDB inside the same container.
+
+
+      **Features**
+
+
+      - Podcast hosting with an RSS feed for every podcast app
+
+      - Episodes with chapters, transcripts and soundbites
+
+      - Privacy-friendly listening numbers
+
+      - Fediverse account for each podcast
+
+      - Video clips from your episodes
+
+      - Several podcasts and team members in one place
+
+
+      **How to use?**
+
+
+      1. Set CP_BASEURL to the address you open Castopod at.
+
+      2. Open the setup page shown in the app log and create the first admin.
+
+      3. Create a podcast, upload episodes and share its feed.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, replace [ZIMAOS-IP-ADDRESS]
+           in CP_BASEURL with your ZimaOS address.
+
+
+        2. Start the installation.
+
+
+        3. Open the app log and find the CREDENTIALS box.
+           It has the setup address.
+
+
+        4. Open the setup address and create the first
+           admin.
+
+
+        5. For podcast apps outside your home, put
+           Castopod behind a reverse proxy with your
+           domain and set CP_BASEURL to that https
+           address.
+  index: /
+  port_map: "7256"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.15.7"
+  update_at: "2026-12-11"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7256
+      - Castopod 1.15.7 with MariaDB inside the same container
+      - Makes CP_ANALYTICS_SALT and the database password for each install
+  repo: "https://github.com/ad-aures/castopod"
+  support: "https://github.com/ad-aures/castopod/issues"
+  docs: "https://github.com/ad-aures/castopod"
