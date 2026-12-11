@@ -8,6 +8,9 @@
 # The start script gives /data to the `node` user, then runs upstream's own
 # entrypoint as that user (quickstart on the first start, then the server).
 #
+# amd64 only: under QEMU the arm64 build's own load check rejects the
+# compiled packages ("Illegal continue statement").
+#
 # To update, change HARAKA_REF below (and x-casaos.version in the compose
 # file), bump docker/haraka/VERSION and rebuild.
 
