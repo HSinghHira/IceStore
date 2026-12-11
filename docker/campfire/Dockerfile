@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/basecamp/once-campfire:1.7.0
+FROM ghcr.io/basecamp/once-campfire:1.8.0
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

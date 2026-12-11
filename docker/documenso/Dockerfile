@@ -13,7 +13,7 @@
 # The signing certificate is made with openssl on first start (aio-init.sh).
 
 FROM documenso/documenso:v2.22.0 AS img-documenso
-FROM axllent/mailpit:v1.34.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.0 AS img-mailpit
 
 FROM debian:trixie-slim
 

@@ -11,7 +11,7 @@
 #                        thumbnails and remote downloads)
 #   gateway    built-in (nginx on 8080)
 
-FROM cloudreve/cloudreve:4.19.1 AS img-cloudreve
+FROM cloudreve/cloudreve:4.20.0 AS img-cloudreve
 
 FROM debian:trixie-slim
 

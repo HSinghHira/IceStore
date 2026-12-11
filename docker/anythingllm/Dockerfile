@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM mintplexlabs/anythingllm:1.20.0
+FROM mintplexlabs/anythingllm:1.21.0
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

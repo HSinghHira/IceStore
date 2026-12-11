@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM zavy86/wikidocs:2.0.7
+FROM zavy86/wikidocs:2.0.8
 USER root
 RUN apk add --no-cache setpriv openssl
 

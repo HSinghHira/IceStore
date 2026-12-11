@@ -14,10 +14,10 @@
 # Left out: Caddy (TLS), ActivityPub and Tinybird web analytics from upstream's
 # ghost-docker compose.
 
-FROM ghost:6.82.0 AS img-ghost
+FROM ghost:6.83.0 AS img-ghost
 # auto-update: keep-major (MySQL 9 is not supported by Ghost)
 FROM mysql:8.4.13 AS img-mysql
-FROM axllent/mailpit:v1.34.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.0 AS img-mailpit
 
 FROM debian:trixie-slim
 

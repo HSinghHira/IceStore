@@ -18,7 +18,7 @@
 FROM penpotapp/backend:2.20.0 AS img-backend
 FROM penpotapp/exporter:2.20.0 AS img-exporter
 FROM penpotapp/frontend:2.20.0 AS img-frontend
-FROM axllent/mailpit:v1.34.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.0 AS img-mailpit
 
 FROM debian:trixie-slim
 

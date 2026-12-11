@@ -25,14 +25,14 @@
 # The web app is static files (upstream serves them with a small Node
 # server); they are copied out of the for-web image and served by nginx.
 
-FROM ghcr.io/stoatchat/api:v0.16.5 AS img-api
-FROM ghcr.io/stoatchat/events:v0.16.5 AS img-events
-FROM ghcr.io/stoatchat/file-server:v0.16.5 AS img-autumn
-FROM ghcr.io/stoatchat/proxy:v0.16.5 AS img-january
-FROM ghcr.io/stoatchat/gifbox:v0.16.5 AS img-gifbox
-FROM ghcr.io/stoatchat/crond:v0.16.5 AS img-crond
-FROM ghcr.io/stoatchat/pushd:v0.16.5 AS img-pushd
-FROM ghcr.io/stoatchat/voice-ingress:v0.16.5 AS img-voice
+FROM ghcr.io/stoatchat/api:v0.16.6 AS img-api
+FROM ghcr.io/stoatchat/events:v0.16.6 AS img-events
+FROM ghcr.io/stoatchat/file-server:v0.16.6 AS img-autumn
+FROM ghcr.io/stoatchat/proxy:v0.16.6 AS img-january
+FROM ghcr.io/stoatchat/gifbox:v0.16.6 AS img-gifbox
+FROM ghcr.io/stoatchat/crond:v0.16.6 AS img-crond
+FROM ghcr.io/stoatchat/pushd:v0.16.6 AS img-pushd
+FROM ghcr.io/stoatchat/voice-ingress:v0.16.6 AS img-voice
 FROM ghcr.io/stoatchat/livekit-server:v1.9.14 AS img-livekit
 # Upstream pins mongo:8 "until 9 is supported".
 # auto-update: keep-major

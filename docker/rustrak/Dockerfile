@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM rustrak/rustrak-server:v0.38.2
+FROM rustrak/rustrak-server:v0.39.0
 USER 0:0
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox

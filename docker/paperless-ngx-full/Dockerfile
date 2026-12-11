@@ -30,7 +30,7 @@ RUN env | grep -Ev '^(HOSTNAME|PWD|SHLVL|_)=' > /tmp/image.env
 FROM img-tika AS env-tika
 RUN env | grep -Ev '^(HOSTNAME|PWD|SHLVL|_)=' > /tmp/image.env
 
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.0
 
 # PostgreSQL's major version is pinned (18, as in upstream's compose file), so
 # a newer Debian under the upstream image never changes the data format.

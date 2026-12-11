@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/worph/aube:1.2.0
+FROM ghcr.io/worph/aube:1.2.2
 
 USER root
 RUN apt-get update \
