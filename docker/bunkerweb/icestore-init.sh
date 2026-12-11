@@ -30,4 +30,9 @@ cred_note "Accept the certificate warning, then create the admin account in the 
 cred_note "To protect your sites, forward router ports 80 and 443 to 7254 and 7255."
 CRED_DELAY=40 /usr/local/lib/icestore/credentials.sh &
 
+# Docker hands the container's stdout/stderr to root; supervisord (running as
+# nginx after setpriv) opens /dev/stdout for its log and fails with
+# "Permission denied: '/dev/stdout'" unless they belong to nginx.
+chown nginx "/proc/$$/fd/1" "/proc/$$/fd/2"
+
 exec setpriv --reuid=nginx --regid=nginx --init-groups "$@"
