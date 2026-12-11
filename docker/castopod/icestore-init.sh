@@ -94,4 +94,8 @@ cred_add SETUP "$CP_BASEURL/cp-install"
 cred_note "Open the SETUP address once to create the first admin, then sign in at $CP_BASEURL/cp-auth/login."
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:8080/health" &
 
+# Docker hands the container's stdout/stderr to root; programs that reopen
+# /dev/stdout or /dev/stderr after setpriv need them to belong to www-data.
+chown www-data "/proc/$$/fd/1" "/proc/$$/fd/2"
+
 exec setpriv --reuid=www-data --regid=www-data --init-groups "$@"
