@@ -4,6 +4,12 @@ name: Build and publish app store
 # checker and `docker compose config` on every app) alongside `build`, and
 # `deploy` needs both, so an app with an ERROR stops the store from publishing. Pull requests are checked by validate.yml
 # itself, without deploying. Nothing runs the checker locally any more.
+#
+# `publish-cdn` needs the same two jobs and copies a second build of the
+# store (every fetched address on jsDelivr instead of the website) to the
+# `cdn` branch, which jsDelivr serves without Cloudflare's browser check:
+#   https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/store.json
+# See .github/CDN.md.
 
 on:
   push:
@@ -53,6 +59,8 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    outputs:
+      cdn: ${{ steps.cdn_upload.outcome }}   # publish-cdn publishes only a "success"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -160,6 +168,41 @@ jobs:
           cp dist/store.zip dist/latest.zip   # old name, kept as a fallback
           ls -la dist
 
+      # The same store for the `cdn` branch. build_appstore.py writes the base
+      # URL into everything ZimaOS fetches by itself (index.json base_url, which
+      # the relative compose/meta/icon/screenshot paths hang off, and each
+      # compose's x-casaos.icon), so this second run uses the jsDelivr address
+      # of the branch. It reuses the image and WebP caches the first run just
+      # filled, so it makes no new registry lookups. Links in app descriptions
+      # stay on the website: people open those in a browser.
+      # continue-on-error: a problem with the CDN copy must not stop the
+      # website below; publish-cdn sees the outcome and fails instead.
+      - name: Build the CDN copy of the store
+        id: cdn
+        continue-on-error: true
+        env:
+          CDN_BASE_URL: https://cdn.jsdelivr.net/gh/${{ github.repository }}@cdn
+        run: |
+          python -u .github/scripts/build_store_cached.py "$RUNNER_TEMP/build_appstore.py" \
+            --source . \
+            --output "$RUNNER_TEMP/cdn" \
+            --base-url "$CDN_BASE_URL" \
+            --cache-file .cache/build_appstore/image-size-cache.json \
+            --digest-cache-file .cache/build_appstore/image-digest-cache.json
+          cp dist/store.zip dist/latest.zip "$RUNNER_TEMP/cdn/"
+          python3 .github/scripts/check_cdn_bundle.py "$RUNNER_TEMP/cdn" --base-url "$CDN_BASE_URL"
+
+      - name: Keep the CDN copy for the publish-cdn job
+        if: steps.cdn.outcome == 'success'
+        id: cdn_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdn-store
+          path: ${{ runner.temp }}/cdn
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Build the website into the same bundle
         env:
           GITHUB_TOKEN: ${{ github.token }}   # GitHub stars for the app pages (higher API limit)
@@ -181,3 +224,42 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Replaces the `cdn` branch with this build's store (one commit, no history),
+  # then purges jsDelivr's cache for it and checks what jsDelivr serves. Runs
+  # only when the checker and the build both passed, so a failed or partial
+  # build never reaches the branch. Only this job may write to the repo.
+  # A GITHUB_TOKEN push starts no workflow run, so this cannot loop.
+  publish-cdn:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Stop if the CDN copy was not built
+        if: needs.build.outputs.cdn != 'success'
+        run: |
+          echo "::error::The CDN copy of the store was not built or checked (see the build job's 'Build the CDN copy of the store' step). The cdn branch was left as it was."
+          exit 1
+
+      - name: Checkout the publish scripts
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: cdn-store
+          path: ${{ runner.temp }}/cdn
+
+      - name: Check the bundle again
+        run: python3 .github/scripts/check_cdn_bundle.py "$RUNNER_TEMP/cdn" --base-url "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@cdn"
+
+      - name: Publish to the cdn branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_cdn.sh "$RUNNER_TEMP/cdn" "$RUNNER_TEMP/cdn-changed.txt"
+
+      - name: Refresh and check jsDelivr
+        run: python3 .github/scripts/cdn_refresh.py "$RUNNER_TEMP/cdn" "$RUNNER_TEMP/cdn-changed.txt"

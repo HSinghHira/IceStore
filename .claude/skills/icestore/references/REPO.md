@@ -3,7 +3,7 @@
 ```
 .github/workflows/
   build-<app>.yml        one per all-in-one or wrapper app: builds docker/<app>/ and pushes ghcr.io/hsinghhira/<app>
-  release-store.yml      builds the store and the website on pushes to main that touch the store; runs validate.yml alongside
+  release-store.yml      builds the store and the website on pushes to main that touch the store; runs validate.yml alongside; publishes the cdn branch (.github/CDN.md)
   validate.yml           the IceStore checker, the one place it runs: on pull requests and before every store publish
   update-upstream.yml    daily: bumps the FROM tags of every AIO app (then starts its build) and the
                          compose image: tags of tracked third-party apps
@@ -77,6 +77,13 @@ by hand with `gh workflow run release-store.yml` if one of those must go out now
 3. `python site/build.py --out dist --no-clean` adds the website to the same folder.
 4. Deploys `dist/` to GitHub Pages. Base URL comes from `site/site.json`
    (`https://icestore.hsinghhira.me/`).
+5. Builds the store a second time for the `cdn` branch, with
+   `--base-url https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn`, and the
+   `publish-cdn` job (the only one with `contents: write`) replaces the
+   `cdn` branch with it, purges jsDelivr and checks what it serves. That is
+   the Cloudflare-free store address,
+   `https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/store.json`.
+   Never edit `cdn` by hand. `.github/CDN.md` has the details.
 
 `site/build.py` stops the whole release (exit 1) if any app folder has no
 `docker-compose.yml`, no services, or a main service without `image:`. Missing
