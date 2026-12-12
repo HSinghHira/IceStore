@@ -102,12 +102,21 @@ fi
 # ---- MongoDB and Redis ----
 chown -R mongodb:mongodb "$DATA/mongo"
 chown -R redis:redis "$DATA/redis"
+# mongod runs as mongodb and writes its own log file (logrotate in the image
+# rotates /var/log/overleaf/*.log); the last lines go to the app log when it stops.
+MONGO_LOG=$LOG_DIR/mongod.log
+touch "$MONGO_LOG"
+chown mongodb:mongodb "$MONGO_LOG"
 
 keep_running() { # name, command...: start it again whenever it stops
   local name=$1; shift
   (
     while true; do
       "$@" || true
+      if [ "$name" = mongodb ]; then
+        log "mongodb stopped; the last lines of $MONGO_LOG:"
+        tail -n 20 "$MONGO_LOG" | sed 's/^/[mongodb] /' || true
+      fi
       log "$name stopped, starting it again in 3 seconds"
       sleep 3
     done
@@ -116,7 +125,7 @@ keep_running() { # name, command...: start it again whenever it stops
 
 keep_running mongodb setpriv --reuid=mongodb --regid=mongodb --init-groups \
   /usr/local/bin/mongod --replSet overleaf --bind_ip 127.0.0.1 --port 27017 \
-  --dbpath "$DATA/mongo" --quiet --logpath "$LOG_DIR/mongod.log" --logappend
+  --dbpath "$DATA/mongo" --quiet --logpath "$MONGO_LOG" --logappend
 keep_running redis setpriv --reuid=redis --regid=redis --init-groups \
   /usr/bin/redis-server --bind 127.0.0.1 --port 6379 --dir "$DATA/redis" \
   --appendonly yes --daemonize no --loglevel warning
@@ -133,16 +142,29 @@ if [ "$state" = NotYetInitialized ]; then
   log "first start: making the MongoDB replica set"
   mongo_eval 'rs.initiate({ _id: "overleaf", members: [{ _id: 0, host: "127.0.0.1:27017" }] })' >/dev/null
 fi
+ready=""
 for _ in $(seq 1 120); do
-  [ "$(mongo_eval 'db.hello().isWritablePrimary' 2>/dev/null || true)" = true ] && break
+  if [ "$(mongo_eval 'db.hello().isWritablePrimary' 2>/dev/null || true)" = true ]; then
+    ready=1; break
+  fi
   sleep 1
 done
+if [ -z "$ready" ]; then
+  log "MongoDB did not become ready in time; the last lines of $MONGO_LOG:"
+  tail -n 40 "$MONGO_LOG" | sed 's/^/[mongodb] /' || true
+  exit 1
+fi
 log "MongoDB is ready"
 
+ready=""
 for _ in $(seq 1 60); do
-  (exec 3<>/dev/tcp/127.0.0.1/6379) 2>/dev/null && break
+  if (exec 3<>/dev/tcp/127.0.0.1/6379) 2>/dev/null; then ready=1; break; fi
   sleep 1
 done
+if [ -z "$ready" ]; then
+  log "Redis did not start in time (see the lines above)"
+  exit 1
+fi
 log "Redis is ready"
 
 # ---- extra TeX Live packages (optional) ----
