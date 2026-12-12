@@ -1,0 +1,163 @@
+name: comfyui
+
+services:
+  comfyui:
+    image: ghcr.io/hsinghhira/comfyui:latest
+    container_name: comfyui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8188
+        published: "7258"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8188/system_stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comfyui/icon.png
+    x-casaos:
+      id: com.icestore.comfyui
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+      ports:
+        - container: "8188"
+          description:
+            en_US: ComfyUI web page and API, published on host as 7258
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything ComfyUI keeps: models/ (checkpoints, LoRAs, VAEs and
+              more, often several GB each), custom_nodes/, input/, output/
+              (your images) and user/ (saved workflows, settings and
+              ComfyUI-Manager's config.ini).
+
+x-casaos:
+  id: com.icestore.comfyui
+  architectures:
+    - amd64
+    - arm64
+  main: comfyui
+  author: HSinghHira
+  category: AI
+  developer: "Comfy Org"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comfyui/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comfyui/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comfyui/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/comfyui/screenshot-1.png
+  title:
+    en_US: ComfyUI
+  tagline:
+    en_US: Node-based web UI and API for Stable Diffusion, Flux and other image, video and audio models
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/comfyui/](https://icestore.hsinghhira.me/app/comfyui/) for full details
+
+
+      ComfyUI lets you build image, video and audio generation pipelines by
+      connecting nodes on a canvas, and runs them on your own ZimaOS. Built
+      here from upstream's source with the CPU version of PyTorch and
+      ComfyUI-Manager. It runs on the CPU, so expect minutes per image;
+      small models like SD 1.5 work best.
+
+
+      **Features**
+
+
+      - Graph and node editor for Stable Diffusion 1.x, SDXL, SD3, Flux,
+        Wan, Hunyuan and many more models
+
+      - Only re-runs the parts of a workflow that changed
+
+      - Loads ckpt and safetensors checkpoints, LoRAs, VAEs, ControlNets,
+        upscalers and embeddings
+
+      - Saves the full workflow inside every PNG it makes; drag one back in
+        to load it
+
+      - ComfyUI-Manager to install custom nodes and download models from
+        the web page
+
+      - Built-in workflow templates and an HTTP and WebSocket API
+
+
+      **How to use?**
+
+
+      1. Open ComfyUI from the Zima OS dashboard.
+
+
+      2. Put a model file in /DATA/AppData/comfyui/data/models/checkpoints
+         with the Files app, or download one from the Manager's Model
+         Manager.
+
+
+      3. Pick a template from the Templates menu, or use the default
+         workflow, choose your model in Load Checkpoint and press Run.
+
+
+      4. Your images are saved in /DATA/AppData/comfyui/data/output.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Wait about two minutes for the first start.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7258 in your browser. The address
+           is also in the app's logs, in the box marked CREDENTIALS.
+
+
+        4. ComfyUI has no models yet. Copy a model file into the
+           models/checkpoints folder of the app's data folder with the
+           Files app.
+
+
+        5. It runs on the CPU, so one picture can take a few minutes. Small
+           models work best.
+
+
+        6. It has no password. Only use it on your home network.
+
+
+        7. More settings, like turning off ComfyUI-Manager, are listed on
+           the ComfyUI page at https://icestore.hsinghhira.me/app/comfyui/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7258"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.48.2"
+  update_at: "2026-12-12"
+  release_notes:
+    en_US: |-
+      - First IceStore release: ComfyUI v0.48.2 on port 7258, built from upstream's source (upstream publishes no image), with CPU PyTorch and ComfyUI-Manager 4.6.
+      - One data folder for models, custom nodes, input, output and settings. Python packages for custom nodes are reinstalled after each update.
+  repo: "https://github.com/Comfy-Org/ComfyUI"
+  support: "https://github.com/Comfy-Org/ComfyUI/issues"
+  docs: "https://docs.comfy.org/"
