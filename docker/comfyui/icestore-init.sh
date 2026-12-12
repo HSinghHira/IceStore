@@ -59,13 +59,14 @@ PY
 # Extra flags from the app settings (split on spaces, no quoting) go first:
 # argparse keeps the last value, so the address, port and data folder set
 # after them always win and the data stays in /data.
-args=()
+# COMFYUI_PREVIEW_METHOD is only a default, so a --preview-method in
+# COMFYUI_ARGS still wins.
+args=(--preview-method "$COMFYUI_PREVIEW_METHOD")
 if [ -n "$COMFYUI_ARGS" ]; then
   read -r -a extra <<< "$COMFYUI_ARGS"
   args+=("${extra[@]}")
 fi
-args+=(--preview-method "$COMFYUI_PREVIEW_METHOD"
-       --listen 0.0.0.0 --port 8188 --base-directory "$DATA" --cpu --disable-auto-launch)
+args+=(--listen 0.0.0.0 --port 8188 --base-directory "$DATA" --cpu --disable-auto-launch)
 is_true "$COMFYUI_MANAGER" && args+=(--enable-manager)
 is_true "$COMFYUI_MULTI_USER" && args+=(--multi-user)
 
