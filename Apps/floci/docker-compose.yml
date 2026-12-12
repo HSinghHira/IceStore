@@ -1,0 +1,181 @@
+name: floci
+
+services:
+  floci:
+    image: floci/floci:2.6.0
+    container_name: floci
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FLOCI_BASE_URL=http://localhost:7260
+      - FLOCI_STORAGE_MODE=hybrid
+      - FLOCI_SERVICES_UI_PORT=7280
+    ports:
+      - target: 4566
+        published: "7260"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/icon.png
+    x-casaos:
+      id: com.icestore.floci
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: FLOCI_BASE_URL
+          description:
+            en_US: >-
+              The address put into links Floci hands back, like
+              SQS queue URLs and pre-signed S3 links. To use
+              those links from other devices, change localhost
+              to your ZimaOS IP, like http://192.168.1.20:7260
+              (written as http://[ZIMAOS-IP-ADDRESS]:7260).
+        - container: FLOCI_STORAGE_MODE
+          description:
+            en_US: >-
+              Where Floci keeps your buckets, tables and queues.
+              hybrid keeps them in memory and saves them to disk,
+              so they survive a restart. persistent saves every
+              change at once, wal uses a write-ahead log, and
+              memory forgets everything on restart.
+        - container: FLOCI_SERVICES_UI_PORT
+          description:
+            en_US: >-
+              Port of the web console. Floci starts the console
+              as a second container (floci-ui) the first time
+              you open it and publishes it on this port.
+      ports:
+        - container: "4566"
+          description:
+            en_US: >-
+              AWS API endpoint (every service) and the
+              /_floci/ui console launcher, published on host
+              as 7260
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Saved state of every emulated service: S3 objects,
+              DynamoDB tables, SQS queues, secrets and more.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The ZimaOS Docker socket, so Floci can run Lambda
+              functions, RDS, ElastiCache, ECS and the web
+              console as real containers.
+
+x-casaos:
+  id: com.icestore.floci
+  architectures:
+    - amd64
+    - arm64
+  main: floci
+  author: HSinghHira
+  category: Developer
+  developer: "floci-io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/screenshot-1.png
+  title:
+    en_US: "Floci"
+  tagline:
+    en_US: "Free local AWS emulator, a LocalStack alternative"
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/floci/](https://icestore.hsinghhira.me/app/floci/) for full details
+
+
+      Floci runs AWS services on your own server, with no AWS
+      account, no auth token and no paid tiers. Point the AWS
+      CLI, an SDK, Terraform, CDK or your tests at it and use
+      S3, DynamoDB, SQS, SNS, Lambda, IAM, Secrets Manager and
+      over a hundred more services. It is a drop-in
+      replacement for LocalStack.
+
+
+      **Features**
+
+
+      - S3, DynamoDB, SQS, SNS, Lambda, Step Functions, Cognito and many more
+
+      - Lambda, RDS, ElastiCache, ECS and more run as real Docker containers
+
+      - Works with the AWS CLI, every AWS SDK, Terraform, CDK and OpenTofu
+
+      - Any access key and secret work, nothing to sign up for
+
+      - State is saved to disk and survives restarts
+
+      - Web console to browse your buckets, tables and queues
+
+
+      **How to use?**
+
+
+      1. Open Floci from the Zima OS dashboard. The web console starts on the first visit, which takes a minute.
+
+      2. On your computer, set AWS_ENDPOINT_URL to http://[ZIMAOS-IP-ADDRESS]:7260, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to test, and AWS_DEFAULT_REGION to us-east-1.
+
+      3. Run AWS commands as usual, like aws s3 mb s3://my-bucket.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open Floci from the dashboard. The first visit
+           downloads and starts the web console, so wait
+           about a minute.
+
+
+        3. On your computer, point the AWS CLI or SDK at
+           http://[ZIMAOS-IP-ADDRESS]:7260 as the endpoint
+           URL. Any access key and secret work, like test.
+
+
+        4. Anyone on your network can use this endpoint and
+           the console, with no password. Don't open these
+           ports to the internet.
+
+
+        5. More settings are listed on the Floci page at
+           https://icestore.hsinghhira.me/app/floci/ (Variables
+           tab). You can add them now or later in the app
+           settings.
+  index: /_floci/ui
+  port_map: "7260"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.6.0"
+  update_at: "2026-12-12"
+  release_notes:
+    en_US: |-
+      - Initial version: floci/floci 2.6.0
+      - AWS API on 7260, web console (floci-ui sidecar) on 7280
+      - State saved in hybrid mode to /DATA/AppData/floci/data
+  repo: "https://github.com/floci-io/floci"
+  support: "https://github.com/floci-io/floci/issues"
+  docs: "https://floci.io/floci/"
