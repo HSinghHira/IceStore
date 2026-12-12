@@ -183,8 +183,9 @@ variables:
     group: Server
     default: ""
     description: >-
-      Leave it out. Activepieces makes one on first start and keeps it in
-      settings.json. Changing it signs everyone out.
+      Leave it out. The app makes one on first start and keeps it in
+      .icestore-jwt-secret in the data folder. A value set here is used and
+      saved there. Changing it signs everyone out.
   - name: AP_LOG_LEVEL
     group: Logs
     default: info
