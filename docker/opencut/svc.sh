@@ -46,6 +46,18 @@ case $svc in
     # here, on every start, only when missing.
     wait_for PostgreSQL pg_up
     PGPASSWORD=${DATABASE_URL#*://opencut:}; PGPASSWORD=${PGPASSWORD%%@*}
+    # The role and database, checked on every start (the socket login is
+    # trusted): a first start that stopped half-way, or a lost
+    # state/secrets.env with the database kept, still ends up working.
+    as_pg_psql() { setpriv --reuid=postgres --regid=postgres --init-groups \
+      "$PGBIN/psql" -h /run/postgresql -U postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
+    as_pg_psql -v pw="$PGPASSWORD" <<'SQL'
+SELECT 'CREATE ROLE opencut LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'opencut') \gexec
+ALTER ROLE opencut LOGIN PASSWORD :'pw';
+SQL
+    if [ "$(as_pg_psql -c "SELECT 1 FROM pg_database WHERE datname = 'opencut'")" != 1 ]; then
+      as_pg_psql -c "CREATE DATABASE opencut OWNER opencut;"
+    fi
     PGPASSWORD=$PGPASSWORD PGOPTIONS="-c client_min_messages=warning" "$PGBIN/psql" -h 127.0.0.1 -U opencut -d opencut -v ON_ERROR_STOP=1 -q \
       -f /opt/icestore/schema.sql
     wait_for "the Redis REST bridge" srh_up
