@@ -57,7 +57,8 @@ variables:
     default: "600"
     description: >-
       The longest one flow run may take, in seconds. Stopping or updating
-      the app waits this long (plus 105 seconds) for running flows.
+      the app waits up to 705 seconds (600 plus 105) for running flows, so
+      a flow that runs longer than 600 seconds can be cut off on a stop.
   - name: AP_TRIGGER_DEFAULT_POLL_INTERVAL
     group: Flows
     default: "5"
@@ -97,8 +98,10 @@ variables:
     default: UNSANDBOXED
     description: >-
       How code steps are isolated: UNSANDBOXED, SANDBOX_CODE_ONLY,
-      SANDBOX_PROCESS or SANDBOX_CODE_AND_PROCESS. Read upstream's sandboxing
-      page before changing it; some modes need a privileged container.
+      SANDBOX_PROCESS or SANDBOX_CODE_AND_PROCESS. With the default, code
+      steps run inside the app's container and can read its data, so only
+      let people you trust build flows. Read upstream's sandboxing page
+      before changing it; some modes need a privileged container.
   - name: AP_NETWORK_MODE
     group: Flows
     default: ""
@@ -122,7 +125,9 @@ variables:
     default: "30"
     description: >-
       The longest a paused flow (waiting for an approval or a delay) may
-      wait, in days.
+      wait, in days. Upstream uses 30 for both this and
+      AP_EXECUTION_DATA_RETENTION_DAYS; to keep the history of long-paused
+      runs, set the retention at least one day bigger.
   - name: AP_MAX_FILE_SIZE_MB
     group: Storage
     default: "25"
@@ -203,10 +208,10 @@ Activepieces is an open source automation tool, like Zapier, that you run yourse
 ## How to use
 
 1. Open Activepieces from your dashboard.
-2. Sign up. The first account you make becomes the admin.
+2. Sign up right away. The first account becomes the admin.
 3. Make a flow: pick a trigger, add steps and publish it.
 4. For webhooks from other devices, change `localhost` in `AP_FRONTEND_URL` to your ZimaOS IP.
 
 ## Before you install
 
-Activepieces needs about 2 GB of memory. It works from any device with `AP_FRONTEND_URL` left at `http://localhost:7261`, but webhook links are built from it, so change `localhost` to your ZimaOS IP (like `http://192.168.1.20:7261`), or to your public https address when outside services must reach your webhooks. There is no default login: open `http://[ZIMAOS-IP-ADDRESS]:7261` right after install and sign up; the first account becomes the admin. Activepieces makes its own encryption key on first start and keeps it, with the embedded database, in `/DATA/AppData/activepieces/data`. Back that folder up. This setup runs on one machine only and can't move to Activepieces Enterprise. More settings (email, flow limits, run history) are in the Variables tab; add them in the app settings. The first start takes about 2 minutes.
+Activepieces needs about 2 GB of memory. It works from any device with `AP_FRONTEND_URL` left at `http://localhost:7261`, but webhook links are built from it, so change `localhost` to your ZimaOS IP (like `http://192.168.1.20:7261`), or to your public https address when outside services must reach your webhooks. There is no default login: open `http://[ZIMAOS-IP-ADDRESS]:7261` right after install and sign up straight away, because whoever signs up first becomes the admin. Code steps run inside the container, so only let people you trust build flows. Over plain http, passwords cross your network unencrypted; use a reverse proxy with https before you open the port to the internet. Activepieces makes its own encryption key on first start and keeps it, with the embedded database, in `/DATA/AppData/activepieces/data`. Back that folder up. This setup runs on one machine only and can't move to Activepieces Enterprise. More settings (email, flow limits, run history) are in the Variables tab; add them in the app settings. The first start takes about 2 minutes.
