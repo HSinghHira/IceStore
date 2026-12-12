@@ -14,17 +14,17 @@ LOG_TAG=icestore
 mkdir -p "$CONFIG"
 f="$CONFIG/.icestore-jwt-secret"
 if [ -n "${AP_JWT_SECRET:-}" ]; then
-  (umask 077; printf '%s' "$AP_JWT_SECRET" > "$f.tmp" && mv "$f.tmp" "$f")
+  (umask 077; printf '%s' "$AP_JWT_SECRET" > "$f.tmp.$$" && mv "$f.tmp.$$" "$f")
 elif [ ! -s "$f" ]; then
   old=""
   if [ -s "$CONFIG/settings.json" ]; then
     old=$(node -e 'try{const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.stdout.write(s.JWT_SECRET||"")}catch(e){}' "$CONFIG/settings.json")
   fi
   if [ -n "$old" ]; then
-    (umask 077; printf '%s' "$old" > "$f.tmp" && mv "$f.tmp" "$f")
+    (umask 077; printf '%s' "$old" > "$f.tmp.$$" && mv "$f.tmp.$$" "$f")
     log "kept the JWT secret Activepieces stored in settings.json ($f)"
   else
-    (umask 077; node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))' > "$f.tmp" && mv "$f.tmp" "$f")
+    (umask 077; node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))' > "$f.tmp.$$" && mv "$f.tmp.$$" "$f")
     log "first start: made AP_JWT_SECRET ($f)"
   fi
 fi
