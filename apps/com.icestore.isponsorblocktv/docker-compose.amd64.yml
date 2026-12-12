@@ -1,0 +1,47 @@
+name: isponsorblocktv
+
+services:
+  isponsorblocktv:
+    image: ghcr.io/hsinghhira/isponsorblocktv:latest@sha256:bc9ad3dbb6a706440314d9e661631dd65ff1f0bda762d08fb0ad18d17911c939
+    container_name: isponsorblocktv
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6129/', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.isponsorblocktv
+  main: isponsorblocktv
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.isponsorblocktv/assets/icon.png
+  title:
+    en_US: iSponsorBlockTV
+  index: /
+  port_map: "6129"
+  scheme: http
+  version: "v2.11.0"

@@ -1,0 +1,48 @@
+name: ampache
+
+services:
+  ampache:
+    image: ampache/ampache:8.5.0@sha256:4cf6d7bddc37bca9a2aecdad5713de8cb7d444688bbb0ebdac44ccfe839b36c0
+    container_name: ampache
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7053"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/mysql
+        target: /var/lib/mysql
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.ampache
+  main: ampache
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ampache/assets/icon.png
+  title:
+    en_US: "Ampache"
+  index: /
+  port_map: "7053"
+  scheme: http
+  version: "8.5.0"

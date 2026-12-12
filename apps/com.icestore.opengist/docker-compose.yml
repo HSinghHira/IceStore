@@ -1,0 +1,48 @@
+name: opengist
+
+services:
+  opengist:
+    image: ghcr.io/thomiceli/opengist:1.16.0
+    container_name: opengist
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - UID=$PUID
+      - GID=$PGID
+      - OG_SSH_PORT=6816
+    ports:
+      - target: 6157
+        published: "6815"
+        protocol: tcp
+      - target: 6816
+        published: "6816"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opengist
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6157/healthcheck"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.opengist
+  main: opengist
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opengist/assets/icon.png
+  title:
+    en_US: Opengist
+  index: /
+  port_map: "6815"
+  scheme: http
+  version: "1.16.0"

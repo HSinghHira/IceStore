@@ -1,0 +1,48 @@
+name: comicarr
+
+services:
+  comicarr:
+    image: ghcr.io/frankieramirez/comicarr:0.66.1
+    container_name: comicarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8090
+        published: "7032"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.comicarr
+  main: comicarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.comicarr/assets/icon.png
+  title:
+    en_US: Comicarr
+  index: /
+  port_map: "7032"
+  scheme: http
+  version: "0.66.1"

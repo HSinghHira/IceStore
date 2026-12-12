@@ -1,0 +1,48 @@
+name: stump
+
+services:
+  stump:
+    image: aaronleopold/stump:0.1.14@sha256:b0f654313f89792950bbbceef062eb602597def4462304ea6f3518cd1d8c5480
+    container_name: stump
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 10801
+        published: "7020"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:10801/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.stump
+  main: stump
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.stump/assets/icon.png
+  title:
+    en_US: Stump
+  index: /
+  port_map: "7020"
+  scheme: http
+  version: "0.1.14"

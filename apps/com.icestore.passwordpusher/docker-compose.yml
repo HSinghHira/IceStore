@@ -1,0 +1,45 @@
+name: passwordpusher
+
+services:
+  passwordpusher:
+    image: ghcr.io/hsinghhira/passwordpusher:latest
+    container_name: passwordpusher
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5100
+        published: "6747"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /opt/PasswordPusher/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5100/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.passwordpusher
+  main: passwordpusher
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.passwordpusher/assets/icon.png
+  title:
+    en_US: Password Pusher
+  index: /
+  port_map: "6747"
+  scheme: http
+  version: "2.20.1"

@@ -1,0 +1,56 @@
+name: jotty
+
+services:
+  jotty:
+    image: ghcr.io/hsinghhira/jotty:latest@sha256:60fcb77e0dd0a4e0501663a6f578be8794ae7cb770a3b9cff6fd76d329f9734e
+    container_name: jotty
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - NODE_ENV=production
+    ports:
+      - target: 3000
+        published: "7123"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /app/.next/cache
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.jotty
+  main: jotty
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.jotty/assets/icon.png
+  title:
+    en_US: "jotty·page"
+  index: /
+  port_map: "7123"
+  scheme: http
+  version: "1.30.0"

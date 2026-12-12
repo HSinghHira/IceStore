@@ -1,0 +1,43 @@
+name: open-webui
+
+services:
+  open-webui:
+    image: ghcr.io/hsinghhira/open-webui:latest@sha256:dd65eaea739ae1d33c6904be21fe37802707e394cd802a155a6cf3737bcb1135
+    container_name: open-webui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6863"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/backend/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.open-webui
+  main: open-webui
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.open-webui/assets/icon.png
+  title:
+    en_US: Open WebUI
+  index: /
+  port_map: "6863"
+  scheme: http
+  version: "v0.14.0"

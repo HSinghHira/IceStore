@@ -1,0 +1,48 @@
+name: radarr
+
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls330@sha256:751d7e70b06fc824806d70b652f08d7ff347cf06725b14460fb36cea03bafd78
+    container_name: radarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 7878
+        published: "6828"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.radarr
+  main: radarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.radarr/assets/icon.png
+  title:
+    en_US: Radarr
+  index: /
+  port_map: "6828"
+  scheme: http
+  version: "7.0.3.10918-ls330"

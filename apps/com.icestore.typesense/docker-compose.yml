@@ -1,0 +1,43 @@
+name: typesense
+
+services:
+  typesense:
+    image: ghcr.io/hsinghhira/typesense:latest
+    container_name: typesense
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8108
+        published: "6866"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8108"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.typesense
+  main: typesense
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.typesense/assets/icon.png
+  title:
+    en_US: Typesense
+  index: /health
+  port_map: "6866"
+  scheme: http
+  version: "30.2"

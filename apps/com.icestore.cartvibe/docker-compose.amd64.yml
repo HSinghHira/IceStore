@@ -1,0 +1,55 @@
+name: cartvibe
+
+services:
+  cartvibe:
+    image: ghcr.io/hsinghhira/cartvibe:latest@sha256:03f6cd4666b6ec8b653707b47b4cf3c79618a91e84b4c297765f69b85124e12e
+    container_name: cartvibe
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6717"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/sqlite
+        target: /app/cartvibe-api/sqlite
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/cartvibe-api/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/cartvibe-api/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.cartvibe
+  main: cartvibe
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cartvibe/assets/icon.png
+  title:
+    en_US: CartVibe
+  index: /
+  port_map: "6717"
+  scheme: http
+  version: "sha-42cbaee"

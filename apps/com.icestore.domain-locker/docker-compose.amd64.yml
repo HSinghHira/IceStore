@@ -1,0 +1,48 @@
+name: domain-locker
+
+services:
+  domain-locker:
+    image: lissy93/domain-locker:0.3.10@sha256:1dbde0302c5511f51e7317417fa445b7138dec8702981276f29abfbbacec8df9
+    container_name: domain-locker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - DL_ENV_TYPE=selfHosted
+      - DL_AUTH_PASSWORD=
+    ports:
+      - target: 3000
+        published: "6180"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.domain-locker
+  main: domain-locker
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.domain-locker/assets/icon.png
+  title:
+    en_US: Domain Locker
+  index: /
+  port_map: "6180"
+  scheme: http
+  version: "0.3.10"

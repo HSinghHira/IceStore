@@ -1,0 +1,67 @@
+name: holyarrs
+
+services:
+  holyarrs:
+    image: holyarrs/holyarrs:1.3.32@sha256:53a7f359f539f57260014623732c9f04eb1fe65d94150eaba6c2d7add820f202
+    container_name: holyarrs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6262
+        published: "6754"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Movies
+        target: /movies
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/TV Shows
+        target: /tv
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/holyarrs", "-healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 128M
+x-casaos:
+  id: com.icestore.holyarrs
+  main: holyarrs
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.holyarrs/assets/icon.png
+  title:
+    en_US: HolyArrs
+  index: /
+  port_map: "6754"
+  scheme: http
+  version: "1.3.32"

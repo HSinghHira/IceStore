@@ -1,0 +1,43 @@
+name: linkding
+
+services:
+  linkding:
+    image: ghcr.io/hsinghhira/linkding:latest@sha256:a614eba22bb8b4bfe01490013149dbcd75641457dbc9c543d89286d38b2dd38e
+    container_name: linkding
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LD_SUPERUSER_NAME=admin
+    ports:
+      - target: 9090
+        published: "6818"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /etc/linkding/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.linkding
+  main: linkding
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.linkding/assets/icon.png
+  title:
+    en_US: linkding
+  index: /
+  port_map: "6818"
+  scheme: http
+  version: "1.47.0"

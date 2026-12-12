@@ -1,0 +1,47 @@
+name: shaarli
+
+services:
+  shaarli:
+    image: ghcr.io/hsinghhira/shaarli:latest@sha256:ef2d3dcc73a63f733b5884e6141e652cc828d1081f0596846fec410e1c8744b2
+    container_name: shaarli
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7208"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/shaarli/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /var/www/shaarli/cache
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.shaarli
+  main: shaarli
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.shaarli/assets/icon.png
+  title:
+    en_US: "Shaarli"
+  index: /
+  port_map: "7208"
+  scheme: http
+  version: "v0.16.11"

@@ -1,0 +1,48 @@
+name: kynotes
+
+services:
+  kynotes:
+    image: ghcr.io/busnes-app/kynotes-server:0.6.1@sha256:f360024ac3203f42ccb90677bc3bce546f9ddec16a0a8bcdbe8352f9d1d1e5b3
+    container_name: kynotes
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PORT=8080
+      - KYNOTES_DATA_DIR=/data
+    ports:
+      - target: 8080
+        published: "6696"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/kynotes-server", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kynotes
+  main: kynotes
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kynotes/assets/icon.png
+  title:
+    en_US: KyNotes
+  index: /
+  port_map: "6696"
+  scheme: http
+  version: "0.6.1"

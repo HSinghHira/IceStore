@@ -1,0 +1,46 @@
+name: reactive-resume
+
+services:
+  reactive-resume:
+    image: ghcr.io/hsinghhira/reactive-resume:latest@sha256:4b243a09196293941116b3f56c86727c91f003e65338bce3a3ffae9a44b033d5
+    container_name: reactive-resume
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7152
+    ports:
+      - target: 8080
+        published: "7152"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+x-casaos:
+  id: com.icestore.reactive-resume
+  main: reactive-resume
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.reactive-resume/assets/icon.png
+  title:
+    en_US: Reactive Resume
+  index: /
+  port_map: "7152"
+  scheme: http
+  version: "v6.1.2"

@@ -1,0 +1,45 @@
+name: papra
+
+services:
+  papra:
+    image: ghcr.io/hsinghhira/papra:latest
+    container_name: papra
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_BASE_URL=http://[ZIMAOS-IP-ADDRESS]:6890
+      - AUTH_IS_REGISTRATION_ENABLED=true
+    ports:
+      - target: 1221
+        published: "6890"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/app-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1221/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.papra
+  main: papra
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.papra/assets/icon.png
+  title:
+    en_US: Papra
+  index: /
+  port_map: "6890"
+  scheme: http
+  version: "26.7.1-root"

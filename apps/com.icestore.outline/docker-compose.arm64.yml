@@ -1,0 +1,46 @@
+name: outline
+
+services:
+  outline:
+    image: ghcr.io/hsinghhira/outline:latest@sha256:18be21d5658161331ceb9a0bdb85dd6d23d3e5144eb3f3526227a1b3591bf725
+    container_name: outline
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6155
+    ports:
+      - target: 8080
+        published: "6155"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/_health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2560M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.outline
+  main: outline
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.outline/assets/icon.png
+  title:
+    en_US: Outline
+  index: /
+  port_map: "6155"
+  scheme: http
+  version: "1.13.0"

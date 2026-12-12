@@ -1,0 +1,53 @@
+name: lychee
+
+services:
+  lychee:
+    image: ghcr.io/hsinghhira/lychee:latest@sha256:316203974e5dca88c392cfe48eb995531b7d9c194394f13b3b1254795674ec9d
+    container_name: lychee
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7219
+    ports:
+      - target: 8000
+        published: "7219"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/public/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/storage/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.lychee
+  main: lychee
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lychee/assets/icon.png
+  title:
+    en_US: "Lychee"
+  index: /
+  port_map: "7219"
+  scheme: http
+  version: "v7.13.1"

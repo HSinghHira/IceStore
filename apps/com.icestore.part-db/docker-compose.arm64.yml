@@ -1,0 +1,57 @@
+name: part-db
+
+services:
+  part-db:
+    image: ghcr.io/hsinghhira/part-db:latest@sha256:041a55f739582d38e8a843178ad1c0fa114250f7ed31b82a708994d7ed44ed21
+    container_name: part-db
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DEFAULT_TIMEZONE=$TZ
+      - DEFAULT_LANG=en
+      - BASE_CURRENCY=EUR
+      - INSTANCE_NAME=Part-DB
+    ports:
+      - target: 80
+        published: "7019"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/www/html/var/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/html/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/public_media
+        target: /var/www/html/public/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.part-db
+  main: part-db
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.part-db/assets/icon.png
+  title:
+    en_US: Part-DB
+  index: /
+  port_map: "7019"
+  scheme: http
+  version: "v2.22.0"

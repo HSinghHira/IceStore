@@ -1,0 +1,57 @@
+name: wikijs
+
+services:
+  wikijs:
+    image: ghcr.io/hsinghhira/wikijs:latest@sha256:18d3357ebbde2a88f7bae36943083f37695900d02fb485cc36cad80d5f82b61b
+    container_name: wikijs
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASS=
+    ports:
+      - target: 3000
+        published: "6760"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/content
+        target: /wiki/data/content
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/repo
+        target: /wiki/data/repo
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/_live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.wikijs
+  main: wikijs
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wikijs/assets/icon.png
+  title:
+    en_US: Wiki.js
+  index: /
+  port_map: "6760"
+  scheme: http
+  version: "3.9.0"

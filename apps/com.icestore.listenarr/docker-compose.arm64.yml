@@ -1,0 +1,48 @@
+name: listenarr
+
+services:
+  listenarr:
+    image: ghcr.io/listenarrs/listenarr:canary-1.11.3@sha256:8e64635f8119d1df8693538fee746d39106a32a5ea69b138ac65ef5677d7c589
+    container_name: listenarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 4545
+        published: "7033"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4545"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.listenarr
+  main: listenarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.listenarr/assets/icon.png
+  title:
+    en_US: Listenarr
+  index: /
+  port_map: "7033"
+  scheme: http
+  version: "canary-1.11.3"

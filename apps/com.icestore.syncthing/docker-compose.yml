@@ -1,0 +1,48 @@
+name: syncthing
+
+services:
+  syncthing:
+    image: syncthing/syncthing:2.2.0
+    container_name: syncthing
+    hostname: zimaos-syncthing
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - STGUIADDRESS=0.0.0.0:6793
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/syncthing
+        target: /var/syncthing
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-m", "2", "-o", "/dev/null", "http://127.0.0.1:6793/rest/noauth/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.syncthing
+  main: syncthing
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.syncthing/assets/icon.png
+  title:
+    en_US: Syncthing
+  index: /
+  port_map: "6793"
+  scheme: http
+  version: "2.2.0"

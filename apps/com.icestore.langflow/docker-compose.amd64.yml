@@ -1,0 +1,44 @@
+name: langflow
+
+services:
+  langflow:
+    image: ghcr.io/hsinghhira/langflow:latest@sha256:53f3aa112c1d6d9c5d01ffb34681a2d82ffdcd2b5d3c703bfe0676b48dba1fcb
+    container_name: langflow
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LANGFLOW_SUPERUSER=admin
+    ports:
+      - target: 7860
+        published: "6864"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/langflow
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.langflow
+  main: langflow
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.langflow/assets/icon.png
+  title:
+    en_US: Langflow
+  index: /
+  port_map: "6864"
+  scheme: http
+  version: "1.14.0"

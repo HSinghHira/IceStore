@@ -1,0 +1,44 @@
+name: languagetool
+
+services:
+  languagetool:
+    image: erikvl87/languagetool:6.8@sha256:a66672b338e1ff17310ed370f2199ea7b8606abea9642c533ef18706ba03f6e4
+    container_name: languagetool
+    user: "0:0"
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - Java_Xmx=1g
+    ports:
+      - target: 8010
+        published: "6839"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/ngrams
+        target: /ngrams
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "--data", "language=en-US&text=a simple test", "http://127.0.0.1:8010/v2/check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.languagetool
+  main: languagetool
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.languagetool/assets/icon.png
+  title:
+    en_US: LanguageTool
+  index: /v2/languages
+  port_map: "6839"
+  scheme: http
+  version: "6.8"

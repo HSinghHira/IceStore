@@ -1,0 +1,48 @@
+name: degoog
+
+services:
+  degoog:
+    image: ghcr.io/degoog-org/degoog:1.2.0
+    container_name: degoog
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - DEGOOG_SETTINGS_PASSWORDS=
+    ports:
+      - target: 4444
+        published: "6141"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4444/readyz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.degoog
+  main: degoog
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.degoog/assets/icon.png
+  title:
+    en_US: deGoog
+  index: /
+  port_map: "6141"
+  scheme: http
+  version: "1.2.0"

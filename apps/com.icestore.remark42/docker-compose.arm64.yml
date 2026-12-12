@@ -1,0 +1,46 @@
+name: remark42
+
+services:
+  remark42:
+    image: ghcr.io/hsinghhira/remark42:latest@sha256:dd19d6e94405b7d77673645df1a0252981b766a653b47f907e53899ff69f64bf
+    container_name: remark42
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - REMARK_URL=http://[ZIMAOS-IP-ADDRESS]:7073
+      - AUTH_ANON=true
+      - TIME_ZONE=$TZ
+    ports:
+      - target: 8080
+        published: "7073"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/var
+        target: /srv/var
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.remark42
+  main: remark42
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.remark42/assets/icon.png
+  title:
+    en_US: "Remark42"
+  index: /web
+  port_map: "7073"
+  scheme: http
+  version: "v1.19.0"

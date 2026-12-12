@@ -1,0 +1,55 @@
+name: apprise
+
+services:
+  apprise:
+    image: caronc/apprise:2.4.0
+    container_name: apprise
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - APPRISE_STATEFUL_MODE=simple
+    ports:
+      - target: 8000
+        published: "6821"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/attach
+        target: /attach
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugin
+        target: /plugin
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.apprise
+  main: apprise
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.apprise/assets/icon.png
+  title:
+    en_US: Apprise
+  index: /
+  port_map: "6821"
+  scheme: http
+  version: "2.4.0"

@@ -1,0 +1,47 @@
+name: homelable
+
+services:
+  homelable:
+    image: ghcr.io/hsinghhira/homelable:latest@sha256:394be8b38ecf1e473a4291b6d257700cb5aaece2f7c8f3074dd379381adf6cc3
+    container_name: homelable
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6151
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6151"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.10"
+          memory: 128M
+x-casaos:
+  id: com.icestore.homelable
+  main: homelable
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homelable/assets/icon.png
+  title:
+    en_US: Homelable
+  index: /
+  port_map: "6151"
+  scheme: http
+  version: "3.8.0"

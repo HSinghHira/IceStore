@@ -1,0 +1,44 @@
+name: tubesync
+
+services:
+  tubesync:
+    image: ghcr.io/hsinghhira/tubesync:latest
+    container_name: tubesync
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 4848
+        published: "7057"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/YouTube
+        target: /downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.tubesync
+  main: tubesync
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tubesync/assets/icon.png
+  title:
+    en_US: "TubeSync"
+  index: /
+  port_map: "7057"
+  scheme: http
+  version: "v0.19.4"

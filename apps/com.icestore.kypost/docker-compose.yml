@@ -1,0 +1,69 @@
+name: kypost
+
+services:
+  kypost:
+    image: ghcr.io/busnes-app/kypost-server:0.6.1.5
+    container_name: kypost
+    restart: unless-stopped
+    stop_grace_period: 300s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SERVER_BASE_URL=https://mail.example.com
+      - KYPOST_BIND=0.0.0.0
+      - ALLOW_INSECURE_HTTP=true
+      - KYPOST_DISABLE_AI_SORTING=false
+    ports:
+      - target: 5866
+        published: "6877"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /kypost/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/private
+        target: /kypost/private
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /kypost/state
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /kypost/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/ollama-models
+        target: /kypost/ollama-models
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5866/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.kypost
+  main: kypost
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kypost/assets/icon.png
+  title:
+    en_US: KyPost
+  index: /
+  port_map: "6877"
+  scheme: http
+  version: "0.6.1.5"

@@ -1,0 +1,49 @@
+name: filebrowser-quantum
+
+services:
+  filebrowser-quantum:
+    image: ghcr.io/hsinghhira/filebrowser-quantum:latest@sha256:f05902f40766c8fdbc8a2c1e8a3b270aa8805fb5ded36c9c435f215566cd6219
+    container_name: filebrowser-quantum
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FILEBROWSER_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "6738"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/filebrowser/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /srv
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.filebrowser-quantum
+  main: filebrowser-quantum
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.filebrowser-quantum/assets/icon.png
+  title:
+    en_US: FileBrowser Quantum
+  index: /
+  port_map: "6738"
+  scheme: http
+  version: "2.1.0-stable"

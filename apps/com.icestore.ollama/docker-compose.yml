@@ -1,0 +1,44 @@
+name: ollama
+
+services:
+  ollama:
+    image: ollama/ollama:0.40.22
+    container_name: ollama
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OLLAMA_KEEP_ALIVE=5m
+    ports:
+      - target: 11434
+        published: "6844"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /root/.ollama
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.ollama
+  main: ollama
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ollama/assets/icon.png
+  title:
+    en_US: Ollama
+  index: /api/version
+  port_map: "6844"
+  scheme: http
+  version: "0.40.22"

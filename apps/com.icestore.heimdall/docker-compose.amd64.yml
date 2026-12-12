@@ -1,0 +1,44 @@
+name: heimdall
+
+services:
+  heimdall:
+    image: lscr.io/linuxserver/heimdall:v2.8.5-ls376@sha256:91b71ea4024656e12cae58075a81aa9076235160a1e1c51c06cb730284175717
+    container_name: heimdall
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "6870"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.heimdall
+  main: heimdall
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.heimdall/assets/icon.png
+  title:
+    en_US: Heimdall
+  index: /
+  port_map: "6870"
+  scheme: http
+  version: "v2.8.5-ls376"

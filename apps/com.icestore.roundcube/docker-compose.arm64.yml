@@ -1,0 +1,52 @@
+name: roundcube
+
+services:
+  roundcube:
+    image: roundcube/roundcubemail:1.7.7-apache@sha256:2629cf13e842fb5cc566f5d11833ee09a76409682d9c265b256278d4797daf71
+    container_name: roundcube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ROUNDCUBEMAIL_DEFAULT_HOST=ssl://imap.gmail.com
+      - ROUNDCUBEMAIL_DEFAULT_PORT=993
+      - ROUNDCUBEMAIL_SMTP_SERVER=tls://smtp.gmail.com
+      - ROUNDCUBEMAIL_SMTP_PORT=587
+    ports:
+      - target: 80
+        published: "7101"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/roundcube/db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.roundcube
+  main: roundcube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.roundcube/assets/icon.png
+  title:
+    en_US: "Roundcube"
+  index: /
+  port_map: "7101"
+  scheme: http
+  version: "1.7.7-apache"

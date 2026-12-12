@@ -1,0 +1,57 @@
+name: mediarium
+
+services:
+  mediarium:
+    image: ghcr.io/rdborg/mediarium:4.1.4@sha256:e306a45e9d626c1963cdd6316a42e499d54396e731f9ecb578cb5e12ce6af6f4
+    container_name: mediarium
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - DOWNLOADS_DIR=/DATA/Downloads
+      - MOVIES_DIR=/DATA/Media/Movies
+      - TV_DIR=/DATA/Media/TV
+    ports:
+      - target: 8264
+        published: "6882"
+        protocol: tcp
+      - target: 6883
+        published: "6883"
+        protocol: tcp
+      - target: 6883
+        published: "6883"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8264/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.mediarium
+  main: mediarium
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mediarium/assets/icon.png
+  title:
+    en_US: Mediarium
+  index: /
+  port_map: "6882"
+  scheme: http
+  version: "4.1.4"

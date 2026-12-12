@@ -1,0 +1,46 @@
+name: gramps-web
+
+services:
+  gramps-web:
+    image: ghcr.io/hsinghhira/gramps-web:latest
+    container_name: gramps-web
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GRAMPSWEB_TREE=Gramps Web
+    ports:
+      - target: 5000
+        published: "6789"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.05"
+          memory: 256M
+x-casaos:
+  id: com.icestore.gramps-web
+  main: gramps-web
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gramps-web/assets/icon.png
+  title:
+    en_US: Gramps Web
+  index: /
+  port_map: "6789"
+  scheme: http
+  version: "26.11.3"

@@ -1,0 +1,46 @@
+name: umami
+
+services:
+  umami:
+    image: ghcr.io/hsinghhira/umami:latest@sha256:cf1651ead930d490fffb504f0858d2a6c123caaacbba86d506af1d1cd841edc1
+    container_name: umami
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6750"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.50"
+          memory: 1536M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.umami
+  main: umami
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.umami/assets/icon.png
+  title:
+    en_US: Umami
+  index: /
+  port_map: "6750"
+  scheme: http
+  version: "3.5.1"

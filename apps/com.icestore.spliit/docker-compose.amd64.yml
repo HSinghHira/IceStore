@@ -1,0 +1,46 @@
+name: spliit
+
+services:
+  spliit:
+    image: ghcr.io/hsinghhira/spliit:1.0.1@sha256:295d4437f9fa28a625f17af51012cd813bab28733ee8e4acdd668de88486dfa8
+    container_name: spliit
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DEFAULT_CURRENCY_CODE=USD
+    ports:
+      - target: 3000
+        published: "6787"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.spliit
+  main: spliit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.spliit/assets/icon.png
+  title:
+    en_US: Spliit
+  index: /
+  port_map: "6787"
+  scheme: http
+  version: "1.30.0"

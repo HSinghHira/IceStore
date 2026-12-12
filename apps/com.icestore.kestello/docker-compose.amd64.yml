@@ -1,0 +1,45 @@
+name: kestello
+
+services:
+  kestello:
+    image: ghcr.io/hsinghhira/kestello:latest@sha256:4b16a54d18e34de7a4fe38be7d7a17df51bf0c838c135aedac2de231f953218d
+    container_name: kestello
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6704"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/site
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kestello
+  main: kestello
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kestello/assets/icon.png
+  title:
+    en_US: Kestello
+  index: /
+  port_map: "6704"
+  scheme: http
+  version: "0.1.0-rc.1"

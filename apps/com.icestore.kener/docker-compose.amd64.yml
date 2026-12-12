@@ -1,0 +1,44 @@
+name: kener
+
+services:
+  kener:
+    image: ghcr.io/hsinghhira/kener:latest@sha256:da7d0af08d74ed2dcf6f516dddfc9f47502f9d6b9d5deadb2941819fbae97a2b
+    container_name: kener
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ORIGIN=http://[ZIMAOS-IP-ADDRESS]:7067
+    ports:
+      - target: 3000
+        published: "7067"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /app/database
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.kener
+  main: kener
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kener/assets/icon.png
+  title:
+    en_US: "Kener"
+  index: /
+  port_map: "7067"
+  scheme: http
+  version: "v4.2.2"

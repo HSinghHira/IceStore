@@ -1,0 +1,48 @@
+name: linkwarden
+
+services:
+  linkwarden:
+    image: ghcr.io/hsinghhira/linkwarden:latest@sha256:d1c55f74c1ade44526adcc1a85c2afc1fdac7a8968a0b8ceb80bb4a2c952c2f4
+    container_name: linkwarden
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7069"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/curl", "--silent", "--fail", "-o", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.linkwarden
+  main: linkwarden
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.linkwarden/assets/icon.png
+  title:
+    en_US: "Linkwarden"
+  index: /
+  port_map: "7069"
+  scheme: http
+  version: "v2.17.0"

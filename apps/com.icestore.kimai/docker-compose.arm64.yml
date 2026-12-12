@@ -1,0 +1,54 @@
+name: kimai
+
+services:
+  kimai:
+    image: ghcr.io/hsinghhira/kimai:latest@sha256:db32822a5affa4448ada7a24030aa6c8a01f855245e549d14c671755ccc8c2b7
+    container_name: kimai
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMINMAIL=admin@example.com
+    ports:
+      - target: 8001
+        published: "7093"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/kimai/var/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /opt/kimai/var/plugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8001/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.kimai
+  main: kimai
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kimai/assets/icon.png
+  title:
+    en_US: "Kimai"
+  index: /
+  port_map: "7093"
+  scheme: http
+  version: "2.74.0"

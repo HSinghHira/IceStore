@@ -1,0 +1,52 @@
+name: suwayomi
+
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:v2.4.2512@sha256:cc1aa3f0f35c79ff05336a807b754a1fa2d873bbf77bd0ad45a8a647e17f496d
+    container_name: suwayomi
+    user: "0:0"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - AUTH_MODE=none
+    ports:
+      - target: 4567
+        published: "6785"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Media/Manga
+        target: /home/suwayomi/.local/share/Tachidesk/downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/suwayomi/.local/share/Tachidesk
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4567/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.05"
+          memory: 256M
+x-casaos:
+  id: com.icestore.suwayomi
+  main: suwayomi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.suwayomi/assets/icon.png
+  title:
+    en_US: Suwayomi
+  index: /
+  port_map: "6785"
+  scheme: http
+  version: "v2.4.2512"

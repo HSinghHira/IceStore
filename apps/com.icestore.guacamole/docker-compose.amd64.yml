@@ -1,0 +1,44 @@
+name: guacamole
+
+services:
+  guacamole:
+    image: ghcr.io/hsinghhira/guacamole:latest@sha256:cbedd25dc55c5d461fb83a9f1c263ed13b9776da144b2ff06c37b8e4e98c1620
+    container_name: guacamole
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - EXTENSIONS=auth-totp
+    ports:
+      - target: 8080
+        published: "7189"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/guacamole/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.guacamole
+  main: guacamole
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.guacamole/assets/icon.png
+  title:
+    en_US: "Guacamole"
+  index: /guacamole/
+  port_map: "7189"
+  scheme: http
+  version: "1.6.0"

@@ -1,0 +1,58 @@
+name: kypulse
+
+services:
+  kypulse:
+    image: ghcr.io/hsinghhira/kypulse:latest
+    container_name: kypulse
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    init: true
+    environment:
+      - TZ=$TZ
+      - KYPULSE_APP_URL=https://pulse.example.com
+      - KYPULSE_ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6878"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /app/backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/secrets
+        target: /app/secrets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kypulse
+  main: kypulse
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kypulse/assets/icon.png
+  title:
+    en_US: KyPulse
+  index: /
+  port_map: "6878"
+  scheme: http
+  version: "0.6.1.4"

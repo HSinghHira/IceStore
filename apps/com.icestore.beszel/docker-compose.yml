@@ -1,0 +1,42 @@
+name: beszel
+
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8090
+        published: "6825"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /beszel_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.beszel
+  main: beszel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.beszel/assets/icon.png
+  title:
+    en_US: Beszel
+  index: /
+  port_map: "6825"
+  scheme: http
+  version: "0.21.2"

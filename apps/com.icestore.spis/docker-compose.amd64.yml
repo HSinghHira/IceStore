@@ -1,0 +1,43 @@
+name: spis
+
+services:
+  spis:
+    image: ghcr.io/gbbirkisson/spis:v0.15.2@sha256:97be14735fc29ae8563d4c4e7269ede268dcd1e652f80b4c90af4071cde93fde
+    container_name: spis
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SPIS_PROCESSING_RUN_ON_START=true
+    ports:
+      - target: 8080
+        published: "7131"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/spis/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /var/lib/spis/media
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.spis
+  main: spis
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.spis/assets/icon.png
+  title:
+    en_US: "spis"
+  index: /
+  port_map: "7131"
+  scheme: http
+  version: "v0.15.2"

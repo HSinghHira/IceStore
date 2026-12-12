@@ -1,0 +1,50 @@
+name: joomla
+
+services:
+  joomla:
+    image: ghcr.io/hsinghhira/joomla:latest@sha256:d9bf4279fcd569f89979beb130352d1c53df7f743adb841c866e57b20ae895a7
+    container_name: joomla
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - JOOMLA_SITE_NAME=My Joomla site
+      - JOOMLA_ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7089"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.joomla
+  main: joomla
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.joomla/assets/icon.png
+  title:
+    en_US: "Joomla"
+  index: /
+  port_map: "7089"
+  scheme: http
+  version: "6.2.2-php8.5-apache"

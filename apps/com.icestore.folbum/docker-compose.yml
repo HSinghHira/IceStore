@@ -1,0 +1,56 @@
+name: folbum
+
+services:
+  folbum:
+    image: ghcr.io/theashutoshn/folbum:v0.2.1
+    container_name: folbum
+    user: "0:0"
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DATA_DIR=/app/data
+    ports:
+      - target: 8765
+        published: "6799"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        read_only: true
+      - type: bind
+        source: /media
+        target: /media
+        read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health',timeout=5)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.folbum
+  main: folbum
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.folbum/assets/icon.png
+  title:
+    en_US: Folbum
+  index: /
+  port_map: "6799"
+  scheme: http
+  version: "0.2.1"

@@ -1,0 +1,53 @@
+name: metube
+
+services:
+  metube:
+    image: ghcr.io/alexta69/metube:2026.12.11
+    container_name: metube
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - STATE_DIR=/state
+    ports:
+      - target: 8081
+        published: "6731"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Downloads/metube
+        target: /downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /state
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.metube
+  main: metube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.metube/assets/icon.png
+  title:
+    en_US: MeTube
+  index: /
+  port_map: "6731"
+  scheme: http
+  version: "2026.12.11"

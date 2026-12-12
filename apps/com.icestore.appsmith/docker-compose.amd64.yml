@@ -1,0 +1,43 @@
+name: appsmith
+
+services:
+  appsmith:
+    image: appsmith/appsmith-ce:v2.8.1@sha256:c414e66d7c6284e4082c501d69f09f633843b7a686da9bee4a2e80fa372f633d
+    container_name: appsmith
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7079"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/stacks
+        target: /appsmith-stacks
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/opt/appsmith/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+x-casaos:
+  id: com.icestore.appsmith
+  main: appsmith
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.appsmith/assets/icon.png
+  title:
+    en_US: "Appsmith"
+  index: /
+  port_map: "7079"
+  scheme: http
+  version: "v2.8.1"

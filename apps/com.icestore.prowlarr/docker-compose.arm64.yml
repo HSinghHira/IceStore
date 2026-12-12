@@ -1,0 +1,45 @@
+name: prowlarr
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls172@sha256:2cb2075e96105f0dc62006c7049206238c75529f2029e2c8d2e4ea72dc643f25
+    container_name: prowlarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9696
+        published: "6880"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.prowlarr
+  main: prowlarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.prowlarr/assets/icon.png
+  title:
+    en_US: Prowlarr
+  index: /
+  port_map: "6880"
+  scheme: http
+  version: "3.1.0.5799-ls172"

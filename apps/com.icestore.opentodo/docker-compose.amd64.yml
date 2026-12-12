@@ -1,0 +1,70 @@
+name: opentodo
+
+services:
+  opentodo-init:
+    image: busybox:1.38.0@sha256:f97baa533a26513c453a362be331a43eb60214302f449c16571b23cea141dce4
+    container_name: opentodo-init
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command: ["chown", "-R", "65532:65532", "/data"]
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 32M
+        reservations:
+          cpus: "0.00"
+          memory: 8M
+  opentodo:
+    # auto-update: keep-major
+    image: ghcr.io/opentodoapp/opentodo:0.24.0@sha256:2825d14792e914daf29b837ac39969bd56c23f4f5fbba2c379c550709b0906cd
+    container_name: opentodo
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    depends_on:
+      opentodo-init:
+        condition: service_completed_successfully
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6136"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.opentodo
+  main: opentodo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opentodo/assets/icon.png
+  title:
+    en_US: OpenTodo
+  index: /
+  port_map: "6136"
+  scheme: http
+  version: "0.24.0"

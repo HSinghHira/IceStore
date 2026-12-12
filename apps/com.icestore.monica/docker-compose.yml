@@ -1,0 +1,49 @@
+name: monica
+
+services:
+  monica:
+    image: ghcr.io/hsinghhira/monica:latest
+    container_name: monica
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7096
+    ports:
+      - target: 80
+        published: "7096"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.monica
+  main: monica
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.monica/assets/icon.png
+  title:
+    en_US: "Monica"
+  index: /
+  port_map: "7096"
+  scheme: http
+  version: "4.1.2-apache"

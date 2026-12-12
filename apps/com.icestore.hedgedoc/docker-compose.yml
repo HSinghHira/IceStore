@@ -1,0 +1,52 @@
+name: hedgedoc
+
+services:
+  hedgedoc:
+    image: ghcr.io/hsinghhira/hedgedoc:latest
+    container_name: hedgedoc
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CMD_ALLOW_EMAIL_REGISTER=true
+      - CMD_ALLOW_ANONYMOUS=true
+    ports:
+      - target: 3000
+        published: "6759"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /hedgedoc/public/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "/hedgedoc/healthcheck.mjs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 128M
+x-casaos:
+  id: com.icestore.hedgedoc
+  main: hedgedoc
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hedgedoc/assets/icon.png
+  title:
+    en_US: HedgeDoc
+  index: /
+  port_map: "6759"
+  scheme: http
+  version: "1.12.3"

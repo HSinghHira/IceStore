@@ -1,0 +1,44 @@
+name: vert
+
+services:
+  vert:
+    image: ghcr.io/hsinghhira/vert:1.0.1@sha256:d0f833b3c6dddba0654751332567648967e832ef2e0583b78306983553f1e7bf
+    container_name: vert
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 443
+        published: "7111"
+        protocol: tcp
+      - target: 80
+        published: "6118"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /certs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/vertd/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.vert
+  main: vert
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.vert/assets/icon.png
+  title:
+    en_US: VERT
+  index: /
+  port_map: "7111"
+  scheme: https
+  version: "sha-9bf1ea2"

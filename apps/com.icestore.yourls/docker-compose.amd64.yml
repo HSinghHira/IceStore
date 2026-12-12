@@ -1,0 +1,50 @@
+name: yourls
+
+services:
+  yourls:
+    image: ghcr.io/hsinghhira/yourls:latest@sha256:e5becf5d2574bb1733ea9cc02cd229268669c42cdddbe0122bb0ad50bd7c0e7c
+    container_name: yourls
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - YOURLS_SITE=http://[ZIMAOS-IP-ADDRESS]:7090
+      - YOURLS_USER=admin
+    ports:
+      - target: 80
+        published: "7090"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/admin/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.yourls
+  main: yourls
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.yourls/assets/icon.png
+  title:
+    en_US: "YOURLS"
+  index: /
+  port_map: "7090"
+  scheme: http
+  version: "1.10.6-apache"

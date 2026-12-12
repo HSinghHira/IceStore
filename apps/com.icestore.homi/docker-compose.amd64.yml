@@ -1,0 +1,48 @@
+name: homi
+
+services:
+  homi:
+    image: ghcr.io/hsinghhira/homi:latest@sha256:5ae4a3a5313ba19ffcfa1b3e441d2d71a2dca7ba7cf083bb156d33312131fb02
+    container_name: homi
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=https://homi.example.com
+      - HOMI_BOOTSTRAP_EMAIL=admin@example.com
+      - HOMI_BOOTSTRAP_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6879"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.homi
+  main: homi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homi/assets/icon.png
+  title:
+    en_US: Homi
+  index: /
+  port_map: "6879"
+  scheme: http
+  version: "v1.9.3"

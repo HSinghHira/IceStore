@@ -1,0 +1,58 @@
+name: filerise
+
+services:
+  filerise:
+    image: error311/filerise-docker:v3.49.0@sha256:68d60e77f50b5d2e7fcf99c1c26a8c08bf9f7f3ac3d74dfefa6609b62c5aec5d
+    container_name: filerise
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TIMEZONE=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TOTAL_UPLOAD_SIZE=5G
+      - SECURE=false
+    ports:
+      - target: 80
+        published: "7013"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/users
+        target: /var/www/users
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/metadata
+        target: /var/www/metadata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.filerise
+  main: filerise
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.filerise/assets/icon.png
+  title:
+    en_US: FileRise
+  index: /
+  port_map: "7013"
+  scheme: http
+  version: "v3.49.0"

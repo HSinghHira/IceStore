@@ -1,0 +1,48 @@
+name: openbot
+
+services:
+  openbot:
+    image: ghcr.io/hsinghhira/openbot:latest@sha256:b975587628f5e4e9584f26e23866a6151801f0950954b4c4df06f4dc7d2702e5
+    container_name: openbot
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENBOT_SETUP_PAGE_PORT=8080
+    ports:
+      - target: 8080
+        published: "6873"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    shm_size: 1g
+    security_opt:
+      - seccomp:unconfined
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.openbot
+  main: openbot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openbot/assets/icon.png
+  title:
+    en_US: OpenBot
+  index: /
+  port_map: "6873"
+  scheme: http
+  version: "0.88.0"

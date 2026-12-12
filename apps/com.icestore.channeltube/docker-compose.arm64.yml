@@ -1,0 +1,50 @@
+name: channeltube
+
+services:
+  channeltube:
+    image: thewicklowwolf/channeltube:0.9.16@sha256:3aa90619d26283f9daae90ac4fe37e3321f979bec79776c80f521909aab41afe
+    container_name: channeltube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - auto_update_hour=4
+    ports:
+      - target: 5000
+        published: "7128"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /channeltube/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/ChannelTube/Video
+        target: /channeltube/downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/ChannelTube/Audio
+        target: /channeltube/audio_downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.channeltube
+  main: channeltube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.channeltube/assets/icon.png
+  title:
+    en_US: "ChannelTube"
+  index: /
+  port_map: "7128"
+  scheme: http
+  version: "0.9.16"

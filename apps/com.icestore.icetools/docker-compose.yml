@@ -1,0 +1,55 @@
+name: icetools
+
+services:
+  icetools:
+    image: ghcr.io/hsinghhira/icetools:0.2.0
+    container_name: icetools
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ICETOOLS_ADDRESS=[ZIMAOS-IP-ADDRESS]
+      - ICETOOLS_PORT=7035
+      - OMNITOOLS_PORT=7036
+      - VERT_PORT=7037
+      - DISABLED_TOOLS=
+    ports:
+      - target: 8443
+        published: "7035"
+        protocol: tcp
+      - target: 8444
+        published: "7036"
+        protocol: tcp
+      - target: 8445
+        published: "7037"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsSLk", "-o", "/dev/null", "http://127.0.0.1:8443/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.icetools
+  main: icetools
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.icetools/assets/icon.png
+  title:
+    en_US: IceTools
+  index: /
+  port_map: "7035"
+  scheme: https
+  version: "0.2.0"

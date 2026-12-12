@@ -1,0 +1,45 @@
+name: kith
+
+services:
+  kith:
+    image: ghcr.io/hsinghhira/kith:latest@sha256:fd6e56f0c13012dddfab746e8336e4a066eafef17153dcd8abc91a47ae955d66
+    container_name: kith
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "6707"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 192M
+x-casaos:
+  id: com.icestore.kith
+  main: kith
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kith/assets/icon.png
+  title:
+    en_US: Kith
+  index: /
+  port_map: "6707"
+  scheme: http
+  version: "v0.4.5"

@@ -1,0 +1,53 @@
+name: libretranslate
+
+services:
+  libretranslate:
+    image: libretranslate/libretranslate:v1.10.0@sha256:0e83497c98453a419d17c8c5053edc91fc15a71df9ad7629186c92cac2f7ee0f
+    container_name: libretranslate
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - LT_LOAD_ONLY=en,es,fr,de
+      - LT_UPDATE_MODELS=true
+    ports:
+      - target: 5000
+        published: "6737"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /home/libretranslate/.local
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "./venv/bin/python", "scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 60s
+      retries: 4
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.libretranslate
+  main: libretranslate
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.libretranslate/assets/icon.png
+  title:
+    en_US: LibreTranslate
+  index: /
+  port_map: "6737"
+  scheme: http
+  version: "v1.10.0"

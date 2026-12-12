@@ -1,0 +1,46 @@
+name: monolith
+
+services:
+  monolith:
+    image: ghcr.io/hsinghhira/monolith:latest@sha256:d6fd21dff31da0236128ee12033d08721a7431079136fccae238be0f9081721a
+    container_name: monolith
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6138
+    ports:
+      - target: 8080
+        published: "6138"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.monolith
+  main: monolith
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.monolith/assets/icon.png
+  title:
+    en_US: Monolith
+  index: /
+  port_map: "6138"
+  scheme: http
+  version: "v0.1.22"

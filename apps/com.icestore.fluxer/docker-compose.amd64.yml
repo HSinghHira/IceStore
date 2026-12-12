@@ -1,0 +1,52 @@
+name: fluxer
+
+services:
+  fluxer:
+    image: ghcr.io/hsinghhira/fluxer:latest@sha256:7d78fb6723624726cdae5629e83aa4d83aea84b79cf13804a69c58335817ad38
+    container_name: fluxer
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6692
+    ports:
+      - target: 8080
+        published: "6692"
+        protocol: tcp
+      - target: 6693
+        published: "6693"
+        protocol: tcp
+      - target: 6694
+        published: "6694"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/_health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.50"
+          memory: 1536M
+x-casaos:
+  id: com.icestore.fluxer
+  main: fluxer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fluxer/assets/icon.png
+  title:
+    en_US: Fluxer
+  index: /
+  port_map: "6692"
+  scheme: http
+  version: "2026.1211.21202"

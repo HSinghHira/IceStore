@@ -1,0 +1,51 @@
+name: gitea
+
+services:
+  gitea:
+    image: gitea/gitea:28.4.0
+    container_name: gitea
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_UID=$PUID
+      - USER_GID=$PGID
+      - GITEA__server__SSH_PORT=6796
+    ports:
+      - target: 3000
+        published: "6795"
+        protocol: tcp
+      - target: 22
+        published: "6796"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.gitea
+  main: gitea
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gitea/assets/icon.png
+  title:
+    en_US: Gitea
+  index: /
+  port_map: "6795"
+  scheme: http
+  version: "28.4.0"

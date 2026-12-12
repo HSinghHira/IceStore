@@ -1,0 +1,47 @@
+name: appflowy
+
+services:
+  appflowy:
+    image: ghcr.io/hsinghhira/appflowy:latest@sha256:13819913d20c9bdf8887e058c5e8bd05b8604890b327dd05e796d0199bc300af
+    container_name: appflowy
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6101
+      - MP_UI_AUTH=
+    ports:
+      - target: 8080
+        published: "6101"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.appflowy
+  main: appflowy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.appflowy/assets/icon.png
+  title:
+    en_US: AppFlowy
+  index: /
+  port_map: "6101"
+  scheme: http
+  version: "0.22.8"

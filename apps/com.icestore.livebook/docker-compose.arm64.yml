@@ -1,0 +1,46 @@
+name: livebook
+
+services:
+  livebook:
+    image: ghcr.io/hsinghhira/livebook:latest@sha256:53a34d56649cb96f343d0fb7eb5b3c240700dac8a5dd812053557788a783ce0b
+    container_name: livebook
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LIVEBOOK_IFRAME_PORT=6868
+    ports:
+      - target: 8080
+        published: "6867"
+        protocol: tcp
+      - target: 6868
+        published: "6868"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8080/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.livebook
+  main: livebook
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.livebook/assets/icon.png
+  title:
+    en_US: Livebook
+  index: /
+  port_map: "6867"
+  scheme: http
+  version: "0.19.12"

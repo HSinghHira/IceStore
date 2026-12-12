@@ -1,0 +1,60 @@
+name: grimmory
+
+services:
+  grimmory:
+    image: ghcr.io/hsinghhira/grimmory:latest@sha256:6e7434dfc18549ad5c2c6b7eea2f8629896905aa6936db86de1c23d4bda0a21d
+    container_name: grimmory
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=$PUID
+      - GROUP_ID=$PGID
+    ports:
+      - target: 6060
+        published: "7108"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/bookdrop
+        target: /bookdrop
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6060/api/v1/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.grimmory
+  main: grimmory
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.grimmory/assets/icon.png
+  title:
+    en_US: "Grimmory"
+  index: /
+  port_map: "7108"
+  scheme: http
+  version: "v3.5.1"

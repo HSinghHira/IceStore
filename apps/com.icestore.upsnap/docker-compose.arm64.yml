@@ -1,0 +1,44 @@
+name: upsnap
+
+services:
+  upsnap:
+    image: ghcr.io/seriousm4x/upsnap:5.7.5@sha256:076f15466f328e1a0476a3924cf97876225b51430dd500cf2391d0ed0e3b7eb4
+    container_name: upsnap
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: host
+    cap_add:
+      - NET_RAW
+    environment:
+      - TZ=$TZ
+      - UPSNAP_HTTP_LISTEN=0.0.0.0:6894
+      - UPSNAP_INTERVAL=*/10 * * * * *
+      - UPSNAP_SCAN_RANGE=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/pb_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6894/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.upsnap
+  main: upsnap
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.upsnap/assets/icon.png
+  title:
+    en_US: UpSnap
+  index: /
+  port_map: "6894"
+  scheme: http
+  version: "5.7.5"

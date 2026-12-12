@@ -1,0 +1,39 @@
+name: drawdb
+
+services:
+  drawdb:
+    image: ghcr.io/drawdb-io/drawdb:v1.9.0@sha256:aa04dad1b3c0b73ef82f26d53f3f069171fac315e0a7819a624c6e5c7a7dcacc
+    container_name: drawdb
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6794"
+        protocol: tcp
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/ || wget -q -O /dev/null http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.drawdb
+  main: drawdb
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.drawdb/assets/icon.png
+  title:
+    en_US: drawDB
+  index: /
+  port_map: "6794"
+  scheme: http
+  version: "v1.9.0"

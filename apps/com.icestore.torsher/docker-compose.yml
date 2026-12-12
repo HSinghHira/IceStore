@@ -1,0 +1,52 @@
+name: torsher
+
+services:
+  torsher:
+    image: ghcr.io/torsher-app/torsher:1.11.0
+    container_name: torsher
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ENGINE_PEER_PORT=6198
+    ports:
+      - target: 8080
+        published: "6197"
+        protocol: tcp
+      - target: 6198
+        published: "6198"
+        protocol: tcp
+      - target: 6198
+        published: "6198"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media/zimaos
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.torsher
+  main: torsher
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.torsher/assets/icon.png
+  title:
+    en_US: Torsher
+  index: /panel/
+  port_map: "6197"
+  scheme: http
+  version: "1.11.0"

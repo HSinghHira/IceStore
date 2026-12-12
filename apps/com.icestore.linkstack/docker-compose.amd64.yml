@@ -1,0 +1,47 @@
+name: linkstack
+
+services:
+  linkstack:
+    image: ghcr.io/hsinghhira/linkstack:1.0.1@sha256:e3b79269c03c83e1dc5ef65c3f54aa3d66245f457c1b8de28037e395db67ec45
+    container_name: linkstack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SERVER_ADMIN=admin@example.com
+      - UPLOAD_MAX_FILESIZE=8M
+    ports:
+      - target: 80
+        published: "6776"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/htdocs
+        target: /htdocs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "-A", "HealthCheck", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.linkstack
+  main: linkstack
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.linkstack/assets/icon.png
+  title:
+    en_US: LinkStack
+  index: /
+  port_map: "6776"
+  scheme: http
+  version: "v4.8.8"

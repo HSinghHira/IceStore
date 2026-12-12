@@ -1,0 +1,73 @@
+name: tdarr
+
+services:
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:3.12.00@sha256:5f33bdb536bd0b559a97973138261d98341c60dba9585cd6ef3fe3b5e979d291
+    container_name: tdarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - serverIP=0.0.0.0
+      - serverPort=8266
+      - webUIPort=8265
+      - internalNode=true
+      - ffmpegVersion=7
+    ports:
+      - target: 8265
+        published: "7148"
+        protocol: tcp
+      - target: 8266
+        published: "7149"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/server
+        target: /app/server
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/configs
+        target: /app/configs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /temp
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8265/"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.tdarr
+  main: tdarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tdarr/assets/icon.png
+  title:
+    en_US: Tdarr
+  index: /
+  port_map: "7148"
+  scheme: http
+  version: "3.12.00"

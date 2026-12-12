@@ -1,0 +1,50 @@
+name: kyidentity
+
+services:
+  kyidentity:
+    image: ghcr.io/busnes-app/kyidentity-server:0.6.1@sha256:792c4f7b28ffb26fed60ba8132d932759c1e4c44b26c1204b71e3eb38a5ce593
+    container_name: kyidentity
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - KYIDENTITY_ISSUER_URL=https://id.example.com
+      - KYIDENTITY_DATA_DIR=/data
+      - BOOTSTRAP_ADMIN_USER=admin
+      - BOOTSTRAP_ADMIN_PASS=
+    ports:
+      - target: 5867
+        published: "6695"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:5867/readyz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.kyidentity
+  main: kyidentity
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kyidentity/assets/icon.png
+  title:
+    en_US: KyIdentity
+  index: /
+  port_map: "6695"
+  scheme: http
+  version: "0.6.1"

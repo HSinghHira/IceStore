@@ -1,0 +1,48 @@
+name: matomo
+
+services:
+  matomo:
+    image: ghcr.io/hsinghhira/matomo:latest
+    container_name: matomo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7080"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/matomo.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.matomo
+  main: matomo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.matomo/assets/icon.png
+  title:
+    en_US: "Matomo"
+  index: /
+  port_map: "7080"
+  scheme: http
+  version: "6.0.0-apache"

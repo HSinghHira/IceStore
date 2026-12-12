@@ -1,0 +1,59 @@
+name: microsoft-rewards
+
+services:
+  microsoft-rewards:
+    image: ghcr.io/hsinghhira/microsoft-rewards:latest@sha256:97a80a0738744fce734598fe17ac24eeac9c28b7ee9abc4b4191ef0fa4be3d20
+    container_name: microsoft-rewards
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CRON_SCHEDULE=0 8 * * *
+      - RUN_ON_START=true
+    ports:
+      - target: 8080
+        published: "7145"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /usr/src/microsoft-rewards-script/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/sessions
+        target: /usr/src/microsoft-rewards-script/sessions
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/diagnostics
+        target: /usr/src/microsoft-rewards-script/diagnostics
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/icestore-healthcheck"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.microsoft-rewards
+  main: microsoft-rewards
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.microsoft-rewards/assets/icon.png
+  title:
+    en_US: Microsoft Reward Claimer - Auto
+  index: /
+  port_map: "7145"
+  scheme: http
+  version: "5.0.0"

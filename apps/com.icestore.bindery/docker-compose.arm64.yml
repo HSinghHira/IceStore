@@ -1,0 +1,49 @@
+name: bindery
+
+services:
+  bindery:
+    image: ghcr.io/vavallee/bindery:1.55.0@sha256:020dfedece6b4df1bfe81e8454515f427cfafd9b614d369183905152c5a3e6d0
+    container_name: bindery
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - BINDERY_LIBRARY_DIR=/DATA/Media/Books
+      - BINDERY_DOWNLOAD_DIR=/DATA/Downloads
+    ports:
+      - target: 8787
+        published: "7031"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "/bindery", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.bindery
+  main: bindery
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bindery/assets/icon.png
+  title:
+    en_US: Bindery
+  index: /
+  port_map: "7031"
+  scheme: http
+  version: "1.55.0"

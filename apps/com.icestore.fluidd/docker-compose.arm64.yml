@@ -1,0 +1,37 @@
+name: fluidd
+
+services:
+  fluidd:
+    image: ghcr.io/fluidd-core/fluidd:v1.38.2@sha256:f2eaed96742176399ca6850130963385e52d44f98c5500950068511310c725b0
+    container_name: fluidd
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7006"
+        protocol: tcp
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "2", "http://127.0.0.1:80/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+        reservations:
+          memory: 8M
+x-casaos:
+  id: com.icestore.fluidd
+  main: fluidd
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fluidd/assets/icon.png
+  title:
+    en_US: Fluidd
+  index: /
+  port_map: "7006"
+  scheme: http
+  version: "v1.38.2"

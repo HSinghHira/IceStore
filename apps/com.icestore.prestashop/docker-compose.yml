@@ -1,0 +1,50 @@
+name: prestashop
+
+services:
+  prestashop:
+    image: ghcr.io/hsinghhira/prestashop:latest
+    container_name: prestashop
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PS_DOMAIN=[ZIMAOS-IP-ADDRESS]:7102
+      - ADMIN_MAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7102"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/html
+        target: /var/www/html
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.prestashop
+  main: prestashop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.prestashop/assets/icon.png
+  title:
+    en_US: "PrestaShop"
+  index: /
+  port_map: "7102"
+  scheme: http
+  version: "9.2.1-apache"

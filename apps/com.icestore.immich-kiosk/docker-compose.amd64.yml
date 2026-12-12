@@ -1,0 +1,45 @@
+name: immich-kiosk
+
+services:
+  immich-kiosk:
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1@sha256:4a44d8e67e5f37733e2b7ea008b3210fdc17d985da2e08ffb0247b089e67dd53
+    container_name: immich-kiosk
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KIOSK_IMMICH_URL=
+      - KIOSK_IMMICH_API_KEY=
+      - KIOSK_SHOW_TIME=true
+    ports:
+      - target: 3000
+        published: "7210"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/kiosk", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.immich-kiosk
+  main: immich-kiosk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.immich-kiosk/assets/icon.png
+  title:
+    en_US: "Immich Kiosk"
+  index: /
+  port_map: "7210"
+  scheme: http
+  version: "0.48.1"

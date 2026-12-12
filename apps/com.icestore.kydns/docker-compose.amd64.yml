@@ -1,0 +1,46 @@
+name: kydns
+
+services:
+  kydns:
+    image: ghcr.io/hsinghhira/kydns:latest@sha256:9a49c7546a88a19b1f01c094c9254a5780de3a58cb127b8607563a3d64e7a901
+    container_name: kydns
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8053
+        published: "7000"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/kydns
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.kydns
+  main: kydns
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kydns/assets/icon.png
+  title:
+    en_US: KyDNS
+  index: /
+  port_map: "7000"
+  scheme: http
+  version: "0.6.1.4"

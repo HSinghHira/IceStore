@@ -1,0 +1,51 @@
+name: valet
+
+services:
+  valet:
+    image: ghcr.io/askvalet/valet:0.9.2@sha256:d7a4572f3fa7ea26b214b5d5b4bd80047fc84d8dbeb46d8e43891d4e75392437
+    container_name: valet
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7575
+        published: "6701"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7575/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 48M
+x-casaos:
+  id: com.icestore.valet
+  main: valet
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.valet/assets/icon.png
+  title:
+    en_US: Valet
+  index: /
+  port_map: "6701"
+  scheme: http
+  version: "0.9.2"

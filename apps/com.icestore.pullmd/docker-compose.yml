@@ -1,0 +1,49 @@
+name: pullmd
+
+services:
+  pullmd:
+    image: ghcr.io/hsinghhira/pullmd:latest
+    container_name: pullmd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6132
+      - PULLMD_AUTH_MODE=disabled
+      - PULLMD_ADMIN_EMAIL=
+      - PULLMD_ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6132"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.pullmd
+  main: pullmd
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pullmd/assets/icon.png
+  title:
+    en_US: PullMD
+  index: /
+  port_map: "6132"
+  scheme: http
+  version: "3.22.2"

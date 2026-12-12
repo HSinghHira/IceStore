@@ -1,0 +1,71 @@
+name: paperless-ngx-full
+
+services:
+  paperless-ngx-full:
+    image: ghcr.io/hsinghhira/paperless-ngx-full:1.0.4@sha256:328be873c159e85ba1751fc72b0a209514c2005ce1787988b409e785982d2026
+    container_name: paperless-ngx-full
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - USERMAP_UID=$PUID
+      - USERMAP_GID=$PGID
+      - PAPERLESS_ADMIN_USER=admin
+      - PAPERLESS_ADMIN_PASSWORD=
+      - PAPERLESS_OCR_LANGUAGE=eng
+    ports:
+      - target: 8000
+        published: "6800"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /usr/src/paperless/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /usr/src/paperless/media
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/consume
+        target: /usr/src/paperless/consume
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/export
+        target: /usr/src/paperless/export
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:8000/accounts/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.50"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.paperless-ngx-full
+  main: paperless-ngx-full
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.paperless-ngx-full/assets/icon.png
+  title:
+    en_US: Paperless-ngx Full
+  index: /
+  port_map: "6800"
+  scheme: http
+  version: "3.6.0"

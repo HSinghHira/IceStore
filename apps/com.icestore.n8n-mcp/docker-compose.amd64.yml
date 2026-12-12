@@ -1,0 +1,41 @@
+name: n8n-mcp
+
+services:
+  n8n-mcp:
+    image: ghcr.io/worph/n8nmcp:1.0.2@sha256:af50e62c6699803d2895aed2e59506eb3685781f4a6fb34bf2f6f4ed129f3b02
+    container_name: n8n-mcp
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9640
+        published: "7009"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/wrapper-data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9640/api/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.n8n-mcp
+  main: n8n-mcp
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.n8n-mcp/assets/icon.png
+  title:
+    en_US: n8n MCP
+  index: /
+  port_map: "7009"
+  scheme: http
+  version: "1.0.2"

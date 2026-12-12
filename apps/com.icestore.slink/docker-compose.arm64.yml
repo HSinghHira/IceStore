@@ -1,0 +1,45 @@
+name: slink
+
+services:
+  slink:
+    image: ghcr.io/hsinghhira/slink:latest@sha256:bbf84e510456e61d594909ff5e4ab9eb4890ec962ba15096eb4d99a934415c85
+    container_name: slink
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+      - USER_APPROVAL_REQUIRED=true
+      - IMAGE_MAX_SIZE=15M
+    ports:
+      - target: 3000
+        published: "7124"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/var/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /app/slink/images
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.slink
+  main: slink
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.slink/assets/icon.png
+  title:
+    en_US: "Slink"
+  index: /
+  port_map: "7124"
+  scheme: http
+  version: "v1.14.7"

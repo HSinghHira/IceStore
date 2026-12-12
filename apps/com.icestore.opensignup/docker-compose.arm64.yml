@@ -1,0 +1,46 @@
+name: opensignup
+
+services:
+  opensignup:
+    image: ghcr.io/hsinghhira/opensignup:1.0.2@sha256:1a011917a0528bc91e082ea5df468fb9c324dd8d0dc844e690a679ba91580195
+    container_name: opensignup
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6727
+    ports:
+      - target: 8080
+        published: "6727"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.opensignup
+  main: opensignup
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opensignup/assets/icon.png
+  title:
+    en_US: OpenSignup
+  index: /
+  port_map: "6727"
+  scheme: http
+  version: "6629400"

@@ -1,0 +1,46 @@
+name: dockhand
+
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.61@sha256:8f91a21c70d06987219b29d69cf8acda39d6fd6f8b3f4cc83348cdf55ddd19f5
+    container_name: dockhand
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7114"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.dockhand
+  main: dockhand
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dockhand/assets/icon.png
+  title:
+    en_US: "Dockhand"
+  index: /
+  port_map: "7114"
+  scheme: http
+  version: "v1.0.61"

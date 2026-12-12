@@ -1,0 +1,44 @@
+name: ombi
+
+services:
+  ombi:
+    image: lscr.io/linuxserver/ombi:v4.53.10-ls280@sha256:5d9b1d089b6e43ae55eecd85a75993e3cfb321df0650d0749dcb6bc1687f3e11
+    container_name: ombi
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3579
+        published: "6833"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3579/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.ombi
+  main: ombi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ombi/assets/icon.png
+  title:
+    en_US: Ombi
+  index: /
+  port_map: "6833"
+  scheme: http
+  version: "v4.53.10-ls280"

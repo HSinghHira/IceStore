@@ -1,0 +1,43 @@
+name: bytebase
+
+services:
+  bytebase:
+    image: bytebase/bytebase:3.25.1@sha256:b718b0e1d828a3bdee12eabe5d82e82aad6d953fecacacab3bb0604be7b8f666
+    container_name: bytebase
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6823"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/opt/bytebase
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.bytebase
+  main: bytebase
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bytebase/assets/icon.png
+  title:
+    en_US: Bytebase
+  index: /
+  port_map: "6823"
+  scheme: http
+  version: "3.25.1"

@@ -1,0 +1,45 @@
+name: ryot
+
+services:
+  ryot:
+    image: ghcr.io/hsinghhira/ryot:latest@sha256:5a444840d94466969437f121e55e25fc8ecfa308fd7ba1225f934c21698b5c22
+    container_name: ryot
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FRONTEND_URL=http://[ZIMAOS-IP-ADDRESS]:7039
+      - USERS_ALLOW_REGISTRATION=true
+    ports:
+      - target: 8000
+        published: "7039"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.ryot
+  main: ryot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ryot/assets/icon.png
+  title:
+    en_US: Ryot
+  index: /
+  port_map: "7039"
+  scheme: http
+  version: "v10.6.5"

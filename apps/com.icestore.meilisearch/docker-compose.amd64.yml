@@ -1,0 +1,45 @@
+name: meilisearch
+
+services:
+  meilisearch:
+    image: ghcr.io/hsinghhira/meilisearch:latest@sha256:314eb9e52c0c36861c2cc9dfa26c023b0b146b69883d92d6e4a4f9bcdc4f8261
+    container_name: meilisearch
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MEILI_ENV=development
+      - MEILI_NO_ANALYTICS=true
+    ports:
+      - target: 7700
+        published: "6810"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /meili_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7700/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.meilisearch
+  main: meilisearch
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.meilisearch/assets/icon.png
+  title:
+    en_US: Meilisearch
+  index: /
+  port_map: "6810"
+  scheme: http
+  version: "v1.60.1"

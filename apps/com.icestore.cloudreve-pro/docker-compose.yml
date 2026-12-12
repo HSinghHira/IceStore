@@ -1,0 +1,52 @@
+name: cloudreve-pro
+
+services:
+  cloudreve-pro:
+    image: ghcr.io/hsinghhira/cloudreve-pro:latest
+    container_name: cloudreve-pro
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6127
+    ports:
+      - target: 8080
+        published: "6127"
+        protocol: tcp
+      - target: 6888
+        published: "6128"
+        protocol: tcp
+      - target: 6888
+        published: "6128"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/v4/site/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.cloudreve-pro
+  main: cloudreve-pro
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cloudreve-pro/assets/icon.png
+  title:
+    en_US: Cloudreve Pro
+  index: /
+  port_map: "6127"
+  scheme: http
+  version: "v4.23.22"

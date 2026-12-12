@@ -1,0 +1,50 @@
+name: akaunting
+
+services:
+  akaunting:
+    image: ghcr.io/hsinghhira/akaunting:latest@sha256:44ebdd1fb65362a317362efdc06014f37c5dde04a426acee8b9e44cababaa1c5
+    container_name: akaunting
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COMPANY_NAME=My Company
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7097"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.akaunting
+  main: akaunting
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.akaunting/assets/icon.png
+  title:
+    en_US: "Akaunting"
+  index: /
+  port_map: "7097"
+  scheme: http
+  version: "3.3.2"

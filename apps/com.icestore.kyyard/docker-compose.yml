@@ -1,0 +1,53 @@
+name: kyyard
+
+services:
+  kyyard:
+    image: ghcr.io/hsinghhira/kyyard:latest
+    container_name: kyyard
+    restart: unless-stopped
+    stop_grace_period: 240s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KY_APP_URL=https://yard.example.com
+      - KY_TRUSTED_PROXIES=
+      - KY_ADMIN_PASSWORD=
+    ports:
+      - target: 9273
+        published: "7155"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "/app/kyyard-server", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kyyard
+  main: kyyard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kyyard/assets/icon.png
+  title:
+    en_US: KyYard
+  index: /
+  port_map: "7155"
+  scheme: http
+  version: "0.6.1.5"

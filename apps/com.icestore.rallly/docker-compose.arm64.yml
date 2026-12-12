@@ -1,0 +1,47 @@
+name: rallly
+
+services:
+  rallly:
+    image: ghcr.io/hsinghhira/rallly:latest@sha256:9ddc8c9542cbb8013593b87ae184474aa4052a1d108f71412f42fdb0bec454bb
+    container_name: rallly
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7151
+      - INITIAL_ADMIN_EMAIL=CHANGEME@example.com
+    ports:
+      - target: 8080
+        published: "7151"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+x-casaos:
+  id: com.icestore.rallly
+  main: rallly
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rallly/assets/icon.png
+  title:
+    en_US: Rallly
+  index: /
+  port_map: "7151"
+  scheme: http
+  version: "4.17.3"

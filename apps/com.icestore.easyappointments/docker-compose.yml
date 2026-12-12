@@ -1,0 +1,49 @@
+name: easyappointments
+
+services:
+  easyappointments:
+    image: ghcr.io/hsinghhira/easyappointments:latest
+    container_name: easyappointments
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7098
+    ports:
+      - target: 80
+        published: "7098"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.easyappointments
+  main: easyappointments
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.easyappointments/assets/icon.png
+  title:
+    en_US: "Easy!Appointments"
+  index: /
+  port_map: "7098"
+  scheme: http
+  version: "1.6.1"

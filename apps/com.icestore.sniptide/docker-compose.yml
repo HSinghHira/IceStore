@@ -1,0 +1,46 @@
+name: sniptide
+
+services:
+  sniptide:
+    image: ghcr.io/hsinghhira/sniptide:latest
+    container_name: sniptide
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6716
+    ports:
+      - target: 8080
+        published: "6716"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 192M
+x-casaos:
+  id: com.icestore.sniptide
+  main: sniptide
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sniptide/assets/icon.png
+  title:
+    en_US: Sniptide
+  index: /
+  port_map: "6716"
+  scheme: http
+  version: "0.125.2"

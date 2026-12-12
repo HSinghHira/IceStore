@@ -1,0 +1,47 @@
+name: certimate
+
+services:
+  certimate:
+    image: ghcr.io/hsinghhira/certimate:latest@sha256:dc6ab6d0d1c0398c26fbd5388ef5e49a4c0771211113cce9daf3a2c3b5a340b2
+    container_name: certimate
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CERTIMATE_ADMIN_USERNAME=admin@example.com
+      - CERTIMATE_ADMIN_PASSWORD=
+    ports:
+      - target: 8090
+        published: "6784"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/pb_data
+        target: /app/pb_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.certimate
+  main: certimate
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.certimate/assets/icon.png
+  title:
+    en_US: Certimate
+  index: /
+  port_map: "6784"
+  scheme: http
+  version: "v0.4.39"

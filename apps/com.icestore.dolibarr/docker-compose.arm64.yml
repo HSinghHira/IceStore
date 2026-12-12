@@ -1,0 +1,55 @@
+name: dolibarr
+
+services:
+  dolibarr:
+    image: ghcr.io/hsinghhira/dolibarr:latest@sha256:a51ea7dd7d6701b2bbc40a703ce5e221fa20f692fb5a9884a1c19a0ebc833c71
+    container_name: dolibarr
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOLI_COMPANY_NAME=My Company
+      - DOLI_COMPANY_COUNTRYCODE=US
+    ports:
+      - target: 80
+        published: "7182"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/documents
+        target: /var/www/documents
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom
+        target: /var/www/html/custom
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.dolibarr
+  main: dolibarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dolibarr/assets/icon.png
+  title:
+    en_US: "Dolibarr"
+  index: /
+  port_map: "7182"
+  scheme: http
+  version: "24.0.4"

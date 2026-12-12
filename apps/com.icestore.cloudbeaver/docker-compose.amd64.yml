@@ -1,0 +1,43 @@
+name: cloudbeaver
+
+services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.3.0@sha256:3bbe95216b60d7f18c06608a92aac8dbf0447b9925e4e18923bfa7942104c3d6
+    container_name: cloudbeaver
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8978
+        published: "6856"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/workspace
+        target: /opt/cloudbeaver/workspace
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8978"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.cloudbeaver
+  main: cloudbeaver
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cloudbeaver/assets/icon.png
+  title:
+    en_US: CloudBeaver
+  index: /
+  port_map: "6856"
+  scheme: http
+  version: "26.3.0"

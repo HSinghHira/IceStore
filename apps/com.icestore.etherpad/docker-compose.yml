@@ -1,0 +1,44 @@
+name: etherpad
+
+services:
+  etherpad:
+    image: ghcr.io/hsinghhira/etherpad:latest
+    container_name: etherpad
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7203
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 9001
+        published: "7203"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/var
+        target: /opt/etherpad-lite/var
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.etherpad
+  main: etherpad
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.etherpad/assets/icon.png
+  title:
+    en_US: "Etherpad"
+  index: /
+  port_map: "7203"
+  scheme: http
+  version: "3.3.26"

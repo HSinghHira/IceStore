@@ -1,0 +1,47 @@
+name: trilium
+
+services:
+  trilium:
+    image: triliumnext/trilium:v0.108.0
+    container_name: trilium
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_UID=$PUID
+      - USER_GID=$PGID
+    ports:
+      - target: 8080
+        published: "6797"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/node/trilium-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "sh /usr/src/app/docker_healthcheck.sh"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.trilium
+  main: trilium
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.trilium/assets/icon.png
+  title:
+    en_US: Trilium Notes
+  index: /
+  port_map: "6797"
+  scheme: http
+  version: "v0.108.0"

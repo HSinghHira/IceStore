@@ -1,0 +1,60 @@
+name: traccar
+
+services:
+  traccar:
+    image: traccar/traccar:6.18.1@sha256:0b1681ead0bdb2c8d36bb20a3c153c11fc2697348e73b4a0433ed959970be391
+    container_name: traccar
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CONFIG_USE_ENVIRONMENT_VARIABLES=true
+    ports:
+      - target: 8082
+        published: "6742"
+        protocol: tcp
+      - target: 5055
+        published: "6743"
+        protocol: tcp
+      - target: 5023
+        published: "6744"
+        protocol: tcp
+      - target: 5027
+        published: "6745"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/traccar/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/traccar/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8082/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.traccar
+  main: traccar
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.traccar/assets/icon.png
+  title:
+    en_US: Traccar
+  index: /
+  port_map: "6742"
+  scheme: http
+  version: "6.18.1"

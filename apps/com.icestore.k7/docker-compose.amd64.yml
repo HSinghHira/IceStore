@@ -1,0 +1,55 @@
+name: k7
+
+services:
+  k7:
+    image: ghcr.io/hsinghhira/k7:latest@sha256:1369eac647d47e3d3aea1db22924d0884bb5d569b4a2b781d9aeb83b38aaebcb
+    container_name: k7
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://localhost:6186
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6186"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/alive"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.k7
+  main: k7
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.k7/assets/icon.png
+  title:
+    en_US: K7
+  index: /
+  port_map: "6186"
+  scheme: http
+  version: "1.19.1"

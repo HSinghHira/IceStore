@@ -1,0 +1,50 @@
+name: wallos
+
+services:
+  wallos:
+    image: bellamy/wallos:6.1.0@sha256:d96a5b81598214a3aece3bd36a706a7f3ac27aafe424790e304a9fb2c49789f5
+    container_name: wallos
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6735"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/www/html/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logos
+        target: /var/www/html/images/uploads/logos
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/health.php"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.wallos
+  main: wallos
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wallos/assets/icon.png
+  title:
+    en_US: Wallos
+  index: /
+  port_map: "6735"
+  scheme: http
+  version: "6.1.0"

@@ -1,0 +1,45 @@
+name: dagu
+
+services:
+  dagu:
+    image: ghcr.io/dagucloud/dagu:2.28.1@sha256:94a45df967889b67f20e6b5c53920f3bcb40b1279acff670ff462bf31b2cebea
+    container_name: dagu
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DAGU_TZ=$TZ
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+    ports:
+      - target: 8080
+        published: "6853"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/dagu
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.dagu
+  main: dagu
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dagu/assets/icon.png
+  title:
+    en_US: Dagu
+  index: /
+  port_map: "6853"
+  scheme: http
+  version: "2.28.1"

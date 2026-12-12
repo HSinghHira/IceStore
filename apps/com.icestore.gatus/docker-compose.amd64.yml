@@ -1,0 +1,47 @@
+name: gatus
+
+services:
+  gatus:
+    image: ghcr.io/hsinghhira/gatus:latest@sha256:19569c645f99ed998740e67337fc10789482964c0ca46c23da625c50055d53e5
+    container_name: gatus
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6857"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.gatus
+  main: gatus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gatus/assets/icon.png
+  title:
+    en_US: Gatus
+  index: /
+  port_map: "6857"
+  scheme: http
+  version: "v5.38.0"

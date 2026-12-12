@@ -1,0 +1,43 @@
+name: eigenfocus
+
+services:
+  eigenfocus:
+    image: eigenfocus/eigenfocus:1.6.0-free@sha256:b1be9c58df5948d64a9a5007ff3e4ec13e17c341fa8d6bb32671233e29bb77a4
+    container_name: eigenfocus
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7014"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/app-data
+        target: /eigenfocus-app/app-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.eigenfocus
+  main: eigenfocus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.eigenfocus/assets/icon.png
+  title:
+    en_US: Eigenfocus
+  index: /
+  port_map: "7014"
+  scheme: http
+  version: "1.6.0-free"

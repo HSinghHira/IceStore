@@ -1,0 +1,66 @@
+name: m3u-editor
+
+services:
+  m3u-editor:
+    image: sparkison/m3u-editor:0.14.9
+    container_name: m3u-editor
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:6153
+      - ENABLE_POSTGRES=true
+      - DB_CONNECTION=pgsql
+      - PG_DATABASE=m3ue
+      - PG_USER=m3ue
+      - PG_PASSWORD=eb1abcfc94286033ec33dae85e9f6291dff4079d1cb4be87
+      - DB_HOST=localhost
+      - DB_PORT=5432
+      - DB_DATABASE=m3ue
+      - DB_USERNAME=m3ue
+      - DB_PASSWORD=eb1abcfc94286033ec33dae85e9f6291dff4079d1cb4be87
+    ports:
+      - target: 36400
+        published: "6153"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/pgdata
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage/app/public
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:36400/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.m3u-editor
+  main: m3u-editor
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.m3u-editor/assets/icon.png
+  title:
+    en_US: M3U Editor
+  index: /
+  port_map: "6153"
+  scheme: http
+  version: "0.14.9"

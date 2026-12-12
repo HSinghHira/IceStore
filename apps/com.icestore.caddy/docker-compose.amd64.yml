@@ -1,0 +1,59 @@
+name: caddy
+
+services:
+  caddy:
+    image: ghcr.io/hsinghhira/caddy:latest@sha256:58e53012963b93822b65f94f2ebee2b3879b35754cd7d50d74756b93c1d2c8ac
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7178"
+        protocol: tcp
+      - target: 443
+        published: "7179"
+        protocol: tcp
+      - target: 443
+        published: "7179"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/caddy
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/site
+        target: /srv
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.caddy
+  main: caddy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.caddy/assets/icon.png
+  title:
+    en_US: Caddy
+  index: /
+  port_map: "7178"
+  scheme: http
+  version: "2.11.9"

@@ -1,0 +1,47 @@
+name: snappymail
+
+services:
+  snappymail:
+    image: djmaze/snappymail:v3.0.1.2
+    container_name: snappymail
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - UPLOAD_MAX_SIZE=25M
+      - SECURE_COOKIES=false
+    ports:
+      - target: 8888
+        published: "6786"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/snappymail
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.snappymail
+  main: snappymail
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.snappymail/assets/icon.png
+  title:
+    en_US: SnappyMail
+  index: /
+  port_map: "6786"
+  scheme: http
+  version: "v3.0.1.2"

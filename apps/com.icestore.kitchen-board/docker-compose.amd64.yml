@@ -1,0 +1,47 @@
+name: kitchen-board
+
+services:
+  kitchen-board:
+    image: ghcr.io/hsinghhira/kitchen-board:latest@sha256:7466c07a810731003076908ca4a183ac0555350bd4924e2e3e07831fba7a6ba4
+    container_name: kitchen-board
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=CHANGEME@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8000
+        published: "6179"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kitchen-board
+  main: kitchen-board
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kitchen-board/assets/icon.png
+  title:
+    en_US: Kitchen Board
+  index: /
+  port_map: "6179"
+  scheme: http
+  version: "1.8"

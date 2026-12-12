@@ -1,0 +1,46 @@
+name: odoo
+
+services:
+  odoo:
+    image: ghcr.io/hsinghhira/odoo:latest@sha256:d21c7d699ec571cec3cca2daf61cdadae64fb6466c7a31af2c1a68fd03adfd44
+    container_name: odoo
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ODOO_MASTER_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6156"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/web/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.odoo
+  main: odoo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.odoo/assets/icon.png
+  title:
+    en_US: Odoo
+  index: /
+  port_map: "6156"
+  scheme: http
+  version: "20.0-20261203"

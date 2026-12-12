@@ -1,0 +1,46 @@
+name: notediscovery
+
+services:
+  notediscovery:
+    image: ghcr.io/hsinghhira/notediscovery:latest@sha256:3aeb74efc739d94ff14817329447575ec1e57c66c6d22ce1e852093893d62620
+    container_name: notediscovery
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - AUTHENTICATION_PASSWORD=
+    ports:
+      - target: 8000
+        published: "6788"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.notediscovery
+  main: notediscovery
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.notediscovery/assets/icon.png
+  title:
+    en_US: NoteDiscovery
+  index: /
+  port_map: "6788"
+  scheme: http
+  version: "0.36.5"

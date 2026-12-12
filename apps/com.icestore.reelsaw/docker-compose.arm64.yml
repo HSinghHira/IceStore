@@ -1,0 +1,49 @@
+name: reelsaw
+
+services:
+  reelsaw:
+    image: ghcr.io/hsinghhira/reelsaw:latest@sha256:d713121f571a1269d40d13dce40eb80f45ec54ac7c87549b1e6d14ad7c6432ae
+    container_name: reelsaw
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6690
+      - AI_MODEL=openai:gpt-4o-mini
+      - TRANSCRIPTION_MODEL=openai:whisper-1
+      - OPENAI_API_KEY=
+    ports:
+      - target: 8080
+        published: "6690"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.reelsaw
+  main: reelsaw
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.reelsaw/assets/icon.png
+  title:
+    en_US: Reelsaw
+  index: /
+  port_map: "6690"
+  scheme: http
+  version: "0.59.4"

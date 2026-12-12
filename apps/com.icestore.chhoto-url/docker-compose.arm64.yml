@@ -1,0 +1,46 @@
+name: chhoto-url
+
+services:
+  chhoto-url:
+    image: ghcr.io/hsinghhira/chhoto-url:latest@sha256:238283cfc3c7eee312a5afc56372b11f9cbc3c8693203ee6947c2a84d79c8398
+    container_name: chhoto-url
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CHHOTO_REDIRECT_METHOD=TEMPORARY
+      - CHHOTO_SLUG_STYLE=Pair
+      - CHHOTO_TRY_LONGER_SLUG=True
+    ports:
+      - target: 4567
+        published: "7120"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:1729/healthz"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.chhoto-url
+  main: chhoto-url
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.chhoto-url/assets/icon.png
+  title:
+    en_US: "Chhoto URL"
+  index: /
+  port_map: "7120"
+  scheme: http
+  version: "7.11.13-alpine"

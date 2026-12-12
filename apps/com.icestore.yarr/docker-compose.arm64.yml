@@ -1,0 +1,46 @@
+name: yarr
+
+services:
+  yarr:
+    image: nkanaev/yarr:v2.9@sha256:293939e6a979cd709d74bab0ff8fdb6cfd0f85ebe88b08252a68ccd338345dbb
+    container_name: yarr
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - YARR_ADDR=0.0.0.0:7070
+      - YARR_DB=/data/yarr.db
+      - YARR_AUTH=
+    ports:
+      - target: 7070
+        published: "6885"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7070/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.yarr
+  main: yarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.yarr/assets/icon.png
+  title:
+    en_US: yarr
+  index: /
+  port_map: "6885"
+  scheme: http
+  version: "v2.9"

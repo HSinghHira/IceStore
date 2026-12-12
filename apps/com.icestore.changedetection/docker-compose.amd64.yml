@@ -1,0 +1,46 @@
+name: changedetection
+
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.3@sha256:44a0cf5e8dfd1d003fb4d08c7a58013868ea039e32d130d315e9474f494a1c46
+    container_name: changedetection
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:6734
+    ports:
+      - target: 5000
+        published: "6734"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/datastore
+        target: /datastore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.changedetection
+  main: changedetection
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.changedetection/assets/icon.png
+  title:
+    en_US: changedetection.io
+  index: /
+  port_map: "6734"
+  scheme: http
+  version: "0.71.3"

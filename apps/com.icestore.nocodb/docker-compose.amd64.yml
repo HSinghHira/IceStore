@@ -1,0 +1,46 @@
+name: nocodb
+
+services:
+  nocodb:
+    image: nocodb/nocodb:2026.11.0@sha256:8ece332c2ebcf55aba9f7b1669b41995b983e91641b305d67aff6d4e237e2897
+    container_name: nocodb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NC_DISABLE_TELE=true
+    ports:
+      - target: 8080
+        published: "6765"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /usr/app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.nocodb
+  main: nocodb
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nocodb/assets/icon.png
+  title:
+    en_US: NocoDB
+  index: /
+  port_map: "6765"
+  scheme: http
+  version: "2026.11.0"

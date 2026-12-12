@@ -1,0 +1,47 @@
+name: autoxpose
+
+services:
+  autoxpose:
+    image: mostafawahied/autoxpose:0.6.0@sha256:03ba554d3b4e181391dfdcf646c776ab655fdc2ebae04aa288584f71b2559471
+    container_name: autoxpose
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SERVER_IP=CHANGEME_PUBLIC_IP
+      - LAN_IP=CHANGEME_LAN_IP
+    ports:
+      - target: 3000
+        published: "6103"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/packages/backend/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.autoxpose
+  main: autoxpose
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.autoxpose/assets/icon.png
+  title:
+    en_US: AutoXpose
+  index: /
+  port_map: "6103"
+  scheme: http
+  version: "0.6.0"

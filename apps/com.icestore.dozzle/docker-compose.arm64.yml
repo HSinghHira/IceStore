@@ -1,0 +1,48 @@
+name: dozzle
+
+services:
+  dozzle:
+    image: ghcr.io/hsinghhira/dozzle:latest@sha256:b779bd57dea0d960feebd279ef23c98ca85d341847edfb7582e1672f435a498c
+    container_name: dozzle
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7220"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/dozzle", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.dozzle
+  main: dozzle
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dozzle/assets/icon.png
+  title:
+    en_US: "Dozzle"
+  index: /
+  port_map: "7220"
+  scheme: http
+  version: "v11.6.2"

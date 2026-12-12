@@ -1,0 +1,43 @@
+name: centrifugo
+
+services:
+  centrifugo:
+    image: ghcr.io/hsinghhira/centrifugo:latest@sha256:bad6208be703fe1683eaa80dd6c01d1d1d7b24fbe2bb9ac534a426fc73503611
+    container_name: centrifugo
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=
+    ports:
+      - target: 8000
+        published: "7217"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /centrifugo/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.centrifugo
+  main: centrifugo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.centrifugo/assets/icon.png
+  title:
+    en_US: "Centrifugo"
+  index: /
+  port_map: "7217"
+  scheme: http
+  version: "v6.10.5"

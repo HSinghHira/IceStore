@@ -1,0 +1,58 @@
+name: stirling-pdf
+
+services:
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:3.5.0@sha256:8114dde41cdabeeeda38626dbb0e4410ae80a779e2214a9e48276f2468fc811f
+    container_name: stirling-pdf
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SECURITY_ENABLELOGIN=false
+    ports:
+      - target: 8080
+        published: "6736"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/configs
+        target: /configs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/tessdata
+        target: /usr/share/tessdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/info/status"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.stirling-pdf
+  main: stirling-pdf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.stirling-pdf/assets/icon.png
+  title:
+    en_US: Stirling-PDF
+  index: /
+  port_map: "6736"
+  scheme: http
+  version: "3.5.0"

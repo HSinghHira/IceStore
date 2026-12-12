@@ -1,0 +1,48 @@
+name: tef-notes
+
+services:
+  tef-notes:
+    image: ghcr.io/hsinghhira/tef-notes:latest
+    container_name: tef-notes
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6718
+      - TEF_NOTES_PROVIDER=deepseek
+      - TEF_NOTES_LLM_KEY=
+    ports:
+      - target: 8080
+        published: "6718"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 192M
+x-casaos:
+  id: com.icestore.tef-notes
+  main: tef-notes
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tef-notes/assets/icon.png
+  title:
+    en_US: TEF Notes
+  index: /
+  port_map: "6718"
+  scheme: http
+  version: "0.18.0"

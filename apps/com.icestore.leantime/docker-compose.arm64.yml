@@ -1,0 +1,54 @@
+name: leantime
+
+services:
+  leantime:
+    image: ghcr.io/hsinghhira/leantime:latest@sha256:4b5fa0c61fd1d910a0267a1c5c71111d7b8161d73e50be350b7cb173d2354fc8
+    container_name: leantime
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LEAN_APP_URL=http://[ZIMAOS-IP-ADDRESS]:7106
+    ports:
+      - target: 8080
+        published: "7106"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/userfiles
+        target: /var/www/html/userfiles
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/public-userfiles
+        target: /var/www/html/public/userfiles
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.leantime
+  main: leantime
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.leantime/assets/icon.png
+  title:
+    en_US: "Leantime"
+  index: /
+  port_map: "7106"
+  scheme: http
+  version: "3.17.0"

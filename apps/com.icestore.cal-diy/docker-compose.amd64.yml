@@ -1,0 +1,46 @@
+name: cal-diy
+
+services:
+  cal-diy:
+    image: ghcr.io/hsinghhira/cal-diy:latest@sha256:ef0aa19aa60363dfa5b4fdb9c82d675ccc2293607cc646a99039971044e6638a
+    container_name: cal-diy
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6749
+    ports:
+      - target: 8080
+        published: "6749"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 768M
+x-casaos:
+  id: com.icestore.cal-diy
+  main: cal-diy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cal-diy/assets/icon.png
+  title:
+    en_US: Cal.diy
+  index: /
+  port_map: "6749"
+  scheme: http
+  version: "v6.2.0"

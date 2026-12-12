@@ -1,0 +1,43 @@
+name: icon-shelf
+
+services:
+  icon-shelf:
+    image: ghcr.io/hsinghhira/icon-shelf:latest@sha256:6227bd7e01955c8324ba68c22903e387a595ee10eb13ce3f8189377f4759255c
+    container_name: icon-shelf
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ICON_SHELF_USERNAME=admin
+      - ICON_SHELF_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7010"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icons
+        target: /icons
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:3000/favicon.svg"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.icon-shelf
+  main: icon-shelf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.icon-shelf/assets/icon.png
+  title:
+    en_US: Icon Shelf
+  index: /
+  port_map: "7010"
+  scheme: http
+  version: "0.6.0"

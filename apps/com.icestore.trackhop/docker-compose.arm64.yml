@@ -1,0 +1,46 @@
+name: trackhop
+
+services:
+  trackhop:
+    image: ghcr.io/hsinghhira/trackhop:latest@sha256:edc7093cbcc962665f7b3cf5060d510511a4b6c4c89d080f8b8788686787ec1d
+    container_name: trackhop
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SONGPORT_URL=http://[ZIMAOS-IP-ADDRESS]:6715
+    ports:
+      - target: 8080
+        published: "6715"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.trackhop
+  main: trackhop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.trackhop/assets/icon.png
+  title:
+    en_US: Trackhop
+  index: /
+  port_map: "6715"
+  scheme: http
+  version: "2.3.11"

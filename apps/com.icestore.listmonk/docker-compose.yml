@@ -1,0 +1,50 @@
+name: listmonk
+
+services:
+  listmonk:
+    image: ghcr.io/hsinghhira/listmonk:latest
+    container_name: listmonk
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LISTMONK_ADMIN_USER=admin
+      - LISTMONK_ADMIN_PASSWORD=
+    ports:
+      - target: 9000
+        published: "7056"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /listmonk/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.listmonk
+  main: listmonk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.listmonk/assets/icon.png
+  title:
+    en_US: "listmonk"
+  index: /
+  port_map: "7056"
+  scheme: http
+  version: "v6.2.0"

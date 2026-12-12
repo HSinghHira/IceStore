@@ -1,0 +1,44 @@
+name: owncloud
+
+services:
+  owncloud:
+    image: ghcr.io/hsinghhira/owncloud:latest@sha256:4689b5d98f5ed80f27db87f0dc5780608aa6aacb951d3c61856b51df0436ae2a
+    container_name: owncloud
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OWNCLOUD_DOMAIN=[ZIMAOS-IP-ADDRESS]:7103
+    ports:
+      - target: 8080
+        published: "7103"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /mnt/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.owncloud
+  main: owncloud
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.owncloud/assets/icon.png
+  title:
+    en_US: "ownCloud"
+  index: /
+  port_map: "7103"
+  scheme: http
+  version: "11.1.0"

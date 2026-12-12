@@ -1,0 +1,59 @@
+name: espocrm
+
+services:
+  espocrm:
+    image: ghcr.io/hsinghhira/espocrm:latest@sha256:50511a3ad8ee9e4129e359e25200a78d150a7cf92ffe41b0628cb93b00e2b80a
+    container_name: espocrm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ESPOCRM_SITE_URL=http://[ZIMAOS-IP-ADDRESS]:7095
+    ports:
+      - target: 80
+        published: "7095"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/html/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom
+        target: /var/www/html/custom
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/client-custom
+        target: /var/www/html/client/custom
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.espocrm
+  main: espocrm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.espocrm/assets/icon.png
+  title:
+    en_US: "EspoCRM"
+  index: /
+  port_map: "7095"
+  scheme: http
+  version: "10.1.5-apache"

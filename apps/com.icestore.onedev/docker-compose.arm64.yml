@@ -1,0 +1,46 @@
+name: onedev
+
+services:
+  onedev:
+    image: 1dev/server:17.2.11@sha256:d8c96512a64e6f94b37f72b252a0cdd0ceb8aebdf53497948c27713dff46a7b1
+    container_name: onedev
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6610
+        published: "6842"
+        protocol: tcp
+      - target: 6611
+        published: "6843"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/onedev
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6610"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.onedev
+  main: onedev
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.onedev/assets/icon.png
+  title:
+    en_US: OneDev
+  index: /
+  port_map: "6842"
+  scheme: http
+  version: "17.2.11"

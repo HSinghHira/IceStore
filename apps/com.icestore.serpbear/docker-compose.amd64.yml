@@ -1,0 +1,45 @@
+name: serpbear
+
+services:
+  serpbear:
+    image: ghcr.io/hsinghhira/serpbear:latest@sha256:079adb0efcc422f95c69751ecec889b8e4db3e17613a4f3258049b24c8ccb403
+    container_name: serpbear
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_NAME=admin
+      - PASSWORD=
+    ports:
+      - target: 3000
+        published: "7017"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.serpbear
+  main: serpbear
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.serpbear/assets/icon.png
+  title:
+    en_US: SerpBear
+  index: /
+  port_map: "7017"
+  scheme: http
+  version: "3.1.2"

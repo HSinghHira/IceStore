@@ -1,0 +1,52 @@
+name: free-games-claimer
+
+services:
+  free-games-claimer:
+    image: ghcr.io/hsinghhira/free-games-claimer:latest@sha256:cdf28a4934a9e267121c2a11ce1b37674c4641e7cd757d1a536c1f443afe3d75
+    container_name: free-games-claimer
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SCHEDULER_TIMEZONE=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - STORES=epic,steam,gog
+      - VNC_URL=http://[ZIMAOS-IP-ADDRESS]:7144
+      - VNC_LOGIN_TIMEOUT=1800
+      - NOTIFY=
+    ports:
+      - target: 7080
+        published: "7144"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /fgc/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.free-games-claimer
+  main: free-games-claimer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.free-games-claimer/assets/icon.png
+  title:
+    en_US: Free Games Claimer - Auto
+  index: /
+  port_map: "7144"
+  scheme: http
+  version: "v1.18"

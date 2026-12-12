@@ -1,0 +1,61 @@
+name: windows
+
+services:
+  windows:
+    image: ghcr.io/hsinghhira/windows:latest@sha256:1ee9311fb6351b7390b43326c5e83ca61c041e3643d3aa4bf0e22fe8146edca9
+    container_name: windows
+    restart: unless-stopped
+    stop_grace_period: 2m
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/kvm:/dev/kvm
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TZ=$TZ
+      - VERSION=11
+      - RAM_SIZE=4G
+      - CPU_CORES=2
+      - DISK_SIZE=64G
+      - USERNAME=Docker
+      - PASSWORD=
+    ports:
+      - target: 8006
+        published: "6187"
+        protocol: tcp
+      - target: 3389
+        published: "6188"
+        protocol: tcp
+      - target: 3389
+        published: "6188"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/shared
+        target: /shared
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 16384M
+        reservations:
+          cpus: "0.50"
+          memory: 2048M
+x-casaos:
+  id: com.icestore.windows
+  main: windows
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.windows/assets/icon.png
+  title:
+    en_US: Windows
+  index: /
+  port_map: "6187"
+  scheme: http
+  version: "6.06"

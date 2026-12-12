@@ -1,0 +1,46 @@
+name: tasterr
+
+services:
+  tasterr:
+    image: ghcr.io/hsinghhira/tasterr:1.0.1@sha256:b2bb02e2ab25b0fe733831458506ae947ffb1bed29e56ef0d8f3d412899b4850
+    container_name: tasterr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TMDB_API_KEY=
+      - SEERR_INTERNAL_URL=
+      - SEERR_API_KEY=
+    ports:
+      - target: 8000
+        published: "7112"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.tasterr
+  main: tasterr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tasterr/assets/icon.png
+  title:
+    en_US: "Tasterr"
+  index: /
+  port_map: "7112"
+  scheme: http
+  version: "2.4.0"

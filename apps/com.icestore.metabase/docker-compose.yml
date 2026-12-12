@@ -1,0 +1,45 @@
+name: metabase
+
+services:
+  metabase:
+    image: metabase/metabase:v0.65.9.3
+    container_name: metabase
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - JAVA_TIMEZONE=$TZ
+      - MB_DB_FILE=/metabase-data/metabase.db
+    ports:
+      - target: 3000
+        published: "6840"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /metabase-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.metabase
+  main: metabase
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.metabase/assets/icon.png
+  title:
+    en_US: Metabase
+  index: /
+  port_map: "6840"
+  scheme: http
+  version: "v0.65.9.3"

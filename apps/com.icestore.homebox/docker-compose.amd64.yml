@@ -1,0 +1,47 @@
+name: homebox
+
+services:
+  homebox:
+    image: ghcr.io/hsinghhira/homebox:latest@sha256:e01505caa1944fe34f9d58df32a43dfa4493c64e12d41b1ff84f081ec53ec51b
+    container_name: homebox
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HBOX_OPTIONS_ALLOW_REGISTRATION=true
+      - HBOX_WEB_MAX_UPLOAD_SIZE=10
+    ports:
+      - target: 7745
+        published: "6781"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7745/api/v1/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.homebox
+  main: homebox
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homebox/assets/icon.png
+  title:
+    en_US: HomeBox
+  index: /
+  port_map: "6781"
+  scheme: http
+  version: "0.27.1"

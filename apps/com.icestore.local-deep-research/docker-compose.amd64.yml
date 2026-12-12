@@ -1,0 +1,43 @@
+name: local-deep-research
+
+services:
+  local-deep-research:
+    image: localdeepresearch/local-deep-research:2.0.6@sha256:ef685b302d79f951eb85304450733d88cffa06e9c9dca7e8fab524d0249d1ab3
+    container_name: local-deep-research
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "7059"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/v1/health', timeout=8)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.local-deep-research
+  main: local-deep-research
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.local-deep-research/assets/icon.png
+  title:
+    en_US: "Local Deep Research"
+  index: /
+  port_map: "7059"
+  scheme: http
+  version: "2.0.6"

@@ -1,0 +1,54 @@
+name: directus
+
+services:
+  directus:
+    image: ghcr.io/hsinghhira/directus:latest@sha256:47e3153f32039778e0e80a6d0c6718ea7bdb0730724b3de5b90b307d6333e2cc
+    container_name: directus
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8055
+        published: "7099"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /directus/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /directus/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /directus/extensions
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8055/server/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.directus
+  main: directus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.directus/assets/icon.png
+  title:
+    en_US: "Directus"
+  index: /admin
+  port_map: "7099"
+  scheme: http
+  version: "12.7.0"

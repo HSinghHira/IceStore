@@ -1,0 +1,55 @@
+name: yuvomi
+
+services:
+  yuvomi:
+    image: ghcr.io/hsinghhira/yuvomi:latest@sha256:24a8e316dd5efd17b0e8c973d66981e14a736533e8590c8bd181caf03a6f7b3d
+    container_name: yuvomi
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "6161"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/modules
+        target: /app/modules
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', r => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.yuvomi
+  main: yuvomi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.yuvomi/assets/icon.png
+  title:
+    en_US: Yuvomi
+  index: /
+  port_map: "6161"
+  scheme: http
+  version: "2.99.0"

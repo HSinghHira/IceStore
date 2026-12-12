@@ -1,0 +1,46 @@
+name: baserow
+
+services:
+  baserow:
+    image: ghcr.io/hsinghhira/baserow:1.0.3@sha256:b1d574697a622f748778146bdea5779e7140dbceba4a01aa546b42c4b7216dcc
+    container_name: baserow
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASEROW_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6766
+    ports:
+      - target: 80
+        published: "6766"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /baserow/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/baserow/backend/docker/docker-entrypoint.sh", "backend-healthcheck"]
+      interval: 60s
+      timeout: 20s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.baserow
+  main: baserow
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.baserow/assets/icon.png
+  title:
+    en_US: Baserow
+  index: /
+  port_map: "6766"
+  scheme: http
+  version: "3.0.1"

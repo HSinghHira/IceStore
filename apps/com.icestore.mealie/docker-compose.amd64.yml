@@ -1,0 +1,50 @@
+name: mealie
+
+services:
+  mealie:
+    image: ghcr.io/hsinghhira/mealie:latest@sha256:be85d6e795a3bbfa511a43dd9c3b4ebc2c079c93cc39188063329cd0dc400c37
+    container_name: mealie
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - BASE_URL=http://localhost:6767
+      - ALLOW_SIGNUP=false
+      - MEALIE_ADMIN_PASSWORD=
+    ports:
+      - target: 9000
+        published: "6767"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/api/app/about"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.mealie
+  main: mealie
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mealie/assets/icon.png
+  title:
+    en_US: Mealie
+  index: /
+  port_map: "6767"
+  scheme: http
+  version: "v3.32.0"

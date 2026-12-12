@@ -1,0 +1,46 @@
+name: yamtrack
+
+services:
+  yamtrack:
+    image: ghcr.io/hsinghhira/yamtrack:latest@sha256:655aaa60fc634783c10b759bdde68fa7300666a3c7ceff8bdd13b855a0f31532
+    container_name: yamtrack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - REGISTRATION=True
+    ports:
+      - target: 8000
+        published: "7023"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /yamtrack/db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-T", "10", "http://127.0.0.1:8000/health/"]
+      interval: 45s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.yamtrack
+  main: yamtrack
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.yamtrack/assets/icon.png
+  title:
+    en_US: Yamtrack
+  index: /
+  port_map: "7023"
+  scheme: http
+  version: "0.26.3"

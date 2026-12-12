@@ -1,0 +1,48 @@
+name: seafile
+
+services:
+  seafile:
+    image: ghcr.io/hsinghhira/seafile:latest@sha256:70af8a01010ab7b02757ee88e912673b78aea7a319323364528e68eb13c5fa76
+    container_name: seafile
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7154
+      - INIT_SEAFILE_ADMIN_EMAIL=admin@example.com
+      - INIT_SEAFILE_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7154"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /shared
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/api2/ping/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.05"
+          memory: 512M
+x-casaos:
+  id: com.icestore.seafile
+  main: seafile
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.seafile/assets/icon.png
+  title:
+    en_US: Seafile
+  index: /
+  port_map: "7154"
+  scheme: http
+  version: "14.0.12"

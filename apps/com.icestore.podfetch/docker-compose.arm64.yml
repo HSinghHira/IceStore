@@ -1,0 +1,45 @@
+name: podfetch
+
+services:
+  podfetch:
+    image: samuel19982/podfetch:v6.1.0@sha256:8978076dca21a4390ad43a252b6ab36fb3b38eb41fd412648f4ee838f80b6937
+    container_name: podfetch
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - POLLING_INTERVAL=60
+      - DATABASE_URL=sqlite:///app/db/podcast.db
+    ports:
+      - target: 8000
+        published: "7138"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Podcasts
+        target: /app/podcasts
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.podfetch
+  main: podfetch
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.podfetch/assets/icon.png
+  title:
+    en_US: "PodFetch"
+  index: /
+  port_map: "7138"
+  scheme: http
+  version: "v6.1.0"

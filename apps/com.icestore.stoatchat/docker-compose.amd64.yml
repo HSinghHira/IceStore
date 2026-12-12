@@ -1,0 +1,52 @@
+name: stoatchat
+
+services:
+  stoatchat:
+    image: ghcr.io/hsinghhira/stoatchat:latest@sha256:149f422361c5612ee0ca4188048b8965c148379e60ca9562156b2c43ee0b5bee
+    container_name: stoatchat
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6167
+    ports:
+      - target: 8080
+        published: "6167"
+        protocol: tcp
+      - target: 6168
+        published: "6168"
+        protocol: tcp
+      - target: 6169
+        published: "6169"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.50"
+          memory: 768M
+x-casaos:
+  id: com.icestore.stoatchat
+  main: stoatchat
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.stoatchat/assets/icon.png
+  title:
+    en_US: Stoat Chat
+  index: /
+  port_map: "6167"
+  scheme: http
+  version: "v0.16.6"

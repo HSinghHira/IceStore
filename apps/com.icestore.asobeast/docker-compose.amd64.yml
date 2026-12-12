@@ -1,0 +1,46 @@
+name: asobeast
+
+services:
+  asobeast:
+    image: ghcr.io/hsinghhira/asobeast:latest@sha256:14fc2bbbde3ae69197c25268520ec3d8d7ba95b5ef5ad3fb5f50ea159154594c
+    container_name: asobeast
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6700
+    ports:
+      - target: 8080
+        published: "6700"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.asobeast
+  main: asobeast
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.asobeast/assets/icon.png
+  title:
+    en_US: AsoBeast
+  index: /
+  port_map: "6700"
+  scheme: http
+  version: "2.1.0"

@@ -1,0 +1,47 @@
+name: lobehub
+
+services:
+  lobehub:
+    image: ghcr.io/hsinghhira/lobehub:latest@sha256:8677475fdc2c1717f9c7893bc14a7123bdb6f78cc7182425be91dea8cf8b5ad9
+    container_name: lobehub
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7156
+      - OPENAI_API_KEY=
+    ports:
+      - target: 8080
+        published: "7156"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+x-casaos:
+  id: com.icestore.lobehub
+  main: lobehub
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lobehub/assets/icon.png
+  title:
+    en_US: LobeHub
+  index: /
+  port_map: "7156"
+  scheme: http
+  version: "2.3.9"

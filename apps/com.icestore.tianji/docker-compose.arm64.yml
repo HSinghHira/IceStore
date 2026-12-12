@@ -1,0 +1,47 @@
+name: tianji
+
+services:
+  tianji:
+    image: ghcr.io/hsinghhira/tianji:latest@sha256:533a20006d24bb9173ea72087543b95265f5bd2de3c28fcd8a52174d2a5b1839
+    container_name: tianji
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6163
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6163"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.tianji
+  main: tianji
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tianji/assets/icon.png
+  title:
+    en_US: Tianji
+  index: /
+  port_map: "6163"
+  scheme: http
+  version: "2.2.2"

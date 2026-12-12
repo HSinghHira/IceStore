@@ -1,0 +1,53 @@
+name: kycalendar
+
+services:
+  kycalendar:
+    image: ghcr.io/hsinghhira/kycalendar:latest@sha256:bc5d6104de7d6a276282c8620f607435d6442bbf1242f87aee154a8002524220
+    container_name: kycalendar
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    init: true
+    environment:
+      - TZ=$TZ
+      - KY_APP_URL=https://calendar.example.com
+      - KY_ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6876"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /app/backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kycalendar
+  main: kycalendar
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kycalendar/assets/icon.png
+  title:
+    en_US: KyCalendar
+  index: /
+  port_map: "6876"
+  scheme: http
+  version: "0.6.1.6"

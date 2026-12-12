@@ -1,0 +1,49 @@
+name: bookstack
+
+services:
+  bookstack:
+    image: ghcr.io/hsinghhira/bookstack:latest
+    container_name: bookstack
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - APP_URL=
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "6758"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:80/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.bookstack
+  main: bookstack
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bookstack/assets/icon.png
+  title:
+    en_US: BookStack
+  index: /
+  port_map: "6758"
+  scheme: http
+  version: "v26.09.3-ls303"

@@ -1,0 +1,44 @@
+name: tuwunel
+
+services:
+  tuwunel:
+    image: ghcr.io/hsinghhira/tuwunel:latest@sha256:b625e5f7a7c453f1cbdb9bd89d527853ff523222f9a5031d8bae03818688a460
+    container_name: tuwunel
+    restart: unless-stopped
+    stop_grace_period: 30m
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TUWUNEL_SERVER_NAME=[ZIMAOS-IP-ADDRESS]:7192
+    ports:
+      - target: 6167
+        published: "7192"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/tuwunel
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6167/_matrix/client/versions"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.tuwunel
+  main: tuwunel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tuwunel/assets/icon.png
+  title:
+    en_US: "Tuwunel"
+  index: /_matrix/client/versions
+  port_map: "7192"
+  scheme: http
+  version: "v2.1.0"

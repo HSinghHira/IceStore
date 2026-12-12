@@ -1,0 +1,73 @@
+name: lockstep
+
+services:
+  lockstep:
+    image: ghcr.io/smiei/lockstep:6.4@sha256:5589fa7b470070931da96b59c24764dad5e0f240a739cc69978d1aad5d4ba2d4
+    container_name: lockstep
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DATABASE_URL=file:/app/db/nuzlocke.db
+      - LOCKSTEP_BRIDGE_PORT=7116
+    ports:
+      - target: 3000
+        published: "7115"
+        protocol: tcp
+      - target: 7116
+        published: "7116"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/pokemon-sprites
+        target: /app/public/pokemon-sprites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/ball-sprites
+        target: /app/public/ball-sprites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/badges
+        target: /app/public/badges
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/trainers
+        target: /app/public/trainers
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/covers
+        target: /app/public/covers
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.lockstep
+  main: lockstep
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lockstep/assets/icon.png
+  title:
+    en_US: "Lockstep"
+  index: /
+  port_map: "7115"
+  scheme: http
+  version: "6.4"

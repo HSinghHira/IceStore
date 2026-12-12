@@ -1,0 +1,53 @@
+name: firefly-iii
+
+services:
+  firefly-iii:
+    image: ghcr.io/hsinghhira/firefly-iii:1.0.6
+    container_name: firefly-iii
+    restart: unless-stopped
+    stop_grace_period: 30s
+    stop_signal: SIGINT
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SITE_OWNER=mail@example.com
+      - DEFAULT_LANGUAGE=en_US
+    ports:
+      - target: 8080
+        published: "6771"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /var/www/html/storage/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/upload
+        target: /var/www/html/storage/upload
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.firefly-iii
+  main: firefly-iii
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.firefly-iii/assets/icon.png
+  title:
+    en_US: Firefly III
+  index: /
+  port_map: "6771"
+  scheme: http
+  version: "version-6.7.17"

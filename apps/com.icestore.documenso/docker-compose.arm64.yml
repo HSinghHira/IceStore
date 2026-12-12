@@ -1,0 +1,47 @@
+name: documenso
+
+services:
+  documenso:
+    image: ghcr.io/hsinghhira/documenso:latest@sha256:4d6a3b54ed39fffedb09100e543e95a5350d7f7765a8175d15a6b4d1a1f6a8d8
+    container_name: documenso
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[SERVER-IP]:6142
+      - DOCUMENSO_ADMIN_EMAIL=
+    ports:
+      - target: 8080
+        published: "6142"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.documenso
+  main: documenso
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.documenso/assets/icon.png
+  title:
+    en_US: Documenso
+  index: /
+  port_map: "6142"
+  scheme: http
+  version: "v2.22.0"

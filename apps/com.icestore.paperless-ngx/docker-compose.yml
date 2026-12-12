@@ -1,0 +1,65 @@
+name: paperless-ngx
+
+services:
+  paperless-ngx:
+    image: ghcr.io/hsinghhira/paperless-ngx:latest
+    container_name: paperless-ngx
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USERMAP_UID=$PUID
+      - USERMAP_GID=$PGID
+      - PAPERLESS_ADMIN_USER=admin
+      - PAPERLESS_ADMIN_PASSWORD=
+      - PAPERLESS_OCR_LANGUAGE=eng
+    ports:
+      - target: 8000
+        published: "6748"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /usr/src/paperless/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /usr/src/paperless/media
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/consume
+        target: /usr/src/paperless/consume
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/export
+        target: /usr/src/paperless/export
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://127.0.0.1:8000/accounts/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.paperless-ngx
+  main: paperless-ngx
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.paperless-ngx/assets/icon.png
+  title:
+    en_US: Paperless-ngx
+  index: /
+  port_map: "6748"
+  scheme: http
+  version: "3.6.0"

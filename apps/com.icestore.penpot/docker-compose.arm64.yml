@@ -1,0 +1,46 @@
+name: penpot
+
+services:
+  penpot:
+    image: ghcr.io/hsinghhira/penpot:latest@sha256:94d8b15826b597555561ec6f16c4d5c60ce1439be1368fa4eb20f9bbd6167601
+    container_name: penpot
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6751
+    ports:
+      - target: 8080
+        published: "6751"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/readyz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.50"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.penpot
+  main: penpot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.penpot/assets/icon.png
+  title:
+    en_US: Penpot
+  index: /
+  port_map: "6751"
+  scheme: http
+  version: "2.20.0"

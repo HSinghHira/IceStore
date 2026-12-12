@@ -1,0 +1,48 @@
+name: tutorloom
+
+services:
+  tutorloom:
+    image: ghcr.io/hsinghhira/tutorloom:latest@sha256:de8c5f8ed970368ef031257146adca6c65e3bd94af39dac539578f49a63b51d2
+    container_name: tutorloom
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6177
+      - ADMIN_EMAIL=CHANGEME@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "6177"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/admin/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.tutorloom
+  main: tutorloom
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tutorloom/assets/icon.png
+  title:
+    en_US: TutorLoom
+  index: /
+  port_map: "6177"
+  scheme: http
+  version: "v1.0.0"

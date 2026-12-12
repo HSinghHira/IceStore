@@ -1,0 +1,44 @@
+name: datasette
+
+services:
+  datasette:
+    image: datasetteproject/datasette:0.65.7@sha256:3b27149dbf01fcc97214f1e16cd2673bb4ecdd7aa70f80ff0229643fdec29d5b
+    container_name: datasette
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command: ["datasette", "serve", "-h", "0.0.0.0", "-p", "8001", "/data"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8001
+        published: "7050"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8001/-/versions.json')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.datasette
+  main: datasette
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.datasette/assets/icon.png
+  title:
+    en_US: "Datasette"
+  index: /
+  port_map: "7050"
+  scheme: http
+  version: "0.65.7"

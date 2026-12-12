@@ -1,0 +1,45 @@
+name: kept
+
+services:
+  kept:
+    image: ghcr.io/ericerkz/kept:1.9.10@sha256:f1081e96f8fd6cbb0ce5011ef6250cd202f0867e16c92c1ff799c3733266d946
+    container_name: kept
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - KEPT_CORS_ALLOW_ALL=1
+    ports:
+      - target: 6767
+        published: "7186"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6767/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.kept
+  main: kept
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kept/assets/icon.png
+  title:
+    en_US: "Kept"
+  index: /
+  port_map: "7186"
+  scheme: http
+  version: "1.9.10"

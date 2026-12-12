@@ -1,0 +1,44 @@
+name: homer
+
+services:
+  homer:
+    image: ghcr.io/hsinghhira/homer:latest@sha256:5a56665dec07ad8b6ed6440720481ad8826049a8e0227b8d0f2372d200d46a4e
+    container_name: homer
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - INIT_ASSETS=1
+    ports:
+      - target: 8080
+        published: "6884"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/assets
+        target: /www/assets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-Y", "off", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.homer
+  main: homer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homer/assets/icon.png
+  title:
+    en_US: Homer
+  index: /
+  port_map: "6884"
+  scheme: http
+  version: "v26.12.1"

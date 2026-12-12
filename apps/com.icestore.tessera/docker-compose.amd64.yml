@@ -1,0 +1,49 @@
+name: tessera
+
+services:
+  tessera:
+    # auto-update: keep-major
+    image: ghcr.io/limatura/tessera:0.3.2@sha256:914f5a57ed3726cc8f428c71a5e87bbb7bf91ae9baf4aadf4f8abdf55ded43f7
+    container_name: tessera
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    init: true
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - TESSERA_AUTH__ADMIN_PASSWORD=
+    ports:
+      - target: 12923
+        published: "6178"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/tessera-server", "--health-check"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.tessera
+  main: tessera
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tessera/assets/icon.png
+  title:
+    en_US: Tessera
+  index: /
+  port_map: "6178"
+  scheme: http
+  version: "0.3.2"

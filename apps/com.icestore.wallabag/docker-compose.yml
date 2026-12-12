@@ -1,0 +1,48 @@
+name: wallabag
+
+services:
+  wallabag:
+    image: ghcr.io/hsinghhira/wallabag:latest
+    container_name: wallabag
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SYMFONY__ENV__DOMAIN_NAME=http://[ZIMAOS-IP-ADDRESS]:7223
+    ports:
+      - target: 80
+        published: "7223"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/wallabag/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /var/www/wallabag/web/assets/images
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/api/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.wallabag
+  main: wallabag
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wallabag/assets/icon.png
+  title:
+    en_US: "wallabag"
+  index: /
+  port_map: "7223"
+  scheme: http
+  version: "2.6.19"
