@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/gramps-project/grampsweb:26.11.3
+FROM ghcr.io/gramps-project/grampsweb:26.12.0
 
 USER root
 RUN apt-get update \
