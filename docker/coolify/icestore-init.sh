@@ -50,8 +50,26 @@ umask 077
 touch "$SECRETS"
 
 # ---- secrets (Coolify's installer makes the same ones) ----
+# A key missing from secrets.env is taken back from the .env this script wrote
+# last time (/data/coolify/source/.env), so a lost secrets.env loses nothing.
+OLD_ENV=$CF/source/.env
+for k in APP_ID APP_KEY DB_PASSWORD REDIS_PASSWORD PUSHER_APP_ID PUSHER_APP_KEY PUSHER_APP_SECRET; do
+  grep -q "^$k=" "$SECRETS" && continue
+  old=$(sed -n "s/^$k=//p" "$OLD_ENV" 2>/dev/null | head -n 1 || true)
+  if [ -n "$old" ]; then
+    echo "$k=$old" >> "$SECRETS"
+    log "took $k back from /data/coolify/source/.env into secrets.env."
+  fi
+done
 ensure_secret APP_ID 16
 if ! grep -q '^APP_KEY=' "$SECRETS"; then
+  # Coolify encrypts keys and passwords in its database with APP_KEY. A new
+  # one for an existing database would make them unreadable: stop instead.
+  if [ -s "$DATA/postgres/PG_VERSION" ]; then
+    log "APP_KEY is missing from /data/icestore/secrets.env and /data/coolify/source/.env, but Coolify's database already exists."
+    log "Put the old APP_KEY=... line back into /data/icestore/secrets.env (from a backup) and start the app again."
+    exit 1
+  fi
   echo "APP_KEY=base64:$(openssl rand -base64 32 | tr -d '\n')" >> "$SECRETS"
   log "first start: made this install's own keys in /data/icestore/secrets.env."
 fi
@@ -73,10 +91,16 @@ for v in $(compgen -e); do
 done
 
 # ---- /data/coolify, as the host installer lays it out ----
-for d in source applications databases backups services proxy proxy/dynamic \
-         sentinel images ssh/keys ssh/mux; do
-  mkdir -p "$CF/$d"
+# New folders get the installer's owner and mode (9999:root, 700); folders
+# that already exist are left as they are, as the installer does.
+for d in "" applications databases backups services proxy proxy/dynamic sentinel; do
+  if [ ! -d "$CF/$d" ]; then
+    mkdir -p "$CF/$d"
+    chown 9999:root "$CF/$d"
+    chmod 700 "$CF/$d"
+  fi
 done
+mkdir -p "$CF/source" "$CF/images" "$CF/ssh/keys" "$CF/ssh/mux"
 ENV_FILE=$CF/source/.env
 {
   echo "# Written by IceStore on every start from /data/icestore/secrets.env."
@@ -100,7 +124,7 @@ ENV_FILE=$CF/source/.env
   done
 } > "$ENV_FILE.tmp"
 mv "$ENV_FILE.tmp" "$ENV_FILE"
-chmod 755 "$CF"
+chown 9999:root "$CF"
 chown -R 9999:root "$CF/source" "$CF/ssh" "$CF/images"
 chmod -R u+rwX,go-rwx "$CF/source" "$CF/ssh" "$CF/images"
 
@@ -144,13 +168,25 @@ printf '%s\n127.0.0.1\thost.docker.internal\n' "$hosts" > /etc/hosts 2>/dev/null
   log "warning: could not add host.docker.internal to /etc/hosts"
 
 # ---- inner Docker engine ----
-# Its own address ranges, away from ZimaOS's Docker (172.17.x and up).
+# Its own address ranges, away from ZimaOS's Docker (172.17.x and up). Each
+# value is checked; one that doesn't fit falls back to the default.
+CIDR_RE='^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$'
+pick() {  # pick NAME VALUE DEFAULT REGEX
+  if [ -z "$2" ]; then printf '%s' "$3"
+  elif [[ $2 =~ $4 ]]; then printf '%s' "$2"
+  else log "ignoring $1=$2: not a valid value, using $3" >&2; printf '%s' "$3"
+  fi
+}
+BIP=$(pick DOCKER_BIP "${DOCKER_BIP:-}" 10.210.0.1/24 "$CIDR_RE")
+POOL=$(pick DOCKER_ADDRESS_POOL_BASE "${DOCKER_ADDRESS_POOL_BASE:-}" 10.211.0.0/16 "$CIDR_RE")
+POOL_SIZE=$(pick DOCKER_ADDRESS_POOL_SIZE "${DOCKER_ADDRESS_POOL_SIZE:-}" 24 '^[0-9]{1,2}$')
+STORAGE=$(pick DOCKER_STORAGE_DRIVER "${DOCKER_STORAGE_DRIVER:-}" "" '^[a-z0-9-]+$')
 mkdir -p /etc/docker /var/lib/docker
 {
   echo "{"
-  echo "  \"bip\": \"${DOCKER_BIP:-10.210.0.1/24}\","
-  echo "  \"default-address-pools\": [{\"base\": \"${DOCKER_ADDRESS_POOL_BASE:-10.211.0.0/16}\", \"size\": ${DOCKER_ADDRESS_POOL_SIZE:-24}}],"
-  [ -z "${DOCKER_STORAGE_DRIVER:-}" ] || echo "  \"storage-driver\": \"$DOCKER_STORAGE_DRIVER\","
+  echo "  \"bip\": \"$BIP\","
+  echo "  \"default-address-pools\": [{\"base\": \"$POOL\", \"size\": $POOL_SIZE}],"
+  [ -z "$STORAGE" ] || echo "  \"storage-driver\": \"$STORAGE\","
   echo "  \"log-driver\": \"json-file\","
   echo "  \"log-opts\": {\"max-size\": \"10m\", \"max-file\": \"3\"}"
   echo "}"
@@ -167,6 +203,8 @@ if pg_is_new; then
           -c "CREATE DATABASE coolify OWNER coolify;"
   pg_stop_local
 fi
+# (If a first start stopped half way, the role and database are made below,
+# once PostgreSQL runs.)
 
 # ---- Redis ----
 id redis >/dev/null
@@ -203,8 +241,12 @@ fi
 mount --make-rshared / 2>/dev/null || true
 supervisord -c /etc/supervisor/icestore.conf &
 deadline=$((SECONDS + 300))
-until docker info >/dev/null 2>&1; do
-  [ "$SECONDS" -lt "$deadline" ] || { log "Docker did not start; see the lines marked [docker] above."; break; }
+until timeout 10 docker info >/dev/null 2>&1; do
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    log "The Docker engine inside Coolify did not start; see the dockerd lines above. Stopping."
+    supervisorctl -c /etc/supervisor/icestore.conf shutdown >/dev/null 2>&1 || true
+    exit 1
+  fi
   sleep 2
 done
 docker network inspect coolify >/dev/null 2>&1 || \
@@ -215,8 +257,16 @@ until setpriv --reuid=postgres --regid=postgres --init-groups /usr/libexec/postg
   [ "$SECONDS" -lt "$deadline" ] || { log "PostgreSQL or Redis did not start."; exit 1; }
   sleep 2
 done
-# Keep the coolify role's password the same as secrets.env.
+# Make the coolify role and database if they are missing, and keep the
+# role's password the same as secrets.env.
+if [ -z "$(pg_psql -tAc "SELECT 1 FROM pg_roles WHERE rolname = 'coolify'")" ]; then
+  pg_psql -c "CREATE ROLE coolify LOGIN;"
+fi
 pg_psql -c "ALTER ROLE coolify PASSWORD '${DB_PASSWORD}';" >/dev/null
+if [ -z "$(pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'coolify'")" ]; then
+  log "making the coolify database"
+  pg_psql -c "CREATE DATABASE coolify OWNER coolify;"
+fi
 
 /usr/local/lib/icestore/credentials.sh http://127.0.0.1:8080/api/health &
 

@@ -86,7 +86,7 @@ LABEL org.opencontainers.image.title="coolify" \
 
 EXPOSE 8080 80 443
 HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=5 \
-  CMD curl -fs -o /dev/null http://127.0.0.1:8080/api/health || exit 1
+  CMD curl -fs -o /dev/null http://127.0.0.1:8080/api/health && timeout 10 docker info >/dev/null 2>&1 || exit 1
 
 # The start script runs as root and ends with
 #   exec setpriv (www-data) docker-php-serversideup-entrypoint /init

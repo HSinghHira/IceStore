@@ -46,7 +46,7 @@ variables:
     default: ""
     description: >-
       The storage driver of the Docker inside Coolify, like overlay2 or
-      fuse-overlayfs. Leave it out to let Docker pick.
+      vfs. Leave it out to let Docker pick.
   - name: PUSHER_HOST
     group: Reverse proxy
     default: ""
@@ -113,4 +113,4 @@ Coolify needs at least 2 GB of free memory. It runs its own Docker engine inside
 
 Deployed apps are served on port 7290 (http) and 7291 (https), because ZimaOS uses 80 and 443 itself. On your home network, give an app a domain like `http://myapp.[ZIMAOS-IP-ADDRESS].sslip.io` and open `http://myapp.[ZIMAOS-IP-ADDRESS].sslip.io:7290`. For real domains from the internet, forward ports 80 and 443 on your router to 7290 and 7291. A port you map for an app or a database inside Coolify is only reachable from inside this app; use a domain through the proxy instead.
 
-Update Coolify from the IceStore, not with the Upgrade button inside Coolify (that would try to install a second Coolify inside this one). More settings (the first admin, the Docker address ranges, reverse-proxy addresses) are in the Variables tab and are added in the app settings. Back up `/DATA/AppData/coolify/coolify` and `/DATA/AppData/coolify/state`; Coolify's own backup settings can also send its database to S3.
+Only give Coolify accounts to people you trust: anyone who can deploy in Coolify can run anything on your ZimaOS (the app runs privileged, and deployed apps can mount its folders), the same as Coolify on any server. Update Coolify from the IceStore, not with the Upgrade button inside Coolify (that would try to install a second Coolify inside this one). More settings (the first admin, the Docker address ranges, reverse-proxy addresses) are in the Variables tab and are added in the app settings. Back up `/DATA/AppData/coolify/coolify` and `/DATA/AppData/coolify/state`; Coolify's own backup settings can also send its database to S3.
