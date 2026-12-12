@@ -51,7 +51,7 @@ variables:
     default: ""
     description: >-
       Extra ComfyUI command-line flags, separated by spaces, like
-      --lowvram --fp32-vae. The address, port, data folder and --cpu are
+      --fp32-vae --cache-lru 10. The address, port, data folder and --cpu are
       already set.
 ---
 
