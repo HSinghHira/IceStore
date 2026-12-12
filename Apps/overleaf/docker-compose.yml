@@ -1,0 +1,168 @@
+name: overleaf
+
+services:
+  overleaf:
+    image: ghcr.io/hsinghhira/overleaf:latest
+    container_name: overleaf
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7262
+      - OVERLEAF_APP_NAME=Overleaf Community Edition
+    ports:
+      - target: 80
+        published: "7262"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/overleaf
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.05"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/overleaf/icon.png
+    x-casaos:
+      id: com.icestore.overleaf
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open Overleaf at. Overleaf works from any
+              device while this says localhost; change localhost to your
+              ZimaOS IP, like http://192.168.1.20:7262, so links in emails
+              and project invites work. Use your own https address if you
+              put Overleaf behind a reverse proxy.
+        - container: OVERLEAF_APP_NAME
+          description:
+            en_US: >-
+              The name shown in the browser tab, on the sign-in page and in
+              emails.
+      ports:
+        - container: "80"
+          description:
+            en_US: Overleaf web app, published on host as 7262
+      volumes:
+        - container: /var/lib/overleaf
+          description:
+            en_US: >-
+              Everything Overleaf keeps: project files and history (data),
+              the MongoDB database (mongo), Redis (redis) and the secrets
+              made on first start (icestore/secrets.env). Back it up.
+
+x-casaos:
+  id: com.icestore.overleaf
+  architectures:
+    - amd64
+  main: overleaf
+  author: HSinghHira
+  category: Productivity
+  developer: Overleaf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/overleaf/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/overleaf/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/overleaf/screenshot-1.png
+  title:
+    en_US: Overleaf
+  tagline:
+    en_US: Collaborative LaTeX editor in your browser
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/overleaf/](https://icestore.hsinghhira.me/app/overleaf/) for full details
+
+
+      Overleaf Community Edition is the self-hosted version of the online
+      LaTeX editor. Write papers, theses and reports in the browser, see the
+      PDF next to your source and work on the same project with other
+      people at the same time. MongoDB and Redis are built in, in one
+      container.
+
+
+      **Features**
+
+
+      - LaTeX editor with a live PDF preview and syntax highlighting
+
+      - Real-time editing with other people, with comments and chat
+
+      - Full project history to see and restore older versions
+
+      - Upload images, BibTeX files and whole projects as a zip
+
+      - Rich text mode and a visual table editor
+
+      - Admin page to add and manage users
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7262/launchpad and make the first
+         admin account.
+
+      2. Sign in at http://[ZIMAOS-IP-ADDRESS]:7262 and make a new project.
+
+      3. Add other people under Admin, Manage Users, or share a project
+         with them.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, change localhost in PUBLIC_URL to your ZimaOS
+           IP, like http://192.168.1.20:7262. Do this if you want links in
+           emails and invites to work.
+
+
+        2. Start the installation. The first start takes about 3 minutes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7262/launchpad and make the first
+           admin account with your own email and password.
+
+
+        4. The app log shows the address in the box marked CREDENTIALS.
+
+
+        5. Only basic LaTeX packages come with it. To get more, add
+           TEXLIVE_PACKAGES in the app settings, like scheme-full.
+
+
+        6. More settings, like email and sign-up rules, are listed on the
+           Overleaf page at https://icestore.hsinghhira.me/app/overleaf/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7262"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.3.4"
+  update_at: "2026-12-12"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7262
+      - Built on sharelatex/sharelatex 6.3.4 (Overleaf Community Edition), with mongo 8.0.40 and Redis inside the same container
+      - Each install makes its own invite token secret and service secrets on first start
+      - Extra TeX Live packages can be installed on start with TEXLIVE_PACKAGES
+      - amd64 only, because upstream publishes no arm64 image
+  repo: "https://github.com/overleaf/overleaf"
+  support: "https://github.com/overleaf/overleaf/issues"
+  docs: "https://docs.overleaf.com/on-premises"
