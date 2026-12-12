@@ -1,0 +1,221 @@
+name: coolify
+
+services:
+  coolify:
+    image: ghcr.io/hsinghhira/coolify:latest
+    container_name: coolify
+    restart: unless-stopped
+    stop_grace_period: 120s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7257"
+        protocol: tcp
+      - target: 80
+        published: "7290"
+        protocol: tcp
+      - target: 443
+        published: "7291"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/coolify
+        target: /data/coolify
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /data/icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/docker
+        target: /var/lib/docker
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.50"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/icon.png
+    x-casaos:
+      id: com.icestore.coolify
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used for logs. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Coolify dashboard, published on host as 7257
+        - container: "80"
+          description:
+            en_US: >-
+              Your deployed apps over http (Coolify's Traefik proxy),
+              published on host as 7290
+        - container: "443"
+          description:
+            en_US: >-
+              Your deployed apps over https (Coolify's Traefik proxy),
+              published on host as 7291
+      volumes:
+        - container: /data/coolify
+          description:
+            en_US: >-
+              Coolify's own folder: its settings file (source/.env), SSH keys,
+              your apps' compose files and files, proxy settings and
+              certificates, and backups. Back this folder up.
+        - container: /data/icestore
+          description:
+            en_US: >-
+              Coolify's database (postgres/) and queue (redis/), plus
+              secrets.env, this install's own keys made on first start. Back
+              this folder up.
+        - container: /var/lib/docker
+          description:
+            en_US: >-
+              The Docker engine inside this app: your deployed apps, their
+              images, volumes and build cache. It can grow large.
+
+x-casaos:
+  id: com.icestore.coolify
+  architectures:
+    - amd64
+    - arm64
+  main: coolify
+  author: HSinghHira
+  category: Developer
+  developer: coollabsio
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/screenshot-1.png
+  title:
+    en_US: Coolify
+  tagline:
+    en_US: Your own Heroku, Netlify or Vercel. Deploy apps, databases and 400+ services on ZimaOS
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/coolify/](https://icestore.hsinghhira.me/app/coolify/) for full details
+
+
+      Coolify deploys your apps, databases and ready-made services on your own
+      server. Point it at a Git repository, a Dockerfile, a compose file or an
+      image, and it builds, runs and updates it, with domains and free HTTPS
+      certificates through its Traefik proxy. This IceStore version is one
+      ZimaOS app: PostgreSQL, Redis and its own Docker engine are inside, so
+      Coolify and everything it deploys stay in this app's folder and never
+      touch the rest of your ZimaOS. Every install gets its own keys.
+
+
+      **Features**
+
+
+      - Deploy from GitHub, GitLab, Bitbucket, Gitea or any Git URL, or from a
+        Docker image
+
+      - Builds with Nixpacks, a Dockerfile, Docker Compose or static sites
+
+      - One-click services: 400+ apps such as WordPress, n8n, Plausible and
+        Supabase
+
+      - PostgreSQL, MySQL, MariaDB, MongoDB, Redis, KeyDB, DragonFly and
+        ClickHouse databases, with scheduled backups to S3
+
+      - Domains and Let's Encrypt certificates through Traefik
+
+      - Preview deployments for pull requests, webhooks and an API
+
+      - Logs, a web terminal, notifications and teams
+
+      - Manage other servers over SSH from the same dashboard
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7257 and make your admin account.
+
+      2. Under Servers, open localhost and press Validate Server.
+
+      3. Make a project, add a resource (an app, a database or a service) and
+         press Deploy.
+
+      4. Open your app at http://[domain]:7290. For a quick test domain, set
+         the server's Wildcard Domain to http://[ZIMAOS-IP-ADDRESS].sslip.io
+  tips:
+    before_install:
+      en_US: >-
+        1. Coolify needs at least 2 GB of free memory and some disk space.
+           Your apps are built and run inside this app, not next to your other
+           ZimaOS apps.
+
+
+        2. Your deployed apps are served on port 7290 (http) and 7291
+           (https), because ZimaOS uses ports 80 and 443 itself.
+
+
+        3. Start the installation. The first start takes two or three
+           minutes.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7257 and make your admin account.
+           The first account made is the admin, so do it right away.
+
+
+        5. Go to Servers, open localhost and press Validate Server once.
+
+
+        6. To open an app, give it a domain and add :7290 to the address. An
+           easy test domain is http://myapp.[ZIMAOS-IP-ADDRESS].sslip.io and
+           then you open http://myapp.[ZIMAOS-IP-ADDRESS].sslip.io:7290 in the
+           browser.
+
+
+        7. For domains from the internet, forward ports 80 and 443 on your
+           router to 7290 and 7291 on ZimaOS.
+
+
+        8. Update Coolify from the IceStore, not with the Upgrade button
+           inside Coolify.
+
+
+        9. More settings (the first admin, Docker address ranges) are listed
+           on the Coolify page at https://icestore.hsinghhira.me/app/coolify/
+           (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7257"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.7.10"
+  update_at: "2026-12-12"
+  release_notes:
+    en_US: |-
+      - First IceStore release: dashboard on port 7257, deployed apps on 7290 (http) and 7291 (https)
+      - Built on coollabsio/coolify 4.7.10, with PostgreSQL 18, Redis and a Docker engine inside instead of the coolify-db and coolify-redis containers and the host's Docker
+      - Coolify's localhost server is this container, reached over SSH on 127.0.0.1 only with a key made on first start
+      - Each install makes its own APP_KEY, database, Redis and realtime keys on first start and keeps them in the state folder
+      - The realtime and terminal WebSockets go through the dashboard port, so nothing else needs to be published
+      - Automatic updates inside Coolify are turned off; the IceStore keeps it current
+  repo: "https://github.com/coollabsio/coolify"
+  support: "https://github.com/coollabsio/coolify/issues"
+  docs: "https://coolify.io/docs"
