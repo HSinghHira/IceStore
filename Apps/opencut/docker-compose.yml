@@ -1,0 +1,166 @@
+name: opencut
+
+services:
+  opencut:
+    image: ghcr.io/hsinghhira/opencut:latest
+    container_name: opencut
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8443
+        published: "7259"
+        protocol: tcp
+      - target: 8080
+        published: "7300"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencut/icon.png
+    x-casaos:
+      id: com.icestore.opencut
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+      ports:
+        - container: "8443"
+          description:
+            en_US: >-
+              OpenCut over https with a self-signed certificate, published on
+              host as 7259. Open this one: the editor needs a secure page.
+        - container: "8080"
+          description:
+            en_US: >-
+              OpenCut over plain http, published on host as 7300. For a
+              reverse proxy with your own domain; browsers that open it
+              directly are sent to https on 7259.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (postgres/), Redis (redis/), the HTTPS certificate
+              (state/tls/) and the secrets made on first start (state/). Your
+              videos and projects are not here: they stay in your browser.
+
+x-casaos:
+  id: com.icestore.opencut
+  architectures:
+    - amd64
+    - arm64
+  main: opencut
+  author: HSinghHira
+  category: Media
+  developer: OpenCut-app
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencut/icon.png
+  title:
+    en_US: OpenCut
+  tagline:
+    en_US: A free, open-source video editor that runs in your browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/opencut/](https://icestore.hsinghhira.me/app/opencut/) for full details
+
+
+      OpenCut is a free, open-source video editor, an alternative to CapCut.
+      Editing happens in your browser: your videos and projects stay on your
+      device and are never uploaded. This is OpenCut classic (the version
+      upstream says to use today), built here from upstream's source with
+      PostgreSQL, Redis and serverless-redis-http inside one container, and
+      served over https so the editor works from any device on your network.
+
+
+      **Features**
+
+
+      - Timeline with several video, audio and text tracks
+
+      - Cut, split, trim, speed changes and keyframes
+
+      - Text, stickers, effects and transitions
+
+      - Captions made in the browser (speech to text)
+
+      - Live preview and export to MP4 or WebM
+
+      - Projects and media kept in your browser, no account needed
+
+      - Optional sound effect search (Freesound)
+
+
+      **How to use?**
+
+
+      1. Open https://[ZIMAOS-IP-ADDRESS]:7259 and accept the browser's
+         certificate warning.
+
+
+      2. Click Projects, then New project.
+
+
+      3. Drop your videos, pictures and music into the media panel.
+
+
+      4. Drag them onto the timeline, edit, then click Export.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Wait about one minute.
+
+
+        2. Open OpenCut. It uses https on port 7259, like
+           https://192.168.1.20:7259 (your ZimaOS IP).
+
+
+        3. Your browser warns that the connection is not private. Click
+           Advanced, then Proceed. This happens once per browser.
+
+
+        4. Use a recent Chrome or Edge on a computer. Other browsers may not
+           export video.
+
+
+        5. Your projects and videos stay in the browser you used. Another
+           computer or browser starts empty.
+
+
+        6. More settings (sound search, the https port) are listed on the
+           OpenCut page at https://icestore.hsinghhira.me/app/opencut/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /projects
+  port_map: "7259"
+  scheme: https
+  is_uncontrolled: false
+  version: "d6622dc"
+  update_at: "2026-12-12"
+  release_notes:
+    en_US: |-
+      - First IceStore release: OpenCut classic from commit d6622dc (upstream has no releases or image; github.com/OpenCut-app/OpenCut is a rewrite that is not ready yet). Later commits in the archived repo stop the build with TypeScript errors and only add refactors. Built from upstream's source on bun 1.4.5-alpine.
+      - Inside: PostgreSQL 17, Redis and serverless-redis-http 0.0.10, as upstream's docker-compose.yml runs them. The database password, the auth secret and the Redis REST token are made on first start.
+      - Port 7259 serves https with a self-signed certificate made on first start, because browsers only let the editor keep media and encode video on https pages or localhost. Port 7300 is plain http for reverse proxies.
+  repo: "https://github.com/OpenCut-app/opencut-classic"
+  support: "https://github.com/OpenCut-app/opencut-classic/issues"
+  docs: "https://github.com/OpenCut-app/opencut-classic#readme"
