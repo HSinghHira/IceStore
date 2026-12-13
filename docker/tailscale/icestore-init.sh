@@ -5,10 +5,11 @@
 #    an empty string, and containerboot reads some empty values as real ones
 #    (an empty TS_ROUTES clears the routes, an empty TS_USERSPACE means
 #    userspace networking). Blank means "use the default" here.
-# 2. Starts `tailscale web` in the background on TAILSCALE_WEB_PORT (7264),
-#    in its login mode: it shows this device's status and a Log in button.
-#    Changing settings from the web UI happens on the tailnet address
-#    (http://<tailscale IP>:5252), behind Tailscale's own sign-in check.
+# 2. Starts `tailscale web` in the background on TAILSCALE_WEB_PORT (7264):
+#    with a Log in button while the server isn't logged in, read-only (status
+#    only) once it is. Changing settings from the web UI happens on the
+#    tailnet address (http://<tailscale IP>:5252), behind Tailscale's own
+#    sign-in check.
 # 3. Hands over to upstream's containerboot, which runs tailscaled and logs in.
 set -eu
 
@@ -36,21 +37,45 @@ if [ -z "${TS_AUTHKEY:-}${TS_AUTH_KEY:-}" ] && [ ! -s "$TS_STATE_DIR/tailscaled.
   log "or open the login link printed below (AuthURL). You can also set TS_AUTHKEY in the app settings."
 fi
 
-web_mode=
-case "${TAILSCALE_WEB_READONLY:-false}" in
-  true|1|yes) web_mode=--readonly ;;
-esac
+ts() { tailscale --socket="$TS_SOCKET" "$@"; }
 
-# The web UI needs tailscaled's socket; restart it if it ever stops.
+# The login page has no password, so anyone on the home network could press
+# Log in and sign this server in to their own tailnet. It is only offered
+# while the server isn't logged in; once it is, the page switches to
+# read-only (status only), and settings are changed at
+# http://<tailscale IP>:5252, behind Tailscale's own check.
+needs_login() {
+  ts status --json 2>/dev/null | grep -Eq '"BackendState": *"(NeedsLogin|NoState)"'
+}
+
 web_ui() {
   i=0
   until [ -S "$TS_SOCKET" ] || [ "$i" -ge 120 ]; do sleep 1; i=$((i + 1)); done
+  webclient_on=0
   while :; do
-    log "web UI on http://<your ZimaOS IP>:$TAILSCALE_WEB_PORT"
+    mode=--readonly
+    case "${TAILSCALE_WEB_READONLY:-false}" in
+      true|1|yes) ;;
+      *) needs_login && mode= ;;
+    esac
+    if [ -n "$mode" ] && [ "$webclient_on" = 0 ] && ! needs_login; then
+      # The full web client on the tailnet address, port 5252.
+      ts set --webclient=true 2>/dev/null && webclient_on=1
+    fi
+    if [ -n "$mode" ]; then label=read-only; else label="with the Log in button"; fi
+    log "web UI on http://<your ZimaOS IP>:$TAILSCALE_WEB_PORT, $label"
     # shellcheck disable=SC2086
-    tailscale --socket="$TS_SOCKET" web --listen "0.0.0.0:$TAILSCALE_WEB_PORT" $web_mode || true
-    log "web UI stopped; starting it again in 5 seconds"
-    sleep 5
+    ts web --listen "0.0.0.0:$TAILSCALE_WEB_PORT" $mode &
+    pid=$!
+    if [ -z "$mode" ]; then
+      # Switch to read-only as soon as the login is done.
+      while kill -0 "$pid" 2>/dev/null; do
+        sleep 5
+        needs_login || { kill "$pid" 2>/dev/null; break; }
+      done
+    fi
+    wait "$pid" 2>/dev/null || true
+    sleep 2
   done
 }
 web_ui &
