@@ -31,15 +31,17 @@ variables:
     group: Network
     default: "false"
     description: >-
-      Set to true to make ZimaOS use your tailnet's DNS settings (MagicDNS
-      names). Left false, ZimaOS keeps its own DNS.
+      Set to true to let Tailscale use your tailnet's DNS settings inside the
+      app. It does not change the DNS that ZimaOS and its other apps use, so
+      leave it false unless you know you need it.
   - name: TS_USERSPACE
     group: Network
     default: "false"
     description: >-
-      Set to true to run without the tailscale0 network interface. Only use
-      it if the app fails to start because the server has no /dev/net/tun;
-      ZimaOS apps then can't be reached over the tailnet.
+      Set to true to run without the tailscale0 network interface, for a
+      server without /dev/net/tun (also remove that device in the app
+      settings, or the app won't start). ZimaOS apps then can't be reached
+      over the tailnet.
   - name: TS_TAILSCALED_EXTRA_ARGS
     group: Network
     default: ""
@@ -56,8 +58,9 @@ variables:
     group: Web UI
     default: "false"
     description: >-
-      Set to true so the web UI on port 7264 only shows the status and has no
-      Log in button. Anyone on your home network can open that page.
+      The page on port 7264 shows a Log in button only until the server is
+      logged in, then only the status. Set to true to never show the button,
+      and log in with TS_AUTHKEY or the login link in the app's logs instead.
 ---
 
 # Tailscale
@@ -83,4 +86,4 @@ Tailscale puts your ZimaOS server on your own private network (a tailnet) with y
 
 ## Before you install
 
-You need a free Tailscale account. Nothing has to be set before you install: leave `TS_AUTHKEY` blank and log in with the **Log in** button in the web UI, or paste an auth key from the admin console (Settings, Keys) to join without clicking. The app uses host networking and the server's `/dev/net/tun`, and makes a `tailscale0` network interface on the server, so ZimaOS and all its apps are reachable over the tailnet. Don't run it next to another Tailscale on the same server. To share your home network or use the server as an exit node, set `TS_ROUTES` or `TS_EXTRA_ARGS` (Variables tab) in the app settings, then approve them in the admin console. The page on port 7264 has no password of its own, so anyone on your home network can open it; set `TAILSCALE_WEB_READONLY=true` if that matters to you. More settings are in the Variables tab and are added in the app settings.
+You need a free Tailscale account. Nothing has to be set before you install: leave `TS_AUTHKEY` blank and log in with the **Log in** button in the web UI, or paste an auth key from the admin console (Settings, Keys) to join without clicking. The app uses host networking and the server's `/dev/net/tun`, and makes a `tailscale0` network interface on the server, so ZimaOS and all its apps are reachable over the tailnet. Don't run it next to another Tailscale on the same server. To share your home network or use the server as an exit node, set `TS_ROUTES` or `TS_EXTRA_ARGS` (Variables tab) in the app settings, then approve them in the admin console. Docker already turns on IPv4 forwarding on the server, which these need; for IPv6 routes, IPv6 forwarding must be on too (`net.ipv6.conf.all.forwarding=1`); if the server gets its IPv6 address from your router, also set `net.ipv6.conf.<interface>.accept_ra=2` or it loses its IPv6 route. The page on port 7264 has no password of its own. It shows the **Log in** button only until the server is logged in, so log in right after you install it; after that it shows only the status, and settings are changed at `http://100.x.y.z:5252` behind Tailscale's own check. Set `TAILSCALE_WEB_READONLY=true` to never show the button. More settings are in the Variables tab and are added in the app settings.
