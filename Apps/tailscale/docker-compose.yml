@@ -1,0 +1,172 @@
+name: tailscale
+
+services:
+  tailscale:
+    image: ghcr.io/hsinghhira/tailscale:latest
+    container_name: tailscale
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TZ=$TZ
+      - TS_AUTHKEY=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /var/lib/tailscale
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7263/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tailscale/icon.png
+    x-casaos:
+      id: com.icestore.tailscale
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: TS_AUTHKEY
+          description:
+            en_US: >-
+              Optional. An auth key from the Tailscale admin console
+              (Settings, Keys), so this server joins your tailnet by itself.
+              Leave it blank to log in with the Log in button in the web UI
+              instead. It is only used for the first login.
+      volumes:
+        - container: /var/lib/tailscale
+          description:
+            en_US: >-
+              Tailscale's state: this machine's identity and keys and its
+              login. Back it up. If you delete it, the server shows up as a
+              new machine and you have to log in again.
+
+x-casaos:
+  id: com.icestore.tailscale
+  architectures:
+    - amd64
+    - arm64
+  main: tailscale
+  author: HSinghHira
+  category: Networking
+  developer: Tailscale
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tailscale/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tailscale/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tailscale/screenshot-1.png
+  title:
+    en_US: Tailscale
+  tagline:
+    en_US: Reach your ZimaOS server from anywhere, over a private WireGuard network
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tailscale/](https://icestore.hsinghhira.me/app/tailscale/) for full details
+
+
+      Tailscale puts your ZimaOS server on your own private network (a
+      tailnet) with your phone, laptop and other devices, wherever they
+      are. It is built on WireGuard, needs no open ports on your router,
+      and you log in with Google, Microsoft, GitHub or another account.
+      This app runs Tailscale on the ZimaOS host itself, so every app on
+      the server can be reached over the tailnet, with Tailscale's own web
+      UI on port 7263.
+
+
+      **Features**
+
+
+      - Open your ZimaOS dashboard and apps from anywhere, at the server's
+        Tailscale address, without port forwarding
+
+      - End-to-end encrypted WireGuard connections, direct when possible
+        and relayed when not
+
+      - MagicDNS names, so you can type the server's name instead of an IP
+
+      - Subnet router: reach the rest of your home network through the server
+
+      - Exit node: send your phone's or laptop's internet traffic home
+
+      - Free for personal use, with apps for Windows, macOS, Linux, iOS and
+        Android
+
+
+      **How to use?**
+
+
+      1. Open Tailscale from the Zima OS dashboard and click Log in.
+
+
+      2. Sign in to your Tailscale account and approve this machine.
+
+
+      3. Install Tailscale on your phone or laptop and log in with the same
+         account.
+
+
+      4. Open the ZimaOS dashboard at the server's Tailscale address (100.x.y.z),
+         shown in the web UI and in the Tailscale admin console.
+
+
+      This app uses host networking and changes the server's network
+      settings, so it can make the tailnet reach the whole server.
+  tips:
+    before_install:
+      en_US: >-
+        1. You need a free Tailscale account. Make one at
+           https://login.tailscale.com if you don't have one.
+
+
+        2. Start the installation. You can leave TS_AUTHKEY blank.
+
+
+        3. Open Tailscale from the Zima OS dashboard and click Log in.
+
+
+        4. Sign in and approve this machine. It shows up with your ZimaOS
+           name.
+
+
+        5. Install Tailscale on your phone or laptop with the same account.
+           Now you can open ZimaOS at its Tailscale address from anywhere.
+
+
+        More settings (exit node, subnet routes, machine name) are listed on
+        the Tailscale page at https://icestore.hsinghhira.me/app/tailscale/
+        (Variables tab). You can add them later in the app settings.
+  index: /
+  port_map: "7263"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.106.5"
+  update_at: "2026-12-13"
+  release_notes:
+    en_US: |-
+      - First IceStore release, built on ghcr.io/tailscale/tailscale v1.106.5
+      - Runs on the host network with a real tailscale0 interface, so the whole server is on your tailnet
+      - Tailscale's web UI on port 7263 to see the status and log in; machine state kept in the app folder
+  repo: "https://github.com/tailscale/tailscale"
+  support: "https://github.com/tailscale/tailscale/issues"
+  docs: "https://tailscale.com/kb/1282/docker"
