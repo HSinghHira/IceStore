@@ -44,20 +44,31 @@ PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socke
 
 # ---- PostgreSQL ----
 pg_setup /usr/lib/postgresql/18/bin "$PGDATA_DIR"
-if pg_is_new; then
-  log "first start: creating the database"
-  pg_initdb --data-checksums
+# The marker is written only once the role, database and extensions exist, so
+# a first start that was cut off half way finishes the setup on the next one.
+READY=$PGDATA_DIR/.icestore-ready
+if [ ! -f "$READY" ]; then
+  if pg_is_new; then
+    log "first start: creating the database"
+    pg_initdb --data-checksums
+  fi
   pg_start_local
-  pg_psql -c "CREATE ROLE ${POSTGRES_USER} LOGIN PASSWORD '${POSTGRES_PASSWORD}';" \
-          -c "CREATE DATABASE ${POSTGRES_DB} OWNER ${POSTGRES_USER};"
+  pg_psql <<SQL
+SELECT 'CREATE ROLE ${POSTGRES_USER} LOGIN PASSWORD ''${POSTGRES_PASSWORD}'''
+  WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${POSTGRES_USER}') \gexec
+SELECT 'CREATE DATABASE ${POSTGRES_DB} OWNER ${POSTGRES_USER}'
+  WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = '${POSTGRES_DB}') \gexec
+SQL
   # The extensions need a superuser; plMail's own CREATE EXTENSION IF NOT
-  # EXISTS then finds them there.
+  # EXISTS then finds them there. pg_trgm, btree_gist and pg_stat_statements
+  # ship in the postgresql-18 package itself, vector in postgresql-18-pgvector.
   pg_psql -d "$POSTGRES_DB" \
           -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;" \
           -c "CREATE EXTENSION IF NOT EXISTS btree_gist;" \
           -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;" \
           -c "CREATE EXTENSION IF NOT EXISTS vector;"
   pg_stop_local
+  touch "$READY"
 fi
 export POSTGRES_PASSWORD
 
