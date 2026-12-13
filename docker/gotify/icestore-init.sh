@@ -29,7 +29,7 @@ cred_add URL "http://<your ZimaOS IP>:6730"
 cred_add USERNAME "$GOTIFY_DEFAULTUSER_NAME"
 
 if [ -n "${GOTIFY_DEFAULTUSER_PASS:-}" ]; then
-  cred_add PASSWORD "(the one you set in GOTIFY_DEFAULTUSER_PASS)"
+  cred_add PASSWORD "$GOTIFY_DEFAULTUSER_PASS"
 elif [ -s "$PASS_FILE" ]; then
   GOTIFY_DEFAULTUSER_PASS=$(cat "$PASS_FILE")
   cred_add PASSWORD "$GOTIFY_DEFAULTUSER_PASS"
@@ -42,7 +42,7 @@ elif [ ! -e "$DATA/gotify.db" ]; then
   cred_add PASSWORD "$GOTIFY_DEFAULTUSER_PASS"
   cred_note "Also saved in /DATA/AppData/gotify/data/password.txt. Change it in Gotify under Users if you like."
 else
-  cred_add PASSWORD "(the one you already use)"
+  cred_note "Sign in with the admin password you already use."
 fi
 
 export GOTIFY_DEFAULTUSER_NAME

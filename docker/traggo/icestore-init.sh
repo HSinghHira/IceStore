@@ -40,7 +40,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7199"
 cred_add USER "$TRAGGO_DEFAULT_USER_NAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in TRAGGO_DEFAULT_USER_PASS)"
+  cred_add PASSWORD "$TRAGGO_DEFAULT_USER_PASS"
 else
   cred_add PASSWORD "$TRAGGO_DEFAULT_USER_PASS"
   cred_note "Also saved in /DATA/AppData/traggo/data/icestore/secrets.env"

@@ -74,7 +74,7 @@ cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add EMAIL demo@dawarich.app
 if [ -n "${ADMIN_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PW"
 else
   cred_add PASSWORD "$ADMIN_PW"
   cred_note "Also saved in $ADMIN_FILE"

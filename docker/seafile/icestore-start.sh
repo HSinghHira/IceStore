@@ -59,11 +59,7 @@ export ENABLE_SEAFILE_AI=${ENABLE_SEAFILE_AI:-false} ENABLE_FACE_RECOGNITION=${E
 cred_reset
 cred_add URL "$(cred_url "$proto://$hostport")"
 cred_add EMAIL "$INIT_SEAFILE_ADMIN_EMAIL"
-if [ "$INIT_SEAFILE_ADMIN_PASSWORD" = "$(secret ADMIN_PASSWORD)" ]; then
-  cred_add PASSWORD "$INIT_SEAFILE_ADMIN_PASSWORD"
-else
-  cred_add PASSWORD "(the INIT_SEAFILE_ADMIN_PASSWORD you set)"
-fi
+cred_add PASSWORD "$INIT_SEAFILE_ADMIN_PASSWORD"
 cred_note "This admin is made on the very first start only. Change the password in Settings once you are in."
 
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then

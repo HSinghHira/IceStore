@@ -35,7 +35,7 @@ fi
 cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7231"
 cred_add USER "admin"
-cred_add PASSWORD "admin@bichon (only for the first sign-in)"
+cred_add PASSWORD "admin@bichon"
 cred_note "Bichon then asks you for a new admin password. Do this right away."
 cred_note "The encryption key is in /DATA/AppData/bichon/data/icestore/secrets.env"
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:${BICHON_HTTP_PORT:-15630}/api/status" &

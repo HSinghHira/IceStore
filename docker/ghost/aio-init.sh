@@ -74,7 +74,7 @@ cred_reset
 cred_add SITE "$SHOW_URL"
 cred_add ADMIN "$SHOW_URL/ghost/"
 if [ -n "${MP_UI_AUTH:-}" ]; then
-  cred_add "MAIL VIEWER" "$SHOW_URL/mail/  (the login you set in MP_UI_AUTH)"
+  cred_add "MAIL VIEWER" "$SHOW_URL/mail/  ${MP_UI_AUTH%%:*} / ${MP_UI_AUTH#*:}"
 else
   cred_add "MAIL VIEWER" "$SHOW_URL/mail/  admin / $MAIL_PASSWORD"
   cred_note "Mail viewer login also saved in $MAIL_LOGIN_FILE"

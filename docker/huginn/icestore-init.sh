@@ -58,7 +58,7 @@ cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7190/")"
 cred_add USERNAME "$SEED_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in SEED_PASSWORD)"
+  cred_add PASSWORD "$SEED_PASSWORD"
 else
   cred_add PASSWORD "$SEED_PASSWORD"
 fi

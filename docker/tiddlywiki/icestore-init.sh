@@ -40,7 +40,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7225"
 cred_add USER "$TW_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in TW_PASSWORD)"
+  cred_add PASSWORD "$TW_PASSWORD"
 else
   cred_add PASSWORD "$TW_PASSWORD"
   cred_note "Also saved in /DATA/AppData/tiddlywiki/data/.icestore/secrets.env"

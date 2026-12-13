@@ -68,7 +68,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7228"
 cred_add USER "shiori"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in SHIORI_PASSWORD)"
+  cred_add PASSWORD "$SHIORI_PASSWORD"
 else
   cred_add PASSWORD "$SHIORI_PASSWORD"
   cred_note "Also saved in /DATA/AppData/shiori/data/icestore/secrets.env"

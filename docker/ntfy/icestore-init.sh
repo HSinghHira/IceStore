@@ -55,7 +55,7 @@ if [ -z "${NTFY_AUTH_USERS:-}" ]; then
   cred_add PASSWORD "$pw"
   cred_note "Also in /DATA/AppData/ntfy/password.txt; change it there and restart."
 else
-  cred_note "Users: the ones you set in NTFY_AUTH_USERS."
+  cred_note "You set the users with password hashes (NTFY_AUTH_USERS), so the passwords can't be shown here."
 fi
 
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:80/v1/health" &

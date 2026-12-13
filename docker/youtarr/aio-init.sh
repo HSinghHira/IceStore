@@ -48,7 +48,7 @@ cred_reset
 cred_add URL "$(cred_url "$APP_URL")"
 cred_add USERNAME "$ADMIN_USER"
 if [ -n "${AUTH_PRESET_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in AUTH_PRESET_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PW"
 else
   cred_add PASSWORD "$ADMIN_PW"
   cred_note "To change it, set AUTH_PRESET_PASSWORD (8 to 64 characters) in the app settings."

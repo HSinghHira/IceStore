@@ -69,7 +69,7 @@ if [ -z "${DISK_MONITOR_PASSWORD:-}" ]; then
   cred_add PASSWORD "$DISK_MONITOR_PASSWORD"
   cred_note "Also saved in /DATA/AppData/disk-monitor/cache/password.txt"
 else
-  cred_add PASSWORD "(the one you set in DISK_MONITOR_PASSWORD)"
+  cred_add PASSWORD "$DISK_MONITOR_PASSWORD"
   if [ "${#DISK_MONITOR_PASSWORD}" -lt 12 ]; then
     log "DISK_MONITOR_PASSWORD must have at least 12 characters, or Disk Monitor won't start."
   fi

@@ -62,7 +62,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7223"
 cred_add USER wallabag
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in WALLABAG_PASSWORD)"
+  cred_add PASSWORD "$pass"
 else
   cred_add PASSWORD "$pass"
   cred_note "Also saved in /DATA/AppData/wallabag/data/icestore/secrets.env"

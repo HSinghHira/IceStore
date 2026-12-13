@@ -80,7 +80,7 @@ if [ -z "${DASHBOARD_PASSWORD:-}" ]; then
   cred_note "Also in the app's config folder as .icestore-password"
 else
   PASSWORD_FROM_ENV=1
-  cred_add PASSWORD "(the one you set in DASHBOARD_PASSWORD)"
+  cred_add PASSWORD "$DASHBOARD_PASSWORD"
 fi
 # Is there an account to run? Asked through Node with the same loader the
 # bot uses, so accounts saved on the page count.

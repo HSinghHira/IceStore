@@ -37,7 +37,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7222"
 cred_add USER admin
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in CW_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$CW_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$CW_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/calibre-web/config/icestore/secrets.env"

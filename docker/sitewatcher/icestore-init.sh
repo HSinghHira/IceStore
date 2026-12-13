@@ -61,7 +61,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:7002/login/"
 cred_add USER "$SW_USER"
 if [ -n "$RESET" ]; then
-  cred_add PASSWORD "(the one you set in SITEWATCHER_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$SW_PASS"
 else
   cred_add PASSWORD "$SW_PASS"
   cred_note "Also saved in /DATA/AppData/sitewatcher/data/.icestore-admin-password"

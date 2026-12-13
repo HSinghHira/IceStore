@@ -82,7 +82,7 @@ cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7089/administrator")"
 cred_add USERNAME "$JOOMLA_ADMIN_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in JOOMLA_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$JOOMLA_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$JOOMLA_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/joomla/icestore/secrets.env (ADMIN_PASSWORD_MADE)"

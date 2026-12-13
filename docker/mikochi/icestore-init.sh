@@ -39,7 +39,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7224"
 cred_add USER "$USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in PASSWORD)"
+  cred_add PASSWORD "$PASSWORD"
 else
   cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in /DATA/AppData/mikochi/config/icestore/secrets.env"

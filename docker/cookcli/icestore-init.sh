@@ -56,7 +56,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7212"
 cred_add USER "$user"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in COOK_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$pass"
 else
   cred_add PASSWORD "$pass"
   cred_note "Also saved in /DATA/AppData/cookcli/config/icestore/secrets.env"

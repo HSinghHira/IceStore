@@ -156,7 +156,11 @@ The generic part below needs no changes.
 - CREDENTIALS banner (3.8): `cred_reset`, then `cred_add` for every login the
   user needs and `cred_note` for how to sign in the first time. Wrap addresses
   in `cred_url` so localhost shows as `<your ZimaOS IP>`. Never log passwords
-  anywhere else.
+  anywhere else. A `cred_add` value is always the real login, also when the
+  user set it in the app settings: `cred_add PASSWORD "$ADMIN_PASSWORD"`, never
+  `"(the one you set in ADMIN_PASSWORD)"` or `"admin (only for the first
+  sign-in)"`. Hints go in a `cred_note`. When only a hash is known, skip the
+  `cred_add` and say so in a `cred_note`.
 - `ensure_secret NAME BYTES` for every secret (DB password, JWT secret, S3 keys,
   admin password...). Secrets that two services share are one secret used in both
   env files — that's the main benefit over the multi-container compose.

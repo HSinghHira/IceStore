@@ -42,7 +42,7 @@ LOG_TAG=icestore
 cred_reset
 cred_add URL "http://<your ZimaOS IP>:7120"
 if [ -n "${CHHOTO_PASSWORD_HASH_ALGORITHM:-}" ]; then
-  cred_note "Password: the one you hashed into CHHOTO_PASSWORD."
+  cred_note "You set the password as a hash (CHHOTO_PASSWORD), so it can't be shown here."
 else
   cred_add PASSWORD "$CHHOTO_PASSWORD"
 fi

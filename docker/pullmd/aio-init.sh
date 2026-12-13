@@ -61,7 +61,7 @@ cred_add URL "$(cred_url "$PUBLIC_URL")"
 if [ "$AUTH_MODE" != disabled ]; then
   cred_add EMAIL "$ADMIN_EMAIL"
   if [ -n "${PULLMD_ADMIN_PASSWORD:-}" ]; then
-    cred_add PASSWORD "(the one you set in PULLMD_ADMIN_PASSWORD)"
+    cred_add PASSWORD "$ADMIN_PASSWORD"
   else
     cred_add PASSWORD "$ADMIN_PASSWORD"
     cred_note "Also saved in $SECRETS"

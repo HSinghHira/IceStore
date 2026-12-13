@@ -139,8 +139,11 @@ cred_add USER admin
   if [ -s "$DATA/initial-admin-password" ]; then
     cred_add PASSWORD "$(cat "$DATA/initial-admin-password")"
     cred_note "First password, from initial-admin-password in the data folder. Change it after you sign in, then delete that file."
+  elif [ -n "${KY_ADMIN_PASSWORD:-}" ]; then
+    cred_add PASSWORD "$KY_ADMIN_PASSWORD"
+    cred_note "If you changed it in the app since, use your new one."
   else
-    cred_note "The admin password is the one you set (KY_ADMIN_PASSWORD) or changed since."
+    cred_note "Sign in with the admin password you already use."
   fi
   exec /usr/local/lib/icestore/credentials.sh "$url"
 ) &

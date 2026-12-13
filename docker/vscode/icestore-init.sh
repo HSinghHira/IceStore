@@ -38,7 +38,7 @@ cred_reset
 cred_add URL "https://<your ZimaOS IP>:6119"
 cred_add USERNAME "$CUSTOM_USER"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in PASSWORD)"
+  cred_add PASSWORD "$PASSWORD"
 else
   cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in /DATA/AppData/vscode/password.txt"

@@ -226,7 +226,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:7257"
 if [ -n "${ROOT_USER_EMAIL:-}" ] && [ -n "${ROOT_USER_PASSWORD:-}" ]; then
   cred_add EMAIL "$ROOT_USER_EMAIL"
-  cred_add PASSWORD "(the one you set in ROOT_USER_PASSWORD)"
+  cred_add PASSWORD "$ROOT_USER_PASSWORD"
 else
   cred_note "Open the URL and make your admin account. The first account made is the admin."
 fi

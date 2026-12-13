@@ -57,8 +57,8 @@ chmod 640 /etc/nginx/conf.d/docmost-mcp.conf
 cred_reset
 cred_add URL "http://<your ZimaOS IP>:7181"
 cred_add USER "$UI_USER"
-if [ -n "$UI_SET" ]; then cred_add PASSWORD "(the one you set in UI_PASSWORD)"; else cred_add PASSWORD "$UI_PASSWORD"; fi
-if [ -n "$MCP_SET" ]; then cred_add MCP_TOKEN "(the one you set in MCP_TOKEN)"; else cred_add MCP_TOKEN "$MCP_TOKEN"; fi
+if [ -n "$UI_SET" ]; then cred_add PASSWORD "$UI_PASSWORD"; else cred_add PASSWORD "$UI_PASSWORD"; fi
+if [ -n "$MCP_SET" ]; then cred_add MCP_TOKEN "$MCP_TOKEN"; else cred_add MCP_TOKEN "$MCP_TOKEN"; fi
 cred_note "AI clients: URL http://<your ZimaOS IP>:7181/mcp with the header Authorization: Bearer <MCP_TOKEN>."
 cred_note "Both are also in /DATA/AppData/docmost-mcp/data/icestore-secrets.env"
 unset UI_PASSWORD

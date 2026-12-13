@@ -86,7 +86,7 @@ cred_reset
 cred_add URL "$(cred_url "$ESPOCRM_SITE_URL")"
 cred_add USERNAME "$ESPOCRM_ADMIN_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ESPOCRM_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ESPOCRM_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$ESPOCRM_ADMIN_PASSWORD"
 fi

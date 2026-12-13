@@ -63,9 +63,9 @@ cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add USERNAME "$AUTH_USERNAME_V"
 if [ -n "${AUTH_PASSWORD_HASH:-}" ]; then
-  cred_add PASSWORD "(the one behind AUTH_PASSWORD_HASH)"
+  cred_note "You set the password as a hash (AUTH_PASSWORD_HASH), so it can't be shown here."
 elif [ -n "${ADMIN_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PASSWORD_V"
 else
   cred_add PASSWORD "$ADMIN_PASSWORD_V"
   cred_note "Also saved in $ADMIN_LOGIN_FILE"

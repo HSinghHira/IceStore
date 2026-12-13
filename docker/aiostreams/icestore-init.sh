@@ -58,7 +58,8 @@ if [ -n "$AUTH_MADE" ]; then
   cred_add PASSWORD "$(secret ADMIN_PASSWORD)"
   cred_note "Sign in to the dashboard (/dashboard) and to make add-on setups. Change it with AIOSTREAMS_AUTH (user:password, comma separated) in the app settings."
 else
-  cred_note "Logins are the ones you set in AIOSTREAMS_AUTH."
+  cred_add LOGINS "$AIOSTREAMS_AUTH"
+  cred_note "user:password, comma separated, as set in AIOSTREAMS_AUTH."
 fi
 cred_note "Stremio on the web and on phones only installs https add-ons: use your https reverse proxy address in PUBLIC_URL."
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:${PORT:-3000}/api/v1/status" &

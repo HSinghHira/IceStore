@@ -68,7 +68,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6763"
 cred_add EMAIL "$TUDUDI_USER_EMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in TUDUDI_USER_PASSWORD)"
+  cred_add PASSWORD "$TUDUDI_USER_PASSWORD"
 else
   cred_add PASSWORD "$TUDUDI_USER_PASSWORD"
   cred_note "Also saved in /DATA/AppData/tududi/data/.admin_password"

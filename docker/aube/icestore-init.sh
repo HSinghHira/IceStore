@@ -65,7 +65,7 @@ cred_reset
 cred_add URL "$(cred_url "${url:-http://[ZIMAOS-IP-ADDRESS]:7177}")"
 cred_add USER "$AUBE_USER"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in AUBE_PASSWORD)"
+  cred_add PASSWORD "$AUBE_PASSWORD"
 else
   cred_add PASSWORD "$AUBE_PASSWORD"
   cred_note "Also saved in /DATA/AppData/aube/data/.icestore-password"

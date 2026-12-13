@@ -65,7 +65,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6768"
 cred_add EMAIL "$ADMIN_EMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/speedtest-tracker/config/.admin_password"

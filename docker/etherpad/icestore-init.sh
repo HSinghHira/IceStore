@@ -67,7 +67,7 @@ cred_add URL "${url:-http://[ZIMAOS-IP-ADDRESS]:7203}"
 cred_add ADMIN "${url:-http://[ZIMAOS-IP-ADDRESS]:7203}/admin/"
 cred_add USER "admin"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/etherpad/var/icestore/secrets.env"

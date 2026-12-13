@@ -84,7 +84,7 @@ cred_add URL "$(cred_url "$BASE_URL")"
 cred_add EMAIL "$DEFAULT_ADMIN_EMAIL"
 cred_add USERNAME "$DEFAULT_ADMIN_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in DEFAULT_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$DEFAULT_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$DEFAULT_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/planka/data/.admin_password"

@@ -80,11 +80,7 @@ SHOW_URL=$(cred_url "$PUBLIC_URL")
 cred_reset
 cred_add URL "$SHOW_URL"
 cred_add EMAIL "$IN_USER_EMAIL"
-if [ -n "$(sed -n 's/^ADMIN_PASSWORD=//p' "$SECRETS")" ] && [ "$IN_PASSWORD" = "$(secret ADMIN_PASSWORD)" ]; then
-  cred_add PASSWORD "$IN_PASSWORD"
-else
-  cred_add PASSWORD "(the IN_PASSWORD you set)"
-fi
+cred_add PASSWORD "$IN_PASSWORD"
 cred_note "This is the first login, made on the very first start. Change the password in Settings once you are in."
 
 # ---- nginx: also listen on the PUBLIC_URL port, and the address guard ----

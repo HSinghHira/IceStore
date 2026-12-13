@@ -91,7 +91,7 @@ cred_add SHOP "$(cred_url "http://$PS_DOMAIN")"
 cred_add "ADMIN PAGE" "$(cred_url "http://$PS_DOMAIN/$PS_FOLDER_ADMIN")"
 cred_add EMAIL "$ADMIN_MAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWD)"
+  cred_add PASSWORD "$ADMIN_PASSWD"
 else
   cred_add PASSWORD "$ADMIN_PASSWD"
 fi

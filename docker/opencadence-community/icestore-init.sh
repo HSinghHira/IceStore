@@ -45,7 +45,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6195"
 cred_add USERNAME "$USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in PASSWORD)"
+  cred_add PASSWORD "$PASSWORD"
 else
   cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in the data folder as icestore-password.txt"
