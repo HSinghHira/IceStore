@@ -1,0 +1,166 @@
+name: plmail
+
+services:
+  plmail:
+    image: ghcr.io/hsinghhira/plmail:latest
+    container_name: plmail
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7263"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/var/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres
+        target: /var/lib/plmail/postgres
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/icon.png
+    x-casaos:
+      id: com.icestore.plmail
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone and
+              is the clock people see until they pick their own in Settings.
+      ports:
+        - container: "80"
+          description:
+            en_US: plMail web UI, published on host as 7263
+      volumes:
+        - container: /app/var/data
+          description:
+            en_US: >-
+              Attachments, raw messages and uploads, and secrets/generated.env
+              with this install's encryption key. Without that key the mail
+              passwords saved in the database can't be read, so back this
+              folder up together with the database.
+        - container: /var/lib/plmail/postgres
+          description:
+            en_US: >-
+              The PostgreSQL database with all your synced mail, calendars,
+              accounts and settings. Back it up.
+
+x-casaos:
+  id: com.icestore.plmail
+  architectures:
+    - amd64
+    - arm64
+  main: plmail
+  author: HSinghHira
+  category: Productivity
+  developer: karatektus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plmail/screenshot-1.png
+  title:
+    en_US: plMail
+  tagline:
+    en_US: Self-hosted mail client with a calendar, for all your mailboxes
+  description:
+    en_US: >-
+      plMail is a mail client you host yourself. It connects to the
+      mailboxes you already have (IMAP, Gmail, Outlook), syncs them into
+      your own database and gives them one inbox, one search box and one
+      set of labels, with a calendar beside the mail. PostgreSQL is built
+      in, so it is one container with nothing else to set up. It is not a
+      mail server: it doesn't receive mail for your domain.
+
+
+      **Features**
+
+
+      - IMAP, Gmail and Outlook side by side, with new mail pushed in as
+        it arrives
+
+      - Fast full-text search with from:, subject:, label: and more
+
+      - Filters, labels and folders, with drag and drop
+
+      - Calendar with two-way sync to Google, Microsoft and CalDAV
+
+      - Attach from and save to Drive, OneDrive, Nextcloud, Immich,
+        Paperless-ngx and WebDAV
+
+      - Optional AI helpers through Ollama or any OpenAI-compatible server
+
+      - Two-factor sign-in, OpenID Connect sign-in, 41 themes and phone apps
+
+
+      **How to use?**
+
+
+      1. Open plMail from the ZimaOS dashboard.
+
+      2. Go through the setup screen: make your account and confirm the
+         address plMail is reached at.
+
+      3. Go to Settings, then Mail accounts, and add your IMAP mailbox.
+
+      4. For Gmail or Outlook, add the Google or Microsoft sign-in keys
+         first (see the handbook).
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about 2 minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7263 in your browser.
+
+
+        3. Make your account on the setup screen. Keep the address it shows,
+           or type the one you use to reach plMail.
+
+
+        4. Add a mailbox in Settings, then Mail accounts.
+
+
+        5. Back up the app's folder. It holds the key that unlocks your saved
+           mail passwords.
+
+
+        6. Gmail, Outlook and sign-in settings are listed on the plMail page
+           at https://icestore.hsinghhira.me/app/plmail/ (Variables tab).
+  index: /
+  port_map: "7263"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.5.0"
+  update_at: "2026-12-13"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7263
+      - Built on ghcr.io/karatektus/pl_mail 0.5.0 in its all-in-one mode, with PostgreSQL 18 and pgvector added inside the same container
+      - Each install makes its own encryption key, app secret and database password on first start
+  repo: "https://github.com/karatektus/pl_mail"
+  support: "https://github.com/karatektus/pl_mail/issues"
+  docs: "https://karatektus.github.io/pl_mail/docs/"
