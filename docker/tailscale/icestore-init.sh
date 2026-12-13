@@ -5,7 +5,7 @@
 #    an empty string, and containerboot reads some empty values as real ones
 #    (an empty TS_ROUTES clears the routes, an empty TS_USERSPACE means
 #    userspace networking). Blank means "use the default" here.
-# 2. Starts `tailscale web` in the background on TAILSCALE_WEB_PORT (7263),
+# 2. Starts `tailscale web` in the background on TAILSCALE_WEB_PORT (7264),
 #    in its login mode: it shows this device's status and a Log in button.
 #    Changing settings from the web UI happens on the tailnet address
 #    (http://<tailscale IP>:5252), behind Tailscale's own sign-in check.
@@ -19,7 +19,7 @@ log() { echo "[icestore] $*"; }
 [ -n "${TS_SOCKET:-}" ] || TS_SOCKET=/tmp/tailscaled.sock
 [ -n "${TS_USERSPACE:-}" ] || TS_USERSPACE=false
 [ -n "${TS_AUTH_ONCE:-}" ] || TS_AUTH_ONCE=true
-[ -n "${TAILSCALE_WEB_PORT:-}" ] || TAILSCALE_WEB_PORT=7263
+[ -n "${TAILSCALE_WEB_PORT:-}" ] || TAILSCALE_WEB_PORT=7264
 export TS_STATE_DIR TS_SOCKET TS_USERSPACE TS_AUTH_ONCE
 
 # Blank = not set at all, so containerboot uses its own default.
