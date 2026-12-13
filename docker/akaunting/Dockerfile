@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM akaunting/akaunting:3.3.2
+FROM akaunting/akaunting:3.3.3
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

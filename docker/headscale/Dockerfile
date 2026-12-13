@@ -13,7 +13,7 @@
 
 FROM headscale/headscale:0.29.8 AS img-headscale
 
-FROM ghcr.io/tale/headplane:0.8.2
+FROM ghcr.io/tale/headplane:0.8.3
 
 USER 0:0
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
