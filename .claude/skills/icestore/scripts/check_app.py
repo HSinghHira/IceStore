@@ -541,7 +541,9 @@ def check_tracked(root, slug, data):
     check_bumper_shapes(root, slug, data, [t for _, _, t in tags])
 
 
-CRED_PLACEHOLDER = re.compile(r'(?m)^\s*(?:.*\s)?cred_add\s+(?:"[^"]*"|\S+)\s+"[^"]*(?<!\$)\(')
+CRED_PLACEHOLDER = re.compile(
+    r"""(?m)^\s*(?:.*\s)?cred_add\s+(?:"[^"]*"|'[^']*'|\S+)\s+"""
+    r"""(?:"(?:[^"]*\s)?\((?!\()|'(?:[^']*\s)?\()""")
 
 
 def check_cred_values(where, body):

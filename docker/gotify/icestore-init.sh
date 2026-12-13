@@ -30,6 +30,7 @@ cred_add USERNAME "$GOTIFY_DEFAULTUSER_NAME"
 
 if [ -n "${GOTIFY_DEFAULTUSER_PASS:-}" ]; then
   cred_add PASSWORD "$GOTIFY_DEFAULTUSER_PASS"
+  cred_note "If you changed it in Gotify, use your new one."
 elif [ -s "$PASS_FILE" ]; then
   GOTIFY_DEFAULTUSER_PASS=$(cat "$PASS_FILE")
   cred_add PASSWORD "$GOTIFY_DEFAULTUSER_PASS"

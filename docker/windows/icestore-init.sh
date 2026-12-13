@@ -50,7 +50,7 @@ else
   cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in the storage folder as icestore-password.txt"
 fi
-cred_note "Windows uses this password from the moment it is installed"
+cred_note "Windows uses this password from the moment it is installed. If you changed it in Windows since, use your new one."
 /usr/local/lib/icestore/credentials.sh http://127.0.0.1:8006/ &
 
 exec /run/entry.sh "$@"
