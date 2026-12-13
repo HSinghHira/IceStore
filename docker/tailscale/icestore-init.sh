@@ -44,40 +44,56 @@ ts() { tailscale --socket="$TS_SOCKET" "$@"; }
 # while the server isn't logged in; once it is, the page switches to
 # read-only (status only), and settings are changed at
 # http://<tailscale IP>:5252, behind Tailscale's own check.
-needs_login() {
-  ts status --json 2>/dev/null | grep -Eq '"BackendState": *"(NeedsLogin|NoState)"'
+# Prints "login" (not logged in), "status" (logged in) or nothing when the
+# state can't be read; then the current mode is kept.
+wanted_mode() {
+  st=$(ts status --json 2>/dev/null | sed -n 's/.*"BackendState": *"\([A-Za-z]*\)".*/\1/p' | head -n 1)
+  case "$st" in
+    NeedsLogin|NoState) echo login ;;
+    Running|Stopped|Starting|NeedsMachineAuth) echo status ;;
+  esac
 }
 
 web_ui() {
   i=0
   until [ -S "$TS_SOCKET" ] || [ "$i" -ge 120 ]; do sleep 1; i=$((i + 1)); done
+  readonly_always=0
+  case "${TAILSCALE_WEB_READONLY:-false}" in true|1|yes) readonly_always=1 ;; esac
   webclient_on=0
+  current=
+  until [ -n "$current" ]; do current=$(wanted_mode); [ -n "$current" ] || sleep 1; done
   while :; do
-    mode=--readonly
-    case "${TAILSCALE_WEB_READONLY:-false}" in
-      true|1|yes) ;;
-      *) needs_login && mode= ;;
-    esac
-    if [ -n "$mode" ] && [ "$webclient_on" = 0 ] && ! needs_login; then
-      # The full web client on the tailnet address, port 5252.
-      ts set --webclient=true 2>/dev/null && webclient_on=1
+    if [ "$current" = login ] && [ "$readonly_always" = 0 ]; then
+      mode= label="with the Log in button"
+    else
+      mode=--readonly label=read-only
     fi
-    if [ -n "$mode" ]; then label=read-only; else label="with the Log in button"; fi
     log "web UI on http://<your ZimaOS IP>:$TAILSCALE_WEB_PORT, $label"
     # shellcheck disable=SC2086
     ts web --listen "0.0.0.0:$TAILSCALE_WEB_PORT" $mode &
     pid=$!
-    if [ -z "$mode" ]; then
-      # Switch to read-only as soon as the login is done.
-      while kill -0 "$pid" 2>/dev/null; do
-        sleep 5
-        needs_login || { kill "$pid" 2>/dev/null; break; }
-      done
-    fi
+    # Watch the login state every second in both modes: close the login page
+    # as soon as the server is logged in, bring it back if the login is lost
+    # (key expired, logged out), and keep trying to turn on the full web
+    # client on the tailnet address (port 5252) once logged in.
+    while kill -0 "$pid" 2>/dev/null; do
+      sleep 1
+      now=$(wanted_mode)
+      [ -n "$now" ] || continue
+      if [ "$now" = status ] && [ "$webclient_on" = 0 ]; then
+        ts set --webclient=true 2>/dev/null && webclient_on=1
+      fi
+      [ "$now" = login ] && webclient_on=0
+      if [ "$now" != "$current" ]; then
+        current=$now
+        [ "$readonly_always" = 1 ] || { kill "$pid" 2>/dev/null; break; }
+      fi
+    done
     wait "$pid" 2>/dev/null || true
-    sleep 2
+    sleep 1
   done
 }
+
 web_ui &
 
 exec "$@"
