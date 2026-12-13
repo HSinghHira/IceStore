@@ -69,7 +69,7 @@ cred_reset
 cred_add "URL" "http://<your ZimaOS IP>:7005"
 cred_add "USER" "admin"
 if [ -n "$SET_BY_USER" ]; then
-  cred_add "PASSWORD" "(the one you set in GONIC_ADMIN_PASSWORD)"
+  cred_add "PASSWORD" "$PASS"
 else
   cred_add "PASSWORD" "$PASS"
   cred_note "If you changed the admin password in gonic, use yours."

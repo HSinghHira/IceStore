@@ -51,7 +51,7 @@ chown -R 1000:1000 /centrifugo/data
 cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7217"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in CENTRIFUGO_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$CENTRIFUGO_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$CENTRIFUGO_ADMIN_PASSWORD"
 fi

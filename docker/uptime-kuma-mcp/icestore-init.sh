@@ -38,7 +38,7 @@ cd /app
 cred_reset
 cred_add MCP_URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7187/mcp")"
 if [ -n "$TOKEN_SET" ]; then
-  cred_add TOKEN "(the one you set in MCP_AUTH_TOKEN)"
+  cred_add TOKEN "$MCP_AUTH_TOKEN"
 else
   cred_add TOKEN "$MCP_AUTH_TOKEN"
 fi

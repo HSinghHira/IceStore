@@ -48,7 +48,7 @@ cred_reset
 cred_add URL "$(cred_url "$APP_URL")"
 cred_add USERNAME "$ADMIN_USER"
 if [ -n "${ODYSSEUS_ADMIN_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in ODYSSEUS_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PW"
 else
   cred_add PASSWORD "$ADMIN_PW"
 fi

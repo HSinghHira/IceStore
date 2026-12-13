@@ -73,9 +73,10 @@ fi
 # ---- CREDENTIALS banner (docker/_common) ----
 cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7093")"
-cred_add USERNAME "admin  (or $ADMINMAIL)"
+cred_add USERNAME admin
+cred_add EMAIL "$ADMINMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMINPASS)"
+  cred_add PASSWORD "$ADMINPASS"
 else
   cred_add PASSWORD "$ADMINPASS"
 fi

@@ -80,6 +80,7 @@ else
   # Healthchecks' own createsuperuser: the email is the login (no username).
   as_hc ./manage.py createsuperuser --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD" </dev/null
 fi
+SHOWN_PASSWORD=$ADMIN_PASSWORD
 unset ADMIN_PASSWORD
 
 # ---- CREDENTIALS banner (docker/_common) ----
@@ -87,9 +88,9 @@ cred_reset
 cred_add URL "$(cred_url "$SITE_ROOT")"
 cred_add EMAIL "$ADMIN_EMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$SHOWN_PASSWORD"
 else
-  cred_add PASSWORD "$(cat "$PASS_FILE")"
+  cred_add PASSWORD "$SHOWN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/healthchecks/data/.admin_password"
 fi
 cred_note "Only used for the first account. Change it in Account Settings after you sign in."

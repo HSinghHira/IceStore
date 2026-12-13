@@ -45,12 +45,12 @@ cred_add "WEB VIEWER" "http://<your ZimaOS IP>:6187"
 cred_add "REMOTE DESKTOP" "<your ZimaOS IP>:6188"
 cred_add USERNAME "$USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in PASSWORD)"
+  cred_add PASSWORD "$PASSWORD"
 else
   cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in the storage folder as icestore-password.txt"
 fi
-cred_note "Windows uses this password from the moment it is installed"
+cred_note "Windows uses this password from the moment it is installed. If you changed it in Windows since, use your new one."
 /usr/local/lib/icestore/credentials.sh http://127.0.0.1:8006/ &
 
 exec /run/entry.sh "$@"

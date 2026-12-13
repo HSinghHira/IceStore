@@ -72,7 +72,7 @@ cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7056")"
 cred_add USERNAME "$LISTMONK_ADMIN_USER"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in LISTMONK_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$LISTMONK_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$LISTMONK_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/listmonk/data/.admin_password"

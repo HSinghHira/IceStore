@@ -66,13 +66,13 @@ cred_add URL "$SHOW_URL"
 cred_add "ADMIN EMAIL" "$ADMIN_EMAIL"
 if [ -n "$ADMIN_PASSWORD_ENV" ]; then
   ADMIN_PASSWORD=$ADMIN_PASSWORD_ENV
-  cred_add "ADMIN PASSWORD" "(the one you set in ADMIN_PASSWORD)"
+  cred_add "ADMIN PASSWORD" "$ADMIN_PASSWORD"
 else
   cred_add "ADMIN PASSWORD" "$ADMIN_PASSWORD"
 fi
 cred_add "ADMIN CONSOLE" "$SHOW_URL/console"
 if [ -n "${MP_UI_AUTH:-}" ]; then
-  cred_add "MAIL VIEWER" "$SHOW_URL/mail  (the login you set in MP_UI_AUTH)"
+  cred_add "MAIL VIEWER" "$SHOW_URL/mail  ${MP_UI_AUTH%%:*} / ${MP_UI_AUTH#*:}"
 else
   cred_add "MAIL VIEWER" "$SHOW_URL/mail  admin / $MAIL_PASSWORD"
 fi

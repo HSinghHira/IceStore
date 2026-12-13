@@ -86,7 +86,7 @@ cred_reset
 cred_add HOMESERVER "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7194")"
 cred_add USER "@$admin:$name"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in SYNAPSE_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$pass"
 else
   cred_add PASSWORD "$pass"
   cred_note "Also saved in /DATA/AppData/synapse/data/icestore/secrets.env"

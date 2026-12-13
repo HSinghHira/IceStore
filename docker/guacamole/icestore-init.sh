@@ -63,7 +63,7 @@ cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7189/")"
 cred_add USERNAME guacadmin
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in GUACADMIN_PASSWORD)"
+  cred_add PASSWORD "$pass"
 else
   cred_add PASSWORD "$pass"
   cred_note "Also saved in /DATA/AppData/guacamole/config/icestore/secrets.env"

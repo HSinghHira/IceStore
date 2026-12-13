@@ -39,8 +39,10 @@ if [ -z "${SNIPO_MASTER_PASSWORD:-}" ] && [ -z "${SNIPO_MASTER_PASSWORD_HASH:-}"
   SNIPO_MASTER_PASSWORD=$(from_file PASSWORD)
   export SNIPO_MASTER_PASSWORD
   cred_add PASSWORD "$SNIPO_MASTER_PASSWORD"
+elif [ -n "${SNIPO_MASTER_PASSWORD:-}" ]; then
+  cred_add PASSWORD "$SNIPO_MASTER_PASSWORD"
 else
-  cred_note "Password: the one you set in the app settings."
+  cred_note "You set the password as a hash (SNIPO_MASTER_PASSWORD_HASH), so it can't be shown here."
 fi
 [ -n "$SNIPO_SESSION_SECRET" ] && { [ -n "${SNIPO_MASTER_PASSWORD:-}" ] || [ -n "${SNIPO_MASTER_PASSWORD_HASH:-}" ]; } || { echo "[icestore] could not make the secrets"; exit 1; }
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:${SNIPO_PORT:-8080}/" &

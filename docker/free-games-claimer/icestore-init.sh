@@ -60,7 +60,7 @@ if [ -z "${DASHBOARD_PASSWORD:-}" ]; then
   [ -n "$PAGE_PASS" ] || { log "could not make the setup page password"; exit 1; }
   PAGE_SHOWN=$PAGE_PASS
 else
-  PAGE_SHOWN="(the one you set in DASHBOARD_PASSWORD)"
+  PAGE_SHOWN=$DASHBOARD_PASSWORD
 fi
 
 # noVNC behind the page

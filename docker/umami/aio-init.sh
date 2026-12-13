@@ -51,7 +51,7 @@ cred_reset
 cred_add URL "$(cred_url "$APP_URL")"
 cred_add USERNAME admin
 if [ -n "${ADMIN_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PW"
 else
   cred_add PASSWORD "$ADMIN_PW"
 fi

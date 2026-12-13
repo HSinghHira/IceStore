@@ -100,7 +100,7 @@ cred_reset
 cred_add URL "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7182")"
 cred_add USERNAME "$DOLI_ADMIN_LOGIN"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in DOLI_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$DOLI_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$DOLI_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/dolibarr/icestore/secrets.env (ADMIN_PASSWORD_MADE)"

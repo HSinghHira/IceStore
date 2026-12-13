@@ -131,7 +131,7 @@ cred_add "API (phone apps)" "$(cred_url "$API_URL")"
 if [ -z "${MP_UI_AUTH:-}" ]; then
   cred_add "MAIL VIEWER" "$(cred_url "$MAIL_URL")  admin / $(secret MAIL_PASSWORD)"
 else
-  cred_add "MAIL VIEWER" "$(cred_url "$MAIL_URL")  (the login you set in MP_UI_AUTH)"
+  cred_add "MAIL VIEWER" "$(cred_url "$MAIL_URL")  ${MP_UI_AUTH%%:*} / ${MP_UI_AUTH#*:}"
 fi
 cred_note "Create your account on first visit; the sign-up code lands in the mail viewer."
 

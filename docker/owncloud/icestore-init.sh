@@ -46,7 +46,7 @@ cred_reset
 cred_add URL "$(cred_url "http://$OWNCLOUD_DOMAIN")"
 cred_add USERNAME "$OWNCLOUD_ADMIN_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in OWNCLOUD_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$OWNCLOUD_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$OWNCLOUD_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/owncloud/data/.icestore-admin-password"

@@ -59,7 +59,7 @@ cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add USERNAME "$ADMIN_USERNAME"
 if [ -n "$ADMIN_PASSWORD_ENV" ]; then
   ADMIN_PASSWORD=$ADMIN_PASSWORD_ENV
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$ADMIN_PASSWORD"
 fi

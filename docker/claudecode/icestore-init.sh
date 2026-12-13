@@ -50,7 +50,7 @@ LOG_TAG=icestore
 cred_reset
 cred_add URL "http://<your ZimaOS IP>:6104"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in AUTH_PASSWORD)"
+  cred_add PASSWORD "$AUTH_PASSWORD"
 else
   cred_add PASSWORD "$AUTH_PASSWORD"
   cred_note "Also saved in /DATA/AppData/claudecode/config/password.txt"

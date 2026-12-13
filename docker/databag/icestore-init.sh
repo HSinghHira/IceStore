@@ -38,7 +38,7 @@ fi
 cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7230/#/admin"
 if [ -n "$ADMIN_SET" ]; then
-  cred_add ADMIN_PASSWORD "(the one you set in ADMIN)"
+  cred_add ADMIN_PASSWORD "$ADMIN"
 else
   cred_add ADMIN_PASSWORD "$ADMIN"
   cred_note "Also saved in /DATA/AppData/databag/data/icestore/secrets.env"

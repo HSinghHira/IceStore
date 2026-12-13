@@ -109,7 +109,7 @@ cred_reset
 cred_add URL "$(cred_url "${ICESTORE_ROOT_URL:-http://[ZIMAOS-IP-ADDRESS]:7174}")"
 cred_add EMAIL System
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in LIBREDESK_SYSTEM_USER_PASSWORD)"
+  cred_add PASSWORD "$LIBREDESK_SYSTEM_USER_PASSWORD"
 else
   cred_add PASSWORD "$LIBREDESK_SYSTEM_USER_PASSWORD"
   cred_note "Also saved in /DATA/AppData/libredesk/data/.admin_password"

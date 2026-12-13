@@ -109,9 +109,9 @@ cred_add URL "http://<your ZimaOS IP>:6123"
 cred_add ADMIN "http://<your ZimaOS IP>:6123/if/admin/"
 cred_add USERNAME akadmin
 if [ -n "${AUTHENTIK_BOOTSTRAP_PASSWORD_HASH:-}" ]; then
-  cred_add PASSWORD "(the one behind AUTHENTIK_BOOTSTRAP_PASSWORD_HASH)"
+  cred_note "You set the password as a hash (AUTHENTIK_BOOTSTRAP_PASSWORD_HASH), so it can't be shown here."
 elif [ -n "${ADMIN_PASSWORD:-}" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASSWORD)"
+  cred_add PASSWORD "$ADMIN_PW"
 else
   cred_add PASSWORD "$ADMIN_PW"
   cred_note "Also saved in $SECRETS (ADMIN_PASSWORD_GENERATED)"

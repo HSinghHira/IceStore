@@ -66,7 +66,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6779"
 cred_add USERNAME "$SLSKD_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in SLSKD_PASSWORD)"
+  cred_add PASSWORD "$SLSKD_PASSWORD"
 else
   cred_add PASSWORD "$SLSKD_PASSWORD"
   cred_note "Also saved in /DATA/AppData/slskd/app/.web_password"

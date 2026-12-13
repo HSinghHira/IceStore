@@ -541,6 +541,19 @@ def check_tracked(root, slug, data):
     check_bumper_shapes(root, slug, data, [t for _, _, t in tags])
 
 
+CRED_PLACEHOLDER = re.compile(
+    r"""(?m)^\s*(?:.*\s)?cred_add\s+(?:"[^"]*"|'[^']*'|\S+)\s+"""
+    r"""(?:"(?:[^"]*\s)?\((?!\()|'(?:[^']*\s)?\()""")
+
+
+def check_cred_values(where, body):
+    """A cred_add value is the real login, never a hint like '(the one you set in X)'."""
+    for m in CRED_PLACEHOLDER.finditer(body):
+        line = body[m.start():body.find("\n", m.start())].strip()
+        err(f"{where}: cred_add shows a hint in brackets, not the real value: {line}. "
+            "Show the value itself (also when the user set it) and put hints in cred_note")
+
+
 def check_wrapper(root, slug, data):
     """Upstream image + an IceStore start script (per-install secrets), no aio-init.sh."""
     d = Path(root, "docker", slug)
@@ -557,6 +570,7 @@ def check_wrapper(root, slug, data):
             err(f"docker/{slug}/{f.name} has Windows (CRLF) line endings; it must be LF to run in the image")
         if f.suffix == ".sh":
             sh_ok(f)
+            check_cred_values(f"docker/{slug}/{f.name}", body)
     # One FROM is the upstream app image. A wrapper may also carry other
     # upstream images it runs beside the app (Paperless-ngx Full: Gotenberg and
     # Tika), each as `FROM <image>:<tag> AS img-<name>` so the daily bumper
@@ -611,6 +625,7 @@ def check_common(d, slug, dockerfile, init, sup):
         err("aio-init.sh must call cred_reset before cred_add (or the banner keeps old lines)")
     if not re.search(r"(?m)^\s*cred_add", init):
         err("aio-init.sh never calls cred_add, so the CREDENTIALS banner is empty")
+    check_cred_values(f"docker/{slug}/aio-init.sh", init)
     if re.search(r"(?i)log .*password is \$", init):
         warn("aio-init.sh still logs a password; the CREDENTIALS banner shows it now")
     m = re.search(r"(?ms)^\[program:credentials\]\n(.*?)(?=^\[|\Z)", sup)

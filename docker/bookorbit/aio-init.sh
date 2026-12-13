@@ -63,7 +63,7 @@ fi
 cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 if [ -n "${SETUP_BOOTSTRAP_TOKEN:-}" ]; then
-  cred_add "SETUP TOKEN" "(the one you set in SETUP_BOOTSTRAP_TOKEN)"
+  cred_add "SETUP TOKEN" "$SETUP_TOKEN"
 else
   cred_add "SETUP TOKEN" "$SETUP_TOKEN"
   cred_note "Also saved in $SECRETS (SETUP_BOOTSTRAP_TOKEN_GENERATED)"

@@ -40,7 +40,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6784"
 cred_add EMAIL "$CERTIMATE_ADMIN_USERNAME"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in CERTIMATE_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$CERTIMATE_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$CERTIMATE_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/certimate/pb_data/.admin_password"

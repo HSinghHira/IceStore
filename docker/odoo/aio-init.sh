@@ -52,7 +52,7 @@ MASTER=$(secret ODOO_MASTER_PASSWORD)
 cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 if [ -n "${ODOO_MASTER_PASSWORD:-}" ]; then
-  cred_add "MASTER PASSWORD" "(the one you set in ODOO_MASTER_PASSWORD)"
+  cred_add "MASTER PASSWORD" "$MASTER"
 else
   cred_add "MASTER PASSWORD" "$MASTER"
   cred_note "Also saved in $SECRETS"

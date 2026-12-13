@@ -141,7 +141,7 @@ cred_add URL "$SHOW_URL"
 if [ "$MAIL_VIEWER" = 1 ]; then
   case $MP_UI_AUTH in
     "admin:$(secret MAIL_PASSWORD)") cred_add "MAIL VIEWER" "$SHOW_URL/mail/  admin / $(secret MAIL_PASSWORD)" ;;
-    *) cred_add "MAIL VIEWER" "$SHOW_URL/mail/  (the login you set in MP_UI_AUTH)" ;;
+    *) cred_add "MAIL VIEWER" "$SHOW_URL/mail/  ${MP_UI_AUTH%%:*} / ${MP_UI_AUTH#*:}" ;;
   esac
   cred_note "Sign in with any email address; the sign-in link lands in the mail viewer."
 else

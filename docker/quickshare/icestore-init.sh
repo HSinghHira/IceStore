@@ -41,7 +41,7 @@ cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7233"
 cred_add USER "$DEFAULTADMIN"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in DEFAULTADMINPWD)"
+  cred_add PASSWORD "$DEFAULTADMINPWD"
 else
   cred_add PASSWORD "$DEFAULTADMINPWD"
   cred_note "Also saved in /DATA/AppData/quickshare/config/secrets.env"

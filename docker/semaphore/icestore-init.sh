@@ -63,7 +63,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6778"
 cred_add USERNAME "$SEMAPHORE_ADMIN"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in SEMAPHORE_ADMIN_PASSWORD)"
+  cred_add PASSWORD "$SEMAPHORE_ADMIN_PASSWORD"
 else
   cred_add PASSWORD "$SEMAPHORE_ADMIN_PASSWORD"
   cred_note "Also saved in /DATA/AppData/semaphore/data/.admin_password"

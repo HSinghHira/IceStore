@@ -44,7 +44,7 @@ mkdir -p "$ROOT/upload"
 cred_reset
 cred_add URL "http://[ZIMAOS-IP-ADDRESS]:7213"
 if [ -n "$TOKEN_SET" ]; then
-  cred_add TOKEN "(the one you set in AUTH_TOKEN)"
+  cred_add TOKEN "$AUTH_TOKEN"
 else
   cred_add TOKEN "$AUTH_TOKEN"
   cred_note "Also saved in /DATA/AppData/rustypaste/data/icestore/secrets.env"

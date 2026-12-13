@@ -66,7 +66,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6760"
 cred_add EMAIL "$ADMIN_EMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in ADMIN_PASS)"
+  cred_add PASSWORD "$ADMIN_PASS"
 else
   cred_add PASSWORD "$ADMIN_PASS"
   cred_note "Also saved in /DATA/AppData/wikijs/data/.admin_password"

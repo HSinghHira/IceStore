@@ -55,7 +55,7 @@ cred_reset
 cred_add HOMESERVER "$(cred_url "http://[ZIMAOS-IP-ADDRESS]:7192")"
 cred_add SERVER_NAME "$name"
 if [ -n "$TOKEN_SET" ]; then
-  cred_add REGISTRATION_TOKEN "(the one you set in TUWUNEL_REGISTRATION_TOKEN)"
+  cred_add REGISTRATION_TOKEN "$TUWUNEL_REGISTRATION_TOKEN"
 else
   cred_add REGISTRATION_TOKEN "$TUWUNEL_REGISTRATION_TOKEN"
 fi

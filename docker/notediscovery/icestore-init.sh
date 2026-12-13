@@ -50,7 +50,7 @@ cred_reset
 cred_add URL "http://<your ZimaOS IP>:6788"
 if [ "$AUTHENTICATION_ENABLED" = "true" ]; then
   if [ -n "$PASSWORD_SET" ]; then
-    cred_add PASSWORD "(the one you set in AUTHENTICATION_PASSWORD)"
+    cred_add PASSWORD "$AUTHENTICATION_PASSWORD"
   else
     cred_add PASSWORD "$AUTHENTICATION_PASSWORD"
     cred_note "Also saved in /DATA/AppData/notediscovery/data/.icestore/password"

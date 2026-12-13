@@ -205,7 +205,7 @@ cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add EMAIL "$HOMI_BOOTSTRAP_EMAIL"
 if [ -n "$PASSWORD_SET" ]; then
-  cred_add PASSWORD "(the one you set in HOMI_BOOTSTRAP_PASSWORD)"
+  cred_add PASSWORD "$HOMI_BOOTSTRAP_PASSWORD"
 else
   cred_add PASSWORD "$HOMI_BOOTSTRAP_PASSWORD"
   cred_note "First password, also in /DATA/AppData/homi/data/state/.first-password. Change it in Homi after you sign in."
