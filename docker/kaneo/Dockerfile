@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/usekaneo/kaneo:2.52.0
+FROM ghcr.io/usekaneo/kaneo:2.53.0
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client supervisor setpriv openssl curl

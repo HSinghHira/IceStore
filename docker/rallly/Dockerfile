@@ -9,7 +9,7 @@
 #   rallly     chroot   (the upstream Next.js image as-is, with its own docker-start.sh)
 #   gateway    built-in (nginx on 8080)
 
-FROM lukevella/rallly:4.17.3 AS img-rallly
+FROM lukevella/rallly:4.18.0 AS img-rallly
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
 
 FROM debian:trixie-slim

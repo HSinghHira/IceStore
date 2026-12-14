@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/activepieces/activepieces:0.94.0
+FROM ghcr.io/activepieces/activepieces:0.95.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers (docker/_common; built with --build-context common=docker/_common).
