@@ -1,0 +1,164 @@
+name: wger
+
+services:
+  wger:
+    image: ghcr.io/hsinghhira/wger:latest
+    container_name: wger
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SITE_URL=http://[ZIMAOS-IP-ADDRESS]:7273
+      - WGER_ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7273"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v2/version/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wger/icon.png
+    x-casaos:
+      id: com.icestore.wger
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SITE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7273. Exercise images, uploads and email
+              links use it, so they only load on other devices when it is
+              right. Use your https domain here if you put wger behind a
+              reverse proxy.
+        - container: WGER_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The password of the admin account. Leave it blank and the app
+              makes a random one on first start; find it in the app's logs,
+              in the box marked CREDENTIALS. A password typed here is set on
+              every start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: wger web app and REST API, published on host as 7273
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database (db), uploaded photos and videos (media),
+              and the made secret key, JWT keys and admin password (icestore
+              folder). Back this folder up.
+
+x-casaos:
+  id: com.icestore.wger
+  architectures:
+    - amd64
+    - arm64
+  main: wger
+  author: HSinghHira
+  category: Home
+  developer: "wger project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wger/icon.png
+  title:
+    en_US: wger
+  tagline:
+    en_US: Workout, nutrition and body weight tracker you host yourself.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wger/](https://icestore.hsinghhira.me/app/wger/) for full details
+
+
+      wger (pronounced "veger") is a free workout manager. Plan your
+      routines, log every set, track what you eat and watch your body weight
+      over time, in the browser or with the wger mobile app. nginx and an
+      SQLite database run inside the one app.
+
+
+      **Features**
+
+
+      - Workout routines with sets, reps, weights and rest times
+
+      - Workout log with progress charts
+
+      - Exercise database with muscles, equipment and images
+
+      - Nutrition plans and meal tracking with ingredient data
+
+      - Body weight and measurement tracking
+
+      - REST API and Android and iOS apps
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7273 and sign in as admin with
+         the password from the app's logs (CREDENTIALS box).
+
+
+      2. Create your own user under Register, or keep using admin.
+
+
+      3. Build a routine from the exercise list and log your first workout.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set SITE_URL first, or exercise images won't load on
+           other devices. It starts as http://[ZIMAOS-IP-ADDRESS]:7273:
+           replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7273 for example.
+
+
+        2. Start the installation. The first start takes a few minutes
+           while the database is made.
+
+
+        3. Open the app's logs and find the box marked CREDENTIALS. It
+           shows the admin password.
+
+
+        4. Open the app and sign in as admin with that password.
+
+
+        5. More settings, like email, sign-up and exercise downloads, are
+           listed on the wger page at
+           https://icestore.hsinghhira.me/app/wger/ (Variables tab). You can
+           add them now or later in the app settings.
+  index: /
+  port_map: "7273"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.7.0"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on wger/server 2.7.0
+      - nginx and SQLite inside the app instead of separate nginx and PostgreSQL containers
+      - Secret key, JWT keys and admin password are made for each install
+  repo: "https://github.com/wger-project/wger"
+  support: "https://github.com/wger-project/wger/issues"
+  docs: "https://wger.readthedocs.io/"
