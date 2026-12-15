@@ -239,8 +239,12 @@ def check_compose(root, slug, app_dir):
             err(f"service '{name}': port {pub} is outside {PORT_LOW}-{PORT_HIGH}, {BLOCK_LOW}-{BLOCK_HIGH} and {THEN_LOW}-{THEN_HIGH}")
         if pub.isdigit() and int(pub) in BROWSER_BLOCKED:
             err(f"service '{name}': port {pub} is blocked by Chrome, Edge and Firefox (ERR_UNSAFE_PORT); pick another")
-        if pub in taken:
+        if pub in taken and pub not in FIXED_PORTS:
             err(f"port {pub} is already used by Apps/{taken[pub]}")
+        elif pub in taken:
+            # A protocol port (DNS on 53) can only be shared, never moved:
+            # such apps can't run side by side, and their tips say so.
+            warn(f"port {pub} is also published by Apps/{taken[pub]}; only one of them can run at a time")
 
     for name, svc in services.items():
         image = str((svc or {}).get("image") or "")

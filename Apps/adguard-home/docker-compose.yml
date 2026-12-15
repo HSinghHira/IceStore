@@ -1,0 +1,170 @@
+name: adguard-home
+
+services:
+  adguard-home:
+    image: adguard/adguardhome:v1.0.2
+    container_name: adguard-home
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command: ["--no-check-update", "-c", "/opt/adguardhome/conf/AdGuardHome.yaml", "-w", "/opt/adguardhome/work", "--web-addr", "0.0.0.0:3000"]
+    environment:
+      - TZ=$TZ
+      - ADGUARD_HOME_DEFAULT_WEB_PORT=3000
+    ports:
+      - target: 3000
+        published: "7271"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/conf
+        target: /opt/adguardhome/conf
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/work
+        target: /opt/adguardhome/work
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguard-home/icon.png
+    x-casaos:
+      id: com.icestore.adguard-home
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ADGUARD_HOME_DEFAULT_WEB_PORT
+          description:
+            en_US: >-
+              The web page port the setup wizard suggests. Leave it at 3000;
+              the web page always runs on 3000 inside the app, published as
+              7271.
+      ports:
+        - container: "3000"
+          description:
+            en_US: AdGuard Home setup wizard and web page, published on host as 7271
+        - container: "53"
+          description:
+            en_US: >-
+              DNS (UDP and TCP), published on host as 53. Point your router
+              or devices at your ZimaOS IP to use it.
+      volumes:
+        - container: /opt/adguardhome/conf
+          description:
+            en_US: >-
+              AdGuard Home's settings (AdGuardHome.yaml), with your admin
+              login, filter lists and DNS settings. Back this folder up.
+        - container: /opt/adguardhome/work
+          description:
+            en_US: >-
+              The query log, statistics and downloaded filter lists.
+
+x-casaos:
+  id: com.icestore.adguard-home
+  architectures:
+    - amd64
+    - arm64
+  main: adguard-home
+  author: HSinghHira
+  category: Networking
+  developer: AdGuard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguard-home/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguard-home/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguard-home/screenshot-1.png
+  title:
+    en_US: AdGuard Home
+  tagline:
+    en_US: Block ads and trackers on every device in your home with your own DNS server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/adguard-home/](https://icestore.hsinghhira.me/app/adguard-home/) for full details
+
+
+      AdGuard Home is a DNS server that blocks ads, trackers and harmful
+      sites for every device on your network, with no app to install on
+      them. Point your router at it and phones, TVs and game consoles are
+      covered too.
+
+
+      **Features**
+
+
+      - Blocks ads and trackers for the whole network
+
+      - Ready-made and custom filter lists, plus your own rules
+
+      - Parental controls and safe search
+
+      - Encrypted DNS: DNS-over-HTTPS, DNS-over-TLS and DNS-over-QUIC
+
+      - Per-device settings, query log and statistics
+
+      - Optional DHCP server
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7271 and go through the setup
+         wizard. Keep the web interface port at 3000 and pick your admin
+         name and password.
+
+
+      2. Set your router's DNS server to your ZimaOS IP, or set it on one
+         device first to test.
+
+
+      3. Watch blocked requests on the dashboard and add filter lists
+         under Filters.
+  tips:
+    before_install:
+      en_US: >-
+        1. AdGuard Home needs port 53 on your ZimaOS box. Stop any other DNS
+           app first (like KyDNS or Pi-hole), or the install fails.
+
+
+        2. Start the installation. It is ready in a few seconds.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7271 in your browser, like
+           http://192.168.1.20:7271, and go through the setup wizard.
+
+
+        4. In the wizard, keep the web interface port at 3000 and the DNS
+           port at 53, then pick your admin name and password.
+
+
+        5. Test it from one device first: set that device's DNS server to
+           your ZimaOS IP. When names work, set it in your router.
+  index: /
+  port_map: "7271"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.0.2"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on adguard/adguardhome v1.0.2
+      - Web page and setup wizard on port 7271, DNS on port 53 (UDP and TCP)
+      - Encrypted DNS and DHCP ports are not published; add them in the app settings if you use them
+  repo: "https://github.com/AdguardTeam/AdGuardHome"
+  support: "https://github.com/AdguardTeam/AdGuardHome/issues"
+  docs: "https://github.com/AdguardTeam/AdGuardHome/wiki"
