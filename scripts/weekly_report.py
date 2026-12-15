@@ -214,7 +214,9 @@ def render(rng, n_new, n_img, apps, store, dash):
         parts.append("\n".join(f"{i}. {nolink(a['title'])}: {nolink(sentence(a['tagline']))}"
                                for i, a in enumerate(apps, 1)))
     parts += [
-        "Explore IceStore: https://icestore.hsinghhira.me/",
+        # A code span, not a link: IceBot is a new forum user, and Discourse refuses a new
+        # user's post that links a host they have linked in earlier posts too often ("spamming_host").
+        "Explore IceStore: `https://icestore.hsinghhira.me/`",
         "To install these apps, add this link as an app store source in ZimaOS:\n"
         "`https://icestore.hsinghhira.me/store.json`",
         "Happy self-hosting!",
