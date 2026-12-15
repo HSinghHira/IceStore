@@ -1,0 +1,166 @@
+name: oxynote
+
+services:
+  oxynote:
+    image: ghcr.io/hsinghhira/oxynote:latest
+    container_name: oxynote
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OXYNOTE_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7272
+    ports:
+      - target: 8080
+        published: "7272"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /oxynote/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/node", "/oxynote/prod/healthcheck.mjs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/icon.png
+    x-casaos:
+      id: com.icestore.oxynote
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: OXYNOTE_PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7272. It is the address you open Oxynote at;
+              sign-in from other devices fails until it is right. Use your
+              https domain here if you put Oxynote behind a reverse proxy.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Oxynote web app, published on host as 7272
+      volumes:
+        - container: /oxynote/data
+          description:
+            en_US: >-
+              Everything Oxynote keeps: its PostgreSQL database with every
+              page, the secrets it makes on first start (secrets folder),
+              uploaded images and the search index. Back this folder up;
+              losing the secrets signs everyone out and loses saved
+              data-source passwords.
+
+x-casaos:
+  id: com.icestore.oxynote
+  architectures:
+    - amd64
+    - arm64
+  main: oxynote
+  author: HSinghHira
+  category: Developer
+  developer: "Oxynote"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/oxynote/screenshot-1.png
+  title:
+    en_US: Oxynote
+  tagline:
+    en_US: Technical wiki with live metric charts and logs inside your docs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/oxynote/](https://icestore.hsinghhira.me/app/oxynote/) for full details
+
+
+      Oxynote is a self-hosted workspace that puts live metric charts and
+      logs inside the pages that explain them. Each chart or log block runs
+      its own Prometheus, Loki or SQL query, and a change to a page goes
+      through a draft, a diff and an approval, like a pull request.
+      PostgreSQL and everything else Oxynote needs run inside the one app.
+
+
+      **Features**
+
+
+      - Pages with live Prometheus, Loki and SQL charts and logs
+
+      - Drafts, diffs and reviews for every change
+
+      - Page variables, blocks, tags and full-text search
+
+      - Real-time editing together with your team
+
+      - MCP server and AI assistant for agents
+
+      - Optional email, single sign-on (OIDC) and GitHub or Slack apps
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7272 and sign in as
+         admin@example.com with the password oxynote-admin-1234.
+
+
+      2. Change the email, the password and the workspace name in the
+         settings straight away.
+
+
+      3. Add your Prometheus, Loki or database as a data source and write
+         your first page with a chart in it.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set OXYNOTE_PUBLIC_URL first, or sign-in won't work. It
+           starts as http://[ZIMAOS-IP-ADDRESS]:7272: replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7272 for example.
+
+
+        2. Start the installation. The first start takes a minute or two.
+
+
+        3. Open the app. Sign in as admin@example.com with the password
+           oxynote-admin-1234 (it is also in the app's logs, in the box
+           marked CREDENTIALS).
+
+
+        4. Change the email and the password in the settings right away.
+           Until you do, anyone who can open the page can sign in.
+
+
+        5. More settings, like email, single sign-on and the AI assistant,
+           are listed on the Oxynote page at
+           https://icestore.hsinghhira.me/app/oxynote/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7272"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.13.1"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/oxynote/oxynote 0.13.1
+      - Web app on port 7272; PostgreSQL runs inside the app
+      - The start script gives the data folder to Oxynote's own user and skips blank settings
+  repo: "https://github.com/oxynote/oxynote"
+  support: "https://github.com/oxynote/oxynote/issues"
+  docs: "https://github.com/oxynote/oxynote/blob/main/docker/prod/README.md"

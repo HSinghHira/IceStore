@@ -1,0 +1,152 @@
+name: home-assistant
+
+services:
+  home-assistant:
+    image: ghcr.io/hsinghhira/home-assistant:latest
+    container_name: home-assistant
+    restart: unless-stopped
+    stop_grace_period: 240s
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /run/dbus
+        target: /run/dbus
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7276/manifest.json"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/home-assistant/icon.png
+    x-casaos:
+      id: com.icestore.home-assistant
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, for automations and the history. It is filled
+              in from your ZimaOS time zone.
+      ports:
+        - container: "7276"
+          description:
+            en_US: >-
+              Home Assistant web page on port 7276 (host network, so device
+              discovery, Bluetooth and HomeKit work; the port is set in
+              configuration.yaml)
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Your whole Home Assistant setup: configuration.yaml, the
+              database, devices, automations and add-on data. Back this
+              folder up.
+        - container: /run/dbus
+          description:
+            en_US: >-
+              ZimaOS's D-Bus, read only, for Bluetooth devices.
+
+x-casaos:
+  id: com.icestore.home-assistant
+  architectures:
+    - amd64
+    - arm64
+  main: home-assistant
+  author: HSinghHira
+  category: Home
+  developer: "Home Assistant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/home-assistant/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/home-assistant/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/home-assistant/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/home-assistant/screenshot-1.png
+  title:
+    en_US: Home Assistant
+  tagline:
+    en_US: Home automation hub that keeps control of your devices local.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/home-assistant/](https://icestore.hsinghhira.me/app/home-assistant/) for full details
+
+
+      Home Assistant is open-source home automation that puts local control
+      and privacy first. It connects to thousands of smart home devices and
+      services, shows them on one dashboard and runs your automations on
+      your own server. This is the Home Assistant Container version; it has
+      no add-on store (install other apps from IceStore instead).
+
+
+      **Features**
+
+
+      - Works with thousands of devices and services
+
+      - Finds most devices on your network by itself
+
+      - Dashboards you can change, for every screen
+
+      - Automations, scripts and scenes with a visual editor
+
+      - Energy dashboard, history and logbook
+
+      - Companion apps for Android and iOS
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7276 and create your account. The
+         first account is the owner.
+
+
+      2. Set your home's name, location and units.
+
+
+      3. Add the devices Home Assistant found, or add more under Settings,
+         Devices and services.
+  tips:
+    before_install:
+      en_US: >-
+        1. Home Assistant uses your ZimaOS box's own network, so it can find
+           your devices. Its page is on port 7276.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app and create your account. There is no default login,
+           so do it right away.
+
+
+        4. Add the devices it found under Settings, then Devices and
+           services.
+  index: /
+  port_map: "7276"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12.2"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/home-assistant/home-assistant 2026.12.2
+      - Host network and privileged, as upstream recommends; web page on port 7276 (set in configuration.yaml on the first start)
+  repo: "https://github.com/home-assistant/core"
+  support: "https://github.com/home-assistant/core/issues"
+  docs: "https://www.home-assistant.io/installation/linux#docker-compose"
