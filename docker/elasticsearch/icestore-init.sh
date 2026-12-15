@@ -38,6 +38,16 @@ fi
 umask 022
 export ELASTIC_PASSWORD
 
+# Upstream's entrypoint adds ELASTIC_PASSWORD to the keystore only when
+# bootstrap.password is missing. Drop an old one (a container kept from
+# before a password change), so the password shown below is always the one
+# Elasticsearch uses.
+KEYSTORE=/usr/share/elasticsearch/config/elasticsearch.keystore
+if [ -f "$KEYSTORE" ] && chroot --userspec=1000:0 --skip-chdir / elasticsearch-keystore list 2>/dev/null | grep -qx bootstrap.password; then
+  chroot --userspec=1000:0 --skip-chdir / elasticsearch-keystore remove bootstrap.password >/dev/null 2>&1 || \
+    log "could not clear the old bootstrap password from the keystore."
+fi
+
 if [ "$(stat -c %u "$DATA")" != 1000 ]; then
   chown -R 1000:0 "$DATA"
 fi

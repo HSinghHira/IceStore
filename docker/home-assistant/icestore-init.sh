@@ -18,9 +18,16 @@ PORT=7276
 YAML=$CONFIG/configuration.yaml
 log() { echo "[icestore] $*"; }
 
+# server_port set inside the top-level http: block?
+http_has_port() {
+  awk '/^http:/ {inside=1; next} /^[^[:space:]#]/ {inside=0} inside && /^[[:space:]]+server_port:/ {found=1} END {exit !found}' "$YAML"
+}
+
 mkdir -p "$CONFIG"
 if [ ! -f "$YAML" ]; then
-  cat > "$YAML" <<YAML
+  # Written to a temp file and moved, so a stop half way leaves no
+  # half-written configuration.yaml.
+  cat > "$YAML.icestore-tmp" <<YAML
 # Loads default set of integrations. Do not remove.
 default_config:
 
@@ -37,17 +44,19 @@ scene: !include scenes.yaml
 http:
   server_port: $PORT
 YAML
-  [ -f "$CONFIG/automations.yaml" ] || printf '[]' > "$CONFIG/automations.yaml"
-  [ -f "$CONFIG/scripts.yaml" ] || : > "$CONFIG/scripts.yaml"
-  [ -f "$CONFIG/scenes.yaml" ] || : > "$CONFIG/scenes.yaml"
-  mkdir -p "$CONFIG/themes"
+  mv "$YAML.icestore-tmp" "$YAML"
   log "first start: wrote configuration.yaml with the web page on port $PORT."
 elif ! grep -q '^http:' "$YAML"; then
   printf '\n# IceStore: the web page'"'"'s port (host network).\nhttp:\n  server_port: %s\n' "$PORT" >> "$YAML"
   log "added http: server_port: $PORT to configuration.yaml."
-elif ! grep -q '^[[:space:]]*server_port:' "$YAML"; then
+elif ! http_has_port; then
   log "configuration.yaml has an http: section without server_port, so Home Assistant uses port 8123. Add 'server_port: $PORT' under http: to use $PORT."
 fi
+# The files upstream's default configuration includes, on every start, so an
+# interrupted first start can't leave one missing.
+[ -f "$CONFIG/automations.yaml" ] || printf '[]' > "$CONFIG/automations.yaml"
+[ -f "$CONFIG/scripts.yaml" ] || : > "$CONFIG/scripts.yaml"
+[ -f "$CONFIG/scenes.yaml" ] || : > "$CONFIG/scenes.yaml"
 mkdir -p "$CONFIG/themes"
 
 echo "[icestore] Home Assistant: open http://<your ZimaOS IP>:$PORT and create your account (no default login)."

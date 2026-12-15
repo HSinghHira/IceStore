@@ -25,8 +25,16 @@ case $svc in
     cd /dist/backend
     # Upstream leaves migrations to a manual "prisma migrate deploy"; run it
     # on every start (it does nothing when the database is current).
+    # Retried with a growing pause, so a short database hiccup doesn't use up
+    # supervisord's start retries.
     echo "[hoppscotch] running database migrations"
-    ./node_modules/.bin/prisma migrate deploy
+    tries=0
+    until ./node_modules/.bin/prisma migrate deploy; do
+      tries=$((tries + 1))
+      [ "$tries" -lt 8 ] || { echo "[hoppscotch] database migrations failed $tries times"; exit 1; }
+      echo "[hoppscotch] migrations failed, trying again in $((tries * 10)) seconds"
+      sleep $((tries * 10))
+    done
     # Upstream's own start: Caddy, the backend and the web app server.
     exec node /usr/src/app/aio_run.mjs
     ;;

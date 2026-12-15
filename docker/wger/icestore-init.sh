@@ -9,7 +9,8 @@
 #     http://localhost:7273 so the app starts; exercise images need the real
 #     address. It is also added to CSRF_TRUSTED_ORIGINS.
 #   - The database is made with upstream's bootstrap, then the built-in
-#     admin's password (adminadmin) is replaced: WGER_ADMIN_PASSWORD if set,
+#     admin's password (adminadmin) is replaced (if either step fails the
+#     script stops, so the known password is never served): WGER_ADMIN_PASSWORD if set,
 #     else the saved or a new random one. A password changed in wger later
 #     is kept.
 #   - /data is given to the wger user (1000), then supervisord starts
@@ -75,7 +76,10 @@ k=$(secret JWT_PUBLIC_KEY); [ -n "${JWT_PUBLIC_KEY:-}" ] || [ -z "$k" ] || expor
 # ---- database and admin password ----
 cd /home/wger/src
 if ! as_wger /home/wger/.local/bin/wger bootstrap --no-process-static; then
-  log "wger bootstrap failed; upstream's start will try again."
+  # Never start with upstream's admin / adminadmin still in place: stop, and
+  # Docker's restart policy tries again.
+  log "wger bootstrap failed; stopping so the app doesn't start half set up."
+  exit 1
 fi
 
 made=0
@@ -106,7 +110,8 @@ case $result in
         cred_note "Also saved in /DATA/AppData/wger/data/icestore/admin_password." ;;
   kept) cred_add PASSWORD "$PASSWORD"
         cred_note "If you changed the admin password in wger, use your new one." ;;
-  *)    cred_note "The admin password could not be set this time. Sign in with admin / adminadmin and change it under Settings straight away." ;;
+  *)    log "could not set the admin password ($result); stopping so admin / adminadmin is never left in place."
+        exit 1 ;;
 esac
 [ -z "$url_note" ] || cred_note "$url_note"
 

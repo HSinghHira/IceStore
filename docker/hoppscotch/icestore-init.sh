@@ -12,7 +12,8 @@
 #     Still holding [ZIMAOS-IP-ADDRESS]: http://localhost:7277 is used so the
 #     app starts, and the banner says to set it.
 #   - Every other blank variable is dropped, so the default is used.
-#   - first start: initdb and the hoppscotch database and role.
+#   - first start: initdb; the hoppscotch role and database are made until
+#     both exist (a marker file then skips the check).
 #
 # Then supervisord runs PostgreSQL and Hoppscotch (svc.sh).
 set -euo pipefail
@@ -34,9 +35,20 @@ ensure_secret DATA_ENCRYPTION_KEY 16
 ensure_secret DB_PASSWORD 24
 PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socket
 umask 022
-[ -n "${DATA_ENCRYPTION_KEY:-}" ] || DATA_ENCRYPTION_KEY=$(secret DATA_ENCRYPTION_KEY)
-if [ "${#DATA_ENCRYPTION_KEY}" -ne 32 ]; then
-  log "DATA_ENCRYPTION_KEY must be exactly 32 characters; using the saved one instead."
+if [ -n "${DATA_ENCRYPTION_KEY:-}" ]; then
+  if [ "${#DATA_ENCRYPTION_KEY}" -ne 32 ]; then
+    log "DATA_ENCRYPTION_KEY must be exactly 32 characters; using the saved one instead."
+    DATA_ENCRYPTION_KEY=$(secret DATA_ENCRYPTION_KEY)
+  elif [ "$DATA_ENCRYPTION_KEY" != "$(secret DATA_ENCRYPTION_KEY)" ]; then
+    # Save the key from the app settings, so the app keeps it if the
+    # setting is removed later.
+    cp "$SECRETS" "$SECRETS.previous"
+    { grep -v '^DATA_ENCRYPTION_KEY=' "$SECRETS.previous" || true
+      echo "DATA_ENCRYPTION_KEY=$DATA_ENCRYPTION_KEY"; } > "$SECRETS.tmp"
+    chmod 600 "$SECRETS.tmp"; mv "$SECRETS.tmp" "$SECRETS"
+    log "saved the DATA_ENCRYPTION_KEY from the app settings (old secrets.env kept as secrets.env.previous)."
+  fi
+else
   DATA_ENCRYPTION_KEY=$(secret DATA_ENCRYPTION_KEY)
 fi
 DB_PASSWORD=$(secret DB_PASSWORD)
@@ -54,6 +66,8 @@ case ${PUBLIC_URL:-} in
     PUBLIC_URL="http://localhost:$PORT" ;;
 esac
 PUBLIC_URL=${PUBLIC_URL%/}
+# The WebSocket address follows PUBLIC_URL: wss:// behind https, ws:// on
+# plain http (the browser refuses wss:// to a server without TLS).
 case $PUBLIC_URL in
   https://*) WS_URL="wss://${PUBLIC_URL#https://}" ;;
   *)         WS_URL="ws://${PUBLIC_URL#http://}" ;;
@@ -73,10 +87,17 @@ pg_setup /usr/libexec/postgresql18 "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"
   pg_initdb --data-checksums
+fi
+# The role and database are checked on every start, so a first start that
+# stopped half way is finished on the next one.
+if [ ! -f "$DATA/.db-ready" ]; then
   pg_start_local
-  pg_psql -c "CREATE ROLE hoppscotch LOGIN PASSWORD '${DB_PASSWORD}';" \
-          -c "CREATE DATABASE hoppscotch OWNER hoppscotch;"
+  pg_psql -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'hoppscotch') THEN CREATE ROLE hoppscotch LOGIN PASSWORD '${DB_PASSWORD}'; END IF; END \$\$;"
+  if [ -z "$(pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'hoppscotch'")" ]; then
+    pg_psql -c "CREATE DATABASE hoppscotch OWNER hoppscotch;"
+  fi
   pg_stop_local
+  touch "$DATA/.db-ready"
 fi
 
 # ---- CREDENTIALS banner (docker/_common) ----
