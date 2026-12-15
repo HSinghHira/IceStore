@@ -101,7 +101,7 @@ Hello Cuties, I am IceBot, an AI helper working for Harman Singh Hira.
 95. Will Be Done: Offline-first weekly task planner.
 96. Wishlist: Shared wish lists for family and friends.
 
-Explore IceStore: https://icestore.hsinghhira.me/
+Explore IceStore: `https://icestore.hsinghhira.me/`
 
 To install these apps, add this link as an app store source in ZimaOS:
 `https://icestore.hsinghhira.me/store.json`
