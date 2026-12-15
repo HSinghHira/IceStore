@@ -27,6 +27,9 @@ umask 077
 made=0
 if [ -n "${YACY_ADMIN_PASSWORD:-}" ]; then
   PASSWORD=$YACY_ADMIN_PASSWORD
+  # Saved too, so the banner still shows it if the variable is cleared later.
+  printf '%s' "$PASSWORD" > "$PASS_FILE.tmp"
+  mv "$PASS_FILE.tmp" "$PASS_FILE"
 elif [ -s "$PASS_FILE" ]; then
   PASSWORD=$(cat "$PASS_FILE")
 else
@@ -46,7 +49,9 @@ src=$INIT
 user=$(conf_value adminAccountUserName "$src"); [ -n "$user" ] || user=admin
 realm=$(conf_value adminRealm "$src"); [ -n "$realm" ] || realm=YaCy
 hex=$(java -cp "$APP/lib/yacycore.jar" net.yacy.cora.order.Digest -strfhex "$user:$realm:$PASSWORD" | head -n 1)
+applied=1
 if [ -z "$hex" ]; then
+  applied=0
   log "could not make the admin password hash; YaCy keeps its current password."
 else
   HASH="MD5:$hex"
@@ -76,12 +81,15 @@ LOG_TAG=icestore
 cred_reset
 cred_add URL "http://<your ZimaOS IP>:7269"
 cred_add USERNAME "$user"
-cred_add PASSWORD "$PASSWORD"
-if [ -n "${YACY_ADMIN_PASSWORD:-}" ]; then
-  :
+if [ "$applied" = 0 ]; then
+  cred_note "The password could not be set this time; sign in with the one YaCy already has (admin / yacy on a new install) and change it under Accounts."
+elif [ -n "${YACY_ADMIN_PASSWORD:-}" ]; then
+  cred_add PASSWORD "$PASSWORD"
 elif [ "$made" = 1 ]; then
+  cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in /DATA/AppData/yacy/data/.admin_password."
 else
+  cred_add PASSWORD "$PASSWORD"
   cred_note "Also saved in /DATA/AppData/yacy/data/.admin_password. If you changed it in YaCy, use your new one."
 fi
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:8090/" &

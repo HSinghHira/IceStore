@@ -30,6 +30,8 @@ elif [ ! -s "$TOKEN_FILE" ]; then
 fi
 API_TOKEN=$(cat "$TOKEN_FILE")
 export API_TOKEN
+# Back to normal permissions, so downloaded files are readable by others.
+umask 022
 
 # CREDENTIALS banner (docker/_common).
 LOG_TAG=icestore
