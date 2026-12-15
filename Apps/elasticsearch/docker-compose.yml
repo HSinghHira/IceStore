@@ -1,0 +1,166 @@
+name: elasticsearch
+
+services:
+  elasticsearch:
+    image: ghcr.io/hsinghhira/elasticsearch:latest
+    container_name: elasticsearch
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ELASTIC_PASSWORD=
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+      - target: 9200
+        published: "7275"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /usr/share/elasticsearch/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:9200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/elasticsearch/icon.png
+    x-casaos:
+      id: com.icestore.elasticsearch
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ELASTIC_PASSWORD
+          description:
+            en_US: >-
+              The password of the elastic user. Leave it blank and the app
+              makes a random one on first start; find it in the app's logs,
+              in the box marked CREDENTIALS.
+        - container: ES_JAVA_OPTS
+          description:
+            en_US: >-
+              How much memory Elasticsearch may use. -Xms1g -Xmx1g is 1 GB;
+              keep both numbers the same and under the memory limit of the
+              app.
+      ports:
+        - container: "9200"
+          description:
+            en_US: Elasticsearch REST API, published on host as 7275
+      volumes:
+        - container: /usr/share/elasticsearch/data
+          description:
+            en_US: >-
+              Your indices and Elasticsearch's own data. Back this folder up.
+        - container: /icestore
+          description:
+            en_US: >-
+              The elastic user's password made on the first start
+              (elastic_password).
+
+x-casaos:
+  id: com.icestore.elasticsearch
+  architectures:
+    - amd64
+    - arm64
+  main: elasticsearch
+  author: HSinghHira
+  category: Developer
+  developer: "Elastic"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/elasticsearch/icon.png
+  title:
+    en_US: Elasticsearch
+  tagline:
+    en_US: Search and analytics engine with a REST API, as one node.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/elasticsearch/](https://icestore.hsinghhira.me/app/elasticsearch/) for full details
+
+
+      Elasticsearch is a fast search and analytics engine. Apps send it
+      documents and ask it questions over a REST API: full-text search,
+      filters, aggregations and vector search. This app runs one node for
+      your home server, with sign-in on. It has no web page of its own; use
+      it from other apps, or add Kibana or another dashboard.
+
+
+      **Features**
+
+
+      - Full-text search with relevance scoring and many languages
+
+      - Aggregations and analytics over large data
+
+      - Vector and hybrid search for AI apps
+
+      - JSON documents, no fixed schema needed
+
+      - Sign-in with users and roles
+
+
+      **How to use?**
+
+
+      1. Find the elastic user's password in the app's logs, in the box
+         marked CREDENTIALS.
+
+
+      2. Point your app at http://[ZIMAOS-IP-ADDRESS]:7275 with the user
+         elastic and that password.
+
+
+      3. Test it in a browser: open the address and sign in. You see the
+         cluster name and version.
+  tips:
+    before_install:
+      en_US: >-
+        1. Elasticsearch needs memory. It gets 1 GB to start with; change
+           ES_JAVA_OPTS if you want more or less.
+
+
+        2. Start the installation. The first start takes a minute or two.
+
+
+        3. Open the app's logs and find the box marked CREDENTIALS. It shows
+           the password for the user elastic.
+
+
+        4. Use the address, the user elastic and that password in the app
+           that needs Elasticsearch. There is no web page to click around in.
+  index: /
+  port_map: "7275"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.5.7"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on elasticsearch 9.5.7 (the official Docker Hub image)
+      - One node with sign-in on and plain http on port 7275; the transport port is not published
+      - The elastic user's password is made for each install
+  repo: "https://github.com/elastic/elasticsearch"
+  support: "https://github.com/elastic/elasticsearch/issues"
+  docs: "https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-with-docker"
