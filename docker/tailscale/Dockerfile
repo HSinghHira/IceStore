@@ -9,7 +9,7 @@
 # no Docker Hub pull limits). The daily bumper (update-upstream.yml) moves
 # the tag below.
 
-FROM ghcr.io/tailscale/tailscale:v1.106.5
+FROM ghcr.io/tailscale/tailscale:v1.106.6
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 RUN chmod +x /usr/local/bin/icestore-init

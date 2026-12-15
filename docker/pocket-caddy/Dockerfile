@@ -11,7 +11,7 @@
 # daily bumper (update-upstream.yml) moves the tag below to the commit tag
 # `latest` points at.
 
-FROM ghcr.io/dbondarchuk/pocket-caddy:sha-9f255bd
+FROM ghcr.io/dbondarchuk/pocket-caddy:sha-26b1c5a
 USER root
 RUN apk add --no-cache setpriv
 

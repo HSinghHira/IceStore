@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.0
+FROM ghcr.io/paperless-ngx/paperless-ngx:3.6.1
 
 RUN apt-get update \
  && apt-get install --yes --quiet --no-install-recommends redis-server \

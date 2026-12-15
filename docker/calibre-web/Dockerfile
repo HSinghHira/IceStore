@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/calibre-web:0.6.27-ls413
+FROM lscr.io/linuxserver/calibre-web:0.6.28-ls414
 
 COPY s6/ /etc/s6-overlay/s6-rc.d/
 RUN chmod +x /etc/s6-overlay/s6-rc.d/init-icestore-admin/run \

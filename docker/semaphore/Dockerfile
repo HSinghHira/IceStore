@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM semaphoreui/semaphore:v2.20.24
+FROM semaphoreui/semaphore:v2.20.25
 
 USER root
 RUN apk add --no-cache setpriv

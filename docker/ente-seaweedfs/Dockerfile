@@ -17,10 +17,10 @@
 #                        8104 mail, 8105-8112 accounts, auth, cast, locker share,
 #                        embed, paste, locker, memories)
 
-FROM ghcr.io/ente/server:c2e571c599222ef6f8349dcc638bf23e0d885e21 AS img-museum
+FROM ghcr.io/ente/server:0ff1d2c49460a197e041035aceab44a4a1b1a132 AS img-museum
 FROM ghcr.io/ente/web:49b0b5495a5ded1df850e84fcd993a5880745324 AS img-web
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
-FROM chrislusf/seaweedfs:4.57 AS img-seaweedfs
+FROM chrislusf/seaweedfs:4.58 AS img-seaweedfs
 
 FROM debian:trixie-slim
 
