@@ -1,0 +1,150 @@
+name: traceway
+
+services:
+  traceway:
+    image: ghcr.io/hsinghhira/traceway:latest
+    container_name: traceway
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7270"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/icon.png
+    x-casaos:
+      id: com.icestore.traceway
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: Traceway web page and the address your apps send data to, published on host as 7270
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Traceway's two SQLite databases, uploaded source maps and
+              session recordings (storage), and the login signing secret
+              (.jwt_secret). Back this folder up.
+
+x-casaos:
+  id: com.icestore.traceway
+  architectures:
+    - amd64
+    - arm64
+  main: traceway
+  author: HSinghHira
+  category: Developer
+  developer: Traceway
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traceway/screenshot-1.png
+  title:
+    en_US: Traceway
+  tagline:
+    en_US: Errors, logs, traces, metrics and session replay for your apps in one place.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/traceway/](https://icestore.hsinghhira.me/app/traceway/) for full details
+
+
+      Traceway is an observability platform built on OpenTelemetry. Point
+      your apps at it and see their errors, logs, traces, metrics and real
+      user sessions in one place, with alerts when something breaks. This
+      is the single-container version, with everything kept in SQLite.
+
+
+      **Features**
+
+
+      - Exceptions grouped into issues, with stack traces and source maps
+
+      - Logs, traces and metrics over plain OpenTelemetry (OTLP/HTTP)
+
+      - Real user monitoring with session replay for web apps
+
+      - AI and LLM call tracing
+
+      - Dashboards, alerts and on-call paging
+
+      - Works with any OpenTelemetry SDK, no Collector needed
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7270/register and make your
+         account. The first account owns the instance.
+
+
+      2. Make an organization and a project, and copy the setup snippet it
+         shows.
+
+
+      3. Point your app's OpenTelemetry exporter at
+         http://[ZIMAOS-IP-ADDRESS]:7270 with the project's token.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about a minute.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7270/register in your browser,
+           like http://192.168.1.20:7270/register, and make your account
+           straight away. Only the first account can sign up.
+
+
+        3. The address is also in the app's logs, in the box marked
+           CREDENTIALS. It is printed again on every start.
+
+
+        4. More settings, like email, sign-in with Google or GitHub, and how
+           long to keep data, are listed on the Traceway page at
+           https://icestore.hsinghhira.me/app/traceway/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7270"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.1.20-sqlite"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, built on ghcr.io/tracewayapp/traceway v2.1.20-sqlite
+      - Each install makes its own JWT secret on first start
+      - Telemetry cache set to 64 MB per connection so it fits the memory limit
+      - Web page and data intake on port 7270
+  repo: "https://github.com/tracewayapp/traceway"
+  support: "https://github.com/tracewayapp/traceway/issues"
+  docs: "https://docs.tracewayapp.com/server/sqlite"
