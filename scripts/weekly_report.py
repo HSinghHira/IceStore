@@ -184,6 +184,16 @@ def sentence(text):
     return text.rstrip().rstrip(".").rstrip() + "."
 
 
+# Words like "transfer.sh" or "Node.js" look like hosts to the forum's linkifier, and it
+# refuses a post that links a blocked host (HTTP 422 "cannot post a link to that host").
+# Code spans are never linkified.
+HOSTLIKE = re.compile(r"(?<![`\w.])([A-Za-z0-9][\w-]*(?:\.[A-Za-z][\w-]+)+)(?![`\w])")
+
+
+def nolink(s):
+    return HOSTLIKE.sub(r"`\1`", s)
+
+
 def render(rng, n_new, n_img, apps, store, dash):
     report = "\n".join([
         f"IceWork weekly ({rng})",
@@ -201,7 +211,7 @@ def render(rng, n_new, n_img, apps, store, dash):
         "| New Apps | Image Updates |\n| -------- | ------------- |\n" f"| {n_new} | {n_img} |",
     ]
     if apps:
-        parts.append("\n".join(f"{i}. {a['title']}: {sentence(a['tagline'])}"
+        parts.append("\n".join(f"{i}. {nolink(a['title'])}: {nolink(sentence(a['tagline']))}"
                                for i, a in enumerate(apps, 1)))
     parts += [
         "Explore IceStore: https://icestore.hsinghhira.me/",
