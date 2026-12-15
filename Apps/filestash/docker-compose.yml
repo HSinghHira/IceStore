@@ -1,0 +1,171 @@
+name: filestash
+
+services:
+  filestash:
+    image: machines/filestash:latest
+    container_name: filestash
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - APPLICATION_URL=
+    ports:
+      - target: 8334
+        published: "7267"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /app/data/state
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8334/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filestash/icon.png
+    x-casaos:
+      id: com.icestore.filestash
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: APPLICATION_URL
+          description:
+            en_US: >-
+              Optional. The address people use to reach Filestash, like
+              192.168.1.20:7267 or files.example.com, used in share links.
+              Leave it blank to set it later on the admin page.
+      ports:
+        - container: "8334"
+          description:
+            en_US: Filestash web page, published on host as 7267
+      volumes:
+        - container: /app/data/state
+          description:
+            en_US: >-
+              Filestash's settings (config.json with the admin password and
+              your storage connections), logs, search index and plugins.
+              Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS files, for the Local storage type (use a path like
+              /DATA/Media). Change this to a smaller folder to share less.
+
+x-casaos:
+  id: com.icestore.filestash
+  architectures:
+    - amd64
+    - arm64
+  main: filestash
+  author: HSinghHira
+  category: Productivity
+  developer: Mickael Kerjean
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filestash/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filestash/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filestash/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filestash/screenshot-1.png
+  title:
+    en_US: Filestash
+  tagline:
+    en_US: One web file manager for your disks, S3, SFTP, WebDAV, FTP and more.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/filestash/](https://icestore.hsinghhira.me/app/filestash/) for full details
+
+
+      Filestash is a web file manager that opens almost any storage in one
+      place: your ZimaOS disks, S3 buckets, SFTP and FTP servers, WebDAV,
+      Samba shares, Git repos, Dropbox and Google Drive. Browse, upload,
+      preview and share files from any browser.
+
+
+      **Features**
+
+
+      - Connect to S3, SFTP, FTP, WebDAV, Samba, NFS, Git, LDAP, Dropbox, Google Drive and more
+
+      - Photo and video previews, with video streaming in the browser
+
+      - Open PDFs, Office documents and code in the browser
+
+      - Share links with passwords and expiry dates
+
+      - Sign-in with LDAP, SAML, OpenID, htpasswd or a password
+
+      - Admin page to pick which storage types people can use
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7267 and pick your admin password
+         on the first page.
+
+
+      2. On the admin page, choose which storage types to show on the login
+         page.
+
+
+      3. Go back to http://[ZIMAOS-IP-ADDRESS]:7267 and connect to a
+         storage. For your ZimaOS files, pick Local, type the admin
+         password and a path like /DATA.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Right after it starts, open http://[ZIMAOS-IP-ADDRESS]:7267 in
+           your browser, like http://192.168.1.20:7267.
+
+
+        3. Pick your admin password on the first page. Do this straight
+           away, because the first person to open the page sets it.
+
+
+        4. On the admin page, choose which storage types people see on the
+           login page.
+
+
+        5. To open your ZimaOS files, pick Local on the login page, type
+           the admin password and a path like /DATA.
+
+
+        6. More settings, like Office editing, are listed on the Filestash
+           page at https://icestore.hsinghhira.me/app/filestash/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7267"
+  scheme: http
+  is_uncontrolled: false
+  version: "latest"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on machines/filestash latest (upstream only publishes latest and old commit tags)
+      - Runs as root so it can keep its settings in the app folder and open your /DATA files
+      - Web page on port 7267
+  repo: "https://github.com/mickael-kerjean/filestash"
+  support: "https://github.com/mickael-kerjean/filestash/issues"
+  docs: "https://www.filestash.app/docs/"
