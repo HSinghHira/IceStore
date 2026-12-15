@@ -1,0 +1,178 @@
+name: annas-torrents
+
+services:
+  annas-torrents:
+    image: ghcr.io/hsinghhira/annas-torrents:latest
+    container_name: annas-torrents
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - API_TOKEN=
+      - TORRENT_PORT=7266
+    ports:
+      - target: 8080
+        published: "7265"
+        protocol: tcp
+      - target: 7266
+        published: "7266"
+        protocol: tcp
+      - target: 7266
+        published: "7266"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/annas-torrents/icon.png
+    x-casaos:
+      id: com.icestore.annas-torrents
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: API_TOKEN
+          description:
+            en_US: >-
+              The key that unlocks the control panel. Leave it blank and the
+              app makes a random one on first start; find it in the app's
+              logs, in the box marked CREDENTIALS, and paste it in the web
+              page under Settings.
+        - container: TORRENT_PORT
+          description:
+            en_US: >-
+              The BitTorrent port other seeders connect to. It must stay the
+              same as the published port (7266). Forward it on your router
+              so more people can download from you.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Anna's Torrents web page, published on host as 7265
+        - container: "7266"
+          description:
+            en_US: BitTorrent port (TCP and UDP) for other seeders, published on host as 7266
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The torrents, their downloaded books and papers (content),
+              resume data, settings.json and the API token (.api_token).
+              This folder grows to the size you pick in the app, so keep it
+              on a big disk.
+
+x-casaos:
+  id: com.icestore.annas-torrents
+  architectures:
+    - amd64
+    - arm64
+  main: annas-torrents
+  author: HSinghHira
+  category: Media
+  developer: worph
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/annas-torrents/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/annas-torrents/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/annas-torrents/screenshot-1.png
+  title:
+    en_US: Anna's Torrents
+  tagline:
+    en_US: Help keep Anna's Archive alive by seeding its torrents from a dashboard.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/annas-torrents/](https://icestore.hsinghhira.me/app/annas-torrents/) for full details
+
+
+      Anna's Torrents is a dashboard for seeding Anna's Archive, the largest
+      open library. Pick how much disk space you want to give, and it picks
+      the torrents that need seeders most, downloads them and keeps sharing
+      them, with live charts of what you are giving back.
+
+
+      **Features**
+
+
+      - Choose how many terabytes to give, and it picks the torrents for you
+
+      - Live upload, download, disk and peer numbers
+
+      - See how much of the archive you help keep online
+
+      - Built-in BitTorrent client, or use your own qBittorrent
+
+      - A read-only page you can share to show your contribution
+
+      - Safe clean-up when you need the space back
+
+
+      **How to use?**
+
+
+      1. Copy the API token from the app's logs, in the box marked
+         CREDENTIALS.
+
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7265, go to Settings and paste the
+         token.
+
+
+      3. Set Content to add (in TB) and press Start contributing.
+  tips:
+    before_install:
+      en_US: >-
+        1. The torrents fill the app folder up to the size you choose, so
+           make sure the disk has room.
+
+
+        2. Start the installation. It is ready in about a minute.
+
+
+        3. Your API token and the app's address are in the app's logs, in
+           the box marked CREDENTIALS. It is printed again on every start.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7265 in your browser, like
+           http://192.168.1.20:7265, go to Settings and paste the token.
+
+
+        5. Forward port 7266 (TCP and UDP) on your router so other people
+           can download from you.
+
+
+        6. More settings, like using your own qBittorrent, are listed on
+           the Anna's Torrents page at
+           https://icestore.hsinghhira.me/app/annas-torrents/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7265"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.2"
+  update_at: "2026-12-15"
+  release_notes:
+    en_US: |-
+      - First IceStore version, built on ghcr.io/worph/annas-torrents-webui 1.0.2
+      - Each install makes its own API token on first start, shown in the CREDENTIALS box
+      - Web page on port 7265, BitTorrent on port 7266 (TCP and UDP)
+  repo: "https://github.com/worph/annas-torrents-webui"
+  support: "https://github.com/worph/annas-torrents-webui/issues"
+  docs: "https://github.com/worph/annas-torrents-webui#readme"
