@@ -1,0 +1,168 @@
+name: emqx
+
+services:
+  emqx:
+    image: emqx/emqx:6.3.3
+    container_name: emqx
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - EMQX_NODE__NAME=emqx@127.0.0.1
+    ports:
+      - target: 18083
+        published: "7294"
+        protocol: tcp
+      - target: 1883
+        published: "7295"
+        protocol: tcp
+      - target: 8083
+        published: "7296"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/emqx/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/log
+        target: /opt/emqx/log
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 30s
+      timeout: 25s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/emqx/icon.png
+    x-casaos:
+      id: com.icestore.emqx
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: EMQX_NODE__NAME
+          description:
+            en_US: >-
+              The broker's node name. Leave it as it is; changing it later
+              makes EMQX start with empty data.
+      ports:
+        - container: "18083"
+          description:
+            en_US: EMQX dashboard, published on host as 7294
+        - container: "1883"
+          description:
+            en_US: MQTT, for your devices and apps, published on host as 7295
+        - container: "8083"
+          description:
+            en_US: MQTT over WebSocket (/mqtt), published on host as 7296
+      volumes:
+        - container: /opt/emqx/data
+          description:
+            en_US: >-
+              The broker's settings, users, rules, retained messages and
+              sessions. Back this folder up.
+        - container: /opt/emqx/log
+          description:
+            en_US: EMQX log files.
+
+x-casaos:
+  id: com.icestore.emqx
+  architectures:
+    - amd64
+    - arm64
+  main: emqx
+  author: HSinghHira
+  category: Home
+  developer: EMQ Technologies
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/emqx/icon.png
+  title:
+    en_US: EMQX
+  tagline:
+    en_US: A fast MQTT broker for smart home devices, sensors and IoT apps.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/emqx/](https://icestore.hsinghhira.me/app/emqx/) for full details
+
+
+      EMQX is an MQTT broker: the post office your smart home devices,
+      sensors and apps use to send each other messages. It comes with a web
+      dashboard to see who is connected, try topics and set up rules.
+
+
+      **Features**
+
+
+      - MQTT 3.1, 3.1.1 and 5.0, plus MQTT over WebSocket
+
+      - Web dashboard with live clients, topics and a WebSocket test client
+
+      - Passwords and access rules for devices
+
+      - Rule engine to filter and reshape messages with SQL
+
+      - Bridges to other MQTT brokers, HTTP and databases
+
+      - Retained messages, shared subscriptions and persistent sessions
+
+
+      **How to use?**
+
+
+      1. Open the dashboard and sign in with admin / public, then pick a
+         new password.
+
+
+      2. Point your devices at [ZIMAOS-IP-ADDRESS] port 7295.
+
+
+      3. Watch them connect under Monitoring > Clients.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about 30 seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7294 and sign in with user admin
+           and password public.
+
+
+        3. EMQX asks you to pick a new password. Do it right away: everyone
+           knows the first one.
+
+
+        4. Point your devices and apps (like Home Assistant or Zigbee2MQTT)
+           at your ZimaOS IP, port 7295.
+
+
+        5. Anyone on your network can connect to MQTT until you turn on
+           a password check under Access Control > Authentication.
+  index: /
+  port_map: "7294"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.3.3"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on emqx/emqx 6.3.3 (single node, EMQX Community License)
+      - Dashboard 7294, MQTT 7295, MQTT over WebSocket 7296
+      - MQTT over TLS (8883) and secure WebSocket (8084) are not published; add them in the app settings if you use them
+  repo: "https://github.com/emqx/emqx"
+  support: "https://github.com/emqx/emqx/issues"
+  docs: "https://docs.emqx.com/en/emqx/latest/"
