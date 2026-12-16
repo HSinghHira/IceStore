@@ -1,0 +1,161 @@
+name: sprout-track
+
+services:
+  sprout-track:
+    image: sprouttrack/sprout-track:1.6.8
+    container_name: sprout-track
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7320"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/env
+        target: /app/env
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /app/Files
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sprout-track/icon.png
+    x-casaos:
+      id: com.icestore.sprout-track
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone, so
+              feeds and naps show the right times.
+      ports:
+        - container: "3000"
+          description:
+            en_US: Sprout Track web app, published on host as 7320
+      volumes:
+        - container: /db
+          description:
+            en_US: >-
+              The SQLite database with every family, baby and log entry.
+              Back this folder up.
+        - container: /app/env
+          description:
+            en_US: >-
+              The settings file with the secrets Sprout Track makes on first
+              start. Keep it with the database; without it, sign-ins and
+              saved documents stop working.
+        - container: /app/Files
+          description:
+            en_US: Uploaded files, like vaccine records.
+
+x-casaos:
+  id: com.icestore.sprout-track
+  architectures:
+    - amd64
+    - arm64
+  main: sprout-track
+  author: HSinghHira
+  category: Home
+  developer: Oak and Sprout
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sprout-track/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sprout-track/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sprout-track/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sprout-track/screenshot-1.png
+  title:
+    en_US: Sprout Track
+  tagline:
+    en_US: Track your baby's feeds, sleep and diapers with the whole family.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/sprout-track/](https://icestore.hsinghhira.me/app/sprout-track/) for full details
+
+
+      Sprout Track is a baby tracker for parents and caretakers. Log sleep,
+      feeds, diapers, baths, medicine and milestones from any phone, and see
+      the day at a glance. Grandparents and babysitters get their own PIN.
+
+
+      **Features**
+
+
+      - Log sleep, feeding, diapers, baths, growth, medicine, activities and
+        milestones
+
+      - Daily dashboard, calendar, reports and growth charts
+
+      - A PIN for every caretaker, and several babies or families
+
+      - Nursery mode with big buttons for night time, plus dark mode
+
+      - Install it on a phone home screen; export your data
+
+      - Webhook API for Home Assistant, Grafana and NFC tags
+
+
+      **How to use?**
+
+
+      1. Open the app. The setup wizard asks for your family name, a PIN
+         and your baby's details.
+
+
+      2. Sign in with that PIN and start logging.
+
+
+      3. Change the admin password at
+         http://[ZIMAOS-IP-ADDRESS]:7320/family-manager (it starts as admin).
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7320 and follow the setup wizard:
+           family name, a PIN, then your baby.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7320/family-manager and sign in
+           with the password admin.
+
+
+        4. Change that password right away. Everyone knows the first one.
+
+
+        5. More settings, like webhook limits, are listed on the
+           Sprout Track page at https://icestore.hsinghhira.me/app/sprout-track/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7320"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.6.8"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on sprouttrack/sprout-track 1.6.8
+      - Web app on port 7320, SQLite database, settings and uploads in their own folders
+      - Secrets are made by Sprout Track on first start and kept in the env folder
+  repo: "https://github.com/Oak-and-Sprout/sprout-track"
+  support: "https://github.com/Oak-and-Sprout/sprout-track/issues"
+  docs: "https://github.com/Oak-and-Sprout/sprout-track/tree/main/documentation"

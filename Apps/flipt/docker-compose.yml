@@ -1,0 +1,166 @@
+name: flipt
+
+services:
+  flipt:
+    image: ghcr.io/flipt-io/flipt:v2.14.3
+    container_name: flipt
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - FLIPT_STORAGE_DEFAULT_BACKEND_TYPE=local
+      - FLIPT_STORAGE_DEFAULT_BACKEND_PATH=/var/opt/flipt
+    ports:
+      - target: 8080
+        published: "7314"
+        protocol: tcp
+      - target: 9000
+        published: "7315"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/opt/flipt
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flipt/icon.png
+    x-casaos:
+      id: com.icestore.flipt
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: FLIPT_STORAGE_DEFAULT_BACKEND_TYPE
+          description:
+            en_US: >-
+              local keeps your flags in a Git folder in the data folder.
+              memory loses them on every restart. Leave it as local.
+        - container: FLIPT_STORAGE_DEFAULT_BACKEND_PATH
+          description:
+            en_US: >-
+              Where the Git folder with your flags is kept inside the
+              container. Leave it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Flipt web page and REST API, published on host as 7314
+        - container: "9000"
+          description:
+            en_US: Flipt gRPC API for the server SDKs, published on host as 7315
+      volumes:
+        - container: /var/opt/flipt
+          description:
+            en_US: >-
+              The Git repository with every namespace, flag and segment.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.flipt
+  architectures:
+    - amd64
+    - arm64
+  main: flipt
+  author: HSinghHira
+  category: Developer
+  developer: Flipt
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flipt/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flipt/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flipt/screenshot-1.png
+  title:
+    en_US: Flipt
+  tagline:
+    en_US: Feature flags kept in Git, with a web page to manage them.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/flipt/](https://icestore.hsinghhira.me/app/flipt/) for full details
+
+
+      Flipt is a feature flag server. Turn features on and off, roll them
+      out to some of your users, or run tests, without shipping new code.
+      Every change is saved as a Git commit, so you can review it and roll
+      it back like code.
+
+
+      **Features**
+
+
+      - Boolean and variant flags, segments, rules and percentage rollouts
+
+      - Every change is a Git commit; push to GitHub, GitLab or Gitea if you
+        like
+
+      - Web page to manage flags, plus REST and gRPC APIs
+
+      - SDKs for Go, Node, Python, Java, Ruby, .NET, browsers and phones
+
+      - OpenFeature support
+
+
+      **How to use?**
+
+
+      1. Open the app. The web page opens straight away.
+
+
+      2. Create a flag in the default namespace and switch it on.
+
+
+      3. Point your app's Flipt SDK at http://[ZIMAOS-IP-ADDRESS]:7314 (or
+         the gRPC port 7315) and read the flag.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7314 to manage your flags.
+
+
+        3. There is no sign-in by default: anyone on your network can change
+           flags. The Flipt guide at https://docs.flipt.io/v2 shows how to add
+           sign-in.
+
+
+        4. Your apps read flags from http://[ZIMAOS-IP-ADDRESS]:7314 (REST)
+           or port 7315 (gRPC).
+
+
+        5. More settings, like pushing your flags to a Git server, are
+           listed on the Flipt page at https://icestore.hsinghhira.me/app/flipt/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7314"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.14.3"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/flipt-io/flipt v2.14.3
+      - Web page and REST API on port 7314, gRPC API on port 7315
+      - Flags are kept in a local Git folder in the data folder instead of in memory, so they survive restarts
+      - Runs as root so it can write to the folder ZimaOS makes
+  repo: "https://github.com/flipt-io/flipt"
+  support: "https://github.com/flipt-io/flipt/issues"
+  docs: "https://docs.flipt.io/v2"

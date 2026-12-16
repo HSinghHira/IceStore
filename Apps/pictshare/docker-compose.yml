@@ -1,0 +1,149 @@
+name: pictshare
+
+services:
+  pictshare:
+    image: ghcr.io/hascheksolutions/pictshare:3.10.0
+    container_name: pictshare
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TITLE=PictShare
+      - MAX_UPLOAD_SIZE=100
+    ports:
+      - target: 80
+        published: "7317"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/public/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/public/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pictshare/icon.png
+    x-casaos:
+      id: com.icestore.pictshare
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: TITLE
+          description:
+            en_US: The name shown at the top of the upload page.
+        - container: MAX_UPLOAD_SIZE
+          description:
+            en_US: Largest file people can upload, in MB.
+      ports:
+        - container: "80"
+          description:
+            en_US: PictShare upload page and file links, published on host as 7317
+      volumes:
+        - container: /app/public/data
+          description:
+            en_US: >-
+              Every uploaded picture, video, text and file, plus their
+              resized copies. Back this folder up.
+        - container: /app/public/logs
+          description:
+            en_US: Log files.
+
+x-casaos:
+  id: com.icestore.pictshare
+  architectures:
+    - amd64
+    - arm64
+  main: pictshare
+  author: HSinghHira
+  category: Media
+  developer: Haschek Solutions
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pictshare/icon.png
+  title:
+    en_US: PictShare
+  tagline:
+    en_US: Upload pictures, videos and text and share them with a short link.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pictshare/](https://icestore.hsinghhira.me/app/pictshare/) for full details
+
+
+      PictShare is a small hosting service for pictures, videos, GIFs, audio
+      and text. Drop a file on the page and get a short link. Change the
+      link to resize, rotate or filter a picture on the fly.
+
+
+      **Features**
+
+
+      - Upload from the web page or the API; no database needed
+
+      - Resize, rotate and filter pictures and videos just by changing the
+        link
+
+      - GIFs turned into small MP4 files, JPG and PNG served as WebP
+
+      - Location and camera data removed from photos
+
+      - Albums, text and Markdown pages, and short links
+
+      - A delete code for every upload, plus an optional upload code
+
+
+      **How to use?**
+
+
+      1. Open the app and drop a picture on the page.
+
+
+      2. Copy the link it gives you and share it.
+
+
+      3. Add /800x600/ before the file name in a link to get a smaller
+         copy.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7317 and drop a file on the page.
+
+
+        3. Anyone who can open the page can upload. To stop that, add
+           UPLOAD_CODE in the app settings; then uploads need that code.
+
+
+        4. More settings, like an admin password and allowed addresses, are
+           listed on the PictShare page at
+           https://icestore.hsinghhira.me/app/pictshare/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7317"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.10.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/hascheksolutions/pictshare 3.10.0
+      - Upload page and file links on port 7317, uploads in the data folder
+      - Links follow the address you open it with; set URL for a fixed one
+  repo: "https://github.com/HaschekSolutions/pictshare"
+  support: "https://github.com/HaschekSolutions/pictshare/issues"
+  docs: "https://github.com/HaschekSolutions/pictshare/tree/master/rtfm"
