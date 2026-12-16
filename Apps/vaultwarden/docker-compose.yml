@@ -1,0 +1,160 @@
+name: vaultwarden
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOMAIN=https://vault.example.com
+      - SIGNUPS_ALLOWED=true
+    ports:
+      - target: 80
+        published: "7283"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vaultwarden/icon.png
+    x-casaos:
+      id: com.icestore.vaultwarden
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DOMAIN
+          description:
+            en_US: >-
+              The https address people use to reach Vaultwarden through your
+              reverse proxy or tunnel, like https://vault.example.com. It is
+              used for links in emails, passkeys and attachments. The web
+              vault only works over https.
+        - container: SIGNUPS_ALLOWED
+          description:
+            en_US: >-
+              Set to false after you have made your own account, so nobody
+              else can sign up. You can still invite people from the admin
+              page.
+      ports:
+        - container: "80"
+          description:
+            en_US: Web vault and the API for the Bitwarden apps, published on host as 7283
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database with every vault, attachments, sends, the icon
+              cache and the server's signing key (rsa_key*). Back this folder
+              up.
+
+x-casaos:
+  id: com.icestore.vaultwarden
+  architectures:
+    - amd64
+    - arm64
+  main: vaultwarden
+  author: HSinghHira
+  category: Others
+  developer: dani-garcia
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vaultwarden/icon.png
+  title:
+    en_US: Vaultwarden
+  tagline:
+    en_US: A light password manager server that works with every Bitwarden app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/vaultwarden/](https://icestore.hsinghhira.me/app/vaultwarden/) for full details
+
+
+      Vaultwarden is a small, fast server for your passwords that speaks the
+      Bitwarden API, so the official Bitwarden browser extensions, phone and
+      desktop apps all work with it. It runs happily on a home server.
+
+
+      **Features**
+
+
+      - Works with the official Bitwarden apps and browser extensions
+
+      - Organizations, collections and sharing with family
+
+      - Attachments, Bitwarden Send and emergency access
+
+      - Two-factor sign-in: authenticator apps, passkeys, YubiKey, Duo and email
+
+      - Admin page for users, invitations and settings
+
+      - Single sign-on with OpenID Connect
+
+
+      **How to use?**
+
+
+      1. Put Vaultwarden behind https first (a reverse proxy or a tunnel
+         with your domain pointing at port 7283) and set DOMAIN to that
+         address.
+
+
+      2. Open your https address and create your account.
+
+
+      3. In a Bitwarden app, pick "self-hosted" and type the same address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Vaultwarden only works over https. Browsers block the web vault
+           on a plain http address like http://[ZIMAOS-IP-ADDRESS]:7283.
+
+
+        2. Point a reverse proxy or a tunnel (Nginx Proxy Manager, Caddy,
+           Cloudflare Tunnel, Tailscale) with your domain at port 7283 of
+           your ZimaOS box.
+
+
+        3. Set DOMAIN to that https address, like https://vault.example.com.
+
+
+        4. Start the installation. It is ready in a few seconds.
+
+
+        5. Open your https address and click "Create account".
+
+
+        6. Then set SIGNUPS_ALLOWED to false in the app settings, so nobody
+           else can sign up.
+
+
+        7. More settings, like email and the admin page, are listed on the
+           Vaultwarden page at https://icestore.hsinghhira.me/app/vaultwarden/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7283"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.37.5"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on vaultwarden/server 1.37.5
+      - Web vault and API on port 7283 (put https in front of it)
+  repo: "https://github.com/dani-garcia/vaultwarden"
+  support: "https://github.com/dani-garcia/vaultwarden/issues"
+  docs: "https://github.com/dani-garcia/vaultwarden/wiki"
