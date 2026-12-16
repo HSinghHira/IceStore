@@ -1,0 +1,145 @@
+name: mindsdb
+
+services:
+  mindsdb:
+    image: mindsdb/mindsdb:v26.1.0
+    container_name: mindsdb
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 47334
+        published: "7284"
+        protocol: tcp
+      - target: 47335
+        published: "7285"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /root/mdb_storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:47334/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mindsdb/icon.png
+    x-casaos:
+      id: com.icestore.mindsdb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "47334"
+          description:
+            en_US: MindsDB editor and HTTP API, published on host as 7284
+        - container: "47335"
+          description:
+            en_US: MySQL-compatible connection for SQL tools, published on host as 7285
+      volumes:
+        - container: /root/mdb_storage
+          description:
+            en_US: >-
+              MindsDB's database of connections, models, agents and
+              knowledge bases, plus its cache and the downloaded editor.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.mindsdb
+  architectures:
+    - amd64
+    - arm64
+  main: mindsdb
+  author: HSinghHira
+  category: AI
+  developer: MindsDB
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mindsdb/icon.png
+  title:
+    en_US: MindsDB
+  tagline:
+    en_US: Connect your databases and apps to AI models and ask questions in SQL or plain words.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mindsdb/](https://icestore.hsinghhira.me/app/mindsdb/) for full details
+
+
+      MindsDB is a query engine that connects to your databases, files and
+      apps, and lets AI models and agents work on that data. Ask questions
+      in SQL or plain language, build knowledge bases for search, and serve
+      it all to your own apps.
+
+
+      **Features**
+
+
+      - Connects to hundreds of sources: Postgres, MySQL, files, Google
+        Sheets, Slack, GitHub and more
+
+      - One SQL dialect across all of them, with joins between sources
+
+      - AI models and agents that answer questions about your data
+
+      - Knowledge bases for semantic search
+
+      - Built-in SQL editor in the browser
+
+      - HTTP API, MySQL protocol and an MCP server
+
+
+      **How to use?**
+
+
+      1. Open the MindsDB editor.
+
+
+      2. Connect a data source with CREATE DATABASE, or upload a file.
+
+
+      3. Query it with SQL, or add an AI model and agent to ask questions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7284 to use the SQL editor.
+
+
+        3. There is no login at first. Anyone on your network can open it.
+           To require one, set MINDSDB_USERNAME and MINDSDB_PASSWORD
+           together (Variables tab on
+           https://icestore.hsinghhira.me/app/mindsdb/).
+
+
+        4. SQL tools can connect with MySQL settings: host
+           [ZIMAOS-IP-ADDRESS], port 7285, user mindsdb, no password.
+  index: /
+  port_map: "7284"
+  scheme: http
+  is_uncontrolled: false
+  version: "v26.1.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on mindsdb/mindsdb v26.1.0
+      - Editor and HTTP API on port 7284, MySQL connection on 7285
+  repo: "https://github.com/mindsdb/mindsdb"
+  support: "https://github.com/mindsdb/mindsdb/issues"
+  docs: "https://docs.mindsdb.com/"
