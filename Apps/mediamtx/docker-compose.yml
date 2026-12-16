@@ -1,0 +1,157 @@
+name: mediamtx
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    container_name: mediamtx
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MTX_WEBRTCLOCALUDPADDRESS=:7311
+    ports:
+      - target: 8889
+        published: "7307"
+        protocol: tcp
+      - target: 8554
+        published: "7308"
+        protocol: tcp
+      - target: 1935
+        published: "7309"
+        protocol: tcp
+      - target: 8888
+        published: "7310"
+        protocol: tcp
+      - target: 7311
+        published: "7311"
+        protocol: udp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediamtx/icon.png
+    x-casaos:
+      id: com.icestore.mediamtx
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MTX_WEBRTCLOCALUDPADDRESS
+          description:
+            en_US: >-
+              The UDP port WebRTC video goes over. Leave it at :7311; it must
+              match the published UDP port.
+      ports:
+        - container: "8889"
+          description:
+            en_US: >-
+              WebRTC player and publish pages (/<stream>/ and
+              /<stream>/publish), published on host as 7307
+        - container: "8554"
+          description:
+            en_US: RTSP, for cameras and players like VLC, published on host as 7308
+        - container: "1935"
+          description:
+            en_US: RTMP, for OBS and other streaming apps, published on host as 7309
+        - container: "8888"
+          description:
+            en_US: HLS player (/<stream>/), published on host as 7310
+        - container: "7311"
+          description:
+            en_US: WebRTC video (UDP), published on host as 7311
+
+x-casaos:
+  id: com.icestore.mediamtx
+  architectures:
+    - amd64
+    - arm64
+  main: mediamtx
+  author: HSinghHira
+  category: Media
+  developer: bluenviron
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediamtx/icon.png
+  title:
+    en_US: MediaMTX
+  tagline:
+    en_US: A ready-to-use media server for live video over RTSP, RTMP, WebRTC and HLS.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mediamtx/](https://icestore.hsinghhira.me/app/mediamtx/) for full details
+
+
+      MediaMTX is a live video server and proxy. Cameras, OBS and other apps
+      push or offer streams to it, and it hands them out again over every
+      common protocol, converting between them on the fly, so a security
+      camera can be watched in a browser.
+
+
+      **Features**
+
+
+      - Publish and read over RTSP, RTMP, WebRTC, HLS and SRT
+
+      - Converts between protocols with no re-encoding
+
+      - Pulls streams from cameras and other servers (proxy mode)
+
+      - Browser players for WebRTC and HLS
+
+      - Recording to disk and playback
+
+      - Users, passwords and IP rules per stream
+
+
+      **How to use?**
+
+
+      1. Send a stream to it, like OBS with the RTMP server
+         rtmp://[ZIMAOS-IP-ADDRESS]:7309 and the stream key mystream.
+
+
+      2. Watch it in a browser at http://[ZIMAOS-IP-ADDRESS]:7307/mystream/
+
+
+      3. Or open rtsp://[ZIMAOS-IP-ADDRESS]:7308/mystream in VLC.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. The main page shows "404 page not found". That is normal: every
+           page belongs to a stream.
+
+
+        3. Send a stream first. In OBS, set the server to
+           rtmp://[ZIMAOS-IP-ADDRESS]:7309 and the stream key to mystream.
+
+
+        4. Watch it at http://[ZIMAOS-IP-ADDRESS]:7307/mystream/ in your
+           browser.
+
+
+        5. Anyone on your network can send and watch streams. Passwords,
+           camera pulls and recording are listed on the MediaMTX page at
+           https://icestore.hsinghhira.me/app/mediamtx/ (Variables tab).
+  index: /
+  port_map: "7307"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.22.1"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on bluenviron/mediamtx 1.22.1
+      - WebRTC 7307, RTSP 7308, RTMP 7309, HLS 7310, WebRTC UDP 7311
+      - SRT and the control API are not published; add them in the app settings if you use them
+  repo: "https://github.com/bluenviron/mediamtx"
+  support: "https://github.com/bluenviron/mediamtx/issues"
+  docs: "https://mediamtx.org/docs/"
