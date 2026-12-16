@@ -1,0 +1,175 @@
+name: arcane
+
+services:
+  arcane:
+    image: ghcr.io/hsinghhira/arcane:latest
+    container_name: arcane
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ARCANE_PROJECTS_DIRECTORY=/DATA/AppData/arcane/projects
+    ports:
+      - target: 3552
+        published: "7302"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/projects
+        target: /DATA/AppData/arcane/projects
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/app/arcane", "health", "--timeout", "2s"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arcane/icon.png
+    x-casaos:
+      id: com.icestore.arcane
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used for scheduled jobs. It is filled in from
+              your ZimaOS time zone. Leave it unless you need another.
+        - container: ARCANE_PROJECTS_DIRECTORY
+          description:
+            en_US: >-
+              The folder that holds your compose projects. It must be the
+              same path inside the app as on your ZimaOS box, so leave it as
+              it is.
+      ports:
+        - container: "3552"
+          description:
+            en_US: Arcane web page, published on host as 7302
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Arcane can manage containers, images,
+              networks and volumes. This gives Arcane full control of Docker
+              on your ZimaOS box.
+        - container: /app/data
+          description:
+            en_US: >-
+              Arcane's database, settings and this install's encryption key
+              and first admin password (.icestore). Back this folder up.
+        - container: /DATA/AppData/arcane/projects
+          description:
+            en_US: >-
+              Your compose projects, one folder each. Back this folder up.
+
+x-casaos:
+  id: com.icestore.arcane
+  architectures:
+    - amd64
+    - arm64
+  main: arcane
+  author: HSinghHira
+  category: Developer
+  developer: getarcaneapp
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arcane/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arcane/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arcane/screenshot-1.png
+  title:
+    en_US: Arcane
+  tagline:
+    en_US: A modern web page to manage Docker containers, images and compose stacks.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/arcane/](https://icestore.hsinghhira.me/app/arcane/) for full details
+
+
+      Arcane is a clean, modern dashboard for Docker. See and control your
+      containers, images, networks and volumes, write and deploy compose
+      projects, and get told when images have updates.
+
+
+      **Features**
+
+
+      - Containers: start, stop, logs, stats and a terminal
+
+      - Compose projects with an editor, Git sync and templates
+
+      - Images, networks and volumes, with clean-up of unused ones
+
+      - Image update checks and automatic updates
+
+      - Users, roles, OpenID sign-in and API keys
+
+      - Manage more Docker hosts with Arcane agents
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the admin login from the box marked
+         CREDENTIALS.
+
+
+      2. Open Arcane, sign in and change the password.
+
+
+      3. Manage your containers, or create a project to deploy a compose
+         file.
+  tips:
+    before_install:
+      en_US: >-
+        1. Arcane can control every container on your ZimaOS box. Only give
+           the login to people you trust.
+
+
+        2. Start the installation. It is ready in about 20 seconds.
+
+
+        3. Open the app's logs. Copy the user name and password in the box
+           marked CREDENTIALS.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7302 and sign in. Change the
+           password under your profile.
+
+
+        5. Projects you make are saved in /DATA/AppData/arcane/projects.
+           They do not show up as ZimaOS apps.
+
+
+        6. More settings are listed on the Arcane page at
+           https://icestore.hsinghhira.me/app/arcane/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7302"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.3.1"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on getarcaneapp/manager v3.3.1
+      - Per-install encryption key and first admin password, shown in the CREDENTIALS box
+      - Web page on port 7302, projects in /DATA/AppData/arcane/projects
+  repo: "https://github.com/getarcaneapp/arcane"
+  support: "https://github.com/getarcaneapp/arcane/issues"
+  docs: "https://getarcane.app/docs"
