@@ -1,0 +1,148 @@
+name: actual
+
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0
+    container_name: actual
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5006
+        published: "7286"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "src/scripts/health-check.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/actual/icon.png
+    x-casaos:
+      id: com.icestore.actual
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "5006"
+          description:
+            en_US: Actual web app and sync server, published on host as 7286
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your budget files, the server password and its settings
+              (server-files and user-files). Back this folder up.
+
+x-casaos:
+  id: com.icestore.actual
+  architectures:
+    - amd64
+    - arm64
+  main: actual
+  author: HSinghHira
+  category: Finance
+  developer: Actual Budget
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/actual/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/actual/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/actual/screenshot-1.png
+  title:
+    en_US: Actual Budget
+  tagline:
+    en_US: A fast, private budgeting app based on envelope budgeting.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/actual/](https://icestore.hsinghhira.me/app/actual/) for full details
+
+
+      Actual is a local-first personal finance app built on envelope
+      budgeting: give every dollar a job, track your spending and see where
+      your money goes. This is the sync server, which also serves the web
+      app and keeps every device in step.
+
+
+      **Features**
+
+
+      - Envelope budgeting with rollover and goals (templates)
+
+      - Fast transaction entry, rules, payees and split transactions
+
+      - Imports from QIF, OFX, QFX, CSV, YNAB 4 and nYNAB
+
+      - Bank sync with GoCardless, SimpleFIN and Pluggy.ai
+
+      - Reports, custom dashboards and schedules
+
+      - Works offline and syncs across devices, with optional end-to-end
+        encryption
+
+
+      **How to use?**
+
+
+      1. Open Actual over https (see the tips) and set a server password.
+
+
+      2. Create a new budget, or import one from YNAB or a file.
+
+
+      3. Add your accounts and start giving your money jobs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Actual needs https when you open it from another device. On
+           http://[ZIMAOS-IP-ADDRESS]:7286 the browser stops it with a
+           "SharedArrayBuffer" error.
+
+
+        2. Point a reverse proxy or a tunnel (Nginx Proxy Manager, Caddy,
+           Cloudflare Tunnel, Tailscale) with your domain at port 7286 of
+           your ZimaOS box, and open that https address.
+
+
+        3. Start the installation. It is ready in a few seconds.
+
+
+        4. On the first page, pick a server password. Anyone with it can
+           open your budgets, so make it a good one.
+
+
+        5. More settings, like sign-in with OpenID, are listed on the
+           Actual Budget page at https://icestore.hsinghhira.me/app/actual/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7286"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.12.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on actualbudget/actual-server 26.12.0
+      - Web app and sync server on port 7286 (put https in front of it)
+  repo: "https://github.com/actualbudget/actual"
+  support: "https://github.com/actualbudget/actual/issues"
+  docs: "https://actualbudget.org/docs/"
