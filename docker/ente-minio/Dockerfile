@@ -18,9 +18,9 @@
 #                        embed, paste, locker, memories)
 
 FROM ghcr.io/ente/server:0ff1d2c49460a197e041035aceab44a4a1b1a132 AS img-museum
-FROM ghcr.io/ente/web:49b0b5495a5ded1df850e84fcd993a5880745324 AS img-web
+FROM ghcr.io/ente/web:a104de2f80920d32e26452a00e310d007e9617ba AS img-web
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
-FROM pgsty/silo:RELEASE.2026-12-07T07-00-00Z AS img-silo
+FROM pgsty/silo:RELEASE.2026-12-16T00-00-00Z AS img-silo
 
 # Silo ships one static binary; it runs as a built-in service.
 FROM debian:bookworm-slim AS silo-bin

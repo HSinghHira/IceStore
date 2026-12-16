@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/iamspido/github-release-monitor:2.6.1
+FROM ghcr.io/iamspido/github-release-monitor:2.6.2
 
 USER root
 RUN apk add --no-cache su-exec

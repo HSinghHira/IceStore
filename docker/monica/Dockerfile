@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM monica:4.1.2-apache
+FROM monica:6.0.0-apache
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

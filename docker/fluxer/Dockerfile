@@ -45,10 +45,10 @@ FROM ghcr.io/fluxerapp/fluxer-users:2026.1208.100444 AS img-users
 FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1212.212229 AS img-gifs
 FROM ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714 AS img-messages
 FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1215.35327 AS img-unfurl
-FROM livekit/livekit-server:v1.14.0 AS img-livekit
+FROM livekit/livekit-server:v1.14.1 AS img-livekit
 FROM getmeili/meilisearch:v1.60 AS img-meilisearch
 FROM chrislusf/seaweedfs:4.58 AS img-seaweedfs
-FROM nats:2.15.3-alpine AS img-nats
+FROM nats:2.15.4-alpine AS img-nats
 
 # fluxer-static is only files (avatars, emoji, web assets); nginx serves them.
 FROM ghcr.io/fluxerapp/fluxer-static:2026.1208.123947 AS static-files
