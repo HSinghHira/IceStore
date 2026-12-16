@@ -1,0 +1,159 @@
+name: open-notebook
+
+services:
+  open-notebook:
+    image: ghcr.io/hsinghhira/open-notebook:latest
+    container_name: open-notebook
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8502
+        published: "7280"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /mydata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5055/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-notebook/icon.png
+    x-casaos:
+      id: com.icestore.open-notebook
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8502"
+          description:
+            en_US: Open Notebook web app and API (/api), published on host as 7280
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Uploaded sources, podcasts, caches and this install's
+              encryption key and password (.icestore). Back this folder up.
+        - container: /mydata
+          description:
+            en_US: >-
+              The SurrealDB database with your notebooks, notes and saved
+              AI provider keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.open-notebook
+  architectures:
+    - amd64
+    - arm64
+  main: open-notebook
+  author: HSinghHira
+  category: AI
+  developer: lfnovo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-notebook/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-notebook/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-notebook/screenshot-1.png
+  title:
+    en_US: Open Notebook
+  tagline:
+    en_US: Research your own sources with AI, like NotebookLM, on your own server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/open-notebook/](https://icestore.hsinghhira.me/app/open-notebook/) for full details
+
+
+      Open Notebook is a private alternative to Google's NotebookLM. Add PDFs,
+      web pages, videos and audio to a notebook, then chat with them, search
+      them, take notes and turn them into podcasts, using the AI provider of
+      your choice.
+
+
+      **Features**
+
+
+      - Notebooks of sources: PDFs, documents, web pages, YouTube and audio
+
+      - Chat and ask questions with answers that cite your sources
+
+      - Full-text and vector search across everything
+
+      - Podcasts made from your notes, with several speakers
+
+      - Works with OpenAI, Anthropic, Google, Groq, Ollama, LM Studio and
+        many more
+
+      - Password sign-in and a REST API
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the password from the box marked
+         CREDENTIALS.
+
+
+      2. Open Open Notebook, sign in, and add an AI provider under Manage >
+         Models.
+
+
+      3. Create a notebook, add sources and start asking questions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the app's logs. Copy the password in the box marked
+           CREDENTIALS.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7280 and sign in with that
+           password.
+
+
+        4. Add an AI provider under Manage, then Models: an API key from
+           OpenAI, Anthropic or Google, or the address of your Ollama app.
+           Set the default models before you chat.
+
+
+        5. More settings are listed on the Open Notebook page at
+           https://icestore.hsinghhira.me/app/open-notebook/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7280"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.16.0-single"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lfnovo/open_notebook 1.16.0-single (SurrealDB, API, worker and web app in one)
+      - Per-install encryption key and password, shown in the CREDENTIALS box
+      - One port (7280): the browser reaches the API through the web app's /api
+  repo: "https://github.com/lfnovo/open-notebook"
+  support: "https://github.com/lfnovo/open-notebook/issues"
+  docs: "https://github.com/lfnovo/open-notebook/tree/main/docs"
