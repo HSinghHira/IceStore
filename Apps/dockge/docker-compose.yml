@@ -1,0 +1,153 @@
+name: dockge
+
+services:
+  dockge:
+    image: louislam/dockge:1.5.0
+    container_name: dockge
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOCKGE_STACKS_DIR=/DATA/AppData/dockge/stacks
+    ports:
+      - target: 5001
+        published: "7287"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/stacks
+        target: /DATA/AppData/dockge/stacks
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge/icon.png
+    x-casaos:
+      id: com.icestore.dockge
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DOCKGE_STACKS_DIR
+          description:
+            en_US: >-
+              The folder that holds your compose stacks. It must be the same
+              path inside the app as on your ZimaOS box, so leave it as it
+              is.
+      ports:
+        - container: "5001"
+          description:
+            en_US: Dockge web page, published on host as 7287
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Dockge can start and stop stacks. This
+              gives Dockge full control of Docker on your ZimaOS box.
+        - container: /app/data
+          description:
+            en_US: Dockge's own settings and your login.
+        - container: /DATA/AppData/dockge/stacks
+          description:
+            en_US: >-
+              Your stacks, one folder each with its compose.yaml and .env.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.dockge
+  architectures:
+    - amd64
+    - arm64
+  main: dockge
+  author: HSinghHira
+  category: Developer
+  developer: louislam
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge/icon.png
+  title:
+    en_US: Dockge
+  tagline:
+    en_US: A friendly web page for writing and running Docker compose stacks.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dockge/](https://icestore.hsinghhira.me/app/dockge/) for full details
+
+
+      Dockge is a simple, fast web page for Docker compose stacks, from the
+      maker of Uptime Kuma. Write or paste a compose file, press Deploy and
+      watch it start, with the files kept as plain folders on your disk.
+
+
+      **Features**
+
+
+      - Create, edit, start, stop, restart and delete compose stacks
+
+      - Interactive compose editor and a web terminal
+
+      - Live progress while images pull and containers start
+
+      - Turns a docker run command into a compose file
+
+      - Stacks stay as plain compose.yaml files you can edit anywhere
+
+      - Manage other Docker hosts with Dockge agents
+
+
+      **How to use?**
+
+
+      1. Open Dockge and create your admin account.
+
+
+      2. Click "Compose", paste or write a compose file and give the stack
+         a name.
+
+
+      3. Click "Deploy" and watch it start.
+  tips:
+    before_install:
+      en_US: >-
+        1. Dockge can control every container on your ZimaOS box. Only give
+           the login to people you trust.
+
+
+        2. Start the installation. It is ready in about 10 seconds.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7287 and create your admin
+           account on the first page.
+
+
+        4. Your stacks are saved in /DATA/AppData/dockge/stacks. Stacks
+           made there do not show up as ZimaOS apps.
+  index: /
+  port_map: "7287"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.5.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on louislam/dockge 1.5.0
+      - Web page on port 7287, stacks in /DATA/AppData/dockge/stacks
+  repo: "https://github.com/louislam/dockge"
+  support: "https://github.com/louislam/dockge/issues"
+  docs: "https://github.com/louislam/dockge#readme"

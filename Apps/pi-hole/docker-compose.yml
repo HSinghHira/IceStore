@@ -1,0 +1,159 @@
+name: pi-hole
+
+services:
+  pi-hole:
+    image: pihole/pihole:2026.11.0
+    container_name: pi-hole
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FTLCONF_dns_listeningMode=ALL
+    ports:
+      - target: 80
+        published: "7281"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/etc-pihole
+        target: /etc/pihole
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pi-hole/icon.png
+    x-casaos:
+      id: com.icestore.pi-hole
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: FTLCONF_dns_listeningMode
+          description:
+            en_US: >-
+              Which devices Pi-hole answers. Keep ALL: inside the app every
+              question looks like it comes from the Docker network.
+      ports:
+        - container: "80"
+          description:
+            en_US: Pi-hole web page (/admin), published on host as 7281
+        - container: "53"
+          description:
+            en_US: >-
+              DNS (UDP and TCP), published on host as 53. Point your router
+              or devices at your ZimaOS IP to use it.
+      volumes:
+        - container: /etc/pihole
+          description:
+            en_US: >-
+              Pi-hole's settings (pihole.toml, with the web password), block
+              lists, the query database and statistics. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pi-hole
+  architectures:
+    - amd64
+    - arm64
+  main: pi-hole
+  author: HSinghHira
+  category: Networking
+  developer: Pi-hole
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pi-hole/icon.png
+  title:
+    en_US: Pi-hole
+  tagline:
+    en_US: Block ads and trackers for every device on your network with your own DNS server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pi-hole/](https://icestore.hsinghhira.me/app/pi-hole/) for full details
+
+
+      Pi-hole is a DNS sinkhole: it answers your devices' DNS questions and
+      quietly drops the ones for ads, trackers and bad sites. Point your
+      router at it and every phone, TV and laptop at home is covered, with
+      no app to install on them.
+
+
+      **Features**
+
+
+      - Blocks ads and trackers for the whole network
+
+      - Block lists, allow lists and your own rules, with groups per device
+
+      - Live query log and long-term statistics
+
+      - Local DNS records for your own devices
+
+      - Optional DHCP server and conditional forwarding
+
+      - Command line and REST API
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the password from the line
+         "assigning random password".
+
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7281/admin and sign in.
+
+
+      3. Set your router's DNS server to your ZimaOS IP, or set it on one
+         device first to test.
+  tips:
+    before_install:
+      en_US: >-
+        1. Pi-hole needs port 53 on your ZimaOS box. Stop any other DNS app
+           first (like AdGuard Home or KyDNS), or the install fails.
+
+
+        2. Start the installation. It is ready in about 20 seconds.
+
+
+        3. Open the app's logs. Find the line that says "assigning random
+           password" and copy the password after it.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7281/admin in your browser, like
+           http://192.168.1.20:7281/admin, and sign in with that password.
+
+
+        5. Test it from one device first: set that device's DNS server to
+           your ZimaOS IP. When names work, set it in your router.
+
+
+        6. More settings are listed on the Pi-hole page at
+           https://icestore.hsinghhira.me/app/pi-hole/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /admin/
+  port_map: "7281"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.11.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on pihole/pihole 2026.11.0
+      - Web page on port 7281, DNS on port 53 (UDP and TCP)
+      - DHCP (67), NTP (123) and HTTPS (443) are not published; add them in the app settings if you use them
+  repo: "https://github.com/pi-hole/pi-hole"
+  support: "https://github.com/pi-hole/docker-pi-hole/issues"
+  docs: "https://docs.pi-hole.net/docker/"

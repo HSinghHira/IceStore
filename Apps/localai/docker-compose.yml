@@ -1,0 +1,175 @@
+name: localai
+
+services:
+  localai:
+    image: localai/localai:v5.2.0
+    container_name: localai
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LOCALAI_AUTH=true
+      - LOCALAI_REGISTRATION_MODE=approval
+    ports:
+      - target: 8080
+        published: "7279"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /models
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backends
+        target: /backends
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/configuration
+        target: /configuration
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 8192M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/localai/icon.png
+    x-casaos:
+      id: com.icestore.localai
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: LOCALAI_AUTH
+          description:
+            en_US: >-
+              Sign-in for the web page and the API. Keep true: the first
+              account you create becomes the admin.
+        - container: LOCALAI_REGISTRATION_MODE
+          description:
+            en_US: >-
+              Who may make an account after you: approval (you approve each
+              one), invite (only with an invite code) or open (anyone).
+      ports:
+        - container: "8080"
+          description:
+            en_US: LocalAI web page and OpenAI-compatible API, published on host as 7279
+      volumes:
+        - container: /models
+          description:
+            en_US: >-
+              Downloaded models and their settings. These can be many GB.
+        - container: /backends
+          description:
+            en_US: Installed backends (llama.cpp, whisper, diffusers and others).
+        - container: /configuration
+          description:
+            en_US: Runtime settings and API keys made in the web page.
+        - container: /data
+          description:
+            en_US: >-
+              Accounts, chats, files, collections and the auth database.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.localai
+  architectures:
+    - amd64
+    - arm64
+  main: localai
+  author: HSinghHira
+  category: AI
+  developer: mudler
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/localai/icon.png
+  title:
+    en_US: LocalAI
+  tagline:
+    en_US: Run AI models on your own server behind an OpenAI-compatible API.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/localai/](https://icestore.hsinghhira.me/app/localai/) for full details
+
+
+      LocalAI runs language, image, speech and embedding models on your own
+      hardware and serves them through the same API as OpenAI, so apps made
+      for OpenAI can use your server instead. It works on a normal CPU, no
+      graphics card needed.
+
+
+      **Features**
+
+
+      - OpenAI-compatible API for chat, images, speech, transcription and
+        embeddings
+
+      - Model gallery: install models with one click from the web page
+
+      - Chat, image and voice pages in the browser
+
+      - Agents, MCP tools and document collections
+
+      - Accounts with an admin, approvals and API keys
+
+      - Runs on CPU; GPU builds exist upstream
+
+
+      **How to use?**
+
+
+      1. Open LocalAI and create your account; the first one is the admin.
+
+
+      2. Open Models, pick a small model (like a 1B to 4B one) and install it.
+
+
+      3. Chat with it in the browser, or point an app at
+         http://[ZIMAOS-IP-ADDRESS]:7279/v1 with an API key from your
+         account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about 30 seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7279 and create your account.
+           The first account is the admin.
+
+
+        3. Other people who sign up wait until you approve them in the
+           admin pages.
+
+
+        4. Install a model from the Models page. Pick a small one first:
+           big models need lots of memory and are slow on a CPU.
+
+
+        5. More settings are listed on the LocalAI page at
+           https://icestore.hsinghhira.me/app/localai/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7279"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.2.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on localai/localai v5.2.0 (CPU image)
+      - Web page and API on port 7279, sign-in on, new accounts need your approval
+  repo: "https://github.com/mudler/LocalAI"
+  support: "https://github.com/mudler/LocalAI/issues"
+  docs: "https://localai.io/docs/"

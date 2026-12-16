@@ -1,0 +1,145 @@
+name: kanboard
+
+services:
+  kanboard:
+    image: kanboard/kanboard:v1.2.59
+    container_name: kanboard
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7297"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /var/www/app/plugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/healthcheck.php"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kanboard/icon.png
+    x-casaos:
+      id: com.icestore.kanboard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: Kanboard web page, published on host as 7297
+      volumes:
+        - container: /var/www/app/data
+          description:
+            en_US: >-
+              The database (db.sqlite) with every project, task and user,
+              plus attached files. Back this folder up.
+        - container: /var/www/app/plugins
+          description:
+            en_US: Installed plugins.
+
+x-casaos:
+  id: com.icestore.kanboard
+  architectures:
+    - amd64
+    - arm64
+  main: kanboard
+  author: HSinghHira
+  category: Productivity
+  developer: Kanboard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kanboard/icon.png
+  title:
+    en_US: Kanboard
+  tagline:
+    en_US: Simple kanban boards to see your work and get it done.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kanboard/](https://icestore.hsinghhira.me/app/kanboard/) for full details
+
+
+      Kanboard is a small, no-nonsense project manager built around kanban
+      boards. Put tasks in columns, drag them along as work moves and keep
+      the number of things in progress low.
+
+
+      **Features**
+
+
+      - Boards with columns, swimlanes and limits on work in progress
+
+      - Tasks with subtasks, due dates, comments, files and time tracking
+
+      - Automatic actions, like closing a task when it reaches a column
+
+      - Calendar, Gantt chart, search and filters
+
+      - Users, groups, two-factor sign-in and LDAP
+
+      - Plugins and a JSON-RPC API
+
+
+      **How to use?**
+
+
+      1. Sign in with admin / admin and change the password at once.
+
+
+      2. Create a project and add your columns.
+
+
+      3. Add tasks and drag them across the board as you work.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7297 and sign in with user admin
+           and password admin.
+
+
+        3. Change that password right away: click the A in the top right,
+           then My profile and Change password. Everyone knows the first
+           one.
+
+
+        4. More settings, like email and LDAP, are listed on the Kanboard
+           page at https://icestore.hsinghhira.me/app/kanboard/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7297"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.2.59"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kanboard/kanboard v1.2.59
+      - Web page on port 7297, SQLite database in the data folder
+  repo: "https://github.com/kanboard/kanboard"
+  support: "https://github.com/kanboard/kanboard/issues"
+  docs: "https://docs.kanboard.org/"
