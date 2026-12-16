@@ -1,0 +1,161 @@
+name: sqlpage
+
+services:
+  sqlpage:
+    # auto-update: keep-major
+    image: lovasoa/sqlpage:v0.48.0
+    container_name: sqlpage
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7312"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/www
+        target: /var/www
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/sqlpage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/icon.png
+    x-casaos:
+      id: com.icestore.sqlpage
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: SQLPage web site, published on host as 7312
+      volumes:
+        - container: /var/www
+          description:
+            en_US: >-
+              Your site: put your .sql pages (index.sql first), pictures and
+              other files here. Back this folder up.
+        - container: /etc/sqlpage
+          description:
+            en_US: >-
+              Settings (sqlpage.json), custom components, migrations and the
+              built-in SQLite database (sqlpage.db). Back this folder up.
+
+x-casaos:
+  id: com.icestore.sqlpage
+  architectures:
+    - amd64
+    - arm64
+  main: sqlpage
+  author: HSinghHira
+  category: Developer
+  developer: SQLPage
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/screenshot-1.png
+  title:
+    en_US: SQLPage
+  tagline:
+    en_US: Build web apps by writing only SQL.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/sqlpage/](https://icestore.hsinghhira.me/app/sqlpage/) for full details
+
+
+      SQLPage turns plain .sql files into a web site. Each file is a page:
+      your queries choose the components (tables, charts, forms, maps,
+      cards) and fill them with data, with no HTML, JavaScript or backend
+      code to write.
+
+
+      **Features**
+
+
+      - One .sql file per page, served as soon as you save it
+
+      - Ready-made components: tables, charts, forms, lists, cards, maps,
+        tabs and more
+
+      - Works with the built-in SQLite database, or PostgreSQL, MySQL,
+        MariaDB, SQL Server and ODBC databases
+
+      - Forms, file uploads, sign-in with passwords or single sign-on
+        (OpenID Connect)
+
+      - Database migrations and custom components from the config folder
+
+
+      **How to use?**
+
+
+      1. Open the app. The welcome page shows SQLPage is running.
+
+
+      2. Put an index.sql file in /DATA/AppData/sqlpage/www with the Files
+         app. It becomes your home page.
+
+
+      3. Add more .sql files for more pages. Reload the browser to see each
+         change.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7312 to see the welcome page.
+
+
+        3. With the Files app, put your .sql pages in
+           /DATA/AppData/sqlpage/www. Start with one called index.sql.
+
+
+        4. Your data goes in a SQLite database that SQLPage makes for you. To
+           use another database, add DATABASE_URL in the app settings.
+
+
+        5. There is no sign-in by default: anyone on your network can open
+           the pages you write. Add sign-in in your pages if you need it.
+
+
+        6. More settings, like email and single sign-on, are listed on the
+           SQLPage page at https://icestore.hsinghhira.me/app/sqlpage/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7312"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.48.0"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lovasoa/sqlpage v0.48.0
+      - Web site on port 7312; pages in the www folder, settings and SQLite database in the config folder
+      - Runs as root so it can write to the folders ZimaOS makes
+  repo: "https://github.com/sqlpage/SQLPage"
+  support: "https://github.com/sqlpage/SQLPage/issues"
+  docs: "https://sql-page.com/documentation.sql"
