@@ -1,0 +1,143 @@
+name: netalertx
+
+services:
+  netalertx:
+    image: jokobsk/netalertx:26.11.1
+    container_name: netalertx
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /tmp:mode=1700
+    environment:
+      - TZ=$TZ
+      - PORT=7299
+      - GRAPHQL_PORT=7288
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netalertx/icon.png
+    x-casaos:
+      id: com.icestore.netalertx
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PORT
+          description:
+            en_US: >-
+              The web page port. The app shares your ZimaOS box's network,
+              so this is the port you open. Leave it at 7299.
+        - container: GRAPHQL_PORT
+          description:
+            en_US: >-
+              The port of NetAlertX's API, which the web page also uses.
+              Leave it at 7288.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Settings (config/app.conf) and the device database (db). Back
+              this folder up.
+
+x-casaos:
+  id: com.icestore.netalertx
+  architectures:
+    - amd64
+    - arm64
+  main: netalertx
+  author: HSinghHira
+  category: Networking
+  developer: jokob-sk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netalertx/icon.png
+  title:
+    en_US: NetAlertX
+  tagline:
+    en_US: See every device on your network and get told when a new one shows up.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/netalertx/](https://icestore.hsinghhira.me/app/netalertx/) for full details
+
+
+      NetAlertX scans your home network on a schedule, keeps a list of every
+      phone, laptop and gadget it finds and tells you when something new
+      joins, goes offline or changes. It is the successor of Pi.Alert.
+
+
+      **Features**
+
+
+      - Finds devices with ARP scans, ping, nmap, mDNS and NetBIOS
+
+      - Device list with names, vendors, presence history and a network map
+
+      - Alerts for new, offline and changed devices
+
+      - Notifications by email, ntfy, Telegram, Pushover, MQTT, webhooks and
+        more (through Apprise)
+
+      - Imports from Pi-hole, routers, DHCP leases and UniFi
+
+      - Plugins and a REST API
+
+
+      **How to use?**
+
+
+      1. Open NetAlertX and wait for the first scan (a few minutes).
+
+
+      2. Name your known devices and mark them as known.
+
+
+      3. Turn on a password under Settings > Set password, and set up
+         notifications.
+  tips:
+    before_install:
+      en_US: >-
+        1. NetAlertX uses your ZimaOS box's own network so it can see other
+           devices. It needs ports 7299 and 7288 free.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7299 in your browser.
+
+
+        4. There is no password at first. Turn one on under Settings, in
+           the "Set password" section, then save.
+
+
+        5. Wait a few minutes for the first scan to fill the device list.
+  index: /
+  port_map: "7299"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.11.1"
+  update_at: "2026-12-16"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jokobsk/netalertx 26.11.1
+      - Host network, web page on port 7299 and API on 7288
+  repo: "https://github.com/netalertx/NetAlertX"
+  support: "https://github.com/netalertx/NetAlertX/issues"
+  docs: "https://docs.netalertx.com/"
