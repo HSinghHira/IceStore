@@ -440,6 +440,25 @@ function list(cat) {
   draw(false);
 }
 
+/* one-app stores: .github/scripts/one_app_stores.py puts a store that holds only
+   one app on the cdn branch (one/<app>/), so it can be added without the full store */
+const ONE = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/one/';
+function onePanel(a) {
+  const zima = ONE + a.s + '/store.json', zip = ONE + a.s + '/store.zip';
+  const cmd = `sudo casaos-cli app-management register app-store ${zip}`;
+  const row = (u, w) => `<div class="url"><code>${esc(u)}</code><button class="btn sm sec" type="button" data-cu="${esc(u)}" data-cw="${w}">${ic('copy', 'cp')}${ic('check', 'ok')}Copy</button></div>`;
+  return `<section class="onep" id="onep" aria-labelledby="oneh" hidden>
+    <h2 id="oneh">Add only ${esc(a.n)}</h2>
+    <p class="lead">This adds a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
+    <div class="onec">
+      <div><h3>ZimaOS</h3>${row(zima, 'ZimaOS link')}<p class="meta">In App Store, click the Community store icon, then +, and paste this link.</p></div>
+      <div><h3>CasaOS, ReCasaOS and Homeio</h3>${row(zip, 'Zip link')}<p class="meta">In App Store, add it as a source: + Add Source on CasaOS, + More apps on ReCasaOS, or + Install, then Manage Sources on Homeio.</p>
+        <div class="term"><div class="tt"><span>Or add it from a terminal on CasaOS</span><button class="ib" type="button" data-cu="${esc(cmd)}" data-cw="Command" aria-label="Copy the CasaOS command">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div><pre><span class="p">user@casaos:~$</span> ${esc(cmd)}</pre></div></div>
+    </div>
+    <p class="note">${ic('info')}Already added IceStore? Then ${esc(a.n)} is in it, and you don't need this.</p>
+  </section>`;
+}
+
 /* app page */
 const chunk = a => IDX[a.s] % 16;
 async function details(a) {
@@ -502,10 +521,12 @@ async function appView(a) {
   <div class="aacts">
     <button class="btn pri" type="button" id="clink">${ic('link', 'cp')}${ic('check', 'ok')}Copy app link</button>
     <button class="btn sec" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
+    <button class="btn sec" type="button" id="one" aria-expanded="false" aria-controls="onep">${ic('package')}Add only this app</button>
     <button class="btn sec svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}<span>${isSaved(a.s) ? 'Saved' : 'Save'}</span></button>
     ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l}</a>`).join('')}
     <a class="btn sec" href="#badge-${a.s}">${ic('badge-check')}Badge</a>
   </div>
+  ${onePanel(a)}
   ${reqs.length ? `<div class="req" aria-label="Requirements">${reqs.map(r => `<span>${r}</span>`).join('')}</div>` : ''}
   ${(d.shots || []).length ? `<div class="gal" id="gal" aria-roledescription="gallery" aria-label="Screenshots"><div class="gtrack" id="gt" tabindex="0">${d.shots.map((s, k) => `<figure><button class="shot" type="button" data-k="${k}" aria-label="Open screenshot ${k + 1}${s[3] ? ': ' + esc(s[3]) : ''}"></button>${s[3] ? `<figcaption>${esc(s[3])}</figcaption>` : ''}</figure>`).join('')}</div>
     ${d.shots.length > 1 ? `<div class="gnav"><div class="dots" aria-hidden="true">${d.shots.map((s, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div><div class="arrows"><button type="button" id="gp" aria-label="Previous screenshot">${ic('chevron-left')}</button><button type="button" id="gn" aria-label="Next screenshot">${ic('chevron-right')}</button></div></div>` : ''}</div>` : ''}
@@ -532,7 +553,7 @@ async function appView(a) {
         <div class="hosti">${ic('server')}<input id="host" type="text" inputmode="url" placeholder="localhost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hostn" value="${esc(P.host)}"></div>
         <p class="hostn" id="hostn"></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
-      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a></div>
+      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
@@ -544,6 +565,15 @@ async function appView(a) {
   const side = $('.side'); if (side.offsetHeight > innerHeight - 100) side.style.position = 'static'; /* too tall to pin */
   $('#clink').onclick = e => copy(link, e.currentTarget, 'App link copied');
   $('#cyml').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
+  const oneB = $('#one'), oneP = $('#onep');
+  const oneSet = open => {
+    oneP.hidden = !open; oneB.setAttribute('aria-expanded', open);
+    if (lenis) lenis.resize();
+    if (open && motion()) G.fromTo(oneP, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: .3, ease: 'power3.out', clearProps: 'all' });
+  };
+  oneB.onclick = () => oneSet(oneP.hidden);
+  $('[data-one]').onclick = () => { oneSet(true); goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
+  oneP.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
   $('#cyml2').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
   $('#svb').onclick = e => {
     const b = e.currentTarget, r = toggleSave(a);
