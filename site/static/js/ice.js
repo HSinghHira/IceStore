@@ -301,7 +301,7 @@ function bindFans(root) {
 /* a decorative way in: the most starred apps in two drifting rows; every app is also in the list, so it stays out of the tab order */
 function marquee() {
   const seen = new Set(), l = [...APPS].sort((a, b) => (b.st || 0) - (a.st || 0)).filter(a => a.i && !seen.has(a.st) && seen.add(a.st)).slice(0, 80);
-  const row = k => { const h = l.filter((a, i) => i % 2 === k).map(a => `<a href="#app-${a.s}" tabindex="-1" title="${esc(a.n)}">${icon(a)}</a>`).join(''); return `<div>${h}${h}</div>`; };
+  const row = k => { const h = l.filter((a, i) => i % 2 === k).map(a => `<a href="#app-${a.s}" tabindex="-1" title="${esc(a.n)}">${icon(a)}<span class="sr">${esc(a.n)}</span></a>`).join(''); return `<div>${h}${h}</div>`; };
   return `<div class="mq${P.mo ? '' : ' off'}" id="mq" aria-hidden="true">${row(0)}${row(1)}</div>`;
 }
 function home() {

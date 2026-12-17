@@ -87,13 +87,14 @@ SECRET = r"(?:pass(?:word)?|secret|token|api[_-]?key|private[_-]?key|encryption[
 DEFAULTS = {
     "site_name": "IceStore",
     "tagline": "3rd-Party Community AppStore for Zima OS, Casa OS, ReCasa OS, Homeio and MOS",
-    "title": "IceStore – Community AppStore for ZimaOS, CasaOS, ReCasaOS, Homeio & MOS",
+    "title": "IceStore – Community Apps for ZimaOS, CasaOS, ReCasaOS, Homeio & MOS",
     "description": "Browse self-hosted apps and add the IceStore community app store to ZimaOS, CasaOS, "
-                   "ReCasaOS, Homeio or MOS with one link. Free, open source and community maintained.",
+                   "ReCasaOS, Homeio or MOS with one link. Free and open source.",
     "repo": "https://github.com/HSinghHira/IceStore",
     "base_url": "https://icestore.hsinghhira.me/",
     "author": "Harman Singh Hira",
     "author_url": "https://github.com/HSinghHira",
+    "twitter": "",  # an X (Twitter) handle such as "@name", for twitter:site and twitter:creator
 }
 OSES = [  # id, name, logo (a path under site/static/, served by the site itself)
     ("zimaos", "ZimaOS", "img/os/zimaos.png"),
@@ -566,8 +567,8 @@ def app_time(a):
     return datetime.datetime(d.year, d.month, d.day, tzinfo=datetime.timezone.utc) if d else None
 
 
-def feed(apps, cfg, n=30):
-    """feed.xml: an Atom feed of the n most recently added or updated apps. Each version is its
+def feed(apps, cfg, n=None):
+    """feed.xml: an Atom feed of every app (or the n most recent), newest added or updated first. Each version is its
     own entry, so feed readers show an app again when it gets a new version."""
     base = cfg["base_url"]
     dated = sorted(((app_time(a), a) for a in apps if app_time(a)), key=lambda x: x[0], reverse=True)[:n]
@@ -600,7 +601,9 @@ def sitemap(apps, bundles, base):
         mod = f"<lastmod>{day_label(ts)[1]}</lastmod>" if ts else ""
         return f"  <url><loc>{e(base)}{path}</loc>{mod}<changefreq>{freq}</changefreq><priority>{prio}</priority></url>"
 
-    urls = [url("", "weekly", "1.0", apps), url("apps/", "weekly", "0.9", apps), url("roadmap/", "weekly", "0.5")]
+    urls = [url("", "weekly", "1.0", apps), url("apps/", "weekly", "0.9", apps), url("roadmap/", "weekly", "0.5"),
+            url("whats-new/", "daily", "0.7", apps), url("app-badge/", "monthly", "0.4")]
+    urls += [url(p + "/", "monthly", "0.4") for p, *_ in HELP_PAGES]
     if bundles:
         urls.append(url("bundles/", "weekly", "0.8", [a for b in bundles for a in b["apps"]]))
         urls += [url(f'bundles/{b["id"]}/', "monthly", "0.7", b["apps"]) for b in bundles]
@@ -822,9 +825,39 @@ def asset_version(path):
     return hashlib.sha1(path.read_bytes()).hexdigest()[:10]
 
 
+TITLE_MAX, DESC_MAX = 70, 160  # what search engines show before they cut a title or description
+
+
+def clip(text, n):
+    """text cut to at most n characters, at a word, with an ellipsis."""
+    text = " ".join(str(text).split())
+    if len(text) <= n:
+        return text
+    cut = text[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:.–-")
+    return cut + "…"
+
+
+def fit(n, *options):
+    """The first option that is at most n characters long, else the last one clipped."""
+    for o in options:
+        if o and len(o) <= n:
+            return o
+    return clip(options[-1], n)
+
+
+# Help pages built from js/ice.js: path, title, description
+HELP_PAGES = [
+    ("faq", "Questions and answers", "How to add IceStore, install apps, update them and fix common problems on ZimaOS, CasaOS, ReCasaOS, Homeio and MOS."),
+    ("privacy", "Privacy", "What IceStore keeps on your device, what it never collects, and how to clear it."),
+    ("terms", "Terms of use", "The terms for using the IceStore website and its community app store."),
+]
+
+
 def head_html(cfg, title, desc, url, ld, image=None, image_alt=None, noindex=False):
     """<title>, description, canonical link, link preview tags and structured data for one page."""
     base = cfg["base_url"]
+    title, desc = clip(title, TITLE_MAX), clip(desc, DESC_MAX)
+    domain = urlparse(base).netloc
     image = image or base + "img/og.png"
     alt = image_alt or f'{cfg["site_name"]}: self-hosted apps for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS'
     tags = [
@@ -844,7 +877,13 @@ def head_html(cfg, title, desc, url, ld, image=None, image_alt=None, noindex=Fal
         f'<meta name="twitter:title" content="{e(title)}">',
         f'<meta name="twitter:description" content="{e(desc)}">',
         f'<meta name="twitter:image" content="{e(image)}">',
+        f'<meta name="twitter:url" content="{e(url)}">',
+        f'<meta name="twitter:domain" content="{e(domain)}">',
+        f'<link rel="sitemap" type="application/xml" title="Sitemap" href="{e(base)}sitemap.xml">',
     ]
+    if cfg.get("twitter"):
+        handle = "@" + cfg["twitter"].lstrip("@")
+        tags += [f'<meta name="twitter:site" content="{e(handle)}">', f'<meta name="twitter:creator" content="{e(handle)}">']
     if image.endswith("img/og.png"):
         tags[10:10] = ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">']
     if ld:
@@ -918,7 +957,10 @@ def write_pages(apps, bundles, cfg, out):
         path = f'bundles/{b["id"]}/'
         desc = b.get("desc") or b.get("tagline") or f'{len(b["apps"])} apps that work well together.'
         write(path + "index.html", "b-" + b["id"],
-              head_html(cfg, f'{b["name"]}: {len(b["apps"])} self-hosted apps | {site}', desc, base + path,
+              head_html(cfg, fit(TITLE_MAX, f'{b["name"]}: {len(b["apps"])} self-hosted apps | {site}',
+                                 f'{b["name"]} | {site}'),
+                        fit(DESC_MAX, desc, f'{b.get("tagline", "").rstrip(".")}. {len(b["apps"])} self-hosted apps that work well together, from {site}.',
+                            b.get("tagline") or desc), base + path,
                         {"@context": "https://schema.org", "@graph": [
                             crumbs((site, ""), ("Bundles", "bundles/"), (b["name"], path))]}),
               f'<h1>{e(b["name"])}</h1><p>{e(desc)}</p><ul>{app_links(b["apps"])}</ul>')
@@ -927,8 +969,11 @@ def write_pages(apps, bundles, cfg, out):
     for a in apps:
         path, name = f'app/{a["slug"]}/', a["name"]
         url = base + path
-        desc = f'{a["desc"].rstrip(".")}. ' if a["desc"] else ""
-        desc += f"Install it on ZimaOS, CasaOS, ReCasaOS, Homeio or MOS from the {site} community app store."
+        d = f'{a["desc"].rstrip(".")}.' if a["desc"] else ""
+        desc = fit(DESC_MAX, f"{d} Install it on ZimaOS, CasaOS, ReCasaOS, Homeio or MOS from the {site} community app store.".strip(),
+                   f"{d} Install it on ZimaOS, CasaOS, ReCasaOS, Homeio or MOS from {site}.".strip(),
+                   f"{d} Install it on ZimaOS, CasaOS and more from {site}.".strip(),
+                   d or f"{name} in the {site} community app store.")
         day = parse_day(a["update_at"])
         image = url + a["shots"][0].name if a["shots"] and a["shots"][0].suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else None
         app_ld = {
@@ -947,7 +992,9 @@ def write_pages(apps, bundles, cfg, out):
         links = "".join(f'<li><a href="{e(u)}">{t}</a></li>' for t, u in
                         (("Project site", a["site"]), ("Source", a["src"]), ("Docker Compose file", path + "docker-compose.yml")) if u)
         write(path + "index.html", "app-" + a["slug"],
-              head_html(cfg, f"{name}: ZimaOS, CasaOS, ReCasaOS, Homeio and MOS app | {site}", desc, url, ld,
+              head_html(cfg, fit(TITLE_MAX, f"{name}: ZimaOS, CasaOS, ReCasaOS, Homeio and MOS app | {site}",
+                                 f"{name}: self-hosted app for ZimaOS and CasaOS | {site}",
+                                 f"{name} for ZimaOS and CasaOS | {site}", f"{name} | {site}"), desc, url, ld,
                         image, f"{name} on {site}"),
               f'<h1>{e(name)}</h1><p>{e(a["desc"])}</p>{a["intro"]}<ul>{links}</ul>')
 
@@ -962,6 +1009,22 @@ def write_pages(apps, bundles, cfg, out):
          "isPartOf": {"@id": base + "#website"}}),
           "<h1>Roadmap</h1><ul>" + "".join(f'<li><a href="{e(r["url"])}">{e(r["name"])}</a>: {e(r.get("desc", ""))}</li>'
                                            for r in roadmap_planned(apps)) + "</ul>")
+    # what's new and the help pages
+    recent = sorted(apps, key=lambda a: a.get("updated") or a.get("added") or 0, reverse=True)[:60]
+    desc = f"Apps added to and updated in {site} recently, newest first."
+    write("whats-new/index.html", "whats-new", head_html(
+        cfg, f"What's new | {site}", desc, base + "whats-new/",
+        {"@context": "https://schema.org", "@type": "WebPage", "name": "What's new", "url": base + "whats-new/",
+         "isPartOf": {"@id": base + "#website"}}),
+          f"<h1>What's new</h1><p>{e(desc)}</p><ul>{app_links(recent)}</ul>")
+    for path, name, desc in HELP_PAGES:
+        write(f"{path}/index.html", path, head_html(
+            cfg, f"{name} | {site}", desc, f"{base}{path}/",
+            {"@context": "https://schema.org", "@graph": [
+                {"@type": "WebPage", "name": name, "url": f"{base}{path}/",
+                 "isPartOf": {"@id": base + "#website"}}, crumbs((site, ""), (name, path + "/"))]}),
+              f"<h1>{e(name)}</h1><p>{e(desc)}</p>")
+
     write("404.html", "404", head_html(cfg, f"Page not found | {site}", "This page does not exist.", base + "404.html",
                                        None, noindex=True))
 
