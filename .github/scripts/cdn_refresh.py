@@ -73,11 +73,11 @@ def main() -> int:
     )
     entry += [p for p in ("store/digest_cache.txt",) if (bundle / p).is_file()]
     if len(changed) > MAX_PURGE:
-        # One-app stores (one/<app>/): their index.json and store.zip are what
+        # One-app and bundle stores (one/<app>/, bundles/<id>/): their index.json and store.zip are what
         # ZimaOS and CasaOS check for updates, so they still go first.
-        polled = [p for p in changed if re.fullmatch(r"one/[^/]+/(index\.json|store\.zip)", p)][:MAX_PURGE]
+        polled = [p for p in changed if re.fullmatch(r"(one|bundles)/[^/]+/(index\.json|store\.zip)", p)][:MAX_PURGE]
         print(f"::warning::{len(changed)} files changed; purging only the {len(entry)} entry files "
-              f"and {len(polled)} one-app index.json/store.zip files. "
+              f"and {len(polled)} one-app and bundle index.json/store.zip files. "
               "Other changed app files reach jsDelivr within 12 hours.")
         targets = sorted(set(entry) | set(polled))
     else:

@@ -442,20 +442,33 @@ function list(cat) {
 
 /* one-app stores: .github/scripts/one_app_stores.py puts a store that holds only
    one app on the cdn branch (one/<app>/), so it can be added without the full store */
-const ONE = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/one/';
-function onePanel(a) {
-  const zima = ONE + a.s + '/store.json', zip = ONE + a.s + '/store.zip';
+/* small stores on the CDN: one/<app>/ holds one app, bundles/<id>/ holds a bundle's apps */
+const SMALL = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/';
+function storeLinks(base) {
+  const zima = base + 'store.json', zip = base + 'store.zip';
   const cmd = `sudo casaos-cli app-management register app-store ${zip}`;
   const row = (u, w) => `<div class="url"><code>${esc(u)}</code><button class="btn sm sec" type="button" data-cu="${esc(u)}" data-cw="${w}">${ic('copy', 'cp')}${ic('check', 'ok')}Copy</button></div>`;
-  return `<section class="onep" id="onep" aria-labelledby="oneh" hidden>
-    <h2 id="oneh">Add only ${esc(a.n)}</h2>
-    <p class="lead">This adds a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
-    <div class="onec">
+  return `<div class="onec">
       <div><h3>ZimaOS</h3>${row(zima, 'ZimaOS link')}<p class="meta">In App Store, click the Community store icon, then +, and paste this link.</p></div>
       <div><h3>CasaOS, ReCasaOS and Homeio</h3>${row(zip, 'Zip link')}<p class="meta">In App Store, add it as a source: + Add Source on CasaOS, + More apps on ReCasaOS, or + Install, then Manage Sources on Homeio.</p>
         <div class="term"><div class="tt"><span>Or add it from a terminal on CasaOS</span><button class="ib" type="button" data-cu="${esc(cmd)}" data-cw="Command" aria-label="Copy the CasaOS command">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div><pre><span class="p">user@casaos:~$</span> ${esc(cmd)}</pre></div></div>
-    </div>
+    </div>`;
+}
+const copyIn = el => el.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
+function onePanel(a) {
+  return `<section class="onep" id="onep" aria-labelledby="oneh" hidden>
+    <h2 id="oneh">Add only ${esc(a.n)}</h2>
+    <p class="lead">This adds a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
+    ${storeLinks(SMALL + 'one/' + a.s + '/')}
     <p class="note">${ic('info')}Already added IceStore? Then ${esc(a.n)} is in it, and you don't need this.</p>
+  </section>`;
+}
+function bundlePanel(b, n) {
+  return `<section class="onep" id="bunp" aria-labelledby="bunh">
+    <h2 id="bunh">Add the ${esc(b.n)} bundle as a store</h2>
+    <p class="lead">This adds a small store that holds just these ${n} apps. You still install each one yourself, and updates come through the store the same way.</p>
+    ${storeLinks(SMALL + 'bundles/' + b.id + '/')}
+    <p class="note">${ic('info')}Already added IceStore? Then these apps are in it, and you don't need this.</p>
   </section>`;
 }
 
@@ -573,7 +586,7 @@ async function appView(a) {
   };
   oneB.onclick = () => oneSet(oneP.hidden);
   $('[data-one]').onclick = () => { oneSet(true); goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
-  oneP.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
+  copyIn(oneP);
   $('#cyml2').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
   $('#svb').onclick = e => {
     const b = e.currentTarget, r = toggleSave(a);
@@ -651,13 +664,17 @@ function bundleView(b) {
   view.innerHTML = `<div class="page"><div class="wrap"><a class="crumb" href="#bundles">${ic('arrow-left')}Bundles</a>
   <div class="bhead"><span class="fan">${a.slice(0, 6).map(x => icon(x)).join('')}</span>
   <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">${esc(b.n)}</h1><p class="lead" style="margin-top:8px;font-size:18px">${esc(b.t)}</p></div>
-  <p class="count">${a.length} apps. Install the ones you want; each one runs on its own.</p>
+  <p class="count">${a.length} apps. Install the ones you want; each one runs on its own. <button class="more txt" type="button" id="bunj">Or add this bundle as a store ${ic('arrow-right')}</button></p>
   <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
+  ${bundlePanel(b, a.length)}
   <div class="sh" style="margin-top:64px"><h2>Other bundles</h2></div>
   <div class="bgrid">${D.bundles.filter(x => x.id !== b.id).slice(0, 3).map(bundleCard).join('')}</div>
   </div></div>`;
   document.title = `${b.n} · IceStore`;
   bindFans(view);
+  const bunP = $('#bunp');
+  copyIn(bunP);
+  $('#bunj').onclick = () => { goTo(bunP.getBoundingClientRect().top + scrollY - 96); $('h2', bunP).setAttribute('tabindex', '-1'); $('h2', bunP).focus({ preventScroll: true }); };
   if (motion()) { G.from('.bhead .fan', { autoAlpha: 0, duration: .35, ease: 'power2.out' }); G.from('.bhead .fan .ai', { x: i => -12 * (i + 1), duration: .5, stagger: .04, ease: 'power3.out' }); }
 }
 function notFound() {

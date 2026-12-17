@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make a small store for every app, holding only that app.
+"""Make a small store for every app, holding only that app, and one for
+every bundle in site/bundles.json, holding only the bundle's apps.
 
 Usage: one_app_stores.py <bundle dir> --repo <repo root> --base-url <base>
 
@@ -16,6 +17,12 @@ Apps/<folder>/ in the repo this writes, inside the bundle:
   one/<folder>/metadata.sha256    and meta files, like the full store's bundle
   one/<folder>/store.zip          CasaOS, ReCasaOS, Homeio: Apps/<folder>/ only
 
+Bundles go in bundles/<bundle id>/ with the same five files (store_id
+com.icestore.bundle.<id>, the zip holds Apps/<folder>/ for each app). A
+bundle lists apps by folder and/or matches them with a glob ("ky*"), the way
+site/build.py reads it; a bundle with fewer than 2 apps is skipped there and
+here.
+
 Each one-app store has its own store_id (com.icestore.one.<folder>), because
 ZimaOS keeps stores apart by store_id: the same app from IceStore and from
 its one-app store are two separate stores to it.
@@ -26,6 +33,7 @@ last commit), so publish_cdn.sh sees only the apps that really changed, and
 cdn_refresh.py purges only those from jsDelivr.
 """
 import argparse
+import fnmatch
 import gzip
 import hashlib
 import io
@@ -67,22 +75,44 @@ def utc(iso: str) -> str:
     return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def write_zip(path: Path, root: Path, folder: str) -> None:
-    """Apps/<folder>/ like store.zip has it: no screenshots, fixed times, sorted."""
-    src = root / "Apps" / folder
-    files = sorted(p for p in src.rglob("*") if p.is_file() and not p.name.startswith("screenshot-"))
+def write_zip(path: Path, root: Path, folders: list[str]) -> None:
+    """Apps/<folder>/ for each folder, like store.zip has them: no screenshots, fixed times, sorted."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name in ("Apps/", f"Apps/{folder}/"):
+        dirs = ["Apps/"] + [f"Apps/{f}/" for f in sorted(folders)]
+        for name in dirs:
             info = zipfile.ZipInfo(name, ZIP_TIME)
             info.external_attr = (0o40755 << 16) | 0x10
             z.writestr(info, b"")
-        for p in files:
-            info = zipfile.ZipInfo(p.relative_to(root).as_posix(), ZIP_TIME)
-            info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, p.read_bytes())
+        for folder in sorted(folders):
+            src = root / "Apps" / folder
+            for p in sorted(p for p in src.rglob("*") if p.is_file() and not p.name.startswith("screenshot-")):
+                info = zipfile.ZipInfo(p.relative_to(root).as_posix(), ZIP_TIME)
+                info.external_attr = 0o644 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, p.read_bytes())
     path.write_bytes(buf.getvalue())
+
+
+def write_store(d: Path, bundle: Path, repo: Path, meta: dict, entries: list[dict],
+                folders: list[str], base: str, updated_at: str) -> None:
+    """store.json, index.json, metadata.tar.gz/.sha256 and store.zip for these apps in d."""
+    d.mkdir(parents=True, exist_ok=True)
+    store_b = jdump(meta)
+    index_b = jdump({"version": 2, "updated_at": updated_at, "app_count": len(entries),
+                     "base_url": base, "apps": entries})
+    (d / "store.json").write_bytes(store_b)
+    (d / "index.json").write_bytes(index_b)
+    members = [("store.json", store_b), ("index.json", index_b)]
+    for e in entries:
+        app_dir = bundle / "apps" / e["id"]
+        for p in sorted(app_dir.iterdir()) if app_dir.is_dir() else []:
+            if p.is_file() and p.suffix in (".json", ".yml", ".yaml"):
+                members.append((f"apps/{e['id']}/{p.name}", p.read_bytes()))
+    write_tar(d / "metadata.tar.gz", members)
+    digest = hashlib.sha256((d / "metadata.tar.gz").read_bytes()).hexdigest()
+    (d / "metadata.sha256").write_text(f"{digest}  metadata.tar.gz\n", encoding="utf-8")
+    write_zip(d / "store.zip", repo, folders)
 
 
 def write_tar(path: Path, members: list[tuple[str, bytes]]) -> None:
@@ -115,6 +145,8 @@ def main() -> int:
     dates = last_commits(repo)
     fallback = index.get("updated_at", "1970-01-01T00:00:00Z")
     out_root = bundle / "one"
+    sid, name = store.get("store_id", "com.icestore"), store.get("name", "IceStore")
+    entries: dict[str, tuple[dict, str]] = {}
     made = missing = 0
 
     for compose in sorted((repo / "Apps").glob("*/docker-compose.yml")):
@@ -126,41 +158,40 @@ def main() -> int:
             print(f"::warning::{folder}: {app_id} is not in index.json, no one-app store made")
             continue
         title = entry.get("title") or folder
-        d = out_root / folder
-        d.mkdir(parents=True, exist_ok=True)
-
-        one_store = {
+        when = utc(dates[folder]) if folder in dates else fallback
+        write_store(out_root / folder, bundle, repo, {
             "version": store.get("version", 2),
-            "store_id": f"{store.get('store_id', 'com.icestore')}.one.{folder}",
-            "name": f"{store.get('name', 'IceStore')}: {title}",
+            "store_id": f"{sid}.one.{folder}",
+            "name": f"{name}: {title}",
             "description": f"Only {title}, from IceStore. Add the full store for every app.",
             "maintainer": store.get("maintainer", ""),
             "url": f"{SITE}app/{folder}/",
-        }
-        one_index = {
-            "version": index.get("version", 2),
-            "updated_at": utc(dates[folder]) if folder in dates else fallback,
-            "app_count": 1,
-            "base_url": base,
-            "apps": [entry],
-        }
-        store_b, index_b = jdump(one_store), jdump(one_index)
-        (d / "store.json").write_bytes(store_b)
-        (d / "index.json").write_bytes(index_b)
-
-        members = [("store.json", store_b), ("index.json", index_b)]
-        app_dir = bundle / "apps" / app_id
-        for p in sorted(app_dir.iterdir()) if app_dir.is_dir() else []:
-            if p.is_file() and p.suffix in (".json", ".yml", ".yaml"):
-                members.append((f"apps/{app_id}/{p.name}", p.read_bytes()))
-        write_tar(d / "metadata.tar.gz", members)
-        digest = hashlib.sha256((d / "metadata.tar.gz").read_bytes()).hexdigest()
-        (d / "metadata.sha256").write_text(f"{digest}  metadata.tar.gz\n", encoding="utf-8")
-
-        write_zip(d / "store.zip", repo, folder)
+        }, [entry], [folder], base, when)
+        entries[folder] = (entry, when)
         made += 1
 
     print(f"one-app stores: {made} made, {missing} skipped, in {out_root}")
+
+    bundles_made = 0
+    bfile = repo / "site" / "bundles.json"
+    folders_all = sorted(entries)
+    for b in json.loads(bfile.read_text(encoding="utf-8")) if bfile.is_file() else []:
+        picked = [f for f in b.get("apps") or [] if f in entries]
+        if b.get("match"):
+            picked += [f for f in folders_all if fnmatch.fnmatch(f, b["match"]) and f not in picked]
+        if len(picked) < 2:
+            print(f"::warning::bundle {b.get('id')}: fewer than 2 apps, no bundle store made")
+            continue
+        write_store(bundle / "bundles" / b["id"], bundle, repo, {
+            "version": store.get("version", 2),
+            "store_id": f"{sid}.bundle.{b['id']}",
+            "name": f"{name}: {b.get('name', b['id'])}",
+            "description": f"The {b.get('name', b['id'])} bundle from IceStore: {len(picked)} apps.",
+            "maintainer": store.get("maintainer", ""),
+            "url": f"{SITE}bundles/{b['id']}/",
+        }, [entries[f][0] for f in picked], picked, base, max(entries[f][1] for f in picked))
+        bundles_made += 1
+    print(f"bundle stores: {bundles_made} made, in {bundle / 'bundles'}")
     return 0 if made else 1
 
 
