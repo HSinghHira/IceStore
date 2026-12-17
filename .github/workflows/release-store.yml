@@ -104,6 +104,15 @@ jobs:
           key: appstore-webp-v1-${{ hashFiles('Apps/**/*.png', 'Apps/**/*.jpg', 'Apps/**/*.jpeg') }}
           restore-keys: appstore-webp-v1-
 
+      # The website's own screenshot copies (800 px WebP) are kept under the
+      # hash of their source, so only new or changed screenshots are encoded.
+      - name: Restore the website screenshot cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/site-shots
+          key: site-shots-v1-${{ hashFiles('Apps/**/screenshot*') }}
+          restore-keys: site-shots-v1-
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -113,8 +122,8 @@ jobs:
       - name: Install the build tools
         run: |
           pip install -r site/requirements.txt "ruamel.yaml>=0.18,<0.20" pillow==13.0.0 fonttools==4.67.0
-          # rsvg-convert is only needed for an icon.svg (none at the moment)
-          if compgen -G "Apps/*/icon.svg" > /dev/null; then
+          # rsvg-convert is needed for an icon.svg and for the roadmap's SVG icons
+          if compgen -G "Apps/*/icon.svg" > /dev/null || compgen -G "site/static/img/roadmap/*.svg" > /dev/null; then
             sudo apt-get install -y --no-install-recommends librsvg2-bin \
               || { sudo apt-get update && sudo apt-get install -y --no-install-recommends librsvg2-bin; }
           fi

@@ -26,10 +26,13 @@ README front matter (all optional):
 Site files:
 
   site.json                  site name, tagline, home page title/description, links
-  templates/layout.html      <head>, background, footer; shared by every page
-  templates/index.html       the home page
-  templates/app.html         an app page
-  app-badge/                 badge picker page (built here); the badge SVGs come from
+  templates/shell.html       the page: header, footer, search, cookie notice. Every address below is
+                             this one page, opened at its own view, with its own title, description
+                             and structured data in <head>
+  static/js/ice.js           the app that draws every view (home, apps, app pages, bundles, What's new,
+                             saved apps, roadmap, badges, questions, privacy, terms). It reads data/
+  static/css/ice.css         its styles
+  app-badge/                 the badge picker is a view in ice.js; the badge SVGs come from
                              .github/scripts/app_badges.py, run after this script
   roadmap.json               apps planned for the store, shown on roadmap/ (icons in static/img/roadmap/)
   bundles.json               app bundles, listed at bundles/ and each a page at bundles/<id>/: id, name,
@@ -39,27 +42,38 @@ Site files:
                              were first added there; older than this repo's history, so it wins
   static/                    copied as-is: css/, js/, favicon/, img/
 
-Templates use {{name}} (escaped), {{{name}}} (raw HTML) and {{icon:name}} (inline SVG icon).
-Pages are full HTML, so they work without JavaScript and are indexed by search engines;
-js/core.js only makes moving between them smoother.
+What the build writes besides the pages:
+
+  data/apps.json             every app (name, tagline, category, icon place, dates, port, memory, stars)
+  data/details-<n>.json      the rest of each app (settings, compose file, README), in 16 files
+  data/roadmap-0.json, -1.json   the planned apps, first 60 and the rest
+  img/icons-<n>.webp         app icons, 120 to a sheet; img/plan-<n>.webp the roadmap icons
+  shots/<app>-<n>.webp       screenshots, at most 800 px wide (encoded once, kept in .cache/site-shots)
+  app/<app>/                 the app's page, its original icon and screenshots and docker-compose.yml
+
+Links inside the site are #views (#apps, #app-<slug>, #b-<bundle>, #whats-new ...). The pages at
+app/<slug>/, apps/, bundles/, roadmap/ and app-badge/ open their view and move the address to /#view,
+so old links keep working. Without JavaScript a page shows a plain list of its apps and links.
 """
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import html
+import importlib.util
+import io
 import json
 import math
 import os
 import re
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import shutil
-import struct
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import markdown
 import yaml
@@ -89,11 +103,6 @@ OSES = [  # id, name, logo (a path under site/static/, served by the site itself
     # MOS ships a transparent black mark; this copy sits on white so it shows on the dark theme
     ("mos", "MOS", "img/os/mos.png"),
 ]
-# How each OS finds an app once the store is added (app page install cards)
-OS_FIND = {"mos": "Add the repository in MOS Hub Settings, then find {app} in Docker → MOS Hub and install it."}
-# x-casaos architectures -> plain names for the chip's tooltip
-ARCH_NAMES = {"amd64": "Intel/AMD 64-bit", "arm64": "ARM 64-bit", "arm": "ARM 32-bit", "arm/v7": "ARM 32-bit",
-              "386": "Intel/AMD 32-bit", "riscv64": "RISC-V 64-bit"}
 # x-casaos category -> schema.org applicationCategory (anything else: UtilitiesApplication)
 APP_TYPES = {
     "productivity": "BusinessApplication", "documents": "BusinessApplication", "business": "BusinessApplication",
@@ -144,22 +153,6 @@ ICONS = {
     "wallet": '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     "shapes": '<path d="M8.3 10a.7.7 0 0 1-.6-1.1l3.7-6a.7.7 0 0 1 1.2 0l3.7 6a.7.7 0 0 1-.6 1.1z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>',
 }
-# the icon shown next to each category name; anything not listed gets "tag"
-CAT_ICONS = {
-    "productivity": "briefcase", "media": "film", "developer": "code", "development": "code",
-    "networking": "network", "network": "network", "home": "home", "home automation": "home",
-    "ai": "sparkles", "social": "users", "finance": "wallet", "other": "shapes", "others": "shapes",
-}
-
-
-def cat_icon(c):
-    return icon(CAT_ICONS.get(c.lower(), "tag"))
-
-
-def os_logo(logo, root=""):
-    """OSES logos are full URLs, or a path under site/static/ that the site serves itself,
-    linked relative to the page (root is "" on the home page, "../../" on an app page)."""
-    return logo if logo.startswith(("http://", "https://")) else root + logo
 
 
 def warn(msg):
@@ -240,46 +233,6 @@ def render_md(src):
 
 def natural(p):
     return [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)]
-
-
-def image_size(path):
-    """(width, height) of a PNG, GIF, WebP or JPEG, or None. Lets <img> reserve its space."""
-    try:
-        b = path.read_bytes()
-        if b[:8] == b"\x89PNG\r\n\x1a\n":
-            return struct.unpack(">II", b[16:24])
-        if b[:6] in (b"GIF87a", b"GIF89a"):
-            return struct.unpack("<HH", b[6:10])
-        if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
-            kind = b[12:16]
-            if kind == b"VP8X":
-                return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
-            if kind == b"VP8 ":
-                w, h = struct.unpack("<HH", b[26:30])
-                return w & 0x3FFF, h & 0x3FFF
-            if kind == b"VP8L":
-                bits = int.from_bytes(b[21:25], "little")
-                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
-        if b[:2] == b"\xff\xd8":
-            i = 2
-            while i + 9 < len(b):
-                if b[i] != 0xFF:
-                    i += 1
-                    continue
-                m = b[i + 1]
-                if m == 0xFF:
-                    i += 1
-                    continue
-                if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
-                    i += 2
-                    continue
-                if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
-                    h, w = struct.unpack(">HH", b[i + 5:i + 9])
-                    return w, h
-                i += 2 + struct.unpack(">H", b[i + 2:i + 4])[0]
-    except (OSError, struct.error):
-        pass
-    return None
 
 
 def git_dates():
@@ -370,10 +323,11 @@ def load_app(folder):
     tagline = str(fm.get("tagline") or text(meta.get("tagline")))
     desc_md = text(meta.get("description"), keep_lines=True)
     if body.strip():
-        intro = render_md(body)
+        intro, intro_md = render_md(body), fix_lists(body)
     else:
         warn(f"Apps/{folder.name}: no README.md, using the description from x-casaos")
         intro = render_md(desc_md) if desc_md else f"<p>{html.escape(tagline or name)}</p>"
+        intro_md = fix_lists(desc_md) if desc_md else (tagline or name)
     tagline = tagline or re.sub(r"\s+", " ", desc_md)[:160]
 
     image, version = split_image(str(main["image"]))
@@ -438,7 +392,7 @@ def load_app(folder):
         # the app's own version and release date from x-casaos (the image tag is often just "latest")
         "app_version": str(meta.get("version") or "").strip(), "update_at": str(meta.get("update_at") or "").strip(),
         "site": site, "src": repo or site, "demo": str(fm.get("demo") or ""), "svcs": svcs, "env": env, "more": more, "captions": captions,
-        "compose": redact_text(raw).rstrip(), "intro": intro,
+        "compose": redact_text(raw).rstrip(), "intro": intro, "intro_md": intro_md,
         # the id in index.json (com.icestore.<compose name>) and the Featured flag
         "store_id": "com.icestore." + str(data.get("name") or slug), "featured": fm.get("featured") is True,
     }
@@ -450,31 +404,8 @@ def e(s):
     return html.escape(str(s))
 
 
-def code_ticks(s):
-    """Escape, then turn `x` into <code>x</code> (used for variable descriptions)."""
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(s))
-
-
-def icon(n):
-    return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">{ICONS[n]}</svg>'
-
-
-def wbr(url):
-    """Let a long URL wrap after each slash."""
-    return e(url).replace("/", "/<wbr>").removesuffix("<wbr>")
-
-
 def hue(name):
     return sum(ord(c) for c in name) % 40
-
-
-def ph(name, src="", fallback=""):
-    """Letter tile in the app's colour, with the icon on top when there is one.
-    If src fails, fallback is tried (the original file when src is the wsrv.nl copy), then the letter shows."""
-    f = f' data-f="{e(fallback)}"' if fallback and fallback != src else ""
-    onerror = "if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()"
-    img = f'<img src="{e(src)}"{f} alt="" loading="lazy" decoding="async" onerror="{onerror}">' if src else ""
-    return f'<span class="ph" style="--h:{hue(name)}" aria-hidden="true">{e(name[:1].upper())}{img}</span>'
 
 
 def wsrv(url, **opts):
@@ -487,93 +418,6 @@ def wsrv(url, **opts):
 
 def js(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-
-
-def fill(tpl, values):
-    """{{{k}}} raw, {{k}} escaped, {{icon:n}} icon. Every token must be filled.
-    One pass, so text inserted from an app (a compose file, a README) is never read as a token."""
-    def sub(m):
-        raw, k = m.group(1) is not None, m.group(1) or m.group(2)
-        if not raw and k.startswith("icon:"):
-            if k[5:] not in ICONS:
-                raise ValueError(f"unknown icon in template: {k}")
-            return icon(k[5:])
-        if k not in values:
-            raise ValueError(f"unfilled template token: {m.group(0)}")
-        return str(values[k]) if raw else e(values[k])
-
-    return re.sub(r"\{\{\{([\w:-]+)\}\}\}|\{\{([\w:-]+)\}\}", sub, tpl)
-
-
-def new_tab(html, base_url):
-    """Open every external link (http/https, not this site) in a new tab, with rel="noopener".
-    Links that already set a target are left as they are."""
-    def sub(m):
-        attrs = m.group(1)
-        href = re.search(r'\shref="(https?://[^"]*)"', attrs)
-        if not href or href.group(1).startswith(base_url) or re.search(r"\starget=", attrs):
-            return m.group(0)
-        rel = re.search(r'\srel="([^"]*)"', attrs)
-        if rel:
-            if "noopener" not in rel.group(1).split():
-                attrs = attrs.replace(rel.group(0), f' rel="{rel.group(1)} noopener"')
-        else:
-            attrs += ' rel="noopener"'
-        return f'<a{attrs} target="_blank">'
-    return re.sub(r"<a(\s[^>]*)>", sub, html)
-
-
-def page(layout, content, head):
-    return new_tab(fill(layout, {**head, "content": content}), head.get("base_url", ""))
-
-
-def marquee(apps):
-    half = math.ceil(len(apps) / 2)
-    out = []
-    for row, cls in ((apps[:half], "row"), (apps[half:], "row r")):
-        if not row:
-            continue
-        reps = max(1, math.ceil(24 / len(row)))  # enough tiles to fill wide screens
-        tiles = "".join(f'<div class="tile">{ph(a["name"], a["icon_cdn"], a["icon_url"])}</div>' for a in row) * reps
-        out.append(f'  <div class="mq" aria-hidden="true"><div class="{cls}">{tiles * 2}</div></div>')
-    return "\n".join(out)
-
-
-def card(a, root="", note=""):
-    """App card with category, name and tagline. root leads back to the site root ("../../" on app pages).
-    note is raw HTML added after the category (a star count, a date). data-q is what the apps-page
-    search matches: name, tagline, category and the names of the bundles the app is in."""
-    q = " ".join((a["name"], a["desc"], a["category"], *(b["name"] for b in a.get("bundles", [])))).lower()
-    label = e(a["category"]) + (f" · {note}" if a["category"] and note else note)
-    k = f'<span class="k">{label}</span>' if label else ""
-    p = f'<p>{e(a["desc"])}</p>' if a["desc"] else ""
-    fallback = root + a["icon_url"] if a["icon_url"] else ""
-    return (f'<a class="card" href="{root}app/{a["slug"]}/" data-name="{e(a["name"].lower())}" data-cat="{e(a["category"])}" '
-            f'data-q="{e(q)}" data-added="{a["added"]}" data-updated="{a["updated"]}" '
-            f'data-stars="{a.get("stars") or 0}" data-forks="{a.get("forks") or 0}">{ph(a["name"], a["icon_cdn"], fallback)}'
-            f'<div class="ct">{k}<h3>{e(a["name"])}</h3>{p}</div></a>')
-
-
-def related(a, apps, n=3):
-    """Up to n other apps in the same category: the ones after this app A-Z, wrapping round,
-    so each page shows different neighbours."""
-    same = [x for x in apps if x["category"] and x["category"] == a["category"]]
-    if len(same) < 2:
-        return []
-    i = same.index(a)
-    return (same[i + 1:] + same[:i])[:n]
-
-
-def related_html(a, apps):
-    more = related(a, apps)
-    if not more:
-        return ""
-    cat = a["category"]
-    return (
-        '\n    <section class="sec rel" style="padding-left:0;padding-right:0" aria-labelledby="rel-h">\n'
-        f'      <div class="rh"><h2 id="rel-h">More {e(cat)} apps</h2>'
-        f'<a class="btn" href="../../apps/?{e(urlencode({"cat": cat}))}">{icon("grid")}See all</a></div>\n'
-        f'      <div class="grid">{"".join(card(x, "../../") for x in more)}</div>\n    </section>')
 
 
 def categories(apps):
@@ -613,72 +457,6 @@ def load_bundles(apps):
     return out
 
 
-def icon_stack(apps, root="", n=5):
-    """The first n app icons, overlapping, with "+3" for the rest."""
-    tiles = "".join(ph(a["name"], a["icon_cdn"], root + a["icon_url"] if a["icon_url"] else "") for a in apps[:n])
-    more = f'<span class="ph pl">+{len(apps) - n}</span>' if len(apps) > n else ""
-    return f'<span class="stk" aria-hidden="true">{tiles}{more}</span>'
-
-
-def bundle_card(b, root=""):
-    return (f'<a class="bcard" href="{root}bundles/{b["id"]}/">{icon_stack(b["apps"], root)}'
-            f'<span class="k">{icon("layers")}{len(b["apps"])} apps</span><h3>{e(b["name"])}</h3>'
-            f'<p>{e(b.get("tagline", ""))}</p></a>')
-
-
-def home_rows(apps, bundles, n=6):
-    """The home page's curated rows: featured (every app with `featured: true` in its README),
-    most popular, recently added, three bundles and recently updated.
-    Each "See all" opens apps/ with that sort picked."""
-    def row(id_, title, sub, sort, picks, note, cls="grid"):
-        if not picks:
-            return ""
-        more = f'<a class="btn" href="apps/?sort={sort}">{icon("grid")}See all</a>' if sort else ""
-        return (f'  <section class="wrap sec dsc" aria-labelledby="{id_}-h">\n'
-                f'    <div class="rh"><div><h2 id="{id_}-h">{title}</h2><p class="sub">{sub}</p></div>{more}</div>\n'
-                f'    <div class="{cls}">{"".join(card(a, note=note(a)) for a in picks)}</div>\n  </section>\n')
-
-    def top(k):
-        return sorted((a for a in apps if a.get(k)), key=lambda a: -a[k])[:n]
-
-    def date(ts):
-        label, iso = day_label(ts)
-        return f'<time datetime="{iso}">{label}</time>'
-
-    out = row("feat", "Featured", "Hand-picked apps worth a look", None, [a for a in apps if a["featured"]],
-              lambda a: "", "grid fgrid")
-    out += row("pop", "Most popular", "The apps with the most GitHub stars", "stars", top("stars"),
-              lambda a: f'{short_num(a["stars"])} stars')
-    out += row("new", "Recently added", "The newest apps in the store", "added", top("added"),
-               lambda a: "Added " + date(a["added"]))
-    if bundles:
-        out += ('  <section class="wrap sec dsc" id="bundles" aria-labelledby="bun-h">\n'
-                '    <div class="rh"><div><h2 id="bun-h">Bundles</h2>'
-                '<p class="sub">Apps that work well together, picked for one job</p></div>'
-                f'<a class="btn" href="bundles/">{icon("layers")}All {len(bundles)} bundles</a></div>\n'
-                f'    <div class="bgrid b3">{"".join(bundle_card(b) for b in bundles[:3])}</div>\n  </section>\n')
-    out += row("upd", "Recently updated", "Apps that just got a new version", "updated", top("updated"),
-               lambda a: "Updated " + date(a["updated"]))
-    return out
-
-
-def finder(apps, bundles):
-    """The home page's search panel: a stats line and quick-pick chips: every category (with its
-    icon and count), then a line of bundles. Live results come from search.json (see search_index)."""
-    cats = categories(apps)
-    stats = " · ".join(f"<b>{n}</b> {w}" for n, w in (
-        (len(apps), "apps"), (len(cats), "categories"), (len(bundles), "bundles"), (len(OSES), "systems")) if n)
-    line1 = f'<a class="pk" href="apps/">{icon("grid")}All apps<b>{len(apps)}</b></a>' + "".join(
-        f'<a class="pk" href="apps/?{e(urlencode({"cat": c}))}">{cat_icon(c)}{e(c)}<b>{k}</b></a>' for c, k in cats.items())
-    line2 = "".join(f'<a class="pk b" href="bundles/{b["id"]}/">{icon("layers")}{e(b["name"])}</a>' for b in bundles[:4])
-    if len(bundles) > 4:
-        line2 += f'<a class="pk b" href="bundles/">{icon("arrow-right")}All {len(bundles)} bundles</a>'
-    picks = f'<nav class="pkl" aria-label="Categories">{line1}</nav>'
-    if line2:
-        picks += f'<nav class="pkl" aria-label="Bundles">{line2}</nav>'
-    return {"finder_stats": stats, "finder_picks": picks}
-
-
 def search_index(apps):
     """search.json for the home search box: name, slug, category, tagline, icon, stars and bundle
     names (what an app card's data-q matches). Fetched the first time the box gets focus."""
@@ -687,158 +465,6 @@ def search_index(apps):
                 "w": int(a["icon_cdn"].startswith("https://wsrv.nl/")), "k": a.get("stars") or 0,
                 **({"b": [b["name"] for b in a["bundles"]]} if a.get("bundles") else {})}
                for a in apps])
-
-
-def home_page(apps, bundles, cfg, tpl, layout):
-    base = cfg["base_url"]
-    tabs = "".join(
-        f'<button class="tab" role="tab" type="button" id="{i}" data-hash="{i}" aria-controls="p-{i}" aria-selected="{str(j == 0).lower()}" title="{n}">'
-        f'<img src="{os_logo(logo)}" alt="" width="24" height="24" loading="lazy"><span class="tl">{n}</span></button>'
-        for j, (i, n, logo) in enumerate(OSES))
-    values = {
-        **cfg, "app_count": len(apps), "marquee": marquee(apps), "rows": home_rows(apps, bundles), "os_tabs": tabs,
-        **finder(apps, bundles),
-        **{f"{i}_logo": os_logo(logo) for i, _, logo in OSES},
-        **{f"{i}_url_wbr": wbr(cfg[f"{i}_url"]) for i, _, _ in OSES},
-    }
-    ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebSite", "@id": base + "#website", "url": base, "name": cfg["site_name"],
-         "description": cfg["tagline"], "inLanguage": "en", "publisher": {"@id": base + "#author"},
-         # lets search engines offer a search box for the site, which opens the apps page
-         "potentialAction": {"@type": "SearchAction", "query-input": "required name=search_term_string",
-                             "target": {"@type": "EntryPoint", "urlTemplate": base + "apps/?q={search_term_string}"}}},
-        {"@type": "Person", "@id": base + "#author", "name": cfg["author"], "url": cfg["author_url"]},
-    ]}
-    head = {**cfg, "root": "", "url": base, "og_image": base + "img/og.png",
-            "og_alt": f'{cfg["site_name"]} – {cfg["tagline"]}', "jsonld": js(ld)}
-    return page(layout, fill(tpl, values), head)
-
-
-def crumbs_ld(base, trail):
-    """BreadcrumbList for [(name, path), ...], starting at the site root."""
-    return {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i, "name": n, "item": base + p} for i, (n, p) in enumerate(trail, 1)]}
-
-
-def crumbs_html(trail, root):
-    """The visible breadcrumb for [(name, path), ...]; the last one is this page."""
-    items = [f'<li><a href="{root}{p}">{e(n)}</a></li>' for n, p in trail[:-1]]
-    items.append(f'<li aria-current="page">{e(trail[-1][0])}</li>')
-    return f'<nav aria-label="Breadcrumb"><ol class="crumbs">{"".join(items)}</ol></nav>'
-
-
-def app_list_ld(base, apps):
-    """ItemList of the apps' pages, in order, for a collection page's structured data."""
-    return {"@type": "ItemList", "numberOfItems": len(apps), "itemListElement": [
-        {"@type": "ListItem", "position": i, "url": f'{base}app/{a["slug"]}/', "name": a["name"]}
-        for i, a in enumerate(apps, 1)]}
-
-
-def collection_ld(cfg, path, name, description, main):
-    base = cfg["base_url"]
-    return {"@type": "CollectionPage", "@id": base + path, "url": base + path, "name": name,
-            "description": description, "inLanguage": "en", "isPartOf": {"@id": base + "#website"},
-            "mainEntity": main}
-
-
-def sub_head(cfg, path, title, description, graph, root="../"):
-    """<head> values for a page below the site root; graph is its JSON-LD nodes."""
-    base = cfg["base_url"]
-    return {**cfg, "root": root, "url": base + path, "og_image": base + "img/og.png",
-            "title": title, "description": description, "og_alt": cfg["site_name"],
-            "jsonld": js({"@context": "https://schema.org", "@graph": graph})}
-
-
-def apps_page(apps, cfg, tpl, layout):
-    """apps/: every app, with search, category filter and sort. ?q=, ?cat= and ?sort= pick them
-    on load. All cards are in the HTML (no-JS and search engines); js/home.js reveals them a few
-    rows at a time as you scroll."""
-    base = cfg["base_url"]
-    cats = categories(apps)
-    chips = f'<button class="cat" type="button" data-cat="" aria-pressed="true">All<b>{len(apps)}</b></button>' + "".join(
-        f'<button class="cat" type="button" data-cat="{e(c)}" aria-pressed="false">{cat_icon(c)}{e(c)}<b>{k}</b></button>'
-        for c, k in cats.items())
-    values = {**cfg, "app_count": len(apps), "cats": chips, "cards": "".join(card(a, "../") for a in apps)}
-    desc = (f'Browse all {len(apps)} self-hosted apps for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. '
-            'Search, filter by category and sort by stars or date.')
-    graph = [collection_ld(cfg, "apps/", "All apps", desc, app_list_ld(base, apps)),
-             crumbs_ld(base, [(cfg["site_name"], ""), ("Apps", "apps/")])]
-    return page(layout, fill(tpl, values),
-                sub_head(cfg, "apps/", f'All {len(apps)} apps – {cfg["site_name"]}', desc, graph))
-
-
-def bundles_page(bundles, cfg, layout):
-    """bundles/: every bundle, as cards."""
-    base = cfg["base_url"]
-    n_apps = len({a["slug"] for b in bundles for a in b["apps"]})
-    desc = (f'{len(bundles)} bundles of self-hosted apps that work well together: '
-            f'{", ".join(b["name"] for b in bundles[:4])} and more, for ZimaOS, CasaOS and MOS.')
-    trail = [(cfg["site_name"], ""), ("Bundles", "bundles/")]
-    content = (
-        '<div class="wrap">\n'
-        f'  <div class="top"><a class="logo" href="../">{e(cfg["site_name"])}</a>'
-        f'<a class="back" href="../apps/">{icon("arrow-left")}All apps</a></div>\n'
-        '  <main id="main" tabindex="-1" data-page="bundles">\n'
-        '    <section class="bhero bnh" aria-labelledby="bs-h">\n'
-        f'      {crumbs_html(trail, "../")}\n'
-        '      <h1 id="bs-h">Bundles</h1>\n'
-        f'      <p class="lead">Apps picked for one job that work well together. {len(bundles)} bundles, '
-        f'{n_apps} apps.</p>\n'
-        f'      <p class="fn">{icon("info")}<span>A bundle is a starting point, not a package: each app installs '
-        'on its own from the App Store, so add only the ones you want.</span></p>\n'
-        '    </section>\n'
-        '    <section class="sec" style="padding-left:0;padding-right:0;padding-top:48px" aria-label="All bundles">\n'
-        f'      <div class="bgrid">{"".join(bundle_card(b, "../") for b in bundles)}</div>\n'
-        '    </section>\n'
-        '  </main>\n</div>')
-    items = {"@type": "ItemList", "numberOfItems": len(bundles), "itemListElement": [
-        {"@type": "ListItem", "position": i, "url": f'{base}bundles/{b["id"]}/', "name": b["name"]}
-        for i, b in enumerate(bundles, 1)]}
-    graph = [collection_ld(cfg, "bundles/", "Bundles", desc, items), crumbs_ld(base, trail)]
-    return page(layout, content, sub_head(cfg, "bundles/", f'App bundles: {len(bundles)} self-hosted app stacks – {cfg["site_name"]}', desc, graph))
-
-
-def bundle_page(b, bundles, cfg, layout):
-    """bundles/<id>/: a bundle's apps, in the order bundles.json lists them, and four other bundles."""
-    base, path = cfg["base_url"], f'bundles/{b["id"]}/'
-    i = bundles.index(b)
-    others = (bundles[i + 1:] + bundles[:i])[:4]  # the next ones, wrapping round, so each page links different ones
-    more = ""
-    if others:
-        more = ('    <section class="sec" style="padding-left:0;padding-right:0" aria-labelledby="ob-h">\n'
-                '      <div class="rh"><h2 id="ob-h">More bundles</h2>'
-                f'<a class="btn" href="../">{icon("layers")}All {len(bundles)} bundles</a></div>\n'
-                f'      <div class="bgrid">{"".join(bundle_card(x, "../../") for x in others)}</div>\n    </section>\n')
-    trail = [(cfg["site_name"], ""), ("Bundles", "bundles/"), (b["name"], path)]
-    content = (
-        '<div class="wrap">\n'
-        f'  <div class="top"><a class="logo" href="../../">{e(cfg["site_name"])}</a>'
-        f'<a class="back" href="../">{icon("arrow-left")}All bundles</a></div>\n'
-        '  <main id="main" tabindex="-1" data-page="bundle">\n'
-        '    <section class="bhero bnh" aria-labelledby="bn-h">\n'
-        f'      {crumbs_html(trail, "../../")}\n'
-        f'      {icon_stack(b["apps"], "../../", 8)}\n'
-        f'      <p class="k">{icon("layers")}Bundle · {len(b["apps"])} apps</p>\n'
-        f'      <h1 id="bn-h">{e(b["name"])}</h1>\n'
-        f'      <p class="lead">{e(b.get("tagline", ""))}</p>\n'
-        + (f'      <p class="sub">{e(b["desc"])}</p>\n' if b.get("desc") else "")
-        + f'      <p class="fn">{icon("info")}<span>Each app installs on its own from the App Store. '
-        'Add the ones you want, one by one.</span></p>\n'
-        '    </section>\n'
-        '    <section class="sec" style="padding-left:0;padding-right:0;padding-top:48px" aria-labelledby="ba-h">\n'
-        f'      <h2 class="sr" id="ba-h">Apps in {e(b["name"])}</h2>\n'
-        f'      <div class="grid">{"".join(card(a, "../../") for a in b["apps"])}</div>\n'
-        '    </section>\n'
-        + more +
-        '  </main>\n</div>')
-    names = [a["name"] for a in b["apps"]]
-    desc = (f'{b.get("tagline", "").rstrip(".")}. {len(names)} self-hosted apps, including '
-            f'{", ".join(names[:3])}, for ZimaOS, CasaOS and MOS.')
-    ld = collection_ld(cfg, path, f'{b["name"]} bundle', desc, app_list_ld(base, b["apps"]))
-    if b.get("keywords"):
-        ld["keywords"] = b["keywords"]
-    title = f'{b["name"]} – {len(names)} self-hosted apps | {cfg["site_name"]}'
-    return page(layout, content, sub_head(cfg, path, title, desc, [ld, crumbs_ld(base, trail)], "../../"))
 
 
 def enrich_index(out, apps):
@@ -925,38 +551,11 @@ def github_stats(apps):
     return stats
 
 
-def short_num(n):
-    """52300 -> 52.3k"""
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}".rstrip("0").rstrip(".") + "M"
-    if n >= 1000:
-        return f"{n / 1000:.1f}".rstrip("0").rstrip(".") + "k"
-    return str(n)
-
-
 def parse_day(s):
     try:
         return datetime.date.fromisoformat(str(s)[:10])
     except ValueError:
         return None
-
-
-def issue_url(cfg, template, **fields):
-    """New-issue link that opens one of the forms in .github/ISSUE_TEMPLATE, with fields filled in."""
-    return f'{cfg["repo"]}/issues/new?' + urlencode({"template": template, **fields})
-
-
-def pager_html(a, apps):
-    """Previous / next app, A-Z, wrapping round."""
-    if len(apps) < 2:
-        return ""
-    i = apps.index(a)
-    prev, nxt = apps[i - 1], apps[(i + 1) % len(apps)]
-    return (
-        '\n    <nav class="pager" aria-label="Previous and next app">'
-        f'<a class="pg" href="../../app/{prev["slug"]}/" rel="prev"><span>{icon("arrow-left")}Previous app</span><b>{e(prev["name"])}</b></a>'
-        f'<a class="pg nx" href="../../app/{nxt["slug"]}/" rel="next"><span>Next app{icon("arrow-right")}</span><b>{e(nxt["name"])}</b></a>'
-        '</nav>')
 
 
 def app_time(a):
@@ -994,197 +593,6 @@ def feed(apps, cfg, n=30):
         + "\n".join(entries) + "\n</feed>\n")
 
 
-def service_worker(version):
-    """sw.js: lets the site open offline. Network first (so nothing is ever stale online),
-    with the last copy from the cache when the network fails."""
-    return f"""/* IceStore offline support, built {version}. Network first; the cache is only a fallback. */
-const V='ice-{version}',PRE=['./','css/style.css','js/icons.js','js/core.js','js/home.js','js/app.js','js/badge.js',
-  'favicon/favicon.svg','manifest.webmanifest','favicon/web-app-manifest-192x192.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(PRE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys()
-  .then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{{
-  const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==location.origin||/\\.zip$/.test(u.pathname))return;
-  const page=r.mode==='navigate'||(r.headers.get('accept')||'').includes('text/html');
-  e.respondWith(fetch(r).then(res=>{{
-    if(res.ok&&res.type==='basic'){{const c=res.clone();caches.open(V).then(x=>x.put(r,c))}}
-    return res;
-  }}).catch(()=>caches.match(r).then(m=>m||(page?caches.match('./'):undefined)).then(m=>m||Response.error())));
-}});
-"""
-
-
-def app_page(a, apps, cfg, tpl, layout):
-    base, name = cfg["base_url"], a["name"]
-    url = f'{base}app/{a["slug"]}/'
-
-    chips = [("package", f'{a["image"]}:{a["version"]}')]
-    if a["app_version"]:
-        v = a["app_version"]
-        chips.append(("commit", v if v[:1] in "vV" or not v[:1].isdigit() else "v" + v, "App version"))
-    day = parse_day(a["update_at"])
-    if day:
-        chips.append(("calendar", f'Updated {day.day} {day:%b %Y}', f"Last updated on {day:%d %B %Y}"))
-    chips += [("plug", f"port {p}") for p in a["ports"]]
-    if a["arch"]:  # which CPUs it runs on, e.g. "amd64 · arm64"
-        chips.append(("cpu", " · ".join(a["arch"]),
-                      "Runs on " + ", ".join(ARCH_NAMES.get(x, x) for x in a["arch"])))
-    if a["category"]:
-        chips.append(("tag", a["category"]))
-    stars = a.get("stars")
-    if stars is not None:
-        chips.append(("star", f"{short_num(stars)} stars", f"{stars:,} GitHub stars for the upstream project"))
-    links = []
-    if a.get("demo"):  # a public demo or clickable mockup of the app (README front matter "demo:")
-        links.append(f'<a class="btn p" href="{e(a["demo"])}" rel="noopener">{icon("monitor")}Try the demo</a>')
-    if a["site"]:
-        links.append(f'<a class="btn p" href="{e(a["site"])}" rel="noopener">{icon("external-link")}Visit project site</a>')
-    if a["src"]:
-        links.append(f'<a class="btn" href="{e(a["src"])}" rel="noopener">{icon("code")}View source</a>')
-    links.append(f'<a class="btn" href="../../app-badge/?={e(a["slug"])}">{icon("tag")}Get badge</a>')
-    links += [f'<a class="btn" href="../../bundles/{b["id"]}/">{icon("layers")}Part of {e(b["name"])}</a>'
-              for b in a.get("bundles", [])]
-
-    # screenshots: a row of thumbnails (3 in view) under the app details; a click opens the full image.
-    # Thumbnails and the popup image come from wsrv.nl (resized WebP); the <a> links the original,
-    # and onerror falls back to it (e.g. a new screenshot that is not deployed yet).
-    shots = ""
-    if a["shots"]:
-        thumbs = []
-        for n, f in enumerate(a["shots"], 1):
-            cap = a["captions"][n - 1] if n <= len(a["captions"]) else ""
-            alt = f"{name} screenshot {n}" + (f": {cap}" if cap else "")
-            size = image_size(f)
-            dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
-            lazy = ' loading="lazy"' if n > 3 else ""
-            pub = url + f.name
-            thumb = wsrv(pub, w=720, output="webp", q=80, we=1)
-            full = wsrv(pub, w=1920, output="webp", q=85, we=1)
-            thumbs.append(
-                f'<a class="gt" href="{e(f.name)}" id="shot-{n}" data-full="{e(full)}" data-cap="{e(cap)}">'
-                f'<img src="{e(thumb)}" alt="{e(alt)}"{dims}{lazy} decoding="async" '
-                f'onerror="this.onerror=null;this.src=\'{e(f.name)}\'"></a>')
-        navs = ""
-        if len(a["shots"]) > 3:
-            navs = (f'<button class="nav prev" type="button" aria-label="Previous screenshots">{icon("arrow-left")}</button>'
-                    f'<button class="nav next" type="button" aria-label="Next screenshots">{icon("arrow-right")}</button>')
-        shots = (
-            f'\n    <section class="sec gs" style="padding-left:0;padding-right:0" aria-labelledby="shots-h">\n'
-            '      <h2 id="shots-h" class="sr">Screenshots</h2>\n'
-            f'      <div class="gw"><div class="gal" tabindex="0">{"".join(thumbs)}</div>{navs}</div>\n'
-            '    </section>')
-
-    details = ""
-    if a["svcs"] and a["ports"]:
-        # one compact row per service; js/app.js swaps "localhost" for the address the visitor saved
-        cards = "".join(
-            f'<div class="sv" data-port="{e(port)}" data-path="{e(p)}"><span class="bd">{icon(ic)}</span>'
-            f'<div class="t"><h3>{e(k)}</h3><code>{e(f"http://localhost:{port}{p}")}</code></div>'
-            f'<a class="ic" href="{e(f"http://localhost:{port}{p}")}" target="_blank" rel="noopener" aria-label="Open {e(k)}">{icon("external-link")}</a>'
-            f'<button class="ic" type="button" data-copy="{e(f"http://localhost:{port}{p}")}" aria-label="Copy {e(k)} URL">{icon("copy")}</button></div>'
-            for k, p, ic, port in a["svcs"])
-        details = (
-            '\n    <section class="sec dt" style="padding-left:0;padding-right:0" aria-labelledby="det-h">\n'
-            '      <h2 id="det-h" class="sr">Open the app</h2>\n'
-            f'      <label class="host">{icon("server")}<span>Server address</span>'
-            '<input id="host" type="text" placeholder="localhost" autocomplete="off" spellcheck="false" inputmode="url" '
-            'aria-describedby="host-n"><small id="host-n">IP of your ZimaOS, CasaOS, ReCasaOS, Homeio or MOS device. Saved for every app.</small></label>\n'
-            f'      <div class="svs">{cards}</div>\n    </section>')
-
-    tabs = [("intro", "info", "Introduction", f'<div class="md">{a["intro"]}</div>')]
-    if a["env"] or a["more"]:
-        def row(k, v, d):
-            name = e(k).replace("_", "_<wbr>")  # break long names at underscores, not mid-word
-            val = f'<code>{e(v)}</code>' if v else '<span class="nil">not set</span>'
-            q = e(f"{k} {v} {d}".lower())
-            return (f'<tr data-q="{q}"><td data-l="Variable"><span class="vn"><code>{name}</code>'
-                    f'<button class="ic vc" type="button" data-copy="{e(k)}" aria-label="Copy {e(k)}" title="Copy name">{icon("copy")}</button></span></td>'
-                    f'<td data-l="Default">{val}</td><td data-l="Description">{code_ticks(d) or "—"}</td></tr>')
-
-        def table(title, items):
-            """One table per group; the same column widths keep the tables lined up."""
-            h = f'<h3 class="vgh">{e(title)}<b>{len(items)}</b></h3>' if title else ""
-            return (f'<div class="vg">{h}<div class="tw"><table>'
-                    '<colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>'
-                    '<thead><tr><th>Variable</th><th>Default value</th><th>Description</th></tr></thead>'
-                    f'<tbody>{"".join(row(k, v, d) for k, v, d in items)}</tbody></table></div></div>')
-
-        groups = {}
-        if a["env"]:
-            groups["In the app settings" if a["more"] else ""] = list(a["env"])
-        for g, k, v, d in a["more"]:
-            groups.setdefault(g, []).append((k, v, d))
-        note = ""
-        if a["more"]:
-            note = ('<p class="vnote">The settings in the first table are already in the app settings. To use any other one, '
-                    'open the app settings, add the variable with your value, save, and the app restarts with it. '
-                    'A setting you leave out uses its default.</p>')
-        total = sum(len(v) for v in groups.values())
-        find = ""
-        if total >= 8:  # long lists get a filter box (js/app.js)
-            find = (f'<label class="sf vf">{icon("search")}<span class="sr">Filter variables</span>'
-                    f'<input type="search" placeholder="Filter {total} variables" autocomplete="off"></label>'
-                    '<p class="none vnone" hidden>No variable matches that filter.</p>')
-        tabs.append(("vars", "table", "Variables",
-                     f'{note}{find}<div class="vgs">{"".join(table(g, items) for g, items in groups.items())}</div>'))
-    tabs.append(("compose", "file-code", "Docker Compose",
-                 f'<div class="code"><div class="chrome"><i></i><i></i><i></i><span>docker-compose.yml</span>'
-                 f'<a class="ic" href="docker-compose.yml" download="{e(a["slug"])}-docker-compose.yml" '
-                 f'aria-label="Download docker-compose.yml" title="Download">{icon("download")}</a>'
-                 f'<button class="ic" type="button" data-copy-from="#yml" aria-label="Copy docker-compose.yml" title="Copy">{icon("copy")}</button></div>'
-                 f'<pre id="yml"><code class="yml">{e(a["compose"])}</code></pre></div>'))
-    tab_html = "".join(
-        f'<button class="tab" role="tab" type="button" id="t-{i}" aria-controls="p-{i}" aria-selected="{str(j == 0).lower()}" title="{n}">{icon(ic)}<span class="tl">{n}</span></button>'
-        for j, (i, ic, n, _) in enumerate(tabs))
-    panels = "\n".join(
-        f'      <div class="panel" role="tabpanel" id="p-{i}" aria-labelledby="t-{i}">{body}</div>'
-        for i, _, _, body in tabs)
-
-    install = "".join(
-        f'<a href="../../#{i}"><h3><img src="{os_logo(logo, "../../")}" alt="" width="32" height="32" loading="lazy">{n}</h3>'
-        f'<p>{e(OS_FIND.get(i, "Add the store link, then find {app} in the App Store and install it.").format(app=name))}</p></a>'
-        for i, n, logo in OSES)
-
-    values = {
-        **cfg, "app_name": name, "desc": a["desc"],
-        "icon": ph(name, a["icon_cdn"], a["icon"].name if a["icon"] else ""),
-        "chips": "".join(f'<li{f" title={chr(34)}{e(c[2])}{chr(34)}" if len(c) > 2 else ""}>{icon(c[0])}{e(c[1])}</li>' for c in chips),
-        "links": f'<div class="cta" style="justify-content:flex-start">{"".join(links)}</div>' if links else "",
-        "shots": shots, "details": details, "tabs": tab_html, "panels": panels, "install": install,
-        "related": related_html(a, apps), "pager": pager_html(a, apps),
-        "problem_url": issue_url(cfg, "app-problem.yml", title=f"[{name}] ", app=name, version=a["app_version"]),
-    }
-    title = f'{name} – ZimaOS, CasaOS, ReCasaOS, Homeio & MOS app | {cfg["site_name"]}'
-    desc = f'{a["desc"].rstrip(".")}. ' if a["desc"] else ""
-    desc += f'Install it on ZimaOS, CasaOS, ReCasaOS, Homeio or MOS from the {cfg["site_name"]} community app store.'
-    app_ld = {
-        "@type": "SoftwareApplication", "name": name, "description": a["desc"] or desc, "url": url,
-        "image": url + a["shots"][0].name if a["shots"] else base + "img/og.png",
-        "applicationCategory": APP_TYPES.get(a["category"].lower(), "UtilitiesApplication"),
-        "operatingSystem": "Linux (Docker)",
-        **({"processorRequirement": ", ".join(a["arch"])} if a["arch"] else {}),
-        **({"softwareVersion": a["app_version"]} if a["app_version"] else {}),
-        **({"dateModified": str(day)} if day else {}),
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "author": {"@type": "Person", "name": cfg["author"], "url": cfg["author_url"]},
-        "isPartOf": {"@id": base + "#website"},
-    }
-    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": cfg["site_name"], "item": base},
-        {"@type": "ListItem", "position": 2, "name": "Apps", "item": base + "apps/"},
-        {"@type": "ListItem", "position": 3, "name": name, "item": url},
-    ]}
-    # link previews: the first screenshot cropped to 1200x630 (the size layout.html declares)
-    og = base + "img/og.png"
-    if a["shots"] and a["shots"][0].suffix.lower() not in (".gif", ".svg"):
-        og = wsrv(url + a["shots"][0].name, w=1200, h=630, fit="cover", a="top", output="jpg", q=85)
-    head = {**cfg, "root": "../../", "title": title, "description": desc, "url": url,
-            "og_image": og, "og_alt": f'{name} on {cfg["site_name"]}',
-            "jsonld": js({"@context": "https://schema.org", "@graph": [app_ld, crumbs]})}
-    return page(layout, fill(tpl, values), head)
-
-
 def sitemap(apps, bundles, base):
     """sitemap.xml. lastmod is when an app last changed (git); for a list page, the newest of its apps."""
     def url(path, freq, prio, items=()):
@@ -1201,173 +609,6 @@ def sitemap(apps, bundles, base):
             + "\n".join(urls) + "\n</urlset>\n")
 
 
-def manifest(cfg):
-    return json.dumps({
-        "name": cfg["site_name"], "short_name": cfg["site_name"], "description": cfg["tagline"],
-        "start_url": ".", "display": "standalone", "background_color": "#000000", "theme_color": "#000000",
-        "icons": [
-            {"src": "favicon/web-app-manifest-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-            {"src": "favicon/web-app-manifest-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-        ],
-    }, indent=2, ensure_ascii=False) + "\n"
-
-
-def not_found_page(apps, cfg, layout):
-    """404.html. GitHub Pages serves it for any missing path, so every link is absolute."""
-    base = cfg["base_url"]
-    cards = "".join(
-        f'<a class="card" href="{base}app/{a["slug"]}/" data-name="{e(a["name"].lower())}">'
-        f'{ph(a["name"], a["icon_cdn"], base + a["icon_url"] if a["icon_url"] else "")}<h3>{e(a["name"])}</h3></a>'
-        for a in apps)
-    content = (
-        '<div class="wrap">\n'
-        f'  <div class="top"><a class="logo" href="{base}">{e(cfg["site_name"])}</a>'
-        f'<a class="back" href="{base}apps/">{icon("arrow-left")}All apps</a></div>\n'
-        '  <main id="main" tabindex="-1" data-page="404">\n'
-        '    <section class="sec nf" aria-labelledby="nf-h">\n'
-        '      <p class="nf-code" aria-hidden="true">404</p>\n'
-        '      <h1 id="nf-h">Page not found</h1>\n'
-        '      <p class="lead">This page does not exist, or it moved. Try one of the apps below, or go back to the start.</p>\n'
-        f'      <p class="nf-links"><a class="btn p" href="{base}">{icon("arrow-left")}Go to the homepage</a>'
-        f'<a class="btn" href="{base}apps/">{icon("grid")}Browse all apps</a></p>\n'
-        '    </section>\n'
-        + (f'    <section class="sec" aria-label="Apps"><div class="grid">{cards}</div></section>\n' if cards else "")
-        + '  </main>\n</div>')
-    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Page not found", "url": base + "404.html"}
-    head = {**cfg, "root": base, "url": base, "og_image": base + "img/og.png",
-            "title": f'Page not found – {cfg["site_name"]}', "description": "This page does not exist.",
-            "og_alt": cfg["site_name"], "jsonld": js(ld)}
-    html_out = page(layout, content, head)
-    return html_out.replace('<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
-                            '<meta name="robots" content="noindex">')
-
-
-def badge_page(apps, cfg, layout):
-    """app-badge/: pick an app, see its badge and copy the Markdown or HTML.
-    The badges themselves (app-badge/<slug>.svg) are drawn by .github/scripts/app_badges.py.
-    The chosen app comes from the query (?=affine), so js/badge.js fills in the details."""
-    base = cfg["base_url"]
-    url = base + "app-badge/"
-    cards = "".join(
-        f'<a class="card" href="?={e(a["slug"])}" data-name="{e(a["name"].lower())}">'
-        f'{ph(a["name"], a["icon_cdn"], "../" + a["icon_url"] if a["icon_url"] else "")}<h3>{e(a["name"])}</h3></a>'
-        for a in apps)
-    data = {"base": base, "site": cfg["site_name"], "apps": {a["slug"]: a["name"] for a in apps}}
-
-    def snippet(id_, title):
-        return (f'<div class="code bsn"><div class="chrome"><i></i><i></i><i></i><span>{title}</span>'
-                f'<button class="ic" type="button" data-copy-from="#{id_}" aria-label="Copy {title}">{icon("copy")}</button></div>'
-                f'<pre id="{id_}"><code></code></pre></div>')
-
-    content = (
-        '<div class="wrap">\n'
-        f'  <div class="top"><a class="logo" href="../">{e(cfg["site_name"])}</a>'
-        f'<a class="back" href="../apps/">{icon("arrow-left")}All apps</a></div>\n'
-        '  <main id="main" tabindex="-1" data-page="badge">\n'
-        '    <section class="bhero" aria-labelledby="b-h">\n'
-        '      <div class="btop">\n'
-        '        <div><h1 id="b-h">App badges</h1>\n'
-        f'        <p class="lead">Show that an app can be installed from {e(cfg["site_name"])}. Pick an app, copy the Markdown '
-        'and paste it into a README. The badge links to the app page.</p></div>\n'
-        '        <div class="bprev" id="bprev" data-theme="dark" hidden>\n'
-        '          <a class="bstage" id="bimg" href="#"><img class="bs-d" alt="" height="80">'
-        '<img class="bs-l" alt="" height="80"></a>\n'
-        '          <div class="bthm" role="radiogroup" aria-label="Badge theme">'
-        '<button type="button" role="radio" data-t="dark" aria-checked="true">Dark</button>'
-        '<button type="button" role="radio" data-t="light" aria-checked="false">Light</button>'
-        '<button type="button" role="radio" data-t="auto" aria-checked="false">Auto</button></div>\n'
-        '          <p class="bnote" id="bnote"></p>\n'
-        '        </div>\n'
-        '      </div>\n'
-        '      <div class="bsel" id="bsel" hidden>\n'
-        f'        {snippet("b-md", "Markdown")}\n'
-        f'        {snippet("b-html", "HTML")}\n'
-        f'        {snippet("b-url", "Image URL")}\n'
-        '      </div>\n'
-        '      <p class="none" id="bnone" hidden></p>\n'
-        '    </section>\n'
-        '    <section class="sec" style="padding-left:0;padding-right:0" aria-labelledby="ba-h">\n'
-        '      <div class="srch"><div><h2 id="ba-h">Choose an app</h2></div>'
-        f'<label class="sf">{icon("search")}<span class="sr">Search apps</span>'
-        '<input id="q" type="search" placeholder="Search apps" autocomplete="off"><kbd class="kb" aria-hidden="true">/</kbd></label></div>\n'
-        f'      <div class="grid">{cards}</div>\n'
-        '      <p class="none" id="none" hidden>No app matches that search.</p>\n'
-        '    </section>\n'
-        f'    <script type="application/json" id="bdata">{js(data)}</script>\n'
-        '  </main>\n</div>')
-    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "App badges", "url": url,
-          "isPartOf": {"@id": base + "#website"}}
-    head = {**cfg, "root": "../", "url": url, "og_image": base + "img/og.png",
-            "title": f'App badges – {cfg["site_name"]}',
-            "description": f'Get a badge for any app in {cfg["site_name"]} to show in your README.',
-            "og_alt": cfg["site_name"], "jsonld": js(ld)}
-    return page(layout, content, head)
-
-
-def roadmap_page(apps, cfg, layout):
-    """roadmap/: tiles for the apps planned for the store, read from site/roadmap.json.
-    Each entry: name, category, desc, url, icon (a file in static/img/roadmap/), and an optional
-    slug (the Apps/ folder slug) for entries whose url is not the app's GitHub repo.
-    An entry whose GitHub repo matches an app's source link (or whose slug matches) is already
-    in the store: its tile is greyed out, labelled "In store", links to the app page and goes last."""
-    base = cfg["base_url"]
-    url = base + "roadmap/"
-    items = json.loads((HERE / "roadmap.json").read_text(encoding="utf-8"))
-    by_repo = {github_repo(a["src"]).lower(): a for a in apps if github_repo(a["src"])}
-    by_slug = {a["slug"]: a for a in apps}
-
-    def added(r):
-        return by_slug.get(r.get("slug", "")) or by_repo.get(github_repo(r["url"]).lower())
-
-    planned = [r for r in items if not added(r)]
-    since = roadmap_dates()
-
-    def when(prefix, ts):
-        # " · Added 20 Aug 2026" after the tile's label, or nothing without a date
-        if not ts:
-            return ""
-        label, iso = day_label(ts)
-        return f' · {prefix} <time datetime="{iso}">{label}</time>'
-
-    def tile(r):
-        img = ph(r["name"], "../img/roadmap/" + r["icon"] if r.get("icon") else "")
-        return (f'<a class="card" href="{e(r["url"])}" rel="noopener" target="_blank">{img}'
-                f'<div class="ct"><span class="k">{e(r.get("category", ""))}{when("Planned", since.get(r["url"]))}</span>'
-                f'<h3>{e(r["name"])}</h3><p>{e(r.get("desc", ""))}</p></div></a>')
-
-    def live(a):
-        # every app already in the store, faded, after the planned ones (apps are sorted A-Z)
-        img = ph(a["name"], a["icon_cdn"], "../" + a["icon_url"] if a["icon_url"] else "")
-        p = f'<p>{e(a["desc"])}</p>' if a["desc"] else ""
-        return (f'<a class="card done" href="../app/{a["slug"]}/">{img}'
-                f'<div class="ct"><span class="k">In the store{when("Added", a["added"])}</span><h3>{e(a["name"])}</h3>{p}</div></a>')
-
-    tiles = "".join(tile(r) for r in planned) + "".join(live(a) for a in apps)
-    count = f'{len(planned)} apps on the way to {e(cfg["site_name"])}, {len(apps)} already live'
-    content = (
-        '<div class="wrap">\n'
-        f'  <div class="top"><a class="logo" href="../">{e(cfg["site_name"])}</a>'
-        f'<a class="back" href="../apps/">{icon("arrow-left")}All apps</a></div>\n'
-        '  <main id="main" tabindex="-1" data-page="roadmap">\n'
-        '    <section class="bhero" aria-labelledby="r-h">\n'
-        '      <h1 id="r-h">Roadmap</h1>\n'
-        f'      <p class="lead">{count}. Want something else?</p>\n'
-        f'      <div class="cta" style="justify-content:flex-start"><a class="btn p" href="{e(cfg["request_url"])}" '
-        f'rel="noopener">{icon("plus-circle")}Request an app</a></div>\n'
-        '    </section>\n'
-        '    <section class="sec" style="padding-left:0;padding-right:0" aria-label="Planned apps">\n'
-        f'      <div class="grid">{tiles}</div>\n'
-        '    </section>\n'
-        '  </main>\n</div>')
-    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": "Roadmap", "url": url,
-          "isPartOf": {"@id": base + "#website"}}
-    head = {**cfg, "root": "../", "url": url, "og_image": base + "img/og.png",
-            "title": f'Roadmap – {cfg["site_name"]}',
-            "description": f'Apps planned for {cfg["site_name"]}.',
-            "og_alt": cfg["site_name"], "jsonld": js(ld)}
-    return page(layout, content, head)
-
-
 def redirect_page(target, base):
     """A tiny page that sends the visitor on, for folders that have no page of their own."""
     t = e(target)
@@ -1376,6 +617,375 @@ def redirect_page(target, base):
             f'<link rel="canonical" href="{e(base)}">\n<meta http-equiv="refresh" content="0; url={t}">\n'
             f'<script>location.replace("{t}")</script>\n</head>\n'
             f'<body><p><a href="{t}">Go to the homepage</a></p></body>\n</html>\n')
+
+
+# ---------------------------------------------------------------- the website's data
+
+MEM_UNITS = {"": 1, "b": 1, "k": 1024, "kb": 1024, "m": 1024**2, "mb": 1024**2, "g": 1024**3, "gb": 1024**3}
+
+
+def mem_bytes(v):
+    """'512M' -> 536870912 (0 when it cannot be read)."""
+    m = re.fullmatch(r"\s*([\d.]+)\s*([kmgKMG]?[bB]?)\s*", str(v or ""))
+    return int(float(m.group(1)) * MEM_UNITS[m.group(2).lower()]) if m else 0
+
+
+def requirements(a):
+    """{ml: memory limit, mr: memory reserved, cl: CPU limit} summed over the compose file's
+    services, for the app page and the memory filter. ml is left out when a service has no limit."""
+    try:
+        svcs = (yaml.safe_load(a["compose"]) or {}).get("services") or {}
+    except yaml.YAMLError:
+        return None
+    lim = res = 0
+    cpu, nolim = 0.0, False
+    for sv in svcs.values():
+        sv = sv or {}
+        r = (sv.get("deploy") or {}).get("resources") or {}
+        l = mem_bytes((r.get("limits") or {}).get("memory") or sv.get("mem_limit"))
+        lim += l
+        nolim = nolim or not l
+        res += mem_bytes((r.get("reservations") or {}).get("memory") or sv.get("mem_reservation"))
+        try:
+            cpu += float((r.get("limits") or {}).get("cpus") or 0)
+        except (TypeError, ValueError):
+            pass
+    out = {}
+    if lim and not nolim:
+        out["ml"] = lim
+    if res:
+        out["mr"] = res
+    if cpu > 0:
+        out["cl"] = round(cpu, 2)
+    return out or None
+
+
+def open_image(path):
+    """An icon as an RGBA Pillow image (the first frame of a GIF); an SVG through rsvg-convert
+    when it is installed. None when it cannot be read."""
+    from PIL import Image
+    try:
+        if path.suffix.lower() == ".svg":
+            if not shutil.which("rsvg-convert"):
+                return None
+            png = subprocess.run(["rsvg-convert", "-w", "192", "-h", "192", "--keep-aspect-ratio", str(path)],
+                                 capture_output=True, check=True).stdout
+            im = Image.open(io.BytesIO(png))
+        else:
+            im = Image.open(path)
+        im.seek(0)
+        return im.convert("RGBA")
+    except Exception:
+        return None
+
+
+def sprites(items, out, name, cell, cols, per):
+    """Packs icons into WebP sheets (out/img/<name>-<n>.webp), per icons a sheet, cols to a row,
+    each centred in a cell x cell square. items: [(key, path or None)]. Returns {key: index}, where
+    index // per is the sheet and index % per the place on it; icons that cannot be read are left out."""
+    from PIL import Image
+    loaded = [(k, open_image(p) if p else None) for k, p in items]
+    loaded = [(k, im) for k, im in loaded if im is not None]
+    (out / "img").mkdir(parents=True, exist_ok=True)
+    where = {}
+    for s in range(0, len(loaded), per):
+        part = loaded[s:s + per]
+        sheet = Image.new("RGBA", (cols * cell, math.ceil(len(part) / cols) * cell), (0, 0, 0, 0))
+        for j, (k, im) in enumerate(part):
+            im.thumbnail((cell, cell), Image.LANCZOS)
+            sheet.paste(im, ((j % cols) * cell + (cell - im.width) // 2, (j // cols) * cell + (cell - im.height) // 2), im)
+            where[k] = s + j
+        sheet.save(out / "img" / f"{name}-{s // per}.webp", "WEBP", quality=82, method=6)
+    return where
+
+
+SHOT_W, SHOT_H, SHOT_Q = 800, 1000, 56   # change these and the cache starts again
+
+
+def encode_shot(job):
+    """One screenshot to WebP: at most SHOT_W wide, the top SHOT_H kept. Returns (width, height) or None."""
+    from PIL import Image
+    src, dst = job
+    try:
+        im = Image.open(src)
+        im.seek(0)
+        im = im.convert("RGB")
+        if im.width > SHOT_W:
+            im = im.resize((SHOT_W, round(im.height * SHOT_W / im.width)), Image.LANCZOS)
+        if im.height > SHOT_H:
+            im = im.crop((0, 0, im.width, SHOT_H))
+        im.save(dst, "WEBP", quality=SHOT_Q, method=6)
+        return im.width, im.height
+    except Exception:
+        return None
+
+
+def screenshots(apps, out):
+    """out/shots/<folder>-<n>.webp for every app's screenshots. Each WebP is kept in
+    .cache/site-shots/ under a hash of its source and the settings above, so a build only encodes
+    new or changed ones. Returns {slug: [[file, width, height], ...]}."""
+    from PIL import Image
+    cache = ROOT / ".cache" / "site-shots"
+    cache.mkdir(parents=True, exist_ok=True)
+    (out / "shots").mkdir(parents=True, exist_ok=True)
+    tag = f"{SHOT_W}x{SHOT_H}q{SHOT_Q}".encode()
+    plan, todo = {}, {}
+    for a in apps:
+        plan[a["slug"]] = []
+        for n, f in enumerate(a["shots"], 1):
+            if f.suffix.lower() == ".svg":
+                continue
+            key = hashlib.sha1(f.read_bytes() + tag).hexdigest()
+            plan[a["slug"]].append((f'{a["folder"].name}-{n}.webp', cache / f"{key}.webp"))
+            if not (cache / f"{key}.webp").exists():
+                todo[cache / f"{key}.webp"] = f
+    if todo:
+        print(f"Encoding {len(todo)} screenshot(s)")
+        with ProcessPoolExecutor() as pool:
+            list(pool.map(encode_shot, [(str(src), str(dst)) for dst, src in todo.items()]))
+    meta = {}
+    for slug, files in plan.items():
+        meta[slug] = []
+        for name, cached in files:
+            if not cached.exists():
+                warn(f"{name}: the screenshot could not be read, left out")
+                continue
+            shutil.copyfile(cached, out / "shots" / name)
+            with Image.open(cached) as im:
+                meta[slug].append([name, im.width, im.height])
+    used = {c.name for files in plan.values() for _, c in files}
+    for c in cache.glob("*.webp"):   # drop screenshots no app uses any more
+        if c.name not in used:
+            c.unlink()
+    return meta
+
+
+def roadmap_planned(apps):
+    """The roadmap.json entries that are not in the store yet, in file order. An entry is in the
+    store when its GitHub repo matches an app's source link, or its slug matches an app."""
+    items = json.loads((HERE / "roadmap.json").read_text(encoding="utf-8"))
+    by_repo = {github_repo(a["src"]).lower() for a in apps if github_repo(a["src"])}
+    slugs = {a["slug"] for a in apps}
+    return [r for r in items if r.get("slug", "") not in slugs and github_repo(r["url"]).lower() not in by_repo]
+
+
+def write_data(apps, bundles, out, have_pil):
+    """data/*.json, the icon sheets and the screenshots the page (js/ice.js) reads."""
+    data = out / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    put = lambda name, obj: (data / name).write_text(js(obj), encoding="utf-8")
+
+    where = sprites([(a["slug"], a["icon"]) for a in apps], out, "icons", 96, 12, 120) if have_pil else {}
+    shots = screenshots(apps, out) if have_pil else {}
+    rows, details = [], {}
+    for a in apps:
+        req = requirements(a)
+        row = {"s": a["slug"], "n": a["name"], "d": a["desc"], "c": a["category"],
+               "i": [where[a["slug"]] // 120, where[a["slug"]] % 120] if a["slug"] in where else None,
+               "f": int(a["featured"]), "b": [b["id"] for b in a.get("bundles", [])],
+               "ad": a["added"], "ud": a["updated"], "p": a["ports"][0] if a["ports"] else "",
+               "x": int("arm64" in a["arch"])}
+        if req and req.get("ml"):
+            row["m"] = req["ml"]
+        if a.get("stars") is not None:
+            row["st"], row["fk"] = a["stars"], a["forks"] or 0
+        rows.append(row)
+        captions = a["captions"]
+        details[a["slug"]] = {
+            "img": a["image"], "ver": a["version"], "av": a["app_version"], "up": a["update_at"],
+            "ports": a["ports"], "arch": a["arch"], "site": a["site"], "src": a["src"], "demo": a["demo"],
+            "svcs": [list(s) for s in a["svcs"]], "env": [list(x) for x in a["env"]], "more": [list(m) for m in a["more"]],
+            "md": a["intro_md"], "yml": a["compose"], "req": req,
+            "shots": [s + [captions[k] if k < len(captions) else ""] for k, s in enumerate(shots.get(a["slug"], []))]}
+    put("apps.json", {"apps": rows, "cats": categories(apps),
+                      "bundles": [{"id": b["id"], "n": b["name"], "t": b.get("tagline", ""), "a": [x["slug"] for x in b["apps"]]}
+                                  for b in bundles],
+                      "oses": [[i, n, logo] for i, n, logo in OSES]})
+    # an app page fetches one of 16 files (the app's place in A-Z order, mod 16)
+    for k in range(16):
+        put(f"details-{k}.json", {a["slug"]: details[a["slug"]] for j, a in enumerate(apps) if j % 16 == k})
+
+    # roadmap: the first 60 entries load first, the rest after
+    planned = roadmap_planned(apps)
+    since = roadmap_dates()
+    icons = sprites([(n, HERE / "static" / "img" / "roadmap" / r["icon"] if r.get("icon") else None)
+                     for n, r in enumerate(planned)], out, "plan", 72, 18, 324) if have_pil else {}
+    plan = [{"n": r["name"], "c": r.get("category", ""), "d": r.get("desc", ""), "u": r["url"],
+             "t": since.get(r["url"], 0), "i": icons.get(n)} for n, r in enumerate(planned)]
+    put("roadmap-0.json", {"n": len(plan), "more": len(plan) > 60, "a": plan[:60]})
+    put("roadmap-1.json", plan[60:])
+
+
+# ---------------------------------------------------------------- the website's pages
+
+def asset_version(path):
+    return hashlib.sha1(path.read_bytes()).hexdigest()[:10]
+
+
+def head_html(cfg, title, desc, url, ld, image=None, image_alt=None, noindex=False):
+    """<title>, description, canonical link, link preview tags and structured data for one page."""
+    base = cfg["base_url"]
+    image = image or base + "img/og.png"
+    alt = image_alt or f'{cfg["site_name"]}: self-hosted apps for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS'
+    tags = [
+        f"<title>{e(title)}</title>",
+        f'<meta name="description" content="{e(desc)}">',
+        '<meta name="robots" content="noindex">' if noindex else
+        '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
+        f'<link rel="canonical" href="{e(url)}">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{e(cfg["site_name"])}">',
+        f'<meta property="og:title" content="{e(title)}">',
+        f'<meta property="og:description" content="{e(desc)}">',
+        f'<meta property="og:url" content="{e(url)}">',
+        f'<meta property="og:image" content="{e(image)}">',
+        f'<meta property="og:image:alt" content="{e(alt)}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{e(title)}">',
+        f'<meta name="twitter:description" content="{e(desc)}">',
+        f'<meta name="twitter:image" content="{e(image)}">',
+    ]
+    if image.endswith("img/og.png"):
+        tags[10:10] = ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">']
+    if ld:
+        tags.append(f'<script type="application/ld+json">{js(ld)}</script>')
+    return "\n".join(tags)
+
+
+def shell_page(shell, cfg, apps, route, head, noscript):
+    """One page of the site: the same app (templates/shell.html, js/ice.js) opened at a route."""
+    base = cfg["base_url"]
+    boot = {"base": base, "path": urlparse(base).path or "/", "repo": cfg["repo"], "route": route,
+            "title": cfg["title"]}
+    return (shell.replace("<!--BASEPATH-->", e(urlparse(base).path or "/"))
+                 .replace("<!--HEAD-->", head)
+                 .replace("<!--COUNT-->", str(len(apps)))
+                 .replace("<!--NOSCRIPT-->", f"<noscript>{noscript}</noscript>" if noscript else "")
+                 .replace("<!--BOOT-->", js(boot)))
+
+
+def app_links(apps):
+    return "".join(f'<li><a href="app/{a["slug"]}/">{e(a["name"])}</a>: {e(a["desc"])}</li>' for a in apps)
+
+
+def write_pages(apps, bundles, cfg, out):
+    shell = (TPL / "shell.html").read_text(encoding="utf-8")
+    shell = (shell.replace("<!--CSSV-->", asset_version(STATIC / "css" / "ice.css"))
+                  .replace("<!--JSV-->", asset_version(STATIC / "js" / "ice.js")))
+    base, site = cfg["base_url"], cfg["site_name"]
+    author = {"@type": "Person", "@id": base + "#author", "name": cfg["author"], "url": cfg["author_url"]}
+
+    def write(path, route, head, noscript=""):
+        dest = out / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(shell_page(shell, cfg, apps, route, head, noscript), encoding="utf-8")
+
+    def crumbs(*trail):
+        return {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": n, "item": base + p} for i, (n, p) in enumerate(trail, 1)]}
+
+    # home
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": base + "#website", "url": base, "name": site, "description": cfg["tagline"],
+         "inLanguage": "en", "publisher": {"@id": base + "#author"},
+         # lets search engines offer a search box for the site, which opens the apps page
+         "potentialAction": {"@type": "SearchAction", "query-input": "required name=search_term_string",
+                             "target": {"@type": "EntryPoint", "urlTemplate": base + "apps/?q={search_term_string}"}}},
+        author]}
+    by_cat = "".join(f'<h2>{e(c)}</h2><ul>{app_links([a for a in apps if a["category"] == c])}</ul>' for c in categories(apps))
+    write("index.html", "", head_html(cfg, cfg["title"], cfg["description"], base, ld),
+          f'<h1>{e(site)}</h1><p>{e(cfg["description"])}</p>'
+          f'<p>Store link for ZimaOS: {e(cfg["zimaos_url"])}. For CasaOS, ReCasaOS and Homeio: {e(cfg["casaos_url"])}.</p>{by_cat}')
+
+    # every app
+    title = f"All {len(apps)} apps | {site}"
+    desc = f"Every app in {site}, the community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS."
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "@id": base + "apps/", "url": base + "apps/", "name": "All apps", "description": desc,
+         "inLanguage": "en", "isPartOf": {"@id": base + "#website"}},
+        crumbs((site, ""), ("Apps", "apps/"))]}
+    write("apps/index.html", "apps", head_html(cfg, title, desc, base + "apps/", ld),
+          f'<h1>All {len(apps)} apps</h1><ul>{app_links(apps)}</ul>')
+
+    # bundles
+    if bundles:
+        desc = f"Apps that work well together in {site}, grouped by what you want to run."
+        write("bundles/index.html", "bundles", head_html(cfg, f"Bundles | {site}", desc, base + "bundles/", {
+            "@context": "https://schema.org", "@graph": [crumbs((site, ""), ("Bundles", "bundles/"))]}),
+              "<h1>Bundles</h1><ul>" + "".join(f'<li><a href="bundles/{b["id"]}/">{e(b["name"])}</a>: {e(b.get("tagline", ""))}</li>'
+                                             for b in bundles) + "</ul>")
+    for b in bundles:
+        path = f'bundles/{b["id"]}/'
+        desc = b.get("desc") or b.get("tagline") or f'{len(b["apps"])} apps that work well together.'
+        write(path + "index.html", "b-" + b["id"],
+              head_html(cfg, f'{b["name"]}: {len(b["apps"])} self-hosted apps | {site}', desc, base + path,
+                        {"@context": "https://schema.org", "@graph": [
+                            crumbs((site, ""), ("Bundles", "bundles/"), (b["name"], path))]}),
+              f'<h1>{e(b["name"])}</h1><p>{e(desc)}</p><ul>{app_links(b["apps"])}</ul>')
+
+    # one page per app (its icon, screenshots and compose file sit next to it)
+    for a in apps:
+        path, name = f'app/{a["slug"]}/', a["name"]
+        url = base + path
+        desc = f'{a["desc"].rstrip(".")}. ' if a["desc"] else ""
+        desc += f"Install it on ZimaOS, CasaOS, ReCasaOS, Homeio or MOS from the {site} community app store."
+        day = parse_day(a["update_at"])
+        image = url + a["shots"][0].name if a["shots"] and a["shots"][0].suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else None
+        app_ld = {
+            "@type": "SoftwareApplication", "name": name, "description": a["desc"] or desc, "url": url,
+            "image": image or base + "img/og.png",
+            "applicationCategory": APP_TYPES.get(a["category"].lower(), "UtilitiesApplication"),
+            "operatingSystem": "Linux (Docker)",
+            **({"processorRequirement": ", ".join(a["arch"])} if a["arch"] else {}),
+            **({"softwareVersion": a["app_version"]} if a["app_version"] else {}),
+            **({"dateModified": str(day)} if day else {}),
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "author": {"@type": "Person", "name": cfg["author"], "url": cfg["author_url"]},
+            "isPartOf": {"@id": base + "#website"},
+        }
+        ld = {"@context": "https://schema.org", "@graph": [app_ld, crumbs((site, ""), ("Apps", "apps/"), (name, path))]}
+        links = "".join(f'<li><a href="{e(u)}">{t}</a></li>' for t, u in
+                        (("Project site", a["site"]), ("Source", a["src"]), ("Docker Compose file", path + "docker-compose.yml")) if u)
+        write(path + "index.html", "app-" + a["slug"],
+              head_html(cfg, f"{name}: ZimaOS, CasaOS, ReCasaOS, Homeio and MOS app | {site}", desc, url, ld,
+                        image, f"{name} on {site}"),
+              f'<h1>{e(name)}</h1><p>{e(a["desc"])}</p>{a["intro"]}<ul>{links}</ul>')
+
+    # app badges, roadmap, not found
+    write("app-badge/index.html", "badge", head_html(
+        cfg, f"App badges | {site}", f"Get a badge for any app in {site} to show in your README.", base + "app-badge/",
+        {"@context": "https://schema.org", "@type": "WebPage", "name": "App badges", "url": base + "app-badge/",
+         "isPartOf": {"@id": base + "#website"}}))
+    write("roadmap/index.html", "roadmap", head_html(
+        cfg, f"Roadmap | {site}", f"Apps planned for {site}.", base + "roadmap/",
+        {"@context": "https://schema.org", "@type": "WebPage", "name": "Roadmap", "url": base + "roadmap/",
+         "isPartOf": {"@id": base + "#website"}}),
+          "<h1>Roadmap</h1><ul>" + "".join(f'<li><a href="{e(r["url"])}">{e(r["name"])}</a>: {e(r.get("desc", ""))}</li>'
+                                           for r in roadmap_planned(apps)) + "</ul>")
+    write("404.html", "404", head_html(cfg, f"Page not found | {site}", "This page does not exist.", base + "404.html",
+                                       None, noindex=True))
+
+
+def service_worker():
+    """sw.js. The old site registered a service worker here; this one takes its place, clears
+    its caches and removes itself, so returning visitors get the current site."""
+    return """/* IceStore no longer uses a service worker. This replaces the old one, clears its caches and removes itself. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).then(() => self.registration.unregister())));
+"""
+
+
+def manifest(cfg):
+    return json.dumps({
+        "name": cfg["site_name"], "short_name": cfg["site_name"], "description": cfg["tagline"],
+        "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#084268",
+        "icons": [
+            {"src": "favicon/web-app-manifest-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+            {"src": "favicon/web-app-manifest-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+            {"src": "favicon/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+        ],
+    }, indent=2, ensure_ascii=False) + "\n"
 
 
 # ---------------------------------------------------------------- main
@@ -1394,9 +1004,6 @@ def main():
     # real files with real extensions, so GitHub Pages serves the right content type
     cfg["zimaos_url"] = cfg["base_url"] + "store.json"
     cfg["casaos_url"] = cfg["recasaos_url"] = cfg["homeio_url"] = cfg["base_url"] + "store.zip"
-    # MOS Hub clones this repo and reads the templates platforms/generate.py writes to its root
-    cfg["mos_url"] = cfg["repo"]
-    cfg["request_url"] = issue_url(cfg, "app-request.yml", title="[App request] ")
 
     apps, errors = [], []
     for folder in sorted(p for p in (ROOT / "Apps").iterdir() if p.is_dir() and not p.name.startswith(".")):
@@ -1420,14 +1027,12 @@ def main():
         a["stars"], a["forks"] = st.get("stars"), st.get("forks")
     for a in apps:
         a["icon_url"] = f'app/{a["slug"]}/{a["icon"].name}' if a["icon"] else ""
-        # one 192px WebP per icon (sharp at the largest 96px size), the same URL on every page so it caches
+        # one 192px WebP per icon through wsrv.nl, for search.json
         a["icon_cdn"] = wsrv(cfg["base_url"] + a["icon_url"], w=192, h=192, output="webp", q=85) if a["icon"] else ""
-
-    layout = (TPL / "layout.html").read_text(encoding="utf-8")
-    tpl_index = (TPL / "index.html").read_text(encoding="utf-8")
-    tpl_app = (TPL / "app.html").read_text(encoding="utf-8")
-    tpl_apps = (TPL / "apps.html").read_text(encoding="utf-8")
     bundles = load_bundles(apps)
+    have_pil = importlib.util.find_spec("PIL") is not None   # icon sheets and screenshots
+    if not have_pil:
+        warn("Pillow is not installed: the site has no icons or screenshots (pip install pillow)")
 
     if out.exists() and not args.no_clean:
         shutil.rmtree(out)
@@ -1440,28 +1045,14 @@ def main():
     for a in apps:
         dest = out / "app" / a["slug"]
         dest.mkdir(parents=True, exist_ok=True)
+        # the original icon and screenshots keep their old addresses (app/<slug>/icon.png ...)
         for f in ([a["icon"]] if a["icon"] else []) + a["shots"]:
             shutil.copy(f, dest / f.name)
         # the compose file as shown on the page (passwords already replaced), for the download button
         (dest / "docker-compose.yml").write_text(a["compose"] + "\n", encoding="utf-8", newline="\n")
-        (dest / "index.html").write_text(app_page(a, apps, cfg, tpl_app, layout), encoding="utf-8")
-
-    (out / "index.html").write_text(home_page(apps, bundles, cfg, tpl_index, layout), encoding="utf-8")
-    (out / "apps").mkdir(parents=True, exist_ok=True)
-    (out / "apps" / "index.html").write_text(apps_page(apps, cfg, tpl_apps, layout), encoding="utf-8")
-    if bundles:
-        (out / "bundles").mkdir(parents=True, exist_ok=True)
-        (out / "bundles" / "index.html").write_text(bundles_page(bundles, cfg, layout), encoding="utf-8")
-    for b in bundles:
-        (out / "bundles" / b["id"]).mkdir(parents=True, exist_ok=True)
-        (out / "bundles" / b["id"] / "index.html").write_text(bundle_page(b, bundles, cfg, layout), encoding="utf-8")
-    (out / "404.html").write_text(not_found_page(apps, cfg, layout), encoding="utf-8")
-    (out / "app-badge").mkdir(parents=True, exist_ok=True)
-    (out / "app-badge" / "index.html").write_text(badge_page(apps, cfg, layout), encoding="utf-8")
-    (out / "roadmap").mkdir(parents=True, exist_ok=True)
-    (out / "roadmap" / "index.html").write_text(roadmap_page(apps, cfg, layout), encoding="utf-8")
+    write_data(apps, bundles, out, have_pil)
+    write_pages(apps, bundles, cfg, out)
     # /app/ has no page of its own: send people to the homepage
-    (out / "app").mkdir(parents=True, exist_ok=True)
     (out / "app" / "index.html").write_text(redirect_page("../", cfg["base_url"]), encoding="utf-8")
     # custom domain: keep it with the site (GitHub Pages reads it from the repo settings too)
     host = re.match(r"https?://([^/]+)/$", cfg["base_url"])
@@ -1474,7 +1065,7 @@ def main():
     shutil.copyfile(STATIC / "favicon" / "favicon.ico", out / "favicon.ico")
     (out / "feed.xml").write_text(feed(apps, cfg), encoding="utf-8")
     (out / "search.json").write_text(search_index(apps), encoding="utf-8")
-    (out / "sw.js").write_text(service_worker(time.strftime("%Y%m%d%H%M%S")), encoding="utf-8")
+    (out / "sw.js").write_text(service_worker(), encoding="utf-8")
     print(f"Built {len(apps)} app page(s) into {out}")
 
 
