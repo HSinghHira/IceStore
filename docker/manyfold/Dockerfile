@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/manyfold3d/manyfold-solo:0.154.4
+FROM ghcr.io/manyfold3d/manyfold-solo:0.155.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 RUN chmod +x /usr/local/bin/icestore-init
