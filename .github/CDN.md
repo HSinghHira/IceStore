@@ -42,14 +42,14 @@ bundles/<id>/         the same five files for each bundle in
                       the bundle's apps only)
 ```
 
-Each app page on the website offers its one-app links ("Add only this app"):
+Each app page on the website shows its one-app links under "App link":
 `https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/one/<folder>/store.json`
-for ZimaOS and `.../one/<folder>/store.zip` for CasaOS, ReCasaOS and Homeio,
-plus `sudo casaos-cli app-management register app-store <zip link>` for
-CasaOS. Each bundle page offers the same three for its bundles/<id>/ store
-("Add this bundle as a store"). These files are the same bytes from build to
-build until an app in them changes, so only changed stores are purged on
-jsDelivr.
+for ZimaOS and `.../one/<folder>/store.zip` for CasaOS, ReCasaOS and Homeio.
+Each bundle page shows the same two for its bundles/<id>/ store ("Add this
+bundle as a store"). On CasaOS the zip link also works with
+`sudo casaos-cli app-management register app-store <zip link>`. These files
+are the same bytes from build to build until an app in them changes, so only
+changed stores are purged on jsDelivr.
 
 `index.json` lists each app's files as paths (`/apps/<id>/meta.json`) that
 ZimaOS joins to `base_url`. That is why the branch has a copy of the store

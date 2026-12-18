@@ -446,19 +446,17 @@ function list(cat) {
 const SMALL = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/';
 function storeLinks(base) {
   const zima = base + 'store.json', zip = base + 'store.zip';
-  const cmd = `sudo casaos-cli app-management register app-store ${zip}`;
   const row = (u, w) => `<div class="url"><code>${esc(u)}</code><button class="btn sm sec" type="button" data-cu="${esc(u)}" data-cw="${w}">${ic('copy', 'cp')}${ic('check', 'ok')}Copy</button></div>`;
   return `<div class="onec">
       <div><h3>ZimaOS</h3>${row(zima, 'ZimaOS link')}<p class="meta">In App Store, click the Community store icon, then +, and paste this link.</p></div>
-      <div><h3>CasaOS, ReCasaOS and Homeio</h3>${row(zip, 'Zip link')}<p class="meta">In App Store, add it as a source: + Add Source on CasaOS, + More apps on ReCasaOS, or + Install, then Manage Sources on Homeio.</p>
-        <div class="term"><div class="tt"><span>Or add it from a terminal on CasaOS</span><button class="ib" type="button" data-cu="${esc(cmd)}" data-cw="Command" aria-label="Copy the CasaOS command">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div><pre><span class="p">user@casaos:~$</span> ${esc(cmd)}</pre></div></div>
+      <div><h3>CasaOS, ReCasaOS and Homeio</h3>${row(zip, 'Zip link')}<p class="meta">In App Store, add it as a source: + Add Source on CasaOS, + More apps on ReCasaOS, or + Install, then Manage Sources on Homeio.</p></div>
     </div>`;
 }
 const copyIn = el => el.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
 function onePanel(a) {
-  return `<section class="onep" id="onep" aria-labelledby="oneh" hidden>
-    <h2 id="oneh">Add only ${esc(a.n)}</h2>
-    <p class="lead">This adds a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
+  return `<section class="onep" id="onep" aria-labelledby="oneh">
+    <h2 id="oneh">App link</h2>
+    <p class="lead">Add this link to your App Store to get a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
     ${storeLinks(SMALL + 'one/' + a.s + '/')}
     <p class="note">${ic('info')}Already added IceStore? Then ${esc(a.n)} is in it, and you don't need this.</p>
   </section>`;
@@ -533,12 +531,10 @@ async function appView(a) {
   <div class="ahead">${icon(a)}<div><h1>${esc(a.n)}</h1><p>${esc(a.d)}</p>
     <div class="tags"><a class="tape cat" href="#c-${slugC(a.c)}">${esc(a.c)}</a>${(d.ports || []).map(p => `<span class="tape" title="Port">:${esc(p)}</span>`).join('')}${stars(a)}${forks(a)}</div></div></div>
   <div class="aacts">
-    <button class="btn pri" type="button" id="clink">${ic('link', 'cp')}${ic('check', 'ok')}Copy app link</button>
-    <button class="btn sec" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
-    <button class="btn sec" type="button" id="one" aria-expanded="false" aria-controls="onep">${ic('package')}Add only this app</button>
-    <button class="btn sec svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}<span>${isSaved(a.s) ? 'Saved' : 'Save'}</span></button>
-    ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l}</a>`).join('')}
-    <a class="btn sec" href="#badge-${a.s}">${ic('badge-check')}Badge</a>
+    <button class="btn pri" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
+    ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l === 'Website' ? 'Visit project' : l}</a>`).join('')}
+    <button class="btn sec sq svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}" aria-label="Save ${esc(a.n)}" title="${isSaved(a.s) ? 'Saved' : 'Save'}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}</button>
+    <a class="btn sec sq" href="#badge-${a.s}" aria-label="Get a badge for ${esc(a.n)}" title="Badge">${ic('badge-check')}</a>
   </div>
   ${onePanel(a)}
   ${reqs.length ? `<div class="req" aria-label="Requirements">${reqs.map(r => `<span>${r}</span>`).join('')}</div>` : ''}
@@ -567,32 +563,24 @@ async function appView(a) {
         <div class="hosti">${ic('server')}<input id="host" type="text" inputmode="url" placeholder="localhost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hostn" value="${esc(P.host)}"></div>
         <p class="hostn" id="hostn"></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
-      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
+      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or use its app link ${ic('arrow-right')}</button></div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
   ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
 </div></div>`;
   document.title = `${a.n} · IceStore`;
-  const link = BASE + 'app/' + a.s + '/';
   bindHost(d.svcs || []);
   const side = $('.side'); if (side.offsetHeight > innerHeight - 100) side.style.position = 'static'; /* too tall to pin */
-  $('#clink').onclick = e => copy(link, e.currentTarget, 'App link copied');
   $('#cyml').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
-  const oneB = $('#one'), oneP = $('#onep');
-  const oneSet = open => {
-    oneP.hidden = !open; oneB.setAttribute('aria-expanded', open);
-    if (lenis) lenis.resize();
-    if (open && motion()) G.fromTo(oneP, { autoAlpha: 0, y: -6 }, { autoAlpha: 1, y: 0, duration: .3, ease: 'power3.out', clearProps: 'all' });
-  };
-  oneB.onclick = () => oneSet(oneP.hidden);
-  $('[data-one]').onclick = () => { oneSet(true); goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
+  const oneP = $('#onep');
+  $('[data-one]').onclick = () => { goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
   copyIn(oneP);
   $('#cyml2').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
   $('#svb').onclick = e => {
     const b = e.currentTarget, r = toggleSave(a);
     if (r === null) return;
-    b.setAttribute('aria-pressed', r); $('span', b).textContent = r ? 'Saved' : 'Save';
+    b.setAttribute('aria-pressed', r); b.title = r ? 'Saved' : 'Save';
     toast(r ? (consent === 'yes' ? `${a.n} saved. Find it in Saved apps.` : `${a.n} saved until you leave. Allow cookies to keep it.`) : `${a.n} removed from saved apps`);
     if (r && motion()) G.fromTo($('.on', b), { scale: .4, rotate: -12 }, { scale: 1, rotate: 0, duration: .45, ease: 'back.out(3)', transformOrigin: '50% 50%' });
   };
