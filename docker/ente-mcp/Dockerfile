@@ -50,10 +50,11 @@ ENV HOME=/data/home \
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY healthcheck.sh /usr/local/bin/ente-mcp-health
+COPY login.sh /usr/local/bin/ente-mcp-login
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
 # --build-context common=docker/_common).
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/
-RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/ente-mcp-health /usr/local/lib/icestore/credentials.sh
+RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/ente-mcp-health /usr/local/bin/ente-mcp-login /usr/local/lib/icestore/credentials.sh
 
 LABEL org.opencontainers.image.title="ente-mcp" \
       org.opencontainers.image.description="ente-mcp (read-only MCP server for Ente Photos) served over streamable HTTP and SSE by mcp-proxy" \
