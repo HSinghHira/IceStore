@@ -158,6 +158,18 @@ const CV = {
   Finance: ['<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/>', 'Budgets, invoices and subscriptions', 'firefly-iii invoiceninja ghostfolio wealthfolio dolibarr wallos'],
   Others: ['<path d="M10 14V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1z"/>', 'Files, backups and web analytics', 'rclone windows metabase homepage changedetection kopia']
 };
+/* the longer line that the large category tile shows */
+const CL = {
+  Productivity: 'Documents, notes, tasks and automation. Edit PDFs, sync files between your devices, keep a wiki, sketch on a whiteboard and get push alerts from your own server, all without a cloud account.',
+  Media: 'Films, music, photos and books. Stream your library to every screen, follow new episodes, read comics and ebooks, and keep your photos at home instead of on someone else\'s servers.',
+  Developer: 'Code, databases, design and deployment. Host your own Git, run databases and search engines, design in the browser and deploy apps with a few clicks.',
+  Networking: 'DNS, VPN, proxies and uptime checks. Block ads for the whole house, reach your server from anywhere, put apps behind HTTPS and hear when something goes down.',
+  AI: 'Run models and chat on your own hardware. Download open models, chat with them in the browser, make images and build simple AI workflows, with your data staying on your machine.',
+  Home: 'Smart home, recipes and inventory. Control lights and sensors, watch your cameras, plan meals from your own recipe book and keep track of what is in every box.',
+  Social: 'Blogs, forums and team chat. Publish a blog, run a community forum, or give your family or team a chat server that you control.',
+  Finance: 'Budgets, invoices and subscriptions. Track spending, send invoices, follow your investments and see what every subscription costs you each month.',
+  Others: 'Files, backups and web analytics. Back up to the cloud, run a home dashboard, watch web pages for changes and more.'
+};
 const cg = c => `<svg class="cg" viewBox="0 0 24 24" aria-hidden="true"><g class="t" stroke="none">${(CV[c] || CV.Others)[0]}</g>${I[CI[c]] || I.blocks}</svg>`;
 const cic = c => ic(CI[c] || 'shapes');
 const num = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'k' : String(n);
@@ -336,11 +348,13 @@ function home() {
   <div class="sh"><div><h2>Browse by category</h2><p>${CATS.length} shelves, from media servers to home automation.</p></div><a class="more" href="#apps">All ${APPS.length} apps ${ic('arrow-right')}</a></div>
   <div class="shelf">${[...CATS].sort((a, b) => (a[0] === 'Others') - (b[0] === 'Others') || b[1] - a[1]).map(([c, n], i) => {
     const v = CV[c] || CV.Others, own = v[2].split(' ').map(s => BY[s]).filter(a => a && a.i && a.c === c);
-    const apps = [...own, ...top(c).filter(a => a.i && !own.includes(a))].slice(0, i ? 5 : 10);
+    const apps = [...own, ...top(c).filter(a => a.i && !own.includes(a))].slice(0, i ? 5 : 16);
+    const ics = apps.map((a, j) => icon(a).replace('style="', `style="--k:${j};`));
+    const row = i ? ics.join('') : [ics.slice(0, 8), ics.slice(8)].filter(l => l.length).map(l => `<span class="line">${l.join('')}</span>`).join('');
     return `<a class="drawer${i ? '' : ' big'}" href="#c-${slugC(c)}" data-c="${slugC(c)}">
     <span class="top"><span class="gl">${cg(c)}</span><span class="go" aria-hidden="true">${ic('arrow-up-right')}</span></span>
-    <h3>${esc(c)}</h3><p>${esc(v[1])}</p>
-    <span class="ft"><span class="row" aria-hidden="true">${apps.map((a, j) => icon(a).replace('style="', `style="--k:${j};`)).join('')}</span><span class="n">${n} apps</span></span></a>`;
+    <h3>${esc(c)}</h3><p>${esc(i ? v[1] : CL[c] || v[1])}</p>
+    <span class="ft"><span class="row" aria-hidden="true">${row}</span><span class="n">${n} apps</span></span></a>`;
   }).join('')}</div>
 </div></section>
 
