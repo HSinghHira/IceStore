@@ -102,7 +102,7 @@ ck.addEventListener('click', e => {
   if (consent === 'yes') save({}); else ['ice_prefs', 'ice2-os', 'ice2-theme'].forEach(jar.del);
   ck.hidden = true;
   savedNote();
-  if ($('#hostn')) bindHost.note();
+  hostNote();
   toast(consent === 'yes' ? 'Your choices will be remembered' : 'Only your answer is saved');
 });
 function openCk() { ck.hidden = false; if (motion()) G.fromTo(ck, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }); }
@@ -120,22 +120,28 @@ function cleanHost(v) {
   return v.replace(/:\d*$/, '');
 }
 const svcURL = s => `${s[4] || 'http'}://${cleanHost(P.host) || 'localhost'}:${s[3]}${s[1] && s[1] !== '/' ? s[1] : ''}`;
+/* set in the dialog behind the navbar's server icon */
+const hd = $('#hd'), hin = $('#host');
+let hostApply = () => {};
+function hostNote() {
+  $('#hostn').innerHTML = !P.host || consent === 'yes' ? "Your server's IP or name. Used for every app." : 'Used for every app until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep it</button>';
+}
+function openHost() { hin.value = P.host; hostNote(); hd.showModal(); lenis && lenis.stop(); hin.focus(); hin.select(); }
+$('#hst').onclick = openHost;
+hin.addEventListener('input', () => { save({ host: cleanHost(hin.value) }); hostNote(); hostApply(); });
+hin.addEventListener('change', () => { hin.value = P.host; });
+hd.addEventListener('close', () => lenis && lenis.start());
+hd.addEventListener('click', e => { if (e.target === hd) hd.close(); else if (e.target.closest('[data-ckopen]')) { hd.close(); openCk(); } });
 function bindHost(svcs) {
-  const inp = $('#host'); if (!inp) return;
-  const note = () => {
-    $('#hostn').innerHTML = !P.host || consent === 'yes' ? "Your server's IP or name. Used for every app." : 'Used for every app until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep it</button>';
-  };
-  const apply = () => { $$('.svc[data-k]').forEach(el => { const u = svcURL(svcs[el.dataset.k]), a = $('a', el); a.href = u; $('code', a).textContent = u; }); note(); };
-  inp.addEventListener('input', () => { save({ host: cleanHost(inp.value) }); apply(); });
-  inp.addEventListener('change', () => { inp.value = P.host; });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-  inp.closest('.card').addEventListener('click', e => {
+  const card = $('#svcs');
+  hostApply = () => {};
+  if (!card) return;
+  hostApply = () => { $$('.svc[data-k]', card).forEach(el => { const u = svcURL(svcs[el.dataset.k]), a = $('a', el); a.href = u; $('code', a).textContent = u; }); $('#hosth').textContent = P.host || 'localhost'; };
+  card.addEventListener('click', e => {
     const b = e.target.closest('[data-cu]');
     if (b) copy(svcURL(svcs[b.dataset.cu]), b, 'Address copied');
-    else if (e.target.closest('[data-ckopen]')) openCk();
+    else if (e.target.closest('[data-host]')) openHost();
   });
-  bindHost.note = note;
-  note();
 }
 
 /* ---------- categories and numbers ---------- */
@@ -550,10 +556,8 @@ async function appView(a) {
         ${a.st != null ? `<dt>GitHub</dt><dd>${a.st.toLocaleString('en')} stars, ${a.fk.toLocaleString('en')} forks</dd>` : ''}
         ${links.map(([l, u]) => `<dt>${l}</dt><dd><a href="${esc(u)}" rel="noopener">${esc(host(u))}</a></dd>`).join('')}
       </dl></div>
-      ${(d.svcs || []).length ? `<div class="card"><h3>What opens in your browser</h3>
-        <label class="hostl" for="host">Server address</label>
-        <div class="hosti">${ic('server')}<input id="host" type="text" inputmode="url" placeholder="localhost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hostn" value="${esc(P.host)}"></div>
-        <p class="hostn" id="hostn"></p>
+      ${(d.svcs || []).length ? `<div class="card" id="svcs"><h3>What opens in your browser</h3>
+        <p class="hostn">Addresses use <b id="hosth">${esc(P.host || 'localhost')}</b>. <button type="button" class="txt" data-host>Change it</button></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
       <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
