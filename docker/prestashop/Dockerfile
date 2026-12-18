@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM prestashop/prestashop:9.2.1-apache
+FROM prestashop/prestashop:9.2.2-apache
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

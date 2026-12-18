@@ -10,7 +10,7 @@
 # Uploads use local storage in /data/uploads; Redis and SeaweedFS are left out
 # (both are optional upstream on a single server).
 
-FROM amruthpillai/reactive-resume:v6.1.2 AS img-resume
+FROM amruthpillai/reactive-resume:v6.1.3 AS img-resume
 
 FROM debian:trixie-slim
 

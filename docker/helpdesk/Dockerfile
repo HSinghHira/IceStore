@@ -17,7 +17,7 @@
 
 ARG HELPDESK_REF=v0.2.0-beta.1
 
-FROM node:26.15.0-bookworm-slim
+FROM node:26.15.1-bookworm-slim
 ARG HELPDESK_REF
 
 # PostgreSQL's major version is pinned (18), so a newer Debian never changes

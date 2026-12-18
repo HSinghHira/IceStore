@@ -16,7 +16,7 @@
 
 ARG HARAKA_REF=v4.0.0-alpha.1
 
-FROM node:26.15.0-slim
+FROM node:26.15.1-slim
 ARG HARAKA_REF
 
 RUN set -eux; \

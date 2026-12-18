@@ -16,7 +16,7 @@
 ARG KESTELLO_VERSION=0.1.0-rc.1
 
 # auto-update: keep-minor  (APCu does not build on PHP 8.6 yet; drop this once it does)
-FROM php:8.5.13-fpm-trixie
+FROM php:8.5.14-fpm-trixie
 ARG KESTELLO_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
 

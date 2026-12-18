@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM elasticsearch:9.5.8
+FROM elasticsearch:9.6.0
 
 USER root
 RUN set -eux; \

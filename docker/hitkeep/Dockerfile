@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM pascalebeier/hitkeep:2.21.1
+FROM pascalebeier/hitkeep:2.22.0
 USER 0:0
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
