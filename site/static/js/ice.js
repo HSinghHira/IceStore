@@ -1168,7 +1168,11 @@ function toggleSave(a) {
 function svBadge() {
   const n = SV.length, l = $('#svl');
   $$('[data-svn]').forEach(el => { el.textContent = n ? String(n) : ''; });
-  if (l) { l.hidden = !n; l.setAttribute('aria-label', `Saved apps, ${n}`); }
+  if (l) {
+    const was = l.hidden;
+    l.hidden = !n; l.setAttribute('aria-label', `Saved apps, ${n}`);
+    if (was !== l.hidden) onScroll(); /* the icon moves the search slot, so place the search button again */
+  }
 }
 const svNote = () => consent === 'yes' ? 'Kept on this device.' : 'Kept until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep them</button>';
 function savedView() {
