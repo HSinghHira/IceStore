@@ -1,0 +1,197 @@
+name: opennvr
+
+services:
+  opennvr:
+    image: ghcr.io/hsinghhira/opennvr:latest
+    container_name: opennvr
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7288
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7288"
+        protocol: tcp
+      - target: 7289
+        published: "7289"
+        protocol: tcp
+      - target: 7289
+        published: "7289"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/icon.png
+    x-casaos:
+      id: com.icestore.opennvr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Recordings are named and shown in this time zone.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you type in your browser. OpenNVR works from any
+              address, so you can leave it. Change `localhost` to your ZimaOS
+              IP, like http://[ZIMAOS-IP-ADDRESS]:7288, to show the right
+              address in the app's logs and to help live video find its way
+              from other devices. Keep the port at 7288.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The password for the admin account. Leave it empty and one is
+              made for you: it is shown in the app's logs, in the box marked
+              CREDENTIALS. Only used when the admin account is first made;
+              once you change it in OpenNVR, yours is kept.
+      ports:
+        - container: "8080"
+          description:
+            en_US: OpenNVR web app, API, live video and playback, published on host as 7288
+        - container: "7289"
+          description:
+            en_US: >-
+              WebRTC video (UDP and TCP), published on host as 7289. Must keep
+              the same number outside, because OpenNVR tells browsers to use it.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything OpenNVR keeps: recordings (recordings/), the
+              PostgreSQL database with cameras, users and events, the
+              detection models (weights/) and state/secrets.env, this
+              install's own keys made on first start. Recordings grow fast,
+              about 25 GB per 1080p camera per week. Back up the rest.
+
+x-casaos:
+  id: com.icestore.opennvr
+  architectures:
+    - amd64
+    - arm64
+  main: opennvr
+  author: HSinghHira
+  category: Home
+  developer: OpenNVR
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opennvr/screenshot-1.png
+  title:
+    en_US: OpenNVR
+  tagline:
+    en_US: Open video recorder for your IP cameras, with local AI detection
+  description:
+    en_US: >-
+      OpenNVR records and streams your ONVIF and RTSP cameras like any NVR,
+      and finds people, cars and other objects in the video with an AI model
+      that runs on your own hardware. Nothing goes to a cloud. This is
+      OpenNVR in a single container: the core app, the live detection
+      pipeline, the YOLO AI adapter, MediaMTX, NATS and PostgreSQL inside,
+      with one data folder.
+
+
+      **Features**
+
+
+      - Add ONVIF and RTSP cameras from any brand, and watch them live in a
+        grid (WebRTC, with HLS as a fallback)
+
+      - Records every camera around the clock, with a timeline to play back
+        any day
+
+      - Live object detection (YOLO26n) with boxes on the live view, events
+        and alerts
+
+      - Search your footage for what was seen, and jump to the recording
+
+      - Users, roles, two-step sign-in and an audit log
+
+      - Works with Home Assistant through MQTT discovery
+
+
+      **How to use?**
+
+
+      1. Open OpenNVR from the ZimaOS dashboard.
+
+      2. Sign in as admin with the password from the app's logs (the box
+         marked CREDENTIALS).
+
+      3. Set up two-step sign-in with an authenticator app when asked.
+
+      4. Go to Cameras and add your camera with its RTSP address or ONVIF
+         login.
+
+      5. Open Live View. Detection boxes show up within about a minute.
+  tips:
+    before_install:
+      en_US: >-
+        1. You can leave ADMIN_PASSWORD empty. A password is made for you.
+
+
+        2. OpenNVR needs a strong computer: about 4 GB of free memory, and
+           recordings take about 25 GB per camera per week.
+
+
+        3. More settings, like what to detect and how long to keep events,
+           are listed on the OpenNVR page at
+           https://icestore.hsinghhira.me/app/opennvr/ (Variables tab). You
+           can add them now or later in the app settings.
+
+
+        4. Start the installation. The first start takes about 3 minutes.
+
+
+        5. Open the app's logs. Find the box marked CREDENTIALS. It has the
+           admin password.
+
+
+        6. Open http://[ZIMAOS-IP-ADDRESS]:7288 and sign in as admin.
+
+
+        7. Set up two-step sign-in with an authenticator app on your phone
+           when OpenNVR asks.
+
+
+        8. Go to Cameras and add your first camera.
+  index: /
+  port_map: "7288"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.13"
+  update_at: "2026-12-18"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7288 (web) and 7289 (WebRTC video, UDP and TCP)
+      - All in one container: core 0.1.13, detect-pipeline 0.1.13, yolov8-adapter 0.1.13, mediamtx 1.15.5, nats 2.15.4-alpine and PostgreSQL 15
+      - Default model yolov8-weights v8.4.0-yolo26n, copied to the data folder on first start
+      - Each install makes its own database password, SECRET_KEY, CREDENTIAL_ENCRYPTION_KEY, INTERNAL_API_KEY, MEDIAMTX_SECRET and admin password on first start
+      - Plain http on one port through an nginx gateway instead of upstream's https edge on 443
+      - Left out: the optional apps, camera agent, hardware acceleration overlays, ACME, log viewer and mDNS
+  repo: "https://github.com/open-nvr/open-nvr"
+  support: "https://github.com/open-nvr/open-nvr/issues"
+  docs: "https://github.com/open-nvr/open-nvr/blob/main/USER_MANUAL.md"
