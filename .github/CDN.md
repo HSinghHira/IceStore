@@ -42,7 +42,7 @@ bundles/<id>/         the same five files for each bundle in
                       the bundle's apps only)
 ```
 
-Each app page on the website shows its one-app links under "App link":
+Each app page on the website shows its one-app links under "Add only this app":
 `https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/one/<folder>/store.json`
 for ZimaOS and `.../one/<folder>/store.zip` for CasaOS, ReCasaOS and Homeio.
 Each bundle page shows the same two for its bundles/<id>/ store ("Add this

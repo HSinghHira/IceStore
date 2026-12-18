@@ -445,28 +445,21 @@ function list(cat) {
 /* small stores on the CDN: one/<app>/ holds one app, bundles/<id>/ holds a bundle's apps */
 const SMALL = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/';
 function storeLinks(base) {
-  const zima = base + 'store.json', zip = base + 'store.zip';
-  const row = (u, w) => `<div class="url"><code>${esc(u)}</code><button class="btn sm sec" type="button" data-cu="${esc(u)}" data-cw="${w}">${ic('copy', 'cp')}${ic('check', 'ok')}Copy</button></div>`;
-  return `<div class="onec">
-      <div><h3>ZimaOS</h3>${row(zima, 'ZimaOS link')}<p class="meta">In App Store, click the Community store icon, then +, and paste this link.</p></div>
-      <div><h3>CasaOS, ReCasaOS and Homeio</h3>${row(zip, 'Zip link')}<p class="meta">In App Store, add it as a source: + Add Source on CasaOS, + More apps on ReCasaOS, or + Install, then Manage Sources on Homeio.</p></div>
-    </div>`;
+  const row = (u, os, what) => `<div class="url"><span class="osl" title="${os.map(o => OSN[o]).join(', ')}">${os.map(o => `<img data-os="${o}" alt="${OSN[o]}">`).join('')}</span><code>${esc(u)}</code><button class="btn sm sec sq" type="button" data-cu="${esc(u)}" data-cw="${what}" aria-label="Copy the ${what}">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`;
+  return `<div class="onel">${row(base + 'store.json', ['zimaos'], 'ZimaOS link')}${row(base + 'store.zip', ['casaos', 'recasaos', 'homeio'], 'CasaOS, ReCasaOS and Homeio link')}</div>`;
 }
+const OSN = { zimaos: 'ZimaOS', casaos: 'CasaOS', recasaos: 'ReCasaOS', homeio: 'Homeio' };
 const copyIn = el => el.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
 function onePanel(a) {
   return `<section class="onep" id="onep" aria-labelledby="oneh">
-    <h2 id="oneh">App link</h2>
-    <p class="lead">Add this link to your App Store to get a small store that holds just ${esc(a.n)}, so you don't need the full IceStore. Updates to ${esc(a.n)} come through it the same way.</p>
+    <div class="oneh"><h2 id="oneh">Add only this app</h2><p class="meta">A store with just ${esc(a.n)}. Paste its link into your App Store.</p></div>
     ${storeLinks(SMALL + 'one/' + a.s + '/')}
-    <p class="note">${ic('info')}Already added IceStore? Then ${esc(a.n)} is in it, and you don't need this.</p>
   </section>`;
 }
 function bundlePanel(b, n) {
   return `<section class="onep" id="bunp" aria-labelledby="bunh">
-    <h2 id="bunh">Add the ${esc(b.n)} bundle as a store</h2>
-    <p class="lead">This adds a small store that holds just these ${n} apps. You still install each one yourself, and updates come through the store the same way.</p>
+    <div class="oneh"><h2 id="bunh">Add this bundle as a store</h2><p class="meta">A store with just these ${n} apps. Paste its link into your App Store.</p></div>
     ${storeLinks(SMALL + 'bundles/' + b.id + '/')}
-    <p class="note">${ic('info')}Already added IceStore? Then these apps are in it, and you don't need this.</p>
   </section>`;
 }
 
@@ -536,9 +529,9 @@ async function appView(a) {
     <button class="btn sec sq svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}" aria-label="Save ${esc(a.n)}" title="${isSaved(a.s) ? 'Saved' : 'Save'}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}</button>
     <a class="btn sec sq" href="#badge-${a.s}" aria-label="Get a badge for ${esc(a.n)}" title="Badge">${ic('badge-check')}</a>
   </div>
-  ${onePanel(a)}
   ${(d.shots || []).length ? `<div class="gal" id="gal" aria-roledescription="gallery" aria-label="Screenshots"><div class="gtrack" id="gt" tabindex="0">${d.shots.map((s, k) => `<figure><button class="shot" type="button" data-k="${k}" aria-label="Open screenshot ${k + 1}${s[3] ? ': ' + esc(s[3]) : ''}"></button>${s[3] ? `<figcaption>${esc(s[3])}</figcaption>` : ''}</figure>`).join('')}</div>
     ${d.shots.length > 1 ? `<div class="gnav"><div class="dots" aria-hidden="true">${d.shots.map((s, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div><div class="arrows"><button type="button" id="gp" aria-label="Previous screenshot">${ic('chevron-left')}</button><button type="button" id="gn" aria-label="Next screenshot">${ic('chevron-right')}</button></div></div>` : ''}</div>` : ''}
+  ${onePanel(a)}
   <div class="tabs" role="tablist" aria-label="${esc(a.n)}" id="tabs">${TB.map(([k, l, i, n]) => `<button type="button" role="tab" id="t-${k}" data-t="${k}" aria-controls="p-${k}" aria-selected="${k === 'about'}" tabindex="${k === 'about' ? 0 : -1}">${ic(i)}${l}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}<i class="ink" aria-hidden="true"></i></div>
   <div class="acols">
     <div>
@@ -562,13 +555,14 @@ async function appView(a) {
         <div class="hosti">${ic('server')}<input id="host" type="text" inputmode="url" placeholder="localhost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hostn" value="${esc(P.host)}"></div>
         <p class="hostn" id="hostn"></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
-      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or use its app link ${ic('arrow-right')}</button></div>
+      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
   ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
 </div></div>`;
   document.title = `${a.n} · IceStore`;
+  fillLogos();
   bindHost(d.svcs || []);
   const side = $('.side'); if (side.offsetHeight > innerHeight - 100) side.style.position = 'static'; /* too tall to pin */
   $('#cyml').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
@@ -659,6 +653,7 @@ function bundleView(b) {
   <div class="bgrid">${D.bundles.filter(x => x.id !== b.id).slice(0, 3).map(bundleCard).join('')}</div>
   </div></div>`;
   document.title = `${b.n} · IceStore`;
+  fillLogos();
   bindFans(view);
   const bunP = $('#bunp');
   copyIn(bunP);
