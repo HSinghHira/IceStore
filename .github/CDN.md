@@ -34,8 +34,9 @@ store.zip             the CasaOS-style store (Apps/ folders)
 latest.zip            the same file under its old name
 one/<folder>/         a store that holds only one app (one_app_stores.py):
                       store.json (store_id com.icestore.one.<folder>),
-                      index.json (that app; base_url is the branch, so its
-                      files are the ones under apps/), metadata.tar.gz and
+                      index.json (that app; base_url is one/<folder>, the
+                      store's own folder), apps/<id>/ (a copy of the app's
+                      files, same bytes as apps/<id>/), metadata.tar.gz and
                       .sha256, and store.zip (Apps/<folder>/ only)
 bundles/<id>/         the same five files for each bundle in
                       site/bundles.json (store_id com.icestore.bundle.<id>,
@@ -50,6 +51,13 @@ bundle as a store"). On CasaOS the zip link also works with
 `sudo casaos-cli app-management register app-store <zip link>`. These files
 are the same bytes from build to build until an app in them changes, so only
 changed stores are purged on jsDelivr.
+
+ZimaOS treats `index.json`'s `base_url` as the store's address and fetches
+the store (its index and metadata bundle too) from there. That is why each
+one-app and bundle store has its own folder as `base_url` and its own copy of
+its apps' files: with the branch root as `base_url`, adding a one-app link
+added every app in IceStore. Git keeps identical files once, so the copies
+add almost nothing to the branch.
 
 `index.json` lists each app's files as paths (`/apps/<id>/meta.json`) that
 ZimaOS joins to `base_url`. That is why the branch has a copy of the store
