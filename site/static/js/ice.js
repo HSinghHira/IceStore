@@ -650,18 +650,16 @@ function bundleView(b) {
   view.innerHTML = `<div class="page"><div class="wrap"><a class="crumb" href="#bundles">${ic('arrow-left')}Bundles</a>
   <div class="bhead"><span class="fan">${a.slice(0, 6).map(x => icon(x)).join('')}</span>
   <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">${esc(b.n)}</h1><p class="lead" style="margin-top:8px;font-size:18px">${esc(b.t)}</p></div>
-  <p class="count">${a.length} apps. Install the ones you want; each one runs on its own. <button class="more txt" type="button" id="bunj">Or add this bundle as a store ${ic('arrow-right')}</button></p>
-  <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
   ${bundlePanel(b, a.length)}
+  <p class="count">${a.length} apps. Install the ones you want; each one runs on its own.</p>
+  <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
   <div class="sh" style="margin-top:64px"><h2>Other bundles</h2></div>
   <div class="bgrid">${D.bundles.filter(x => x.id !== b.id).slice(0, 3).map(bundleCard).join('')}</div>
   </div></div>`;
   document.title = `${b.n} · IceStore`;
   fillLogos();
   bindFans(view);
-  const bunP = $('#bunp');
-  copyIn(bunP);
-  $('#bunj').onclick = () => { goTo(bunP.getBoundingClientRect().top + scrollY - 96); $('h2', bunP).setAttribute('tabindex', '-1'); $('h2', bunP).focus({ preventScroll: true }); };
+  copyIn($('#bunp'));
   if (motion()) { G.from('.bhead .fan', { autoAlpha: 0, duration: .35, ease: 'power2.out' }); G.from('.bhead .fan .ai', { x: i => -12 * (i + 1), duration: .5, stagger: .04, ease: 'power3.out' }); }
 }
 function notFound() {
