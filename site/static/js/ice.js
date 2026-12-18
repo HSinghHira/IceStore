@@ -529,7 +529,7 @@ async function appView(a) {
   const TB = [['about', 'About', 'file-text', 0], ['set', 'Settings', 'sliders-horizontal', nSet], ['yml', 'Docker Compose', 'file-code-2', 0]];
   view.innerHTML = `<div class="page"><div class="wrap">${back}
   <div class="ahead">${icon(a)}<div><h1>${esc(a.n)}</h1><p>${esc(a.d)}</p>
-    <div class="tags"><a class="tape cat" href="#c-${slugC(a.c)}">${esc(a.c)}</a>${(d.ports || []).map(p => `<span class="tape" title="Port">:${esc(p)}</span>`).join('')}${stars(a)}${forks(a)}</div></div></div>
+    <div class="tags"><a class="tape cat" href="#c-${slugC(a.c)}">${esc(a.c)}</a>${(d.ports || []).map(p => `<span class="tape" title="Port">:${esc(p)}</span>`).join('')}${stars(a)}${forks(a)}${reqs.map(r => `<span class="st" title="Requirement">${r}</span>`).join('')}</div></div></div>
   <div class="aacts">
     <button class="btn pri" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
     ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l === 'Website' ? 'Visit project' : l}</a>`).join('')}
@@ -537,7 +537,6 @@ async function appView(a) {
     <a class="btn sec sq" href="#badge-${a.s}" aria-label="Get a badge for ${esc(a.n)}" title="Badge">${ic('badge-check')}</a>
   </div>
   ${onePanel(a)}
-  ${reqs.length ? `<div class="req" aria-label="Requirements">${reqs.map(r => `<span>${r}</span>`).join('')}</div>` : ''}
   ${(d.shots || []).length ? `<div class="gal" id="gal" aria-roledescription="gallery" aria-label="Screenshots"><div class="gtrack" id="gt" tabindex="0">${d.shots.map((s, k) => `<figure><button class="shot" type="button" data-k="${k}" aria-label="Open screenshot ${k + 1}${s[3] ? ': ' + esc(s[3]) : ''}"></button>${s[3] ? `<figcaption>${esc(s[3])}</figcaption>` : ''}</figure>`).join('')}</div>
     ${d.shots.length > 1 ? `<div class="gnav"><div class="dots" aria-hidden="true">${d.shots.map((s, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div><div class="arrows"><button type="button" id="gp" aria-label="Previous screenshot">${ic('chevron-left')}</button><button type="button" id="gn" aria-label="Next screenshot">${ic('chevron-right')}</button></div></div>` : ''}</div>` : ''}
   <div class="tabs" role="tablist" aria-label="${esc(a.n)}" id="tabs">${TB.map(([k, l, i, n]) => `<button type="button" role="tab" id="t-${k}" data-t="${k}" aria-controls="p-${k}" aria-selected="${k === 'about'}" tabindex="${k === 'about' ? 0 : -1}">${ic(i)}${l}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}<i class="ink" aria-hidden="true"></i></div>
