@@ -9,13 +9,20 @@ apps/<id>/...) for <base>, the address the bundle is served from. For each
 Apps/<folder>/ in the repo this writes, inside the bundle:
 
   one/<folder>/store.json         ZimaOS: register this link
-  one/<folder>/index.json         the one app; its base_url is <base>, so the
-                                  app's compose, meta, icon and screenshots
-                                  are the full store's files under apps/<id>/
-                                  (nothing is copied twice)
+  one/<folder>/index.json         the one app; its base_url is
+                                  <base>/one/<folder>, this store's own folder
+  one/<folder>/apps/<id>/         the app's compose, meta, icon and screenshots,
+                                  the same bytes as the full store's apps/<id>/
   one/<folder>/metadata.tar.gz    store.json, index.json and the app's compose
   one/<folder>/metadata.sha256    and meta files, like the full store's bundle
   one/<folder>/store.zip          CasaOS, ReCasaOS, Homeio: Apps/<folder>/ only
+
+ZimaOS takes index.json's base_url as the store's address and fetches the
+store's files (index.json and metadata.tar.gz included) from there. With the
+full store's base_url, a one-app link added every app; so every small
+store points at its own folder and carries its own copy of its apps' files.
+The copies are hard links on disk, and git stores identical bytes once, so
+the cdn branch does not grow by their size.
 
 Bundles go in bundles/<bundle id>/ with the same five files (store_id
 com.icestore.bundle.<id>, the zip holds Apps/<folder>/ for each app). A
@@ -38,6 +45,8 @@ import gzip
 import hashlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -98,9 +107,12 @@ def write_store(d: Path, bundle: Path, repo: Path, meta: dict, entries: list[dic
                 folders: list[str], base: str, updated_at: str) -> None:
     """store.json, index.json, metadata.tar.gz/.sha256 and store.zip for these apps in d."""
     d.mkdir(parents=True, exist_ok=True)
+    store_base = f"{base}/{d.relative_to(bundle).as_posix()}"
+    for e in entries:
+        copy_app(bundle / "apps" / e["id"], d / "apps" / e["id"])
     store_b = jdump(meta)
     index_b = jdump({"version": 2, "updated_at": updated_at, "app_count": len(entries),
-                     "base_url": base, "apps": entries})
+                     "base_url": store_base, "apps": entries})
     (d / "store.json").write_bytes(store_b)
     (d / "index.json").write_bytes(index_b)
     members = [("store.json", store_b), ("index.json", index_b)]
@@ -113,6 +125,19 @@ def write_store(d: Path, bundle: Path, repo: Path, meta: dict, entries: list[dic
     digest = hashlib.sha256((d / "metadata.tar.gz").read_bytes()).hexdigest()
     (d / "metadata.sha256").write_text(f"{digest}  metadata.tar.gz\n", encoding="utf-8")
     write_zip(d / "store.zip", repo, folders)
+
+
+def copy_app(src: Path, dst: Path) -> None:
+    """apps/<id>/ of the full store into a small store, as hard links where the disk allows."""
+    if dst.exists():
+        shutil.rmtree(dst)
+    def link(a, b):
+        try:
+            os.link(a, b)
+        except OSError:
+            shutil.copy2(a, b)
+    if src.is_dir():
+        shutil.copytree(src, dst, copy_function=link)
 
 
 def write_tar(path: Path, members: list[tuple[str, bytes]]) -> None:

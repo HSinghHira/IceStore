@@ -37,6 +37,7 @@ PURGE = f"https://purge.jsdelivr.net/gh/{REPO}@{BRANCH}"
 RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}"
 UA = {"User-Agent": "IceStore-release-workflow"}
 MAX_PURGE = 600            # more changed files than this: purge the entry files only
+MAX_POLLED = 2500          # ... plus at most this many one-app and bundle store files
 JSDELIVR_FILE_LIMIT = 20 * 1024 * 1024
 REQUIRED = ["store.json", "index.json"]
 CHECKED = ["store.json", "index.json", "metadata.sha256", "store.zip", "latest.zip"]
@@ -73,11 +74,12 @@ def main() -> int:
     )
     entry += [p for p in ("store/digest_cache.txt",) if (bundle / p).is_file()]
     if len(changed) > MAX_PURGE:
-        # One-app and bundle stores (one/<app>/, bundles/<id>/): their index.json and store.zip are what
-        # ZimaOS and CasaOS check for updates, so they still go first.
-        polled = [p for p in changed if re.fullmatch(r"(one|bundles)/[^/]+/(index\.json|store\.zip)", p)][:MAX_PURGE]
+        # One-app and bundle stores (one/<app>/, bundles/<id>/): their index.json, metadata.* and
+        # store.zip are what ZimaOS and CasaOS read first and check for updates, so they still go.
+        polled = [p for p in changed if re.fullmatch(
+            r"(one|bundles)/[^/]+/(index\.json|metadata\.tar\.gz|metadata\.sha256|store\.zip)", p)][:MAX_POLLED]
         print(f"::warning::{len(changed)} files changed; purging only the {len(entry)} entry files "
-              f"and {len(polled)} one-app and bundle index.json/store.zip files. "
+              f"and {len(polled)} one-app and bundle index.json/metadata/store.zip files. "
               "Other changed app files reach jsDelivr within 12 hours.")
         targets = sorted(set(entry) | set(polled))
     else:

@@ -19,8 +19,10 @@ passes (the publish job only runs after the build job succeeded):
 - both zips open and hold Apps/<app>/docker-compose.yml files, and
   latest.zip is the same file as store.zip;
 - every one-app store (one/<folder>/, made by one_app_stores.py) has its
-  store.json with its own store_id, an index.json with that one app and the
-  jsDelivr base_url whose files are in the bundle, a metadata.tar.gz that
+  store.json with its own store_id, an index.json with that one app and
+  its own folder as base_url (<base>/one/<folder>: ZimaOS fetches the
+  store from base_url, so the full store's base_url would add every app),
+  whose files are in that folder, a metadata.tar.gz that
   matches metadata.sha256, and a store.zip that holds Apps/<folder>/ only.
 
 Files over jsDelivr's 20 MB per-file limit only get a warning: they are
@@ -86,8 +88,9 @@ def check_small_store(bundle: Path, d: Path, where: str, base: str, parsed: dict
     if not sid or sid in store_ids:
         err(f"{where}/store.json store_id {sid!r} is empty or not unique")
     store_ids.add(sid)
-    if index.get("base_url", "").rstrip("/") != base:
-        err(f"{where}/index.json base_url is {index.get('base_url')!r}, expected {base!r}")
+    own = f"{base}/{where}"
+    if index.get("base_url", "").rstrip("/") != own:
+        err(f"{where}/index.json base_url is {index.get('base_url')!r}, expected {own!r}")
     apps = index.get("apps", [])
     ids = [a.get("id", "") for a in apps]
     if folders is None:
@@ -101,7 +104,16 @@ def check_small_store(bundle: Path, d: Path, where: str, base: str, parsed: dict
         if app.get("id") not in main_ids:
             err(f"{where}/index.json lists {app.get('id')!r}, which index.json does not")
         for key in ("compose_url", "meta_url", "icon", "thumbnail"):
-            local(bundle, app.get(key, ""), f"{where}/index.json {key}")
+            local(d, app.get(key, ""), f"{where}/index.json {key}")
+        meta_path = d / app.get("meta_url", "").lstrip("/")
+        if meta_path.is_file():
+            try:
+                shots = json.loads(meta_path.read_text(encoding="utf-8")).get("screenshot_link") or []
+            except ValueError:
+                shots = []
+                err(f"{where}{app.get('meta_url')} is not valid JSON")
+            for shot in shots:
+                local(d, shot, f"{where}{app.get('meta_url')} screenshot")
     want = (d / "metadata.sha256").read_text(encoding="utf-8").split()[:1]
     if want != [sha256(d / "metadata.tar.gz")]:
         err(f"{where}/metadata.sha256 does not match metadata.tar.gz")
