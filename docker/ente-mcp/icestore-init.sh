@@ -9,10 +9,14 @@
 #   mcp-proxy 127.0.0.1:8081     runs `ente-mcp serve` as its stdio child and
 #                                serves it as streamable HTTP and SSE
 #   ttyd     127.0.0.1:8082      a browser terminal that runs `ente-mcp login`
+#                                (through ente-mcp-login, which retries)
 #
 # nginx sends Host 127.0.0.1 to mcp-proxy, so its DNS-rebinding check passes
 # whatever address people use (IP, hostname, a reverse proxy); the Bearer
-# token below is what keeps others out.
+# token below is what keeps others out of the MCP paths. The login page has
+# no password: it can only sign this app in to an Ente account, never show
+# one, and a browser password prompt in front of a web terminal broke the
+# login for people (some browsers don't send it on the WebSocket).
 #
 # mcp-proxy starts once the secrets file exists, and is restarted whenever it
 # changes (a new login) or when it exits (an expired session, for one).
@@ -62,7 +66,7 @@ random_hex() { head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 case ${ENTE_MCP_AUTH_TOKEN:-} in
   off|OFF|Off|none|false)
     TOKEN=""
-    log "ENTE_MCP_AUTH_TOKEN is off: anyone who can reach port $APP_PORT can read your photos and use the login page." ;;
+    log "ENTE_MCP_AUTH_TOKEN is off: anyone who can reach port $APP_PORT can read your photos." ;;
   "")
     if [ ! -s "$TOKEN_FILE" ]; then
       printf '%s' "$(random_hex 24)" > "$TOKEN_FILE.tmp"
@@ -95,7 +99,7 @@ write_page() {
     state='<p class="warn">Not logged in yet. Open the <a href="login/">login page</a> and sign in to Ente.</p>'
   fi
   if [ -n "$TOKEN" ]; then
-    auth='<p>Every request needs the header <code>Authorization: Bearer &lt;token&gt;</code>. The token is in the app&#39;s logs, in the box marked CREDENTIALS. The login page asks for user <code>ente</code> and the same token as the password.</p>'
+    auth='<p>Every request needs the header <code>Authorization: Bearer &lt;token&gt;</code>. The token is in the app&#39;s logs, in the box marked CREDENTIALS.</p>'
   else
     auth='<p class="warn">The access token is off. Anyone who can reach this port can read your photos.</p>'
   fi
@@ -198,12 +202,9 @@ reload_nginx() {
 }
 
 start_ttyd() {
-  # -m 1: one login at a time. The token doubles as the page's password.
-  # shellcheck disable=SC2086
-  ttyd -d 3 -i 127.0.0.1 -p "$TTYD_PORT" -b /login -W -m 1 \
-    -t titleFixed=ente-mcp-login -t fontSize=15 \
-    ${TOKEN:+-c "ente:$TOKEN"} \
-    /usr/local/bin/ente-mcp login &
+  ttyd -d 3 -i 127.0.0.1 -p "$TTYD_PORT" -b /login -W \
+    -t titleFixed="Ente MCP login" -t fontSize=15 -t disableLeaveAlert=true \
+    /usr/local/bin/ente-mcp-login &
   TTYD_PID=$!
 }
 
@@ -248,10 +249,10 @@ cred_add "SSE URL" "http://<your ZimaOS IP>:$APP_PORT/sse"
 if [ -n "$TOKEN" ]; then
   cred_add "TOKEN" "$TOKEN"
   cred_note "Send it as the header Authorization: Bearer <TOKEN>."
-  cred_note "Login page: http://<your ZimaOS IP>:$APP_PORT/login/ (user ente, password = TOKEN)"
+  cred_note "Log in to Ente at http://<your ZimaOS IP>:$APP_PORT/login/"
 else
   cred_note "Access token is off (ENTE_MCP_AUTH_TOKEN=off)."
-  cred_note "Login page: http://<your ZimaOS IP>:$APP_PORT/login/"
+  cred_note "Log in to Ente at http://<your ZimaOS IP>:$APP_PORT/login/"
 fi
 
 [ "${AIO_DRY_RUN:-}" != 1 ] || { write_page; write_nginx; log "dry run: done"; exit 0; }
@@ -261,15 +262,19 @@ write_nginx
 start_nginx
 start_ttyd
 
+# The loop below acts on changes from here on; start the MCP server now if
+# the login is already there. (A reload right after start would send nginx a
+# HUP before it can handle one, which stops it.)
+STAMP=$(secrets_stamp)
 if logged_in; then
   log "logged in to Ente (secrets in $SECRETS_FILE)."
+  start_proxy
 else
   log "not logged in yet. Open http://[ZIMAOS-IP-ADDRESS]:$APP_PORT/login/ and sign in to Ente,"
   log "or run: docker exec -it ente-mcp ente-mcp login"
 fi
 /usr/local/lib/icestore/credentials.sh "http://127.0.0.1:$LISTEN/icestore-health" &
 
-STAMP=""
 FAILS=0
 while :; do
   if ! kill -0 "$NGINX_PID" 2>/dev/null; then

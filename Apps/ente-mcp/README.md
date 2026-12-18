@@ -12,9 +12,8 @@ variables:
     group: Access
     default: ""
     description: >-
-      The token your AI app sends as "Authorization: Bearer <token>". It is
-      also the login page's password (user ente). Blank means one made on
-      first start and shown in the CREDENTIALS box. Set "off" for no token
+      The token your AI app sends as "Authorization: Bearer <token>".
+      Blank means one made on first start and shown in the CREDENTIALS box. Set "off" for no token
       at all; then anyone who can reach the port can read your photos.
   - name: ENTE_MCP_ALBUMS
     group: Albums
@@ -80,7 +79,7 @@ Apps that only know SSE use `http://[ZIMAOS-IP-ADDRESS]:7278/sse` with the same 
 
 **Self-hosted Ente:** set `ENTE_API` to your museum (API) address, like `http://192.168.1.20:6601`, before you log in. Leave it empty for Ente's own cloud.
 
-**Logging in.** After install, open `http://[ZIMAOS-IP-ADDRESS]:7278` and click **Log in to Ente** (or open `/login/`). The page asks for user `ente` and a password: that is the TOKEN in the app's logs, in the box marked CREDENTIALS. It runs `ente-mcp login`: type your email and password, then the code Ente emails you, your two-factor code, or follow the passkey link and press Enter. You can also run `docker exec -it ente-mcp ente-mcp login` from a terminal on the server. The MCP server starts by itself a few seconds after "Logged in", and restarts by itself after a new login. The first sync of a large library can take a while; other tools wait for it.
+**Logging in.** After install, open `http://[ZIMAOS-IP-ADDRESS]:7278` and click **Log in to Ente** (or open `/login/`). A terminal opens in your browser and runs `ente-mcp login`: type your email and password, then the code Ente emails you, your two-factor code, or follow the passkey link and press Enter. If it fails, press Enter to try again. The login page has no password of its own: it can only sign the app in, never show an account, so keep the port on your home network. You can also run `docker exec -it ente-mcp ente-mcp login` from a terminal on the server. The MCP server starts by itself a few seconds after "Logged in", and restarts by itself after a new login. The first sync of a large library can take a while; other tools wait for it.
 
 **Where things are kept.** Containers have no keyring, so the login is sealed under a device key file instead: the login in `/DATA/AppData/ente-mcp/data/config/ente-mcp/secrets.json`, its key in `/DATA/AppData/ente-mcp/data/device-key/device.key`. Together they open your account: keep that folder private and out of shared backups. Downloads go to `/DATA/AppData/ente-mcp/downloads`.
 
