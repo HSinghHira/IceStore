@@ -17,7 +17,11 @@ passes (the publish job only runs after the build job succeeded):
   requests Cloudflare can answer with a browser check (HTTP 403). Links in
   app descriptions are for people and stay on the website;
 - both zips open and hold Apps/<app>/docker-compose.yml files, and
-  latest.zip is the same file as store.zip.
+  latest.zip is the same file as store.zip;
+- every one-app store (one/<folder>/, made by one_app_stores.py) has its
+  store.json with its own store_id, an index.json with that one app and the
+  jsDelivr base_url whose files are in the bundle, a metadata.tar.gz that
+  matches metadata.sha256, and a store.zip that holds Apps/<folder>/ only.
 
 Files over jsDelivr's 20 MB per-file limit only get a warning: they are
 still published, and raw.githubusercontent.com serves them from the branch.
@@ -27,6 +31,7 @@ import hashlib
 import json
 import re
 import sys
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -66,6 +71,77 @@ def local(bundle: Path, url_path: str, what: str) -> None:
         return
     if not (bundle / url_path.lstrip("/")).is_file():
         err(f"{what} is not in the bundle: {url_path}")
+
+
+def check_small_store(bundle: Path, d: Path, where: str, base: str, parsed: dict,
+                      main_ids: set, store_ids: set, folders: list[str] | None) -> None:
+    """One store in one/<app>/ or bundles/<id>/. folders: the Apps/ folders it must hold
+    (None: whatever it lists, as long as there are 2 or more)."""
+    names = ("store.json", "index.json", "metadata.tar.gz", "metadata.sha256", "store.zip")
+    if any(not (d / n).is_file() for n in names):
+        err(f"{where} is missing one of {', '.join(names)}")
+        return
+    store, index = parsed.get(d / "store.json", {}), parsed.get(d / "index.json", {})
+    sid = store.get("store_id", "")
+    if not sid or sid in store_ids:
+        err(f"{where}/store.json store_id {sid!r} is empty or not unique")
+    store_ids.add(sid)
+    if index.get("base_url", "").rstrip("/") != base:
+        err(f"{where}/index.json base_url is {index.get('base_url')!r}, expected {base!r}")
+    apps = index.get("apps", [])
+    ids = [a.get("id", "") for a in apps]
+    if folders is None:
+        folders = [i.removeprefix("com.icestore.") for i in ids]
+        if len(ids) < 2:
+            err(f"{where}/index.json should list 2 or more apps")
+    if index.get("app_count") != len(apps) or sorted(ids) != sorted(f"com.icestore.{f}" for f in folders):
+        err(f"{where}/index.json lists {ids[:3]}, expected the apps of {folders[:3]}")
+        return
+    for app in apps:
+        if app.get("id") not in main_ids:
+            err(f"{where}/index.json lists {app.get('id')!r}, which index.json does not")
+        for key in ("compose_url", "meta_url", "icon", "thumbnail"):
+            local(bundle, app.get(key, ""), f"{where}/index.json {key}")
+    want = (d / "metadata.sha256").read_text(encoding="utf-8").split()[:1]
+    if want != [sha256(d / "metadata.tar.gz")]:
+        err(f"{where}/metadata.sha256 does not match metadata.tar.gz")
+    try:
+        with tarfile.open(d / "metadata.tar.gz") as t:
+            inside = set(t.getnames())
+        if not {"store.json", "index.json", *(f"apps/{i}/docker-compose.yml" for i in ids)} <= inside:
+            err(f"{where}/metadata.tar.gz is missing store.json, index.json or an app's compose")
+    except tarfile.TarError as e:
+        err(f"{where}/metadata.tar.gz does not open: {e}")
+    try:
+        with zipfile.ZipFile(d / "store.zip") as z:
+            if z.testzip():
+                err(f"{where}/store.zip is damaged")
+            composes = sorted(f for f in z.namelist() if re.fullmatch(r"Apps/[^/]+/docker-compose\.ya?ml", f))
+            if composes != sorted(f"Apps/{f}/docker-compose.yml" for f in folders):
+                err(f"{where}/store.zip should hold the composes of {folders[:3]}, holds {composes[:3]}")
+    except zipfile.BadZipFile as e:
+        err(f"{where}/store.zip is not a zip file: {e}")
+
+
+def check_one_app_stores(bundle: Path, base: str, parsed: dict) -> None:
+    """one/<app>/ (one per app) and bundles/<id>/ (one per bundle in site/bundles.json)."""
+    main_ids = {a.get("id") for a in parsed.get(bundle / "index.json", {}).get("apps", [])}
+    store_ids: set[str] = set()
+    root = bundle / "one"
+    if not root.is_dir():
+        err("one/ is missing: one_app_stores.py made no one-app stores")
+        return
+    dirs = sorted(p for p in root.iterdir() if p.is_dir())
+    for d in dirs:
+        check_small_store(bundle, d, f"one/{d.name}", base, parsed, main_ids, store_ids, [d.name])
+    if len(dirs) != len(main_ids):
+        warn(f"{len(dirs)} one-app stores for {len(main_ids)} apps in index.json")
+    print(f"one-app stores: {len(dirs)} checked")
+    broot = bundle / "bundles"
+    bdirs = sorted(p for p in broot.iterdir() if p.is_dir()) if broot.is_dir() else []
+    for d in bdirs:
+        check_small_store(bundle, d, f"bundles/{d.name}", base, parsed, main_ids, store_ids, None)
+    print(f"bundle stores: {len(bdirs)} checked")
 
 
 def main() -> int:
@@ -142,6 +218,8 @@ def main() -> int:
             err(f"{name} is not a zip file: {e}")
     if sha256(bundle / "store.zip") != sha256(bundle / "latest.zip"):
         err("latest.zip is not the same file as store.zip")
+
+    check_one_app_stores(bundle, base, parsed)
 
     for path in bundle.rglob("*"):
         if path.is_file() and path.stat().st_size > JSDELIVR_FILE_LIMIT:

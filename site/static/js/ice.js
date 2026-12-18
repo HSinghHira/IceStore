@@ -102,7 +102,7 @@ ck.addEventListener('click', e => {
   if (consent === 'yes') save({}); else ['ice_prefs', 'ice2-os', 'ice2-theme'].forEach(jar.del);
   ck.hidden = true;
   savedNote();
-  if ($('#hostn')) bindHost.note();
+  hostNote();
   toast(consent === 'yes' ? 'Your choices will be remembered' : 'Only your answer is saved');
 });
 function openCk() { ck.hidden = false; if (motion()) G.fromTo(ck, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }); }
@@ -120,22 +120,28 @@ function cleanHost(v) {
   return v.replace(/:\d*$/, '');
 }
 const svcURL = s => `${s[4] || 'http'}://${cleanHost(P.host) || 'localhost'}:${s[3]}${s[1] && s[1] !== '/' ? s[1] : ''}`;
+/* set in the dialog behind the navbar's server icon */
+const hd = $('#hd'), hin = $('#host');
+let hostApply = () => {};
+function hostNote() {
+  $('#hostn').innerHTML = !P.host || consent === 'yes' ? "Your server's IP or name. Used for every app." : 'Used for every app until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep it</button>';
+}
+function openHost() { hin.value = P.host; hostNote(); hd.showModal(); lenis && lenis.stop(); hin.focus(); hin.select(); }
+$('#hst').onclick = openHost;
+hin.addEventListener('input', () => { save({ host: cleanHost(hin.value) }); hostNote(); hostApply(); });
+hin.addEventListener('change', () => { hin.value = P.host; });
+hd.addEventListener('close', () => lenis && lenis.start());
+hd.addEventListener('click', e => { if (e.target === hd) hd.close(); else if (e.target.closest('[data-ckopen]')) { hd.close(); openCk(); } });
 function bindHost(svcs) {
-  const inp = $('#host'); if (!inp) return;
-  const note = () => {
-    $('#hostn').innerHTML = !P.host || consent === 'yes' ? "Your server's IP or name. Used for every app." : 'Used for every app until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep it</button>';
-  };
-  const apply = () => { $$('.svc[data-k]').forEach(el => { const u = svcURL(svcs[el.dataset.k]), a = $('a', el); a.href = u; $('code', a).textContent = u; }); note(); };
-  inp.addEventListener('input', () => { save({ host: cleanHost(inp.value) }); apply(); });
-  inp.addEventListener('change', () => { inp.value = P.host; });
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
-  inp.closest('.card').addEventListener('click', e => {
+  const card = $('#svcs');
+  hostApply = () => {};
+  if (!card) return;
+  hostApply = () => { $$('.svc[data-k]', card).forEach(el => { const u = svcURL(svcs[el.dataset.k]), a = $('a', el); a.href = u; $('code', a).textContent = u; }); $('#hosth').textContent = P.host || 'localhost'; };
+  card.addEventListener('click', e => {
     const b = e.target.closest('[data-cu]');
     if (b) copy(svcURL(svcs[b.dataset.cu]), b, 'Address copied');
-    else if (e.target.closest('[data-ckopen]')) openCk();
+    else if (e.target.closest('[data-host]')) openHost();
   });
-  bindHost.note = note;
-  note();
 }
 
 /* ---------- categories and numbers ---------- */
@@ -440,6 +446,29 @@ function list(cat) {
   draw(false);
 }
 
+/* one-app stores: .github/scripts/one_app_stores.py puts a store that holds only
+   one app on the cdn branch (one/<app>/), so it can be added without the full store */
+/* small stores on the CDN: one/<app>/ holds one app, bundles/<id>/ holds a bundle's apps */
+const SMALL = 'https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/';
+function storeLinks(base) {
+  const row = (u, os, what) => `<div class="url"><span class="osl" title="${os.map(o => OSN[o]).join(', ')}">${os.map(o => `<img data-os="${o}" alt="${OSN[o]}">`).join('')}</span><code>${esc(u)}</code><button class="btn sm sec sq" type="button" data-cu="${esc(u)}" data-cw="${what}" aria-label="Copy the ${what}">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`;
+  return `<div class="onel">${row(base + 'store.json', ['zimaos'], 'ZimaOS link')}${row(base + 'store.zip', ['casaos', 'recasaos', 'homeio'], 'CasaOS, ReCasaOS and Homeio link')}</div>`;
+}
+const OSN = { zimaos: 'ZimaOS', casaos: 'CasaOS', recasaos: 'ReCasaOS', homeio: 'Homeio' };
+const copyIn = el => el.addEventListener('click', e => { const c = e.target.closest('[data-cu]'); if (c) copy(c.dataset.cu, c, c.dataset.cw + ' copied'); });
+function onePanel(a) {
+  return `<section class="onep" id="onep" aria-labelledby="oneh">
+    <div class="oneh"><h2 id="oneh">Add only this app</h2><p class="meta">A store with just ${esc(a.n)}. Paste its link into your App Store.</p></div>
+    ${storeLinks(SMALL + 'one/' + a.s + '/')}
+  </section>`;
+}
+function bundlePanel(b, n) {
+  return `<section class="onep" id="bunp" aria-labelledby="bunh">
+    <div class="oneh"><h2 id="bunh">Add this bundle as a store</h2><p class="meta">A store with just these ${n} apps. Paste its link into your App Store.</p></div>
+    ${storeLinks(SMALL + 'bundles/' + b.id + '/')}
+  </section>`;
+}
+
 /* app page */
 const chunk = a => IDX[a.s] % 16;
 async function details(a) {
@@ -486,8 +515,9 @@ async function appView(a) {
   const reqs = [req.ml && `${ic('memory-stick')}Up to ${bytes(req.ml)} RAM`, req.mr && `${ic('memory-stick')}Reserves ${bytes(req.mr)}`, req.cl && `${ic('cpu')}Up to ${req.cl} CPU ${req.cl === 1 ? 'core' : 'cores'}`].filter(Boolean);
   const inB = D.bundles.filter(b => b.a.includes(a.s));
   const same = APPS.filter(x => x.c === a.c && x.s !== a.s);
-  const k0 = Math.max(0, same.findIndex(x => x.n.localeCompare(a.n) > 0) - 2);
-  const near = same.slice(k0, k0 + 4).length === 4 ? same.slice(k0, k0 + 4) : same.slice(0, 4);
+  // 8 neighbours by name (two columns on desktop, the first 4 on phones)
+  const at = same.findIndex(x => x.n.localeCompare(a.n) > 0), k0 = Math.min(Math.max(0, (at < 0 ? same.length : at) - 4), Math.max(0, same.length - 8));
+  const near = same.slice(k0, k0 + 8);
   const links = [['Website', d.site, 'globe'], ['Source', d.src, 'github'], ['Demo', d.demo, 'play']].filter(x => x[1]);
   const lines = (d.yml || '').split('\n').length;
   const pm = (d.yml || '').match(/^\s+port_map:\s*"?(\d+)/m);
@@ -498,17 +528,16 @@ async function appView(a) {
   const TB = [['about', 'About', 'file-text', 0], ['set', 'Settings', 'sliders-horizontal', nSet], ['yml', 'Docker Compose', 'file-code-2', 0]];
   view.innerHTML = `<div class="page"><div class="wrap">${back}
   <div class="ahead">${icon(a)}<div><h1>${esc(a.n)}</h1><p>${esc(a.d)}</p>
-    <div class="tags"><a class="tape cat" href="#c-${slugC(a.c)}">${esc(a.c)}</a>${(d.ports || []).map(p => `<span class="tape" title="Port">:${esc(p)}</span>`).join('')}${stars(a)}${forks(a)}</div></div></div>
+    <div class="tags"><a class="tape cat" href="#c-${slugC(a.c)}">${esc(a.c)}</a>${(d.ports || []).map(p => `<span class="tape" title="Port">:${esc(p)}</span>`).join('')}${stars(a)}${forks(a)}${reqs.map(r => `<span class="st" title="Requirement">${r}</span>`).join('')}</div></div></div>
   <div class="aacts">
-    <button class="btn pri" type="button" id="clink">${ic('link', 'cp')}${ic('check', 'ok')}Copy app link</button>
-    <button class="btn sec" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
-    <button class="btn sec svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}<span>${isSaved(a.s) ? 'Saved' : 'Save'}</span></button>
-    ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l}</a>`).join('')}
-    <a class="btn sec" href="#badge-${a.s}">${ic('badge-check')}Badge</a>
+    <button class="btn pri" type="button" id="cyml">${ic('copy', 'cp')}${ic('check', 'ok')}Copy compose file</button>
+    ${links.map(([l, u, i]) => `<a class="btn sec" href="${esc(u)}" rel="noopener">${ic(i)}${l === 'Website' ? 'Visit project' : l}</a>`).join('')}
+    <button class="btn sec sq svb" type="button" id="svb" aria-pressed="${isSaved(a.s)}" aria-label="Save ${esc(a.n)}" title="${isSaved(a.s) ? 'Saved' : 'Save'}">${ic('bookmark', 'off')}${ic('bookmark-check', 'on')}</button>
+    <a class="btn sec sq" href="#badge-${a.s}" aria-label="Get a badge for ${esc(a.n)}" title="Badge">${ic('badge-check')}</a>
   </div>
-  ${reqs.length ? `<div class="req" aria-label="Requirements">${reqs.map(r => `<span>${r}</span>`).join('')}</div>` : ''}
   ${(d.shots || []).length ? `<div class="gal" id="gal" aria-roledescription="gallery" aria-label="Screenshots"><div class="gtrack" id="gt" tabindex="0">${d.shots.map((s, k) => `<figure><button class="shot" type="button" data-k="${k}" aria-label="Open screenshot ${k + 1}${s[3] ? ': ' + esc(s[3]) : ''}"></button>${s[3] ? `<figcaption>${esc(s[3])}</figcaption>` : ''}</figure>`).join('')}</div>
     ${d.shots.length > 1 ? `<div class="gnav"><div class="dots" aria-hidden="true">${d.shots.map((s, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div><div class="arrows"><button type="button" id="gp" aria-label="Previous screenshot">${ic('chevron-left')}</button><button type="button" id="gn" aria-label="Next screenshot">${ic('chevron-right')}</button></div></div>` : ''}</div>` : ''}
+  ${onePanel(a)}
   <div class="tabs" role="tablist" aria-label="${esc(a.n)}" id="tabs">${TB.map(([k, l, i, n]) => `<button type="button" role="tab" id="t-${k}" data-t="${k}" aria-controls="p-${k}" aria-selected="${k === 'about'}" tabindex="${k === 'about' ? 0 : -1}">${ic(i)}${l}${n ? ` <span>${n}</span>` : ''}</button>`).join('')}<i class="ink" aria-hidden="true"></i></div>
   <div class="acols">
     <div>
@@ -527,28 +556,28 @@ async function appView(a) {
         ${a.st != null ? `<dt>GitHub</dt><dd>${a.st.toLocaleString('en')} stars, ${a.fk.toLocaleString('en')} forks</dd>` : ''}
         ${links.map(([l, u]) => `<dt>${l}</dt><dd><a href="${esc(u)}" rel="noopener">${esc(host(u))}</a></dd>`).join('')}
       </dl></div>
-      ${(d.svcs || []).length ? `<div class="card"><h3>What opens in your browser</h3>
-        <label class="hostl" for="host">Server address</label>
-        <div class="hosti">${ic('server')}<input id="host" type="text" inputmode="url" placeholder="localhost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hostn" value="${esc(P.host)}"></div>
-        <p class="hostn" id="hostn"></p>
+      ${(d.svcs || []).length ? `<div class="card" id="svcs"><h3>What opens in your browser</h3>
+        <p class="hostn">Addresses use <b id="hosth">${esc(P.host || 'localhost')}</b>. <button type="button" class="txt" data-host>Change it</button></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
-      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a></div>
+      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
-  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
+  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
 </div></div>`;
   document.title = `${a.n} · IceStore`;
-  const link = BASE + 'app/' + a.s + '/';
+  fillLogos();
   bindHost(d.svcs || []);
   const side = $('.side'); if (side.offsetHeight > innerHeight - 100) side.style.position = 'static'; /* too tall to pin */
-  $('#clink').onclick = e => copy(link, e.currentTarget, 'App link copied');
   $('#cyml').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
+  const oneP = $('#onep');
+  $('[data-one]').onclick = () => { goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
+  copyIn(oneP);
   $('#cyml2').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
   $('#svb').onclick = e => {
     const b = e.currentTarget, r = toggleSave(a);
     if (r === null) return;
-    b.setAttribute('aria-pressed', r); $('span', b).textContent = r ? 'Saved' : 'Save';
+    b.setAttribute('aria-pressed', r); b.title = r ? 'Saved' : 'Save';
     toast(r ? (consent === 'yes' ? `${a.n} saved. Find it in Saved apps.` : `${a.n} saved until you leave. Allow cookies to keep it.`) : `${a.n} removed from saved apps`);
     if (r && motion()) G.fromTo($('.on', b), { scale: .4, rotate: -12 }, { scale: 1, rotate: 0, duration: .45, ease: 'back.out(3)', transformOrigin: '50% 50%' });
   };
@@ -621,13 +650,16 @@ function bundleView(b) {
   view.innerHTML = `<div class="page"><div class="wrap"><a class="crumb" href="#bundles">${ic('arrow-left')}Bundles</a>
   <div class="bhead"><span class="fan">${a.slice(0, 6).map(x => icon(x)).join('')}</span>
   <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">${esc(b.n)}</h1><p class="lead" style="margin-top:8px;font-size:18px">${esc(b.t)}</p></div>
+  ${bundlePanel(b, a.length)}
   <p class="count">${a.length} apps. Install the ones you want; each one runs on its own.</p>
   <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
   <div class="sh" style="margin-top:64px"><h2>Other bundles</h2></div>
   <div class="bgrid">${D.bundles.filter(x => x.id !== b.id).slice(0, 3).map(bundleCard).join('')}</div>
   </div></div>`;
   document.title = `${b.n} · IceStore`;
+  fillLogos();
   bindFans(view);
+  copyIn($('#bunp'));
   if (motion()) { G.from('.bhead .fan', { autoAlpha: 0, duration: .35, ease: 'power2.out' }); G.from('.bhead .fan .ai', { x: i => -12 * (i + 1), duration: .5, stagger: .04, ease: 'power3.out' }); }
 }
 function notFound() {
@@ -1136,7 +1168,11 @@ function toggleSave(a) {
 function svBadge() {
   const n = SV.length, l = $('#svl');
   $$('[data-svn]').forEach(el => { el.textContent = n ? String(n) : ''; });
-  if (l) { l.hidden = !n; l.setAttribute('aria-label', `Saved apps, ${n}`); }
+  if (l) {
+    const was = l.hidden;
+    l.hidden = !n; l.setAttribute('aria-label', `Saved apps, ${n}`);
+    if (was !== l.hidden) onScroll(); /* the icon moves the search slot, so place the search button again */
+  }
 }
 const svNote = () => consent === 'yes' ? 'Kept on this device.' : 'Kept until you leave. <button type="button" class="txt" data-ckopen>Allow cookies to keep them</button>';
 function savedView() {

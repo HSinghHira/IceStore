@@ -22,6 +22,7 @@ failed purges are warnings.
 """
 import hashlib
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -72,9 +73,13 @@ def main() -> int:
     )
     entry += [p for p in ("store/digest_cache.txt",) if (bundle / p).is_file()]
     if len(changed) > MAX_PURGE:
-        print(f"::warning::{len(changed)} files changed; purging only the {len(entry)} entry files. "
+        # One-app and bundle stores (one/<app>/, bundles/<id>/): their index.json and store.zip are what
+        # ZimaOS and CasaOS check for updates, so they still go first.
+        polled = [p for p in changed if re.fullmatch(r"(one|bundles)/[^/]+/(index\.json|store\.zip)", p)][:MAX_PURGE]
+        print(f"::warning::{len(changed)} files changed; purging only the {len(entry)} entry files "
+              f"and {len(polled)} one-app and bundle index.json/store.zip files. "
               "Other changed app files reach jsDelivr within 12 hours.")
-        targets = entry
+        targets = sorted(set(entry) | set(polled))
     else:
         targets = sorted(set(entry) | set(changed))
 
