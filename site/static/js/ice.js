@@ -333,12 +333,14 @@ function home() {
 </div>${marquee()}</section>
 
 <section class="cband" id="cats"><div class="wrap">
-  <div class="sh"><div><h2>Browse by category</h2></div><a class="more" href="#apps">All ${APPS.length} apps ${ic('arrow-right')}</a></div>
-  <div class="shelf">${[...CATS].sort((a, b) => (a[0] === 'Others') - (b[0] === 'Others') || b[1] - a[1]).map(([c, n]) => {
-    const v = CV[c] || ['', '', ''], own = v[2].split(' ').map(s => BY[s]).filter(a => a && a.i && a.c === c);
-    const apps = [...own, ...top(c).filter(a => a.i && !own.includes(a))].slice(0, 8);
-    return `<a class="drawer" href="#c-${slugC(c)}"><span class="top">${cg(c)}<h3>${esc(c)}</h3><span class="n">${n}<span class="sr"> apps</span></span></span>
-    <p>${esc(v[1])}</p><span class="row" aria-hidden="true">${apps.map((a, j) => icon(a).replace('style="', `style="--k:${j};`)).join('')}</span></a>`;
+  <div class="sh"><div><h2>Browse by category</h2><p>${CATS.length} shelves, from media servers to home automation.</p></div><a class="more" href="#apps">All ${APPS.length} apps ${ic('arrow-right')}</a></div>
+  <div class="shelf">${[...CATS].sort((a, b) => (a[0] === 'Others') - (b[0] === 'Others') || b[1] - a[1]).map(([c, n], i) => {
+    const v = CV[c] || CV.Others, own = v[2].split(' ').map(s => BY[s]).filter(a => a && a.i && a.c === c);
+    const apps = [...own, ...top(c).filter(a => a.i && !own.includes(a))].slice(0, i ? 5 : 10);
+    return `<a class="drawer${i ? '' : ' big'}" href="#c-${slugC(c)}" data-c="${slugC(c)}">
+    <span class="top"><span class="gl">${cg(c)}</span><span class="go" aria-hidden="true">${ic('arrow-up-right')}</span></span>
+    <h3>${esc(c)}</h3><p>${esc(v[1])}</p>
+    <span class="ft"><span class="row" aria-hidden="true">${apps.map((a, j) => icon(a).replace('style="', `style="--k:${j};`)).join('')}</span><span class="n">${n} apps</span></span></a>`;
   }).join('')}</div>
 </div></section>
 
