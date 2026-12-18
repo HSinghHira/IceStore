@@ -518,8 +518,9 @@ async function appView(a) {
   const reqs = [req.ml && `${ic('memory-stick')}Up to ${bytes(req.ml)} RAM`, req.mr && `${ic('memory-stick')}Reserves ${bytes(req.mr)}`, req.cl && `${ic('cpu')}Up to ${req.cl} CPU ${req.cl === 1 ? 'core' : 'cores'}`].filter(Boolean);
   const inB = D.bundles.filter(b => b.a.includes(a.s));
   const same = APPS.filter(x => x.c === a.c && x.s !== a.s);
-  const k0 = Math.max(0, same.findIndex(x => x.n.localeCompare(a.n) > 0) - 2);
-  const near = same.slice(k0, k0 + 4).length === 4 ? same.slice(k0, k0 + 4) : same.slice(0, 4);
+  // 8 neighbours by name (two columns on desktop, the first 4 on phones)
+  const at = same.findIndex(x => x.n.localeCompare(a.n) > 0), k0 = Math.min(Math.max(0, (at < 0 ? same.length : at) - 4), Math.max(0, same.length - 8));
+  const near = same.slice(k0, k0 + 8);
   const links = [['Website', d.site, 'globe'], ['Source', d.src, 'github'], ['Demo', d.demo, 'play']].filter(x => x[1]);
   const lines = (d.yml || '').split('\n').length;
   const pm = (d.yml || '').match(/^\s+port_map:\s*"?(\d+)/m);
@@ -570,7 +571,7 @@ async function appView(a) {
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
-  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
+  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
 </div></div>`;
   document.title = `${a.n} · IceStore`;
   const link = BASE + 'app/' + a.s + '/';
