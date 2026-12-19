@@ -1,0 +1,181 @@
+name: patchmon
+
+services:
+  patchmon:
+    image: ghcr.io/hsinghhira/patchmon:latest
+    container_name: patchmon
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7323
+    ports:
+      - target: 8080
+        published: "7323"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/icon.png
+    x-casaos:
+      id: com.icestore.patchmon
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7323, or use your own https:// domain.
+              PatchMon only answers on this address, and your servers' agents
+              report to it. Keep the port at 7323.
+      ports:
+        - container: "8080"
+          description:
+            en_US: PatchMon web app, API and agent connections, published on host as 7323
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, job queues, pinned SSH host keys and the secrets
+              made on first start. Keep state/secrets.env with your backups:
+              without it, saved SSH, RDP and AI credentials can't be read.
+
+x-casaos:
+  id: com.icestore.patchmon
+  architectures:
+    - amd64
+    - arm64
+  main: patchmon
+  author: HSinghHira
+  category: Networking
+  developer: PatchMon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchmon/screenshot-1.png
+  title:
+    en_US: PatchMon
+  tagline:
+    en_US: See and install updates on all your Linux servers from one web page.
+  description:
+    en_US: >-
+      PatchMon watches the packages on all your Linux servers and helps you
+      keep them up to date. A small agent on each server reports to PatchMon
+      on its own schedule, so the servers need no open ports. This is
+      PatchMon in a single container, with one port and one data folder.
+      PostgreSQL, Redis and the Guacamole remote desktop helper are inside,
+      and the passwords and secret keys are made for you on first start.
+
+
+      **Features**
+
+
+      - One dashboard for every server, with outdated and security updates
+
+      - Test a patch run first, approve it, then watch it live
+
+      - Scheduled patching with maintenance windows
+
+      - Package, repository and Docker container lists for every host
+
+      - CIS and Docker Bench compliance scans
+
+      - Alerts when a host goes down or needs updates
+
+      - SSH terminal and Windows remote desktop in the browser
+
+      - Users, roles and sign-in with OIDC (Authentik, Pocket ID...)
+
+      - Agents for Linux (apt, dnf, yum, apk, pacman), FreeBSD and Windows
+
+
+      **How to use?**
+
+
+      1. Open PatchMon from the Zima OS dashboard.
+
+
+      2. Create the admin account.
+
+
+      3. In Settings, check that the Server URL is your PUBLIC_URL.
+
+
+      4. Click Add Host and run the install command it shows on each server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app configuration before you install.
+
+
+        2. Find PUBLIC_URL. You must do this, or PatchMon won't open from
+           other devices. It starts as http://[ZIMAOS-IP-ADDRESS]:7323 here.
+
+
+        3. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7323 (keep the port the same).
+
+
+        4. More settings, like sign-in with OIDC, password rules and
+           reverse proxies, are listed on the PatchMon page at
+           https://icestore.hsinghhira.me/app/patchmon/ (Variables tab). You
+           can add them now or later in the app settings.
+
+
+        5. Start the installation.
+
+
+        6. Wait about three minutes for all parts to start.
+
+
+        7. Open http://[ZIMAOS-IP-ADDRESS]:7323 and create the admin account.
+
+
+        8. In Settings, set the Server URL to the same address, so new agents
+           report to this server.
+
+
+        9. The app's address is in the app's logs, in the box marked
+           CREDENTIALS. It is printed again on every start.
+  index: /
+  port_map: "7323"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.1.8"
+  update_at: "2026-12-19"
+  release_notes:
+    en_US: |-
+      - Single-container PatchMon with one port (7323) and one data folder
+      - The JWT and session secrets, the encryption key and the database passwords are made on first start, so each install gets its own
+      - ghcr.io/patchmon/patchmon-server 2.1.8
+      - guacamole/guacd 1.6.0 (in-browser RDP for Windows hosts)
+      - PostgreSQL 17 and Redis inside
+  repo: "https://github.com/PatchMon/PatchMon"
+  support: "https://github.com/PatchMon/PatchMon/issues"
+  docs: "https://patchmon.net/docs/"
