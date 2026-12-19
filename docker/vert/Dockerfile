@@ -18,7 +18,7 @@
 ARG VERT_REF=5f014fb6fc9fadf17ac226741dd25058a6092c96
 
 # auto-update: keep-major
-FROM oven/bun:1.4.5 AS img-bun
+FROM oven/bun:1.5.0 AS img-bun
 
 # ---- the VERT web app, built from the pinned commit ----
 FROM img-bun AS vert-build

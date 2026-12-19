@@ -34,12 +34,12 @@
 # Every Fluxer image is versioned on its own (year.monthday.build). The
 # release's compose file pins them by digest; these are the same images.
 
-FROM ghcr.io/fluxerapp/fluxer-api:2026.1218.13948 AS img-api
-FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1214.184656 AS img-realtime
-FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1217.90107 AS img-media
+FROM ghcr.io/fluxerapp/fluxer-api:2026.1219.30646 AS img-api
+FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1219.11005 AS img-realtime
+FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1219.62455 AS img-media
 FROM ghcr.io/fluxerapp/fluxer-push:2026.1208.100452 AS img-push
 FROM ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted:2026.1124.195247 AS img-app
-FROM ghcr.io/fluxerapp/fluxer-admin:2026.1218.30509 AS img-admin
+FROM ghcr.io/fluxerapp/fluxer-admin:2026.1219.32200 AS img-admin
 FROM ghcr.io/fluxerapp/fluxer-snowflakes:2026.1208.100522 AS img-snowflakes
 FROM ghcr.io/fluxerapp/fluxer-users:2026.1208.100444 AS img-users
 FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1212.212229 AS img-gifs

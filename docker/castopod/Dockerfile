@@ -7,7 +7,7 @@
 # database password once per install, creates the database on the first
 # start and hands over to upstream's entrypoint as www-data.
 
-FROM castopod/castopod:1.15.7
+FROM castopod/castopod:1.15.8
 USER root
 
 RUN set -eux; \

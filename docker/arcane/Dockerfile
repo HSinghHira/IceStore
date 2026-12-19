@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM getarcaneapp/manager:v3.4.0
+FROM getarcaneapp/manager:v3.4.1
 
 USER 0:0
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox

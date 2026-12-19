@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM fireflyiii/core:version-6.7.21
+FROM fireflyiii/core:version-6.7.22
 
 USER root
 RUN apt-get update \

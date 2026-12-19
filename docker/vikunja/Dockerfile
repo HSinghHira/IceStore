@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM vikunja/vikunja:2.8.0
+FROM vikunja/vikunja:2.9.1
 
 # Numeric: the scratch image has no /etc/passwd to look "root" up in.
 USER 0:0

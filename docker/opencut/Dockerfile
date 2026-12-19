@@ -35,7 +35,7 @@ FROM img-srh AS env-srh
 RUN env | grep -Ev '^(HOSTNAME|PWD|SHLVL|HOME|_)=' > /tmp/image.env
 
 # auto-update: keep-major
-FROM oven/bun:1.4.5-alpine
+FROM oven/bun:1.5.0-alpine
 ARG OPENCUT_REF
 
 RUN set -eux; \

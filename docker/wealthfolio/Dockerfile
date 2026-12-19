@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM wealthfolio/wealthfolio:3.13.1
+FROM wealthfolio/wealthfolio:3.14.0
 
 USER root
 RUN apk add --no-cache argon2 su-exec
