@@ -1,0 +1,47 @@
+name: tdeemon
+
+services:
+  tdeemon:
+    image: ghcr.io/hsinghhira/tdeemon:latest@sha256:bb58281d437db5b1d8ba31ab19d91b9e42c9433cf6f73a4a74cc13b86cf8f6d0
+    container_name: tdeemon
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TDEEMON_BASE_URL=http://[ZIMAOS-IP-ADDRESS]:6722
+      - ADMIN_EMAIL=CHANGEME@example.com
+    ports:
+      - target: 8080
+        published: "6722"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.tdeemon
+  main: tdeemon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tdeemon/assets/icon.png
+  title:
+    en_US: tdeemon
+  index: /
+  port_map: "6722"
+  scheme: http
+  version: "1.3.0"

@@ -1,0 +1,46 @@
+name: overtchat
+
+services:
+  overtchat:
+    image: ghcr.io/hsinghhira/overtchat:latest
+    container_name: overtchat
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BETTER_AUTH_URL=http://localhost:6139
+    ports:
+      - target: 4717
+        published: "6139"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4717/').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+x-casaos:
+  id: com.icestore.overtchat
+  main: overtchat
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.overtchat/assets/icon.png
+  title:
+    en_US: OvertChat
+  index: /
+  port_map: "6139"
+  scheme: http
+  version: "0.39.0"

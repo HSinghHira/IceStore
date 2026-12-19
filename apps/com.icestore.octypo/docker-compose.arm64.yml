@@ -1,0 +1,47 @@
+name: octypo
+
+services:
+  octypo:
+    image: ghcr.io/hsinghhira/octypo:latest@sha256:0cde9f5f72128a97b10f4dc04d8ccf3c19ea5694e184b0fd688ba62d3f86c45e
+    container_name: octypo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ANTHROPIC_API_KEY=
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 3000
+        published: "6719"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.10"
+          memory: 192M
+x-casaos:
+  id: com.icestore.octypo
+  main: octypo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.octypo/assets/icon.png
+  title:
+    en_US: Octypo
+  index: /admin
+  port_map: "6719"
+  scheme: http
+  version: "1.0.0"

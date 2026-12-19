@@ -1,0 +1,50 @@
+name: restreamer
+
+services:
+  restreamer:
+    image: datarhei/restreamer:2.12.0@sha256:6b6b1a0d90a326de081a5ab552455b828ad1fd771831442ebbba7cae6afd2b26
+    container_name: restreamer
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CORE_RTMP_ADDRESS=:7048
+      - CORE_SRT_ADDRESS=:7049
+    ports:
+      - target: 8080
+        published: "7047"
+        protocol: tcp
+      - target: 7048
+        published: "7048"
+        protocol: tcp
+      - target: 7049
+        published: "7049"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /core/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /core/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.restreamer
+  main: restreamer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.restreamer/assets/icon.png
+  title:
+    en_US: "Restreamer"
+  index: /
+  port_map: "7047"
+  scheme: http
+  version: "2.12.0"

@@ -1,0 +1,50 @@
+name: open-notebook
+
+services:
+  open-notebook:
+    image: ghcr.io/hsinghhira/open-notebook:latest@sha256:453130088a822aa32b0ecbeb41e1295ce1208f5cfdbb95357e8d2ffb3be4c919
+    container_name: open-notebook
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8502
+        published: "7280"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /mydata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5055/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.open-notebook
+  main: open-notebook
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.open-notebook/assets/icon.png
+  title:
+    en_US: Open Notebook
+  index: /
+  port_map: "7280"
+  scheme: http
+  version: "1.16.0-single"

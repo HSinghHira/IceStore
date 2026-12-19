@@ -1,0 +1,51 @@
+name: openproject
+
+services:
+  openproject:
+    image: ghcr.io/hsinghhira/openproject:latest@sha256:b0830af4823c64dafe238f23566bd80bf8950d850e99bd7ca1702cf87ebd981c
+    container_name: openproject
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENPROJECT_HOST__NAME=[ZIMAOS-IP-ADDRESS]:6869
+      - OPENPROJECT_HTTPS=false
+      - OPENPROJECT_DEFAULT__LANGUAGE=en
+    ports:
+      - target: 80
+        published: "6869"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/pgdata
+        target: /var/openproject/pgdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/assets
+        target: /var/openproject/assets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+x-casaos:
+  id: com.icestore.openproject
+  main: openproject
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openproject/assets/icon.png
+  title:
+    en_US: OpenProject
+  index: /
+  port_map: "6869"
+  scheme: http
+  version: "18.0.2"

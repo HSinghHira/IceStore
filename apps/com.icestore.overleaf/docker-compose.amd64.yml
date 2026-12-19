@@ -1,0 +1,47 @@
+name: overleaf
+
+services:
+  overleaf:
+    image: ghcr.io/hsinghhira/overleaf:latest@sha256:c7cb3f9b777cc4de20276b93969cc8ac0d73cc37ba522cc024d1f03a029f585d
+    container_name: overleaf
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7262
+      - OVERLEAF_APP_NAME=Overleaf Community Edition
+    ports:
+      - target: 80
+        published: "7262"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/overleaf
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.05"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.overleaf
+  main: overleaf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.overleaf/assets/icon.png
+  title:
+    en_US: Overleaf
+  index: /
+  port_map: "7262"
+  scheme: http
+  version: "6.3.4"

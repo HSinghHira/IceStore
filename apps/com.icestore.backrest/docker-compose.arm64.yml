@@ -1,0 +1,62 @@
+name: backrest
+
+services:
+  backrest:
+    image: garethgeorge/backrest:v1.15.1@sha256:e487aeb909a55874aa3da73d755ade8da7337fb3be1828379c5dbf19b45cf8c6
+    container_name: backrest
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BACKREST_DATA=/data
+      - BACKREST_CONFIG=/config/config.json
+      - XDG_CACHE_HOME=/cache
+      - TMPDIR=/tmp
+    ports:
+      - target: 9898
+        published: "6851"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+      - type: bind
+        source: /media
+        target: /media
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9898/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.backrest
+  main: backrest
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.backrest/assets/icon.png
+  title:
+    en_US: Backrest
+  index: /
+  port_map: "6851"
+  scheme: http
+  version: "v1.15.1"

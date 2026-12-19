@@ -1,0 +1,45 @@
+name: actual
+
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0@sha256:af2439cde6868916f9d12f57c35bf9f3a096ac4c7a57075c17b22876cefa2718
+    container_name: actual
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5006
+        published: "7286"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "src/scripts/health-check.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.actual
+  main: actual
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.actual/assets/icon.png
+  title:
+    en_US: Actual Budget
+  index: /
+  port_map: "7286"
+  scheme: http
+  version: "26.12.0"

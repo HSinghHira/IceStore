@@ -1,0 +1,42 @@
+name: rss-bridge
+
+services:
+  rss-bridge:
+    image: rssbridge/rss-bridge:2026-09-30@sha256:cf3954679931922adf40d33dce455a5fea0268d3d75182801642f2c9acee3bf9
+    container_name: rss-bridge
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6834"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.rss-bridge
+  main: rss-bridge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rss-bridge/assets/icon.png
+  title:
+    en_US: RSS-Bridge
+  index: /
+  port_map: "6834"
+  scheme: http
+  version: "2026-09-30"

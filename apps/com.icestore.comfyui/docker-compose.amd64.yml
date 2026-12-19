@@ -1,0 +1,43 @@
+name: comfyui
+
+services:
+  comfyui:
+    image: ghcr.io/hsinghhira/comfyui:latest@sha256:7323f02812a9a725fde3a29914112079df603f127460eb679c44d8f988d7b821
+    container_name: comfyui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8188
+        published: "7258"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8188/system_stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 512M
+x-casaos:
+  id: com.icestore.comfyui
+  main: comfyui
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.comfyui/assets/icon.png
+  title:
+    en_US: ComfyUI
+  index: /
+  port_map: "7258"
+  scheme: http
+  version: "v0.48.2"

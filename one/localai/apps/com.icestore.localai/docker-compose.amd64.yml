@@ -1,0 +1,56 @@
+name: localai
+
+services:
+  localai:
+    image: localai/localai:v5.3.0@sha256:c149ec0e3f4735871cb1397582d97504a47a798e07dce05fe8cb3f7460bbba59
+    container_name: localai
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LOCALAI_AUTH=true
+      - LOCALAI_REGISTRATION_MODE=approval
+    ports:
+      - target: 8080
+        published: "7279"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /models
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backends
+        target: /backends
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/configuration
+        target: /configuration
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 8192M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.localai
+  main: localai
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.localai/assets/icon.png
+  title:
+    en_US: LocalAI
+  index: /
+  port_map: "7279"
+  scheme: http
+  version: "v5.3.0"

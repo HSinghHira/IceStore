@@ -1,0 +1,68 @@
+name: romm
+
+services:
+  romm:
+    image: ghcr.io/hsinghhira/romm:latest@sha256:d7ed94c75c92b9880d2a269451d3b9469acbbb5c1f263c1f9d0a7d4a7f25c358
+    container_name: romm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7092"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /romm/icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Games
+        target: /romm/library
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/resources
+        target: /romm/resources
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/assets
+        target: /romm/assets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /romm/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/redis
+        target: /redis-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.romm
+  main: romm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.romm/assets/icon.png
+  title:
+    en_US: "RomM"
+  index: /
+  port_map: "7092"
+  scheme: http
+  version: "5.5.2"

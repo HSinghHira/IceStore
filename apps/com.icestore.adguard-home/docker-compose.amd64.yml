@@ -1,0 +1,52 @@
+name: adguard-home
+
+services:
+  adguard-home:
+    image: adguard/adguardhome:v1.0.2@sha256:f44c2b346e95d6e52441c24cc3acdebeae1ac2ffefcad88ad8904e4e6216e218
+    container_name: adguard-home
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command: ["--no-check-update", "-c", "/opt/adguardhome/conf/AdGuardHome.yaml", "-w", "/opt/adguardhome/work", "--web-addr", "0.0.0.0:3000"]
+    environment:
+      - TZ=$TZ
+      - ADGUARD_HOME_DEFAULT_WEB_PORT=3000
+    ports:
+      - target: 3000
+        published: "7271"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/conf
+        target: /opt/adguardhome/conf
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/work
+        target: /opt/adguardhome/work
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.adguard-home
+  main: adguard-home
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.adguard-home/assets/icon.png
+  title:
+    en_US: AdGuard Home
+  index: /
+  port_map: "7271"
+  scheme: http
+  version: "v1.0.2"

@@ -1,0 +1,45 @@
+name: radicale
+
+services:
+  radicale:
+    image: ghcr.io/hsinghhira/radicale:latest@sha256:1471447e8c21e02ee045c88d2bae8188ac31c2d56281d629d81ddbd503d57fd0
+    container_name: radicale
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RADICALE_USER=admin
+      - RADICALE_PASSWORD=
+    ports:
+      - target: 5232
+        published: "6886"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5232/.web/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.radicale
+  main: radicale
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.radicale/assets/icon.png
+  title:
+    en_US: Radicale
+  index: /.web/
+  port_map: "6886"
+  scheme: http
+  version: "3.9.3.1"

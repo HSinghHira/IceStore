@@ -1,0 +1,59 @@
+name: tududi
+
+services:
+  tududi:
+    image: ghcr.io/hsinghhira/tududi:1.0.4@sha256:120c14010a4ef3fd4e40f7df232fe65954ea53bd9d8a94e460cef9c87ee08d88
+    container_name: tududi
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TUDUDI_USER_EMAIL=admin@example.com
+      - TUDUDI_USER_PASSWORD=
+    ports:
+      - target: 3002
+        published: "6763"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /app/backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3002/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.tududi
+  main: tududi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tududi/assets/icon.png
+  title:
+    en_US: tududi
+  index: /
+  port_map: "6763"
+  scheme: http
+  version: "2.1.7"

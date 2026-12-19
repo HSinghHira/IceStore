@@ -1,0 +1,47 @@
+name: heddohon
+
+services:
+  heddohon:
+    image: ghcr.io/zorcerer/heddohon:0.11.0@sha256:fb5018b2fbcca24302c451655eeeb07c65239a27fa42135b0cd25595a32a4f65
+    container_name: heddohon
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3000
+        published: "6135"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.heddohon
+  main: heddohon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.heddohon/assets/icon.png
+  title:
+    en_US: Heddohon
+  index: /
+  port_map: "6135"
+  scheme: http
+  version: "0.11.0"

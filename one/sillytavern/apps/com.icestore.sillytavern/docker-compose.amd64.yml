@@ -1,0 +1,62 @@
+name: sillytavern
+
+services:
+  sillytavern:
+    image: ghcr.io/hsinghhira/sillytavern:latest@sha256:053dcd763ae6c84987c0b3b8815c13d3619b823a4791eb28d1adcc5b3d87ce42
+    container_name: sillytavern
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SILLYTAVERN_BASICAUTHUSER_USERNAME=user
+      - SILLYTAVERN_BASICAUTHUSER_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7021"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/node/app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/node/app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /home/node/app/plugins
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /home/node/app/public/scripts/extensions/third-party
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "src/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.sillytavern
+  main: sillytavern
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sillytavern/assets/icon.png
+  title:
+    en_US: SillyTavern
+  index: /
+  port_map: "7021"
+  scheme: http
+  version: "1.19.1"

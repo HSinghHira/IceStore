@@ -1,0 +1,46 @@
+name: discourse
+
+services:
+  discourse:
+    image: ghcr.io/hsinghhira/discourse:latest
+    container_name: discourse
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7029
+    ports:
+      - target: 80
+        published: "7029"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /shared
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/srv/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.25"
+          memory: 1536M
+x-casaos:
+  id: com.icestore.discourse
+  main: discourse
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.discourse/assets/icon.png
+  title:
+    en_US: Discourse
+  index: /
+  port_map: "7029"
+  scheme: http
+  version: "2026.7.7"

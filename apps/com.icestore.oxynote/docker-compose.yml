@@ -1,0 +1,46 @@
+name: oxynote
+
+services:
+  oxynote:
+    image: ghcr.io/hsinghhira/oxynote:latest
+    container_name: oxynote
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OXYNOTE_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7272
+    ports:
+      - target: 8080
+        published: "7272"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /oxynote/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/bin/node", "/oxynote/prod/healthcheck.mjs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.oxynote
+  main: oxynote
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.oxynote/assets/icon.png
+  title:
+    en_US: Oxynote
+  index: /
+  port_map: "7272"
+  scheme: http
+  version: "0.13.1"

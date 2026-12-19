@@ -1,0 +1,45 @@
+name: homarr
+
+services:
+  homarr:
+    image: ghcr.io/hsinghhira/homarr:latest
+    container_name: homarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7575
+        published: "6774"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/appdata
+        target: /appdata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7575/api/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.05"
+          memory: 192M
+x-casaos:
+  id: com.icestore.homarr
+  main: homarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homarr/assets/icon.png
+  title:
+    en_US: Homarr
+  index: /
+  port_map: "6774"
+  scheme: http
+  version: "v2.16.0"

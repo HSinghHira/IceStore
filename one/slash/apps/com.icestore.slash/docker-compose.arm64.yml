@@ -1,0 +1,44 @@
+name: slash
+
+services:
+  slash:
+    image: yourselfhosted/slash:0.5.3@sha256:85d4f9ed46f19849bdf7b9af38d896ae623c6ac297103ed8cc330b380cede67e
+    container_name: slash
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SLASH_METRIC=false
+    ports:
+      - target: 5231
+        published: "6892"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/opt/slash
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "5231"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.slash
+  main: slash
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.slash/assets/icon.png
+  title:
+    en_US: Slash
+  index: /
+  port_map: "6892"
+  scheme: http
+  version: "0.5.3"

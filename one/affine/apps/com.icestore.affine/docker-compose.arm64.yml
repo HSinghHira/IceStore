@@ -1,0 +1,46 @@
+name: affine
+
+services:
+  affine:
+    image: ghcr.io/hsinghhira/affine:latest@sha256:0a7707c3d68d077c9e6172d262f00ec936398c774972495eb4778d4cbc75f330
+    container_name: affine
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6102
+    ports:
+      - target: 8080
+        published: "6102"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.affine
+  main: affine
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.affine/assets/icon.png
+  title:
+    en_US: AFFiNE
+  index: /
+  port_map: "6102"
+  scheme: http
+  version: "0.27.4"

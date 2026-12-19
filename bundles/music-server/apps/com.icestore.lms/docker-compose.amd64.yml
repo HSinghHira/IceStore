@@ -1,0 +1,49 @@
+name: lms
+
+services:
+  lms:
+    image: epoupon/lms:3.84.0@sha256:1c859db9b926d99bef5761262145e9cc3510f07e81e60bfcc165838c5e1cb1ab
+    container_name: lms
+    restart: unless-stopped
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5082
+        published: "7198"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lms
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5082/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.lms
+  main: lms
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lms/assets/icon.png
+  title:
+    en_US: "LMS"
+  index: /
+  port_map: "7198"
+  scheme: http
+  version: "3.84.0"

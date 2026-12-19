@@ -1,0 +1,47 @@
+name: joplin-server
+
+services:
+  joplin-server:
+    image: ghcr.io/hsinghhira/joplin-server:1.0.1
+    container_name: joplin-server
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_BASE_URL=http://[ZIMAOS-IP-ADDRESS]:6764
+      - DEFAULT_ADMIN_PASSWORD=
+    ports:
+      - target: 22300
+        published: "6764"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:22300/api/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.joplin-server
+  main: joplin-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.joplin-server/assets/icon.png
+  title:
+    en_US: Joplin Server
+  index: /
+  port_map: "6764"
+  scheme: http
+  version: "3.7.6"

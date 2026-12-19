@@ -1,0 +1,46 @@
+name: siyuan
+
+services:
+  siyuan:
+    image: ghcr.io/hsinghhira/siyuan:latest@sha256:0cd70a07722567afee587c521b4d58b6915bfccf6f7f19b0a973b9e0988597d3
+    container_name: siyuan
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SIYUAN_LANG=en
+    ports:
+      - target: 6806
+        published: "6807"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/workspace
+        target: /siyuan/workspace
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6806/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.siyuan
+  main: siyuan
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.siyuan/assets/icon.png
+  title:
+    en_US: SiYuan
+  index: /
+  port_map: "6807"
+  scheme: http
+  version: "v3.9.0"

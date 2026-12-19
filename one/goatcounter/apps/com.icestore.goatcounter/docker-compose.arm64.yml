@@ -1,0 +1,47 @@
+name: goatcounter
+
+services:
+  goatcounter:
+    image: arp242/goatcounter:2.7.0@sha256:95abf42cbc285b74aaecc5563631ed6702bc894a0f759f1c7aab594c0d6775ef
+    container_name: goatcounter
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - GOATCOUNTER_LISTEN=:8080
+      - GOATCOUNTER_TLS=http
+      - GOATCOUNTER_PUBLIC_PORT=6891
+    ports:
+      - target: 8080
+        published: "6891"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/goatcounter/goatcounter-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.goatcounter
+  main: goatcounter
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.goatcounter/assets/icon.png
+  title:
+    en_US: GoatCounter
+  index: /
+  port_map: "6891"
+  scheme: http
+  version: "2.7.0"

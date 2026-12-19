@@ -1,0 +1,47 @@
+name: job-application-tracker
+
+services:
+  job-application-tracker:
+    image: ghcr.io/hsinghhira/job-application-tracker:latest@sha256:d4130fbfcfe542010db4d4752656d34e881b97ab5768a1afd718a67434eea105
+    container_name: job-application-tracker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8770
+        published: "6172"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8770/api/v1/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+x-casaos:
+  id: com.icestore.job-application-tracker
+  main: job-application-tracker
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.job-application-tracker/assets/icon.png
+  title:
+    en_US: Job Application Tracker
+  index: /
+  port_map: "6172"
+  scheme: http
+  version: "v1.1.0"

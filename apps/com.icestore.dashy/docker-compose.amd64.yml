@@ -1,0 +1,45 @@
+name: dashy
+
+services:
+  dashy:
+    image: ghcr.io/hsinghhira/dashy:latest@sha256:18546b507e5d50d588a435b9d5e235dd4251de984f0e6a3c1f4aab3413dd24b7
+    container_name: dashy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6732"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/user-data
+        target: /app/user-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "services/healthcheck.js"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.dashy
+  main: dashy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dashy/assets/icon.png
+  title:
+    en_US: Dashy
+  index: /
+  port_map: "6732"
+  scheme: http
+  version: "4.10.4"

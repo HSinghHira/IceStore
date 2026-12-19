@@ -1,0 +1,48 @@
+name: homepage
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.10.0@sha256:a2272385671d313eb9575937a2189eaebc996e504288e458e510483be78c2139
+    container_name: homepage
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HOMEPAGE_ALLOWED_HOSTS=[ZIMAOS-IP-ADDRESS]:6733
+    ports:
+      - target: 3000
+        published: "6733"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-Y", "off", "http://127.0.0.1:3000/api/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.homepage
+  main: homepage
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homepage/assets/icon.png
+  title:
+    en_US: Homepage
+  index: /
+  port_map: "6733"
+  scheme: http
+  version: "v2.10.0"

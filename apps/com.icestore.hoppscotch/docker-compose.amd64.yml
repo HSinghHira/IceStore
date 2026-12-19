@@ -1,0 +1,46 @@
+name: hoppscotch
+
+services:
+  hoppscotch:
+    image: ghcr.io/hsinghhira/hoppscotch:latest@sha256:92623bc9bdb7126f6345b960aba5f9008ef62b36ea69b93da25efa5486c19278
+    container_name: hoppscotch
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7277
+    ports:
+      - target: 80
+        published: "7277"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/backend/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.hoppscotch
+  main: hoppscotch
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hoppscotch/assets/icon.png
+  title:
+    en_US: Hoppscotch
+  index: /
+  port_map: "7277"
+  scheme: http
+  version: "2026.11.1"

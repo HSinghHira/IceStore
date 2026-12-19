@@ -1,0 +1,42 @@
+name: answer
+
+services:
+  answer:
+    image: apache/answer:2.0.3@sha256:5861fa5e32cbd79eecfdbe0af10bdb62b5f5f385895c3755f4bc29ee7153c0e6
+    container_name: answer
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6835"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.answer
+  main: answer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.answer/assets/icon.png
+  title:
+    en_US: Apache Answer
+  index: /
+  port_map: "6835"
+  scheme: http
+  version: "2.0.3"

@@ -1,0 +1,48 @@
+name: dockge
+
+services:
+  dockge:
+    image: louislam/dockge:1.5.0@sha256:6c50c1c501c074cf264c5c83b5a570e2b966cb43eff6d5d76c43b4a8c0855a3c
+    container_name: dockge
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOCKGE_STACKS_DIR=/DATA/AppData/dockge/stacks
+    ports:
+      - target: 5001
+        published: "7287"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/stacks
+        target: /DATA/AppData/dockge/stacks
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.dockge
+  main: dockge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dockge/assets/icon.png
+  title:
+    en_US: Dockge
+  index: /
+  port_map: "7287"
+  scheme: http
+  version: "1.5.0"

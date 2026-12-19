@@ -1,0 +1,57 @@
+name: tailscale-https-manager
+
+services:
+  tailscale-https-manager:
+    image: ghcr.io/hsinghhira/tailscale-https-manager:latest
+    container_name: tailscale-https-manager
+    hostname: tailscale-https-manager
+    restart: unless-stopped
+    stop_grace_period: 10s
+    init: true
+    ports:
+      - target: 8080
+        published: "7292"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+      - MANAGER_USER=admin
+      - MANAGER_PASSWORD=
+      - TAILSCALE_CONTAINER=tailscale
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.tailscale-https-manager
+  main: tailscale-https-manager
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tailscale-https-manager/assets/icon.png
+  title:
+    en_US: Tailscale HTTPS Manager
+  index: /
+  port_map: "7292"
+  scheme: http
+  version: "2.0"

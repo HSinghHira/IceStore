@@ -1,0 +1,43 @@
+name: budibase
+
+services:
+  budibase:
+    image: budibase/budibase:v4.5.0@sha256:f1b1a288a6f249fbae8465ca1ef9fd18a142b30370b920d84d5bc9611cc1c567
+    container_name: budibase
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7083"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+x-casaos:
+  id: com.icestore.budibase
+  main: budibase
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.budibase/assets/icon.png
+  title:
+    en_US: "Budibase"
+  index: /
+  port_map: "7083"
+  scheme: http
+  version: "v4.5.0"

@@ -1,0 +1,45 @@
+name: ech0
+
+services:
+  ech0:
+    image: ghcr.io/hsinghhira/ech0:latest@sha256:50b06c9afa5b5f46c9f2d4b4c4bc5477f1a8518b2f612e2c05eac65eedd25ded
+    container_name: ech0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6277
+        published: "6782"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6277/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.ech0
+  main: ech0
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ech0/assets/icon.png
+  title:
+    en_US: Ech0
+  index: /
+  port_map: "6782"
+  scheme: http
+  version: "v6.0.0"

@@ -1,0 +1,49 @@
+name: ente-mcp
+
+services:
+  ente-mcp:
+    image: ghcr.io/hsinghhira/ente-mcp:latest@sha256:ce5eab9f502e9a5b9cd98234c0c454367c0216e317dee07c8430e79b6b7e1153
+    container_name: ente-mcp
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ENTE_API=
+    ports:
+      - target: 8080
+        published: "7278"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/ente-mcp-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.ente-mcp
+  main: ente-mcp
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ente-mcp/assets/icon.png
+  title:
+    en_US: "Ente MCP"
+  index: /
+  port_map: "7278"
+  scheme: http
+  version: "0.1.0"

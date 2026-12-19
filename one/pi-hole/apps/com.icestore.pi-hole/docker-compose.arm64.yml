@@ -1,0 +1,46 @@
+name: pi-hole
+
+services:
+  pi-hole:
+    image: pihole/pihole:2026.11.0@sha256:13089e5c4d33c5cd8eb7b011949a380145f3ff1405dea24c81dd54dcb255b792
+    container_name: pi-hole
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FTLCONF_dns_listeningMode=ALL
+    ports:
+      - target: 80
+        published: "7281"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/etc-pihole
+        target: /etc/pihole
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.pi-hole
+  main: pi-hole
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pi-hole/assets/icon.png
+  title:
+    en_US: Pi-hole
+  index: /admin/
+  port_map: "7281"
+  scheme: http
+  version: "2026.11.0"

@@ -1,0 +1,53 @@
+name: opennvr
+
+services:
+  opennvr:
+    image: ghcr.io/hsinghhira/opennvr:latest@sha256:ceeaf5c383617e527642d6f060380152045451a679437ba85f76b4a2c38d9829
+    container_name: opennvr
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7288
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7288"
+        protocol: tcp
+      - target: 7289
+        published: "7289"
+        protocol: tcp
+      - target: 7289
+        published: "7289"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.opennvr
+  main: opennvr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opennvr/assets/icon.png
+  title:
+    en_US: OpenNVR
+  index: /
+  port_map: "7288"
+  scheme: http
+  version: "0.1.13"

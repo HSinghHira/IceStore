@@ -1,0 +1,42 @@
+name: glance
+
+services:
+  glance:
+    image: ghcr.io/hsinghhira/glance:latest@sha256:d8d94f0f6685d0092e60e6b86f72a6e4ffcdd891e726d73f4a09ddf76f4047e9
+    container_name: glance
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6808"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.glance
+  main: glance
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.glance/assets/icon.png
+  title:
+    en_US: Glance
+  index: /
+  port_map: "6808"
+  scheme: http
+  version: "v0.8.8"

@@ -1,0 +1,43 @@
+name: 2fauth
+
+services:
+  2fauth:
+    image: ghcr.io/hsinghhira/2fauth:latest@sha256:c420c4ce0c48aa4cbb6648631b6d76971d219854576fa83bacc1a43d5bc98320
+    container_name: 2fauth
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7195
+    ports:
+      - target: 8000
+        published: "7195"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /2fauth
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.2fauth
+  main: 2fauth
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.2fauth/assets/icon.png
+  title:
+    en_US: "2FAuth"
+  index: /
+  port_map: "7195"
+  scheme: http
+  version: "9.1.0"

@@ -1,0 +1,67 @@
+name: kopia
+
+services:
+  kopia:
+    image: ghcr.io/hsinghhira/kopia:latest
+    container_name: kopia
+    hostname: kopia
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KOPIA_SERVER_USERNAME=admin
+    ports:
+      - target: 51515
+        published: "6802"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /app/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/repository
+        target: /repository
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+      - type: bind
+        source: /media
+        target: /media
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:51515/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.kopia
+  main: kopia
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kopia/assets/icon.png
+  title:
+    en_US: Kopia
+  index: /
+  port_map: "6802"
+  scheme: http
+  version: "0.23.1"

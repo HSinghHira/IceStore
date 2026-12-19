@@ -1,0 +1,50 @@
+name: kanboard
+
+services:
+  kanboard:
+    image: kanboard/kanboard:v1.2.59@sha256:054c0b493bd5d90e7a46e7f73af4d762841b141a793ed39dbd17cb6f7bad8000
+    container_name: kanboard
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7297"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /var/www/app/plugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/healthcheck.php"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kanboard
+  main: kanboard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kanboard/assets/icon.png
+  title:
+    en_US: Kanboard
+  index: /
+  port_map: "7297"
+  scheme: http
+  version: "v1.2.59"

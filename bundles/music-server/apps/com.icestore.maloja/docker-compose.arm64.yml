@@ -1,0 +1,45 @@
+name: maloja
+
+services:
+  maloja:
+    image: krateng/maloja:3.2.12@sha256:91f80ca61d6d0929eb5ee201de0a8905d63a2d45a2093c71cf697ca4659418dc
+    container_name: maloja
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - MALOJA_DATA_DIRECTORY=/data
+    ports:
+      - target: 42010
+        published: "7196"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:42010/apis/mlj_1/serverinfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.maloja
+  main: maloja
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.maloja/assets/icon.png
+  title:
+    en_US: "Maloja"
+  index: /
+  port_map: "7196"
+  scheme: http
+  version: "3.2.12"

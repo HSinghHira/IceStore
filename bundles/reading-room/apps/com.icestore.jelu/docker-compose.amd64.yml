@@ -1,0 +1,58 @@
+name: jelu
+
+services:
+  jelu:
+    image: wabayang/jelu:0.90.5@sha256:29c69ab9f28ff85e9095b539f076196de33608be06feff109ea67996c1cc19c1
+    container_name: jelu
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 11111
+        published: "7015"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files/images
+        target: /files/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files/imports
+        target: /files/imports
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/11111"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.jelu
+  main: jelu
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.jelu/assets/icon.png
+  title:
+    en_US: Jelu
+  index: /
+  port_map: "7015"
+  scheme: http
+  version: "0.90.5"
