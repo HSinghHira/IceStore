@@ -1,5 +1,6 @@
 ---
 source: https://github.com/LearningCircuit/local-deep-research
+keywords: [ai, research, deep research, reports, llm, Perplexity]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

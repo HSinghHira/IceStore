@@ -1,5 +1,6 @@
 ---
 site: https://coder.com
+keywords: [remote development, ide, dev environments, workspaces, Gitpod, GitHub Codespaces]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Workspaces, Templates, Workspace, Web terminal, VS Code in the browser, Template editor, Users, Deployment settings, Audit log]

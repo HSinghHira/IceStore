@@ -1,5 +1,6 @@
 ---
 source: https://github.com/hamsterbase/tasks
+keywords: [tasks, to-do, task manager, gtd, Todoist, Things]
 screenshots: [Project view]
 services:
   - { name: Web App, path: /, icon: globe }

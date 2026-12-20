@@ -1,6 +1,7 @@
 ---
 screenshots: [Home, Files, URLs, Metrics]
 site: https://zipline.diced.sh/
+keywords: [file sharing, screenshots, sharex, image hosting, short links, ShareX]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: Dashboard, path: /dashboard, icon: server }

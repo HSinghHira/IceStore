@@ -1,6 +1,7 @@
 ---
 screenshots: [Flow builder, Run details, AI agents]
 site: https://www.activepieces.com
+keywords: [automation, workflows, integrations, no-code, ai agents, mcp, Zapier, Make, n8n, IFTTT]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

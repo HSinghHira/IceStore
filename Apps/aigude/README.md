@@ -2,6 +2,7 @@
 name: AI Gude
 site: https://aigude.alexdoes.dev
 source: https://github.com/alex0ptr/aigude
+keywords: [podcast, news, ai, text to speech, rss, morning briefing, daily digest]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [An Episode]

@@ -1,6 +1,7 @@
 ---
 site: https://www.filestash.app
 source: https://github.com/mickael-kerjean/filestash
+keywords: [file manager, s3, sftp, webdav, ftp, cloud storage, Dropbox]
 screenshots: [Files and photo viewer, Admin page]
 services:
   - { name: Files, path: /, icon: globe }

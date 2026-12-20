@@ -1,6 +1,7 @@
 ---
 site: https://sql-page.com
 source: https://github.com/sqlpage/SQLPage
+keywords: [sql, low-code, web apps, database, dashboards]
 screenshots: [Dashboard built in SQL, Cards, Form, Chart]
 variables:
   - name: DATABASE_URL

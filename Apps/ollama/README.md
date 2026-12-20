@@ -1,6 +1,7 @@
 ---
 site: https://ollama.com
 source: https://github.com/ollama/ollama
+keywords: [ai, llm, local ai, language models, llama, models, ChatGPT]
 services:
   - { name: Version, path: /api/version, icon: info }
 variables:

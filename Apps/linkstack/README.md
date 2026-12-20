@@ -1,5 +1,6 @@
 ---
 site: https://linkstack.org/
+keywords: [link in bio, links, profile page, social, Linktree]
 services:
   - { name: Your page, path: /, icon: globe }
   - { name: Admin panel, path: /dashboard, icon: server }

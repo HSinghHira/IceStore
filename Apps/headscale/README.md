@@ -1,6 +1,7 @@
 ---
 site: https://headscale.net/
 source: https://github.com/juanfont/headscale
+keywords: [vpn, tailscale, wireguard, mesh network, remote access, Tailscale]
 screenshots: [Machines, Machine details, Access control, DNS]
 services:
   - { name: Headplane, path: /admin/, icon: globe }

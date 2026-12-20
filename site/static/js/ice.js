@@ -177,13 +177,74 @@ const stars = a => a.st == null ? '' : `<span class="st" title="${a.st.toLocaleS
 const forks = a => a.fk == null ? '' : `<span class="st" title="${a.fk.toLocaleString('en')} GitHub forks">${ic('git-fork')}${num(a.fk)}<span class="sr"> forks</span></span>`;
 
 /* ---------- search ---------- */
+/* Apps are found with MiniSearch over the name, the keywords from each README's front matter, the
+   tagline and the category, in that order of weight. Every word is cut to a rough stem (notes and
+   note, taker and taking), a query word also looks for its synonyms (site/synonyms.json, in D.syn),
+   small typos are forgiven and the last word matches as a prefix while typing. So "note taker"
+   finds AFFiNE and "photo backup" finds Immich. Fuse.js is the fallback when nothing matches. */
+const stem = w => {
+  w = w.toLowerCase().replace(/['\u2019]s$/, '');
+  const ok = r => r.length > 2 && /[aeiouy]/.test(r);
+  if (w === 'news') return w;
+  if (w.endsWith('ies') && ok(w.slice(0, -3))) w = w.slice(0, -3) + 'y';
+  else if (w.endsWith('s') && !/(ss|us|is)$/.test(w) && ok(w.slice(0, -1))) w = w.slice(0, -1);
+  for (const x of ['ing', 'ed', 'er']) if (w.endsWith(x) && w.length > x.length + 2 && ok(w.slice(0, -x.length))) { w = w.slice(0, -x.length); break; }
+  if (w.endsWith('e') && ok(w.slice(0, -1))) w = w.slice(0, -1);
+  return w;
+};
+const SYN = {}, BOOST = { n: 2, kw: 2, d: 1, c: 1 }, SBOOST = { n: 1, kw: 1, d: .5, c: .5 };
+let mini = null;
+function searchSetup() {
+  for (const g of D.syn || []) {
+    const st = [...new Set(g.map(stem))];
+    st.forEach(s => { SYN[s] = [...new Set([...(SYN[s] || []), ...st])]; });
+  }
+  if (!window.MiniSearch) return;
+  const tok = MiniSearch.getDefault('tokenize');
+  APPS.forEach(a => { a.kp = (a.kw || []).map(k => tok(k).map(stem).join(' ')); }); /* keyword phrases, stemmed */
+  mini = new MiniSearch({
+    idField: 's', fields: ['n', 'kw', 'd', 'c'],
+    extractField: (a, f) => f === 'kw' ? (a.kw || []).join(' ') : a[f],
+    processTerm: t => { t = stem(t); return t.length > 1 ? t : null; }
+  });
+  mini.addAll(APPS);
+}
+function miniFind(q, filter, combineWith) {
+  const words = MiniSearch.getDefault('tokenize')(q).map(stem).filter(t => t.length > 1);
+  if (!words.length) return [];
+  const typing = !/\s$/.test(q), same = t => t;
+  const queries = words.map((t, i) => {
+    const pre = typing && i === words.length - 1;
+    const own = { queries: [t], processTerm: same, boost: BOOST, prefix: pre, fuzzy: t.length > 4 ? .2 : false };
+    const syn = (SYN[t] || []).filter(x => x !== t);
+    return syn.length ? { combineWith: 'OR', queries: [own, { queries: syn, processTerm: same, boost: SBOOST, prefix: false, fuzzy: false }] } : own;
+  });
+  const phrase = words.join(' ');
+  return mini.search({ combineWith, queries }, {
+    filter, weights: { fuzzy: .45, prefix: .6 },
+    /* a keyword that is the whole query ("note taking" for "note taker") counts double; popular and
+       featured apps rank a little higher */
+    boostDocument: id => {
+      const a = BY[id];
+      return (words.length > 1 && a.kp.some(p => p === phrase || (typing && p.startsWith(phrase))) ? 2 : 1)
+        * (1 + Math.log10(1 + (a.st || 0)) / 8) * (a.f ? 1.15 : 1);
+    }
+  }).map(r => BY[r.id]);
+}
 function find(q, list = APPS, n = 8) {
-  q = q.trim();
-  if (!q) return null;
-  const f = list === APPS ? fuse : new Fuse(list, fuse.options);
-  const ql = q.toLowerCase();
-  const r = f.search(q, { limit: Math.max(n, 40) }).map(x => x.item);
-  r.sort((a, b) => (a.n.toLowerCase().startsWith(ql) ? 0 : 1) - (b.n.toLowerCase().startsWith(ql) ? 0 : 1));
+  q = q.replace(/^\s+/, '');
+  if (!q.trim()) return null;
+  const ql = q.trim().toLowerCase();
+  const only = list === APPS ? null : new Set(list.map(a => a.s)), filter = only ? r => only.has(r.id) : undefined;
+  let r = mini ? miniFind(q, filter, 'AND') : [];
+  if (mini && !r.length) r = miniFind(q, filter, 'OR');
+  if (!r.length) {
+    const f = list === APPS ? fuse : new Fuse(list, fuse.options);
+    r = f.search(ql, { limit: Math.max(n, 40) }).map(x => x.item);
+  }
+  /* the app whose name is the query, then names that start with it, then the rest in score order */
+  const rank = a => { const nm = a.n.toLowerCase(); return nm === ql ? 0 : nm.startsWith(ql) ? 1 : 2; };
+  r = r.map((a, k) => [a, k]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
   return r.slice(0, n);
 }
 const frow = (a, k, cur) => `<li role="option" aria-selected="${k === cur}"><a href="#app-${a.s}" class="${k === cur ? 'cur' : ''}" data-k="${k}">${icon(a)}<span class="t"><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span>${port(a)}</a></li>`;
@@ -1016,7 +1077,7 @@ const FAQ = [
     ['rejected', "My system won't accept the store link", `<p>The website sits behind Cloudflare, and Cloudflare can sometimes answer a system's request with a browser check that the system can't pass. A mirror on jsDelivr serves the same store without that check. Use it in place of the usual link.</p>
       <p>For ZimaOS:</p>${urlRow(MIRROR + 'store.json', 'ZimaOS link')}
       <p>For CasaOS, ReCasaOS and Homeio:</p>${urlRow(MIRROR + 'store.zip', 'Zip link')}`],
-    ['search', 'What can the search box find?', `<p>Apps by name, description or category, even with rough spelling. The search box in the top bar also finds pages, categories and answers from these questions. On a computer, press <kbd>/</kbd> to open it from anywhere.</p>`],
+    ['search', 'What can the search box find?', `<p>Apps by name, description or category, and by what they do or replace, so “note taker” or “Google Photos” finds the right apps, even with rough spelling. The search box in the top bar also finds pages, categories and answers from these questions. On a computer, press <kbd>/</kbd> to open it from anywhere.</p>`],
     ['systems', 'Which systems does it work with?', `<p>ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. CasaOS, ReCasaOS and Homeio share one zip file, so a single link serves all three. MOS adds IceStore as a MOS Hub repository.</p>`]
   ]],
   ['Installing apps', 'package', [
@@ -1440,7 +1501,8 @@ async function boot() {
   D.bundles.forEach(b => BUN[b.id] = b);
   CATS = Object.entries(D.cats);
   SV.push(...new Set(String(P.saved || '').split('~').filter(s => BY[s]))); svBadge();
-  fuse = window.Fuse ? new Fuse(APPS, { keys: [{ name: 'n', weight: 3 }, { name: 'd', weight: 1 }, { name: 'c', weight: .5 }], threshold: .38, ignoreLocation: true, minMatchCharLength: 2 }) : { search: q => APPS.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })), options: {} };
+  searchSetup();
+  fuse = window.Fuse ? new Fuse(APPS, { keys: [{ name: 'n', weight: 3 }, { name: 'kw', weight: 2 }, { name: 'd', weight: 1 }, { name: 'c', weight: .5 }], threshold: .38, ignoreLocation: true, minMatchCharLength: 2 }) : { search: q => APPS.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })), options: {} };
   if (!window.Fuse) window.Fuse = function (list) { this.search = q => list.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })); };
   pq.placeholder = 'Search apps, pages and answers';
   const sheets = [...new Set(APPS.filter(a => a.i).map(a => a.i[0]))];

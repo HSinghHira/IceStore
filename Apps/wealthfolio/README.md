@@ -1,6 +1,7 @@
 ---
 site: https://wealthfolio.app
 source: https://github.com/wealthfolio/wealthfolio
+keywords: [investments, portfolio, net worth, stocks, finance, wealth]
 screenshots: [Dashboard, Retirement plan, Net worth]
 services:
   - { name: Web App, path: /, icon: globe }

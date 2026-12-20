@@ -1,6 +1,7 @@
 ---
 site: https://akaunting.com/
 source: https://github.com/akaunting/akaunting
+keywords: [accounting, invoices, bookkeeping, small business, expenses, finance, QuickBooks, Xero]
 screenshots: [Dashboard, New invoice, Client portal]
 services:
   - { name: Web App, path: /, icon: globe }

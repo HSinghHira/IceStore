@@ -1,5 +1,6 @@
 ---
 site: https://open-todo.app
+keywords: [to-do, tasks, task manager, lists, Todoist]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Day planner, Project, Board, Dashboard]

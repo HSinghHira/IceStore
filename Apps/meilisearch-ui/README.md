@@ -1,5 +1,6 @@
 ---
 source: https://github.com/eyeix/meilisearch-ui
+keywords: [meilisearch, search engine, admin dashboard, search]
 screenshots: [Start page]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://anythingllm.com/
 source: https://github.com/Mintplex-Labs/anything-llm
+keywords: [ai, chat, llm, rag, chat with documents, chatbot, ollama, ChatGPT]
 screenshots: [Chatting with a document and asking the agent to search the web]
 services:
   - { name: Web App, path: /, icon: globe }

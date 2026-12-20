@@ -1,6 +1,7 @@
 ---
 site: https://www.bentopdf.com
 source: https://github.com/alam00000/bentopdf
+keywords: [pdf, pdf tools, merge pdf, split pdf, compress pdf, convert pdf, privacy, iLovePDF, Adobe Acrobat]
 screenshots: [Home]
 services:
   - { name: PDF tools, path: /, icon: globe }

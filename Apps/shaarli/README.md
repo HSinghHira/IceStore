@@ -1,5 +1,6 @@
 ---
 source: https://github.com/shaarli/Shaarli
+keywords: [bookmarks, links, bookmark manager, del.icio.us]
 screenshots: [Links list, Edit a bookmark]
 services:
   - { name: Web App, path: /, icon: globe }

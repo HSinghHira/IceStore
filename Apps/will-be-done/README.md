@@ -1,5 +1,6 @@
 ---
 source: https://github.com/will-be-done/will-be-done
+keywords: [tasks, to-do, weekly planner, planner, offline]
 screenshots: [Weekly timeline, Project board, Calendar week]
 services:
   - { name: Web App, path: /, icon: globe }

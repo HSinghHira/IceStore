@@ -1,6 +1,7 @@
 ---
 site: https://www.rocket.chat/
 source: https://github.com/RocketChat/Rocket.Chat
+keywords: [chat, team chat, messaging, video calls, Slack, Microsoft Teams]
 screenshots: [Channel with thread and call, Desktop and mobile]
 services:
   - { name: Rocket.Chat, path: /, icon: globe }

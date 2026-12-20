@@ -1,6 +1,7 @@
 ---
 site: https://leantime.io/
 source: https://github.com/Leantime/leantime
+keywords: [project management, tasks, kanban, adhd, goals, Asana, Jira, Monday]
 screenshots: [My work, Project dashboard, Kanban, Milestones timeline]
 services:
   - { name: Web App, path: /, icon: globe }

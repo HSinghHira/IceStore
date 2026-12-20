@@ -2,6 +2,7 @@
 name: KyRecovery
 site: https://busnes.app
 source: https://github.com/Busnes-app/KyRecovery-server
+keywords: [backup, encrypted backup, recovery, disaster recovery]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Dashboard (dark), Dashboard (light)]

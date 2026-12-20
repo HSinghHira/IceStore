@@ -1,5 +1,6 @@
 ---
 site: https://github.com/HarshShah0203/homedex
+keywords: [homelab, inventory, hardware, servers, assets]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

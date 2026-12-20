@@ -1,6 +1,7 @@
 ---
 screenshots: [Repository, Dashboard, Admin panel]
 site: https://gogs.io/
+keywords: [git, code hosting, repositories, git server, GitHub]
 services:
   - { name: Gogs, path: /, icon: globe }
 ---

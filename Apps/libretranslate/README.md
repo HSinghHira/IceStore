@@ -1,6 +1,7 @@
 ---
 site: https://libretranslate.com
 source: https://github.com/LibreTranslate/LibreTranslate
+keywords: [translation, translator, machine translation, languages, api, Google Translate, DeepL]
 screenshots: [Translate text]
 variables:
   - name: LT_API_KEYS

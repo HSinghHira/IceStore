@@ -1,6 +1,7 @@
 ---
 site: https://airflow.apache.org/
 source: https://github.com/apache/airflow
+keywords: [data pipelines, etl, workflows, scheduler, python, dag, orchestration, Prefect, Luigi]
 screenshots: [DAG list, DAG overview, Graph view]
 services:
   - { name: Web App, path: /, icon: globe }

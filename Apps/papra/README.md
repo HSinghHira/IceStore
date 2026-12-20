@@ -1,6 +1,7 @@
 ---
 site: https://papra.app
 source: https://github.com/papra-hq/papra
+keywords: [documents, document archive, receipts, bills, papers, paperless]
 screenshots: [Home, Tagging rule, Auto tagging]
 services:
   - { name: Web App, path: /, icon: globe }

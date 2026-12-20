@@ -1,5 +1,6 @@
 ---
 source: https://github.com/SinTan1729/chhoto-url
+keywords: [url shortener, short links, links, qr codes, Bitly]
 screenshots: [Links list, On a phone]
 services:
   - { name: Web App, path: /, icon: globe }

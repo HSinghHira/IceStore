@@ -1,5 +1,6 @@
 ---
 source: https://github.com/sigoden/dufs
+keywords: [file server, webdav, uploads, file sharing, files]
 screenshots: [File list]
 services:
   - { name: Files, path: /, icon: globe }

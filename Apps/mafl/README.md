@@ -1,5 +1,6 @@
 ---
 source: https://github.com/hywax/mafl
+keywords: [dashboard, start page, homepage, homelab]
 screenshots: [Dark and light home page, Themes]
 services:
   - { name: Web App, path: /, icon: globe }

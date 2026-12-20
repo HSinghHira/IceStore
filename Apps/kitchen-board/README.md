@@ -1,6 +1,7 @@
 ---
 site: https://gitlab.com/g33kphr33k/kitchen-board
 source: https://gitlab.com/g33kphr33k/kitchen-board
+keywords: [family board, shopping list, meal planning, calendar, chores, timers, Skylight]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Board, Calendar, Stock, Meals, Chores, Themes]

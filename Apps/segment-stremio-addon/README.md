@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/segment-stremio-addon
+keywords: [stremio, add-on, transcoding, streaming, videos]
 services:
   - { name: Setup page, path: /, icon: globe }
 variables:

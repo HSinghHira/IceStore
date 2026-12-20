@@ -2,6 +2,7 @@
 name: byagent
 site: https://byagent.dev
 source: https://github.com/anup-a/byagent
+keywords: [ai, sharing, html, markdown, publishing, comments, links]
 services:
   - { name: Dashboard, path: /app/login, icon: globe }
   - { name: Health, path: /healthz, icon: info }

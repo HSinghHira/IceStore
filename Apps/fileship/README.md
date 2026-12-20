@@ -1,5 +1,6 @@
 ---
 site: https://github.com/hanzydev/Fileship
+keywords: [screenshots, file sharing, uploads, sharex, file hosting, cloud storage, ShareX, Imgur]
 services:
   - { name: Dashboard, path: /, icon: globe }
 screenshots: [Dashboard]

@@ -1,6 +1,7 @@
 ---
 site: https://pwpush.com
 source: https://github.com/pglombardo/PasswordPusher
+keywords: [password sharing, secrets, expiring links, security, one-time secret]
 screenshots: [New push]
 variables:
   - name: PWP__ALLOW_ANONYMOUS

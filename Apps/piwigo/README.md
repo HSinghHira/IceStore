@@ -1,6 +1,7 @@
 ---
 site: https://piwigo.org/
 source: https://github.com/Piwigo/Piwigo
+keywords: [photos, photo gallery, gallery, albums, family, Flickr]
 screenshots: [Administration and gallery views]
 services:
   - { name: Web App, path: /, icon: globe }

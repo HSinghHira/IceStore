@@ -1,6 +1,7 @@
 ---
 featured: true
 site: https://dokploy.com
+keywords: [paas, deploy, hosting, devops, docker, Heroku, Vercel, Netlify]
 services:
   - { name: Dashboard, path: /, icon: globe }
 screenshots: [Compose stack, Deployments, Domains]

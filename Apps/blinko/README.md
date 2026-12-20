@@ -1,6 +1,7 @@
 ---
 site: https://blinko.space/
 source: https://github.com/blinkospace/blinko
+keywords: [notes, note taking, quick notes, ai notes, memos, flomo, Memos]
 screenshots: [Notes, Desktop and phone]
 services:
   - { name: Web App, path: /, icon: globe }

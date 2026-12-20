@@ -1,5 +1,6 @@
 ---
 source: https://github.com/cmintey/wishlist
+keywords: [wish list, gifts, family, registry]
 screenshots: [Family home page, Edit a wish, My wishes on a phone]
 services:
   - { name: Web App, path: /, icon: globe }

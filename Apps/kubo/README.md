@@ -1,6 +1,7 @@
 ---
 site: https://ipfs.tech/
 source: https://github.com/ipfs/kubo
+keywords: [ipfs, p2p, decentralized storage, file sharing, pinning]
 screenshots: [Web UI files, Node status, Peers map]
 services:
   - { name: Web UI, path: /webui, icon: globe }

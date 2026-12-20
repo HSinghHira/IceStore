@@ -1,5 +1,6 @@
 ---
 source: https://github.com/beromir/servas
+keywords: [bookmarks, links, bookmark manager]
 screenshots: [Home]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 site: https://github.com/Pouzor/homelable
+keywords: [homelab, network diagram, monitoring, topology, diagram]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API Docs, path: /docs, icon: code }

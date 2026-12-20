@@ -1,5 +1,6 @@
 ---
 source: https://github.com/TheWicklowWolf/ChannelTube
+keywords: [youtube, videos, downloader, channels, youtube archive]
 screenshots: [Dark theme, Light theme]
 services:
   - { name: Web App, path: /, icon: globe }

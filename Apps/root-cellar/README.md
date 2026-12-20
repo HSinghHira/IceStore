@@ -1,6 +1,7 @@
 ---
 name: Root Cellar
 source: https://github.com/Noobie3DPrinting/root-cellar
+keywords: [household, checkbook, notes, movie collection, labels]
 services:
   - { name: Checkbook, path: /, icon: table }
   - { name: Notes, path: /, icon: file-code, port: 6712 }

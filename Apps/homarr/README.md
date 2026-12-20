@@ -1,5 +1,6 @@
 ---
 site: https://homarr.dev/
+keywords: [dashboard, homelab, start page, homepage, widgets, Heimdall]
 services:
   - { name: Dashboard, path: /, icon: globe }
 screenshots: [Board]

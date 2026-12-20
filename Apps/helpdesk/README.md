@@ -1,5 +1,6 @@
 ---
 source: https://github.com/trevordotson07/HelpDesk
+keywords: [helpdesk, tickets, it support, ticketing, support, Zendesk, Freshdesk]
 screenshots: [Administrator overview, All tickets]
 services:
   - { name: Web App, path: /, icon: globe }

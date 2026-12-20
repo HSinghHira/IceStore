@@ -1,6 +1,7 @@
 ---
 name: RomSeek
 source: https://github.com/Evident-Dev/romseek
+keywords: [roms, retro games, game search, romm, prowlarr]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

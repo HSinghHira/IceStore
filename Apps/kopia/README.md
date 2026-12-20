@@ -1,6 +1,7 @@
 ---
 site: https://kopia.io
 source: https://github.com/kopia/kopia
+keywords: [backup, encrypted backup, deduplication, cloud backup, snapshots, Backblaze]
 services:
   - { name: Web UI, path: /, icon: globe }
 variables:

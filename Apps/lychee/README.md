@@ -1,5 +1,6 @@
 ---
 source: https://github.com/LycheeOrg/Lychee
+keywords: [photos, photo gallery, albums, gallery, Flickr, Google Photos]
 screenshots: [Album view]
 services:
   - { name: Web App, path: /, icon: globe }

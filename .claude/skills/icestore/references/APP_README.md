@@ -17,6 +17,7 @@ tagline: ...              # overrides x-casaos.tagline
 category: Productivity    # overrides x-casaos.category
 site: https://appflowy.com            # "Visit project site" button
 source: https://github.com/...        # "View source" button (default: x-casaos.repo)
+keywords: [notes, docs, wiki, kanban, Notion]   # site search words (below); every app has them
 services:                              # cards under App details
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Console, path: /console, icon: server }
@@ -31,8 +32,36 @@ variables:                             # the full list of optional settings (bel
 ---
 ```
 
-Normally only `site`, `services`, `screenshots` and `variables` are needed;
-the rest comes from the compose file.
+Normally only `site`, `keywords`, `services`, `screenshots` and `variables` are
+needed; the rest comes from the compose file.
+
+`keywords`: **always write them, for every new app.** They are what the site
+search matches after the name and before the tagline, so someone who types
+"note taker", "Google Photos" or "ad blocker" finds the app even when its name
+and tagline never say so. 5 to 12 short, lowercase items (product names keep
+their capitals), in a one-line YAML list:
+
+- what it does and what it is: `notes`, `note taking`, `photo backup`,
+  `password manager`, `media server`, `kanban`;
+- its category words people use: `wiki`, `dashboard`, `rss`, `vpn`;
+- the protocols or ecosystems it speaks when people search by them: `caldav`,
+  `webdav`, `subsonic`, `mqtt`, `oidc`, `mcp`;
+- the well-known products it replaces: `Notion`, `Miro`, `Google Photos`,
+  `Dropbox`, `Trello`, `Zapier`. This is how people search most often.
+
+Leave out the app's own name, filler (`app`, `self-hosted`, `open source`,
+`docker`) and plural/singular or spelling variants of the same word: the
+search already stems words (note, notes, taking, taker) and reads the shared
+synonyms in `site/synonyms.json` (notebook = note, gallery = photo ...). When a
+word family is missing there, add a group to that file instead of repeating
+variants in every app. Example (AFFiNE):
+
+```yaml
+keywords: [docs, whiteboard, notes, note taking, knowledge base, wiki, databases, Notion, Miro]
+```
+
+The checker warns when an app has no keywords, errors when they are not a list
+of words, and warns past 15.
 
 `variables`: every optional setting a person might change (`COMPOSE.md` §8
 says which). The site shows them in the **Variables** tab after the compose

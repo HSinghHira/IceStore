@@ -1,5 +1,6 @@
 ---
 source: https://github.com/garethgeorge/backrest
+keywords: [backup, restic, snapshots, restore, schedules]
 screenshots: [Dashboard, Snapshot browser, Add plan]
 services:
   - { name: Web App, path: /, icon: globe }

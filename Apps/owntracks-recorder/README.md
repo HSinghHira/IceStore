@@ -1,5 +1,6 @@
 ---
 source: https://github.com/owntracks/recorder
+keywords: [location history, gps, tracking, location, maps, Google Timeline]
 screenshots: [Live map, Track of a day]
 services:
   - { name: Web App, path: /, icon: globe }

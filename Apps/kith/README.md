@@ -1,6 +1,7 @@
 ---
 name: Kith
 source: https://github.com/dreed47/kith
+keywords: [family tree, genealogy, family history, ancestry]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Home, A person, Chart, Census]

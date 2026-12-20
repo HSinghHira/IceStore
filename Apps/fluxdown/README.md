@@ -1,5 +1,6 @@
 ---
 site: https://github.com/zerx-lab/FluxDown
+keywords: [download manager, downloader, torrents, http, aria2, JDownloader]
 services:
   - { name: Web App, path: /, icon: globe }
 ---

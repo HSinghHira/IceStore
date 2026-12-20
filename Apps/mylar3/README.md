@@ -1,5 +1,6 @@
 ---
 source: https://github.com/mylar3/mylar3
+keywords: [comics, comic books, downloader, library, arr]
 screenshots: [Your comics, Series page, Weekly pull list]
 services:
   - { name: Web App, path: /, icon: globe }

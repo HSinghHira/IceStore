@@ -2,6 +2,7 @@
 name: KyNotes
 site: https://busnes.app
 source: https://github.com/Busnes-app/KyNotes-server
+keywords: [notes, encrypted notes, handwriting, notebooks, note taking, OneNote, Evernote]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Notebooks, Canvas, Sub-pages]

@@ -1,6 +1,7 @@
 ---
 site: https://gatus.io
 source: https://github.com/TwiN/gatus
+keywords: [status page, uptime monitor, monitoring, health checks, alerts, Uptime Kuma, Statuspage]
 screenshots: [Health dashboard, Grouped endpoints, Announcements]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 site: https://domain-locker.com
+keywords: [domains, domain management, expiry alerts, dns, whois, monitoring]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Health, path: /api/health, icon: info }

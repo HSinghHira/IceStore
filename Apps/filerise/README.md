@@ -1,6 +1,7 @@
 ---
 site: https://filerise.net
 source: https://github.com/error311/FileRise
+keywords: [file manager, file sharing, webdav, files, permissions]
 screenshots: [Files, Gallery view]
 services:
   - { name: Web App, path: /, icon: globe }

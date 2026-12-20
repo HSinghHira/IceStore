@@ -1,5 +1,6 @@
 ---
 source: https://github.com/mayswind/ezbookkeeping
+keywords: [personal finance, bookkeeping, budget, expenses, accounting, money]
 screenshots: [Desktop pages, Phone pages]
 services:
   - { name: Web App, path: /, icon: globe }

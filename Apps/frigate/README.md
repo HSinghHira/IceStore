@@ -1,6 +1,7 @@
 ---
 site: https://frigate.video/
 source: https://github.com/blakeblackshear/frigate
+keywords: [nvr, cctv, security cameras, ip cameras, object detection, surveillance, Blue Iris]
 screenshots: [Live view, Review]
 services:
   - { name: Web App, path: /, icon: globe }

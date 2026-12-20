@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Zavy86/WikiDocs
+keywords: [wiki, markdown, documentation, notes, flat-file]
 screenshots: [Home page, Markdown editor]
 services:
   - { name: Web App, path: /, icon: globe }

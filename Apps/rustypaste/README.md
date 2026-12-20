@@ -1,5 +1,6 @@
 ---
 source: https://github.com/orhun/rustypaste
+keywords: [pastebin, file upload, cli, file sharing]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

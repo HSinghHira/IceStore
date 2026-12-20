@@ -1,6 +1,7 @@
 ---
 site: https://prestashop-project.org/
 source: https://github.com/PrestaShop/PrestaShop
+keywords: [e-commerce, online shop, store, shopping cart, Shopify, WooCommerce]
 screenshots: [Back office dashboard]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 site: https://vikunja.io/
+keywords: [to-do, tasks, kanban, gantt, project management, Todoist, Trello]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /api/v1/docs, icon: code }

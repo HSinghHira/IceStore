@@ -1,5 +1,6 @@
 ---
 source: https://github.com/grimmory-tools/grimmory
+keywords: [ebooks, pdf, comics, library, reading, books, Calibre]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

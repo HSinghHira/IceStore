@@ -1,5 +1,6 @@
 ---
 site: https://umami.is
+keywords: [web analytics, analytics, privacy, website stats, Google Analytics]
 services:
   - { name: Dashboard, path: /, icon: globe }
   - { name: Tracker script, path: /script.js, icon: file-code }

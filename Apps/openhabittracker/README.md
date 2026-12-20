@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Jinjinov/OpenHabitTracker
+keywords: [habit tracker, habits, tasks, notes, household]
 screenshots: [Habits, Habit details, Tasks, Notes]
 services:
   - { name: Web App, path: /, icon: globe }

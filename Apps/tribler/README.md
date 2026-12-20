@@ -1,6 +1,7 @@
 ---
 site: https://www.tribler.org
 source: https://github.com/Tribler/tribler
+keywords: [torrents, torrent client, bittorrent, privacy, anonymity]
 screenshots: [Downloads, Add a torrent]
 services:
   - { name: Web UI, path: /ui/, icon: globe }

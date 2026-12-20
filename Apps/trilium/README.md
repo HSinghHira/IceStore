@@ -1,5 +1,6 @@
 ---
 site: https://triliumnotes.org/
+keywords: [notes, note taking, knowledge base, wiki, notebook, hierarchical notes, Evernote, Obsidian]
 services:
   - { name: Trilium, path: /, icon: globe }
 screenshots: [Notes]

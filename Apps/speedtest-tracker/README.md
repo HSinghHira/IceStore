@@ -1,5 +1,6 @@
 ---
 site: https://docs.speedtest-tracker.dev/
+keywords: [speed test, internet speed, bandwidth, monitoring, Speedtest]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: Admin, path: /admin, icon: server }

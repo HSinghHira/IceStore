@@ -2,6 +2,7 @@
 name: n8n (OIDC)
 site: https://n8n.io/
 source: https://github.com/cweagans/n8n-oidc
+keywords: [automation, workflows, integrations, sso, oidc, no-code, Zapier, Make]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

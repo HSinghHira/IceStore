@@ -1,6 +1,7 @@
 ---
 site: https://www.espocrm.com/
 source: https://github.com/espocrm/espocrm
+keywords: [crm, sales, customers, contacts, leads, marketing, Salesforce, HubSpot]
 screenshots: [Leads]
 services:
   - { name: Web App, path: /, icon: globe }

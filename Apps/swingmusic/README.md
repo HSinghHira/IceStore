@@ -1,5 +1,6 @@
 ---
 source: https://github.com/swingmx/swingmusic
+keywords: [music, music player, music streaming, music library, Spotify]
 screenshots: [Artist page]
 services:
   - { name: Web App, path: /, icon: globe }

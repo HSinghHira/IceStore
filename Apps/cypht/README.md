@@ -1,6 +1,7 @@
 ---
 site: https://cypht.org/
 source: https://github.com/cypht-org/cypht
+keywords: [webmail, email, mail client, imap, inbox, Gmail]
 screenshots: [Everything view, Reading a message, Compose]
 services:
   - { name: Webmail, path: /, icon: monitor }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/browser-mcp
+keywords: [mcp, browser automation, chromium, ai, web scraping, Playwright]
 services:
   - { name: Web page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

@@ -1,5 +1,6 @@
 ---
 site: https://healthchecks.io/
+keywords: [cron monitoring, monitoring, alerts, uptime, scheduled tasks, heartbeat]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /docs/api/, icon: code }

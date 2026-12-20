@@ -1,6 +1,7 @@
 ---
 site: https://github.com/tarampampam/webhook-tester
 source: https://github.com/tarampampam/webhook-tester
+keywords: [webhooks, http requests, testing, api, developer, webhook.site, RequestBin]
 screenshots: [Webhook URL]
 services:
   - { name: Web App, path: /, icon: globe }

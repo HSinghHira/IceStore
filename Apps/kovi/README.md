@@ -1,6 +1,7 @@
 ---
 name: kovi
 source: https://git.sysmd.uk/mdaleo404/kovi
+keywords: [koreader, reading stats, ebooks, reading]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

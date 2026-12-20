@@ -1,6 +1,7 @@
 ---
 screenshots: [Builder, Documents]
 site: https://rxresu.me
+keywords: [resume, cv, resume builder, job search, career]
 services:
   - { name: Reactive Resume, path: /, icon: globe }
 variables:

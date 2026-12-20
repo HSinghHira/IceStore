@@ -1,5 +1,6 @@
 ---
 site: https://joplinapp.org/
+keywords: [notes, note taking, sync, notebook, markdown, Evernote, OneNote]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: Admin, path: /admin/users, icon: server }

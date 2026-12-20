@@ -1,5 +1,6 @@
 ---
 site: https://about.gitea.com/
+keywords: [git, code hosting, repositories, ci, issues, devops, GitHub, GitLab]
 services:
   - { name: Gitea, path: /, icon: globe }
   - { name: API, path: /api/swagger, icon: code }

@@ -1,5 +1,6 @@
 ---
 site: https://drawdb.app/
+keywords: [database diagram, er diagram, sql, schema, dbdiagram.io]
 services:
   - { name: Editor, path: /editor, icon: table }
 screenshots: [Editor, Diagram]

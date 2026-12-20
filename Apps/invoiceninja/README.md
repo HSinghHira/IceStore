@@ -1,6 +1,7 @@
 ---
 site: https://invoiceninja.com
 source: https://github.com/invoiceninja/invoiceninja
+keywords: [invoices, invoicing, billing, payments, quotes, expenses, time tracking, FreshBooks, QuickBooks]
 screenshots: [Invoices, Client, Client portal]
 services:
   - { name: Invoice Ninja, path: /, icon: globe }

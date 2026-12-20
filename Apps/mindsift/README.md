@@ -2,6 +2,7 @@
 name: MindSift
 site: https://mindsift.app/en/
 source: https://github.com/mindsift-app/mindsift
+keywords: [notes, tasks, lists, outliner, kanban, mcp, Workflowy, Todoist]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Triage, Workspace, Focus, Journal]

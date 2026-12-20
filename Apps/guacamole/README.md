@@ -1,6 +1,7 @@
 ---
 site: https://guacamole.apache.org/
 source: https://github.com/apache/guacamole-client
+keywords: [remote desktop, rdp, vnc, ssh, remote access, TeamViewer]
 screenshots: [A desktop and a terminal side by side, Home screen with recent connections]
 services:
   - { name: Web App, path: /guacamole/, icon: monitor }

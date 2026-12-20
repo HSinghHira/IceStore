@@ -1,5 +1,6 @@
 ---
 site: https://dawarich.app
+keywords: [location history, gps, tracking, timeline, maps, travel, Google Timeline, Google Maps]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API Docs, path: /api-docs, icon: code }

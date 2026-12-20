@@ -1,5 +1,6 @@
 ---
 source: https://github.com/smiei/lockstep
+keywords: [pokemon, nuzlocke, games, tracker, gaming]
 screenshots: [Team, Encounters, Battle and catch, Infinite Fusion team]
 services:
   - { name: Web App, path: /, icon: globe }

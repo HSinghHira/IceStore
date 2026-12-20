@@ -1,6 +1,7 @@
 ---
 site: https://busnes.app/kypulse.html
 source: https://github.com/Busnes-app/KyPulse-server
+keywords: [monitoring, health checks, uptime, alerts, audit log]
 services:
   - { name: Web App, path: /, icon: monitor }
 screenshots: [Status]

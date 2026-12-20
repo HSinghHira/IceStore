@@ -1,5 +1,6 @@
 ---
 source: https://github.com/psi-4ward/psitransfer
+keywords: [file sharing, file transfer, uploads, expiring links, WeTransfer]
 screenshots: [New upload, Upload done with share link, Admin page]
 services:
   - { name: Upload page, path: /, icon: globe }

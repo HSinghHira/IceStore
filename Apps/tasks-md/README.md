@@ -1,6 +1,7 @@
 ---
 site: https://github.com/BaldissaraMatheus/Tasks.md
 source: https://github.com/BaldissaraMatheus/Tasks.md
+keywords: [kanban, tasks, markdown, boards, to-do, Trello]
 screenshots: [Board, Card editor]
 services:
   - { name: Board, path: /, icon: grid }

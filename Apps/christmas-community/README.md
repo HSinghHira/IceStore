@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Wingysam/Christmas-Community
 source: https://github.com/Wingysam/Christmas-Community
+keywords: [wish list, gifts, christmas, family, registry]
 screenshots: [Family wish lists, A wish list]
 variables:
   - name: LISTS_PUBLIC

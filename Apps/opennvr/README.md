@@ -1,6 +1,7 @@
 ---
 site: https://opennvr.org
 source: https://github.com/open-nvr/open-nvr
+keywords: [nvr, cctv, security cameras, ip cameras, surveillance, ai detection, Frigate]
 screenshots: [Dashboard, Live view, Search]
 services:
   - { name: Web App, path: /, icon: globe }

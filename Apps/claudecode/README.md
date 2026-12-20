@@ -1,6 +1,7 @@
 ---
 site: https://github.com/anthropics/claude-code
 source: https://github.com/worph/claude-code-container
+keywords: [ai, coding assistant, terminal, cli, coding agent, anthropic]
 services:
   - { name: Web Terminal, path: /, icon: code }
 screenshots: [Login page, Claude Code terminal]

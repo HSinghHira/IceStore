@@ -1,6 +1,7 @@
 ---
 site: https://reelsaw.com
 source: https://github.com/osbytes/reelsaw
+keywords: [video clips, shorts, ai, video editing, tiktok, reels, Opus Clip]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: MCP Server, path: /api/mcp, icon: plug }

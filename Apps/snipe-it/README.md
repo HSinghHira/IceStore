@@ -1,6 +1,7 @@
 ---
 site: https://snipeitapp.com/
 source: https://github.com/grokability/snipe-it
+keywords: [asset management, it inventory, inventory, licenses, laptops, assets]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,6 +1,7 @@
 ---
 site: https://trailbase.io
 source: https://github.com/trailbaseio/trailbase
+keywords: [backend, baas, sqlite, auth, api, Firebase, Supabase, PocketBase]
 screenshots: [Admin dashboard]
 services:
   - { name: Admin Dashboard, path: /_/admin/, icon: grid }

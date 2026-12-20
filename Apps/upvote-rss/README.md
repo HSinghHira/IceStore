@@ -1,5 +1,6 @@
 ---
 source: https://github.com/johnwarne/upvote-rss
+keywords: [rss, reddit, hacker news, lemmy, feeds, news]
 screenshots: [Build and preview a feed]
 services:
   - { name: Web App, path: /, icon: globe }

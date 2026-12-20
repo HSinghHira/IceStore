@@ -1,5 +1,6 @@
 ---
 source: https://github.com/wg-easy/wg-easy
+keywords: [vpn, wireguard, remote access, privacy]
 screenshots: [Clients in light and dark mode]
 services:
   - { name: Web App, path: /, icon: globe }

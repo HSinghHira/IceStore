@@ -1,6 +1,7 @@
 ---
 site: https://readeck.org
 source: https://codeberg.org/readeck/readeck
+keywords: [read later, bookmarks, articles, highlights, Pocket, Instapaper]
 screenshots: [Bookmarks]
 variables:
   - name: READECK_SERVER_BASE_URL

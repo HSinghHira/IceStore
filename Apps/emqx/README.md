@@ -1,6 +1,7 @@
 ---
 site: https://www.emqx.com
 source: https://github.com/emqx/emqx
+keywords: [mqtt, mqtt broker, iot, smart home, sensors, Mosquitto]
 services:
   - { name: Dashboard, path: /, icon: monitor }
 variables:

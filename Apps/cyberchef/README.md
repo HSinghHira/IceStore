@@ -1,6 +1,7 @@
 ---
 site: https://gchq.github.io/CyberChef/
 source: https://github.com/gchq/CyberChef
+keywords: [encoding, decoding, encryption, hashing, data analysis, base64, security tools]
 screenshots: [A recipe, Magic mode]
 ---
 

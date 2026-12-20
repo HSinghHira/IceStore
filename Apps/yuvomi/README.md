@@ -1,5 +1,6 @@
 ---
 site: https://github.com/ulsklyc/yuvomi
+keywords: [household, family, tasks, calendar, budget, meal planning, home management]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Dashboard, Calendar, Modules]

@@ -1,6 +1,7 @@
 ---
 site: https://caddyserver.com/
 source: https://github.com/caddyserver/caddy
+keywords: [web server, reverse proxy, https, ssl, tls, letsencrypt, Nginx, Traefik]
 services:
   - { name: Web Site, path: /, icon: globe }
 variables:

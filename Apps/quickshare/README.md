@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ihexxa/quickshare
+keywords: [file sharing, files, uploads, share links]
 screenshots: [Files, Light and dark themes]
 services:
   - { name: Web App, path: /, icon: globe }

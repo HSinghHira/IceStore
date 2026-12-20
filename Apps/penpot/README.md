@@ -1,5 +1,6 @@
 ---
 site: https://penpot.app
+keywords: [design, prototyping, ui design, ux, vector, Figma, Sketch]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Mail Viewer, path: /mail/, icon: mail }

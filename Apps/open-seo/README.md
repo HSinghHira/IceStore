@@ -1,6 +1,7 @@
 ---
 name: OpenSEO
 site: https://openseo.so
+keywords: [seo, keywords, backlinks, rankings, marketing, Ahrefs, Semrush]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: MCP server, path: /mcp, icon: plug }

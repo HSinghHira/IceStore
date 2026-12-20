@@ -2,6 +2,7 @@
 featured: true
 site: https://www.stirling.com
 source: https://github.com/Stirling-Tools/Stirling-PDF
+keywords: [pdf, pdf editor, merge pdf, split pdf, ocr, convert, sign pdf, Adobe Acrobat, iLovePDF]
 screenshots: [Tools, Light theme]
 variables:
   - name: SYSTEM_DEFAULTLOCALE

@@ -2,6 +2,7 @@
 name: Fluxer
 site: https://fluxer.com
 source: https://github.com/fluxerapp/fluxer
+keywords: [chat, voice chat, community, messaging, gaming, Discord]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Panel, path: /admin, icon: server }

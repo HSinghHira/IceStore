@@ -1,4 +1,5 @@
 ---
+keywords: [strava, dawarich, fitness, sync, gps, activities]
 services:
   - { name: Setup Page, path: /, icon: plug }
 variables:

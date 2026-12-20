@@ -1,6 +1,7 @@
 ---
 site: https://opengist.io
 source: https://github.com/thomiceli/opengist
+keywords: [pastebin, code snippets, gist, git, GitHub Gist]
 screenshots: [Dark mode, Light mode]
 services:
   - { name: Web App, path: /, icon: globe }

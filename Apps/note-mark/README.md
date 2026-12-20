@@ -1,6 +1,7 @@
 ---
 site: https://notemark.docs.enchantedcode.co.uk
 source: https://github.com/enchant97/note-mark
+keywords: [notes, note taking, markdown, notebook]
 screenshots: [Note view]
 services:
   - { name: Web App, path: /, icon: globe }

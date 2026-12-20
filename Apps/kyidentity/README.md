@@ -2,6 +2,7 @@
 name: KyIdentity
 site: https://busnes.app
 source: https://github.com/Busnes-app/KyIdentity-server
+keywords: [sso, single sign-on, oidc, mfa, identity provider, login, Keycloak]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: OpenID Connect discovery, path: /.well-known/openid-configuration, icon: info }

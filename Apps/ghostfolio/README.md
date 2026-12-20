@@ -1,5 +1,6 @@
 ---
 site: https://ghostfol.io/
+keywords: [investments, portfolio, stocks, etf, crypto, wealth, finance, net worth]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/v1/health, icon: code }

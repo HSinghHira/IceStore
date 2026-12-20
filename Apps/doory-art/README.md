@@ -1,5 +1,6 @@
 ---
 site: https://github.com/shaongitbd/doory
+keywords: [design, graphic design, editor, image editor, social media graphics, Canva]
 services:
   - { name: Design editor, path: /, icon: globe }
   - { name: Admin, path: /admin/, icon: server }

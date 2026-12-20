@@ -1,6 +1,7 @@
 ---
 site: https://matomo.org/
 source: https://github.com/matomo-org/matomo
+keywords: [web analytics, analytics, privacy, website stats, tracking, Google Analytics]
 screenshots: [Dashboard, Visitor log]
 services:
   - { name: Web App, path: /, icon: globe }

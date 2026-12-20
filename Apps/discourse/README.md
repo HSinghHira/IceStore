@@ -1,6 +1,7 @@
 ---
 site: https://www.discourse.org/
 source: https://github.com/discourse/discourse
+keywords: [forum, community, discussion, message board, chat, Reddit]
 screenshots: [Topics and chat on desktop and phone]
 services:
   - { name: Forum, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 site: https://skysend.app
+keywords: [file sharing, encrypted, notes, secure sharing, Firefox Send]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

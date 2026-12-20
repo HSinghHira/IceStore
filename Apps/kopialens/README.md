@@ -2,6 +2,7 @@
 name: KopiaLens
 site: https://kopialens.com
 source: https://github.com/AnshulJ999/KopiaLens
+keywords: [backup, kopia, restore, backup monitoring, snapshots]
 services:
   - { name: Web App (https), path: /, icon: globe }
 screenshots: [Dashboard, Tree, Search, Churn]

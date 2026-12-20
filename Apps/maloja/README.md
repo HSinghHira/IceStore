@@ -1,5 +1,6 @@
 ---
 source: https://github.com/krateng/maloja
+keywords: [scrobbling, music stats, listening history, music, Last.fm]
 screenshots: [Start page with charts and pulse]
 services:
   - { name: Web App, path: /, icon: globe }

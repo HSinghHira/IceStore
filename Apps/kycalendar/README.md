@@ -1,6 +1,7 @@
 ---
 site: https://busnes.app/kycalendar.html
 source: https://github.com/Busnes-app/KyCalendar
+keywords: [calendar, caldav, scheduling, teams, Google Calendar]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Month view]

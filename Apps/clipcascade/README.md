@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Sathvik-Rao/ClipCascade
 source: https://github.com/Sathvik-Rao/ClipCascade
+keywords: [clipboard, clipboard sync, copy paste, sync]
 variables:
   - name: CC_SIGNUP_ENABLED
     group: Sign-up and accounts

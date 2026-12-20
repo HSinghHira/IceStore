@@ -1,5 +1,6 @@
 ---
 site: https://www.grampsweb.org/
+keywords: [family tree, genealogy, ancestry, history, family, Ancestry.com, MyHeritage]
 services:
   - { name: Web app, path: /, icon: globe }
   - { name: API, path: /api/, icon: code }

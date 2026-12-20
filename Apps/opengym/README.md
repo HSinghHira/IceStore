@@ -2,6 +2,7 @@
 name: openGym
 site: https://gitlab.com/DuarteSantos8/opengym
 source: https://gitlab.com/DuarteSantos8/opengym
+keywords: [gym, workout, fitness, weight tracker, exercise]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

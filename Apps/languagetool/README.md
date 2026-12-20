@@ -1,6 +1,7 @@
 ---
 site: https://languagetool.org
 source: https://github.com/languagetool-org/languagetool
+keywords: [grammar checker, spell checker, writing, proofreading, Grammarly]
 services:
   - { name: Languages, path: /v2/languages, icon: info }
 variables:

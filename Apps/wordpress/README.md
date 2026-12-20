@@ -1,6 +1,7 @@
 ---
 site: https://wordpress.org/
 source: https://github.com/WordPress/WordPress
+keywords: [blog, website, cms, website builder, Squarespace, Wix]
 screenshots: [Block editor, Default theme]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/versity/versitygw
+keywords: [s3, object storage, storage, s3 gateway, MinIO, AWS S3]
 screenshots: [WebUI bucket explorer]
 services:
   - { name: Web App, path: /, icon: globe }

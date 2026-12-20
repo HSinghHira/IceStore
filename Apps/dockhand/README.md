@@ -1,6 +1,7 @@
 ---
 site: https://dockhand.pro/
 source: https://github.com/Finsys/dockhand
+keywords: [docker, containers, compose, docker management, Portainer]
 screenshots: [Dashboard, Containers, Compose stacks, Compose editor]
 services:
   - { name: Web App, path: /, icon: globe }

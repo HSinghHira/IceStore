@@ -1,5 +1,6 @@
 ---
 source: https://github.com/gbbirkisson/spis
+keywords: [photos, video gallery, photo gallery, gallery, pictures]
 screenshots: [Gallery]
 services:
   - { name: Web App, path: /, icon: globe }

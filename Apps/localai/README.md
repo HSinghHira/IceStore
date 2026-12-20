@@ -1,6 +1,7 @@
 ---
 site: https://localai.io
 source: https://github.com/mudler/LocalAI
+keywords: [ai, llm, local ai, openai api, models, image generation, Ollama, OpenAI]
 services:
   - { name: Web page, path: /, icon: globe }
   - { name: OpenAI-compatible API, path: /v1, icon: plug }

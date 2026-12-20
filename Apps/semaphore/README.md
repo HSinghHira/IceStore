@@ -1,5 +1,6 @@
 ---
 site: https://semaphoreui.com/
+keywords: [ansible, terraform, opentofu, devops, automation, scripts, ci, Ansible Tower, AWX]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/ping, icon: code }

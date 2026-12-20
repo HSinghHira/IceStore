@@ -1,5 +1,6 @@
 ---
 site: https://immerle.com/
+keywords: [music, music streaming, music server, audio, Spotify]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

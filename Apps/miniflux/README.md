@@ -1,5 +1,6 @@
 ---
 source: https://github.com/miniflux/v2
+keywords: [rss, feed reader, news, rss reader, Feedly]
 screenshots: [Unread articles, Reading an article]
 services:
   - { name: Web App, path: /, icon: globe }

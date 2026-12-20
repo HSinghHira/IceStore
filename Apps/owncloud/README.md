@@ -1,6 +1,7 @@
 ---
 site: https://owncloud.com/
 source: https://github.com/owncloud/core
+keywords: [cloud storage, file sync, file sharing, files, Dropbox, Google Drive]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,6 +1,7 @@
 ---
 site: https://github.com/jordan-dalby/ByteStash
 source: https://github.com/jordan-dalby/ByteStash
+keywords: [code snippets, snippets, code, gist, GitHub Gist]
 screenshots: [Snippet grid]
 services:
   - { name: Web App, path: /, icon: globe }

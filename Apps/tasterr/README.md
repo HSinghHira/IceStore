@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ZacharyArthur/tasterr
+keywords: [recommendations, movies, tv shows, plex, jellyfin, discovery, Netflix]
 screenshots: [Home, Title details, Search, Watching together]
 services:
   - { name: Web App, path: /, icon: globe }

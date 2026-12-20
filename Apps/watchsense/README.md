@@ -1,5 +1,6 @@
 ---
 site: https://github.com/peppeg/watchsense
+keywords: [recommendations, tv shows, ai, viewing history, series]
 services:
   - { name: Web App, path: /, icon: monitor }
 screenshots: [Home, Recommendations, Library, Series details]

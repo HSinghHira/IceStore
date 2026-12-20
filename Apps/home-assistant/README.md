@@ -1,6 +1,7 @@
 ---
 site: https://www.home-assistant.io
 source: https://github.com/home-assistant/core
+keywords: [home automation, smart home, iot, zigbee, z-wave, lights, sensors, Google Home, Alexa, SmartThings]
 screenshots: [Dashboard, Energy dashboard]
 services:
   - { name: Dashboard, path: /, icon: globe }

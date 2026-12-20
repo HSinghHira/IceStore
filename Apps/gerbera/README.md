@@ -1,5 +1,6 @@
 ---
 source: https://github.com/gerbera/gerbera
+keywords: [dlna, upnp, media server, streaming, tv, Plex]
 screenshots: [Media library, Settings]
 services:
   - { name: Web App, path: /, icon: globe }

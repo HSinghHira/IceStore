@@ -1,5 +1,6 @@
 ---
 site: https://heddohon.app
+keywords: [music player, navidrome, subsonic, jellyfin, music, web player]
 services:
   - { name: Web Player, path: /, icon: globe }
 screenshots: [Album, Listening history, Lyrics, Recommendations, Sharing]

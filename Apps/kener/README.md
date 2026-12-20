@@ -1,6 +1,7 @@
 ---
 site: https://kener.ing/
 source: https://github.com/rajnandan1/kener
+keywords: [status page, uptime monitor, monitoring, incidents, Statuspage]
 screenshots: [Monitor uptime and latency]
 services:
   - { name: Web App, path: /, icon: globe }

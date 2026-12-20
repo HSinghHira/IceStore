@@ -1,5 +1,6 @@
 ---
 source: https://github.com/simonw/datasette
+keywords: [sqlite, data, database, data exploration, publishing, api]
 screenshots: [Table view with facets]
 services:
   - { name: Web App, path: /, icon: globe }

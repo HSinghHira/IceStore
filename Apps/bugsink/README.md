@@ -1,6 +1,7 @@
 ---
 site: https://www.bugsink.com
 source: https://github.com/bugsink/bugsink
+keywords: [error tracking, crash reporting, exceptions, monitoring, Sentry]
 screenshots: [Issue page, Stacktrace]
 services:
   - { name: Web App, path: /, icon: globe }

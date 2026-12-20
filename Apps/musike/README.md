@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Ernani1234/musike
+keywords: [music, music player, youtube music, playlists, albums, Spotify]
 services:
   - { name: Web Player, path: /, icon: globe }
 screenshots: [Home, Album, Browse by genre, Cinema mode, Search a list, Your colors and layout]

@@ -1,6 +1,7 @@
 ---
 site: https://ihatemoney.org
 source: https://github.com/spiral-project/ihatemoney
+keywords: [expense sharing, split bills, shared expenses, roommates, trips, Splitwise]
 screenshots: [Start page]
 services:
   - { name: Web App, path: /, icon: globe }

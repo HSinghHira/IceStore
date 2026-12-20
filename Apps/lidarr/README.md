@@ -1,6 +1,7 @@
 ---
 site: https://lidarr.audio
 source: https://github.com/Lidarr/Lidarr
+keywords: [music, music downloader, arr, usenet, torrents, library]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

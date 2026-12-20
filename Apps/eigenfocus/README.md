@@ -1,6 +1,7 @@
 ---
 site: https://eigenfocus.com
 source: https://github.com/Eigenfocus/eigenfocus
+keywords: [project management, kanban, issues, time tracking, tasks, Trello, Jira]
 screenshots: [Issue list]
 services:
   - { name: Web App, path: /, icon: globe }

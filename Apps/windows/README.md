@@ -1,5 +1,6 @@
 ---
 source: https://github.com/dockur/windows
+keywords: [windows, virtual machine, vm, desktop, remote desktop]
 services:
   - { name: Web Viewer, path: /, icon: monitor }
 variables:

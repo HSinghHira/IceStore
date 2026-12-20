@@ -1,5 +1,6 @@
 ---
 source: https://github.com/denho/faved
+keywords: [bookmarks, links, tags, read later, Raindrop]
 services:
   - { name: Web App, path: /, icon: globe }
 ---

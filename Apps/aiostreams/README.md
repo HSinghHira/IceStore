@@ -1,6 +1,7 @@
 ---
 site: https://aiostreams.org/
 source: https://github.com/Viren070/AIOStreams
+keywords: [stremio, add-on, streaming, torrents, debrid, movies, tv shows]
 screenshots: [Dashboard, Stream name preview]
 services:
   - { name: Setup page, path: /, icon: globe }

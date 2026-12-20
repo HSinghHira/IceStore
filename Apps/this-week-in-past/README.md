@@ -1,6 +1,7 @@
 ---
 site: https://github.com/RouHim/this-week-in-past
 source: https://github.com/RouHim/this-week-in-past
+keywords: [photos, slideshow, memories, photo frame, on this day]
 screenshots: [Slideshow]
 variables:
   - name: REFRESH_INTERVAL

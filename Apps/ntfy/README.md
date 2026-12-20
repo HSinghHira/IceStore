@@ -1,6 +1,7 @@
 ---
 featured: true
 site: https://ntfy.sh/
+keywords: [push notifications, notifications, alerts, http, messages, Pushover, Gotify]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/jupyter/docker-stacks
+keywords: [notebooks, python, data science, jupyter, ide, Google Colab]
 screenshots: [Notebook and files side by side]
 services:
   - { name: Web App, path: /, icon: globe }

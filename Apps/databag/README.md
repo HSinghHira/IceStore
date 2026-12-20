@@ -1,5 +1,6 @@
 ---
 source: https://github.com/balzack/databag
+keywords: [messenger, chat, messaging, private chat, WhatsApp, Signal]
 screenshots: [A topic in the web app]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/rustmailer/bichon
+keywords: [email archive, email, mail backup, full-text search, imap]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

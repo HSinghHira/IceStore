@@ -1,6 +1,7 @@
 ---
 site: https://ipcheck.ing
 source: https://github.com/jason5ng32/MyIP
+keywords: [ip address, dns, webrtc, speed test, network tools, connection]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

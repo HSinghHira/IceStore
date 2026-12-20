@@ -1,5 +1,6 @@
 ---
 source: https://github.com/janeczku/calibre-web
+keywords: [ebooks, books, reading, ebook reader, library, calibre, Kindle]
 screenshots: [Library, Book details, Reading in the browser]
 services:
   - { name: Web App, path: /, icon: globe }

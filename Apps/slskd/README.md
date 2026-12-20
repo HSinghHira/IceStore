@@ -1,5 +1,6 @@
 ---
 site: https://slskd.org/
+keywords: [soulseek, music, p2p, file sharing, downloads]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /swagger, icon: code }

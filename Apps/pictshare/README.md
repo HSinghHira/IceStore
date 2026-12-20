@@ -1,6 +1,7 @@
 ---
 site: https://www.pictshare.net
 source: https://github.com/HaschekSolutions/pictshare
+keywords: [image hosting, file sharing, short links, uploads, Imgur]
 variables:
   - name: URL
     group: Server

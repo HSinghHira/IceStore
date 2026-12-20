@@ -1,6 +1,7 @@
 ---
 site: https://vert.sh/
 source: https://github.com/VERT-sh/VERT
+keywords: [file converter, video converter, image converter, conversion, CloudConvert]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: vertd (video server), path: /vertd/api/version, icon: server }

@@ -1,6 +1,7 @@
 ---
 site: https://lobehub.com
 source: https://github.com/lobehub/lobehub
+keywords: [ai, chat, llm, chatbot, agents, ChatGPT, Claude]
 screenshots: [Chat, Model providers, Image understanding, Plugins]
 services:
   - { name: LobeHub, path: /, icon: globe }

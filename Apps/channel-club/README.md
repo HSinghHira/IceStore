@@ -1,4 +1,5 @@
 ---
+keywords: [live tv, iptv, watch party, streaming, tv]
 services:
   - { name: Player, path: /, icon: monitor }
   - { name: Setup Wizard, path: /setup, icon: server }

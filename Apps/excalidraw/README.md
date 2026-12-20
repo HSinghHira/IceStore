@@ -1,6 +1,7 @@
 ---
 site: https://excalidraw.com/
 source: https://github.com/excalidraw/excalidraw
+keywords: [whiteboard, drawing, diagrams, sketch, Miro, Lucidchart]
 screenshots: [The whiteboard with a flowchart]
 services:
   - { name: Whiteboard, path: /, icon: globe }

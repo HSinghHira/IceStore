@@ -1,6 +1,7 @@
 ---
 site: https://atreolink.com
 source: https://github.com/atreoLABS/atreoAGENT
+keywords: [remote access, tunnel, vpn, zimaos, family, secure access, Tailscale]
 services:
   - { name: Proxy (plain http), path: /, icon: server }
 screenshots: [Dashboard, Phone app]

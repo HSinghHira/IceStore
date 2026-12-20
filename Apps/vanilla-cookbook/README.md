@@ -1,5 +1,6 @@
 ---
 source: https://github.com/jt196/vanilla-cookbook
+keywords: [recipes, recipe manager, meal planning, cooking]
 screenshots: [A recipe, All recipes, Shopping list (dark theme)]
 services:
   - { name: Web App, path: /, icon: globe }

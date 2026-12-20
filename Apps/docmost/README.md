@@ -1,5 +1,6 @@
 ---
 site: https://docmost.com
+keywords: [wiki, documentation, knowledge base, docs, collaboration, Confluence, Notion]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Mail Viewer, path: /mail/, icon: mail }

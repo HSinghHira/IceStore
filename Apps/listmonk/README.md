@@ -1,6 +1,7 @@
 ---
 site: https://listmonk.app/
 source: https://github.com/knadh/listmonk
+keywords: [newsletter, mailing list, email marketing, campaigns, Mailchimp, Substack]
 screenshots: [Dashboard, Campaign editor, Lists]
 services:
   - { name: Admin, path: /admin/, icon: monitor }

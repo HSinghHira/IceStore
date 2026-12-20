@@ -1,5 +1,6 @@
 ---
 site: https://searxng.org
+keywords: [search engine, metasearch, privacy, private search, Google, DuckDuckGo]
 services:
   - { name: Search, path: /, icon: search }
 variables:

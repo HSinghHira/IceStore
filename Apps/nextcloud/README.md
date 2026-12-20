@@ -1,6 +1,7 @@
 ---
 site: https://nextcloud.com
 source: https://github.com/nextcloud/server
+keywords: [cloud storage, file sync, file sharing, collaboration, calendar, contacts, office, Google Drive, Dropbox, OneDrive]
 screenshots: [Files, Calendar, Assistant, Office]
 services:
   - { name: Web App, path: /, icon: globe }

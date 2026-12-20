@@ -1,5 +1,6 @@
 ---
 source: https://github.com/alexta69/metube
+keywords: [youtube downloader, video downloader, yt-dlp, videos, youtube]
 screenshots: [Downloading]
 variables:
   - name: MAX_CONCURRENT_DOWNLOADS

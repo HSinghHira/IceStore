@@ -1,6 +1,7 @@
 ---
 site: https://continuwuity.org
 source: https://forgejo.ellis.link/continuwuation/continuwuity
+keywords: [matrix, chat, messaging, homeserver, federated, Synapse, Conduit]
 services:
   - { name: Matrix API, path: /, icon: server }
 screenshots: [Chatting in a Matrix app]

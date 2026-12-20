@@ -1,5 +1,6 @@
 ---
 source: https://github.com/lingarr-translate/lingarr
+keywords: [subtitles, translation, radarr, sonarr, arr]
 screenshots: [TV shows with subtitle languages, Translation jobs]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://www.seafile.com
 source: https://github.com/haiwen/seafile
+keywords: [cloud storage, file sync, file sharing, encryption, files, Dropbox, Google Drive]
 screenshots: [Sign in, Share link]
 services:
   - { name: Seafile, path: /, icon: globe }

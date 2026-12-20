@@ -1,6 +1,7 @@
 ---
 name: Select
 source: https://github.com/Kirby54/Select
+keywords: [ai agents, orchestration, agents, approvals, automation, ai]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Overview, Approvals, Agents]

@@ -1,5 +1,6 @@
 ---
 site: https://asm0dey.github.io/calit/
+keywords: [scheduling, booking, appointments, meetings, calendar, Calendly]
 services:
   - { name: Dashboard, path: /me, icon: globe }
   - { name: First Setup, path: /setup, icon: plus-circle }

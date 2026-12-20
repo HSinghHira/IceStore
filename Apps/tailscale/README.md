@@ -2,6 +2,7 @@
 name: Tailscale
 site: https://tailscale.com
 source: https://github.com/tailscale/tailscale
+keywords: [vpn, wireguard, remote access, mesh network, private network]
 screenshots: [Web UI login]
 services:
   - { name: Web UI, path: /, icon: monitor }

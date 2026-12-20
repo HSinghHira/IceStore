@@ -1,6 +1,7 @@
 ---
 site: https://mediarium.app
 source: https://github.com/rdborg/Mediarium
+keywords: [movies, tv shows, music, books, arr, downloads, media library, Sonarr, Radarr]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

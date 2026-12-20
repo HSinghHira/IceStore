@@ -1,5 +1,6 @@
 ---
 site: https://github.com/iamspido/github-release-monitor
+keywords: [releases, notifications, github, gitlab, updates, version tracking]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Test Page, path: /en/test, icon: check }

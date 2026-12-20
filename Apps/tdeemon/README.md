@@ -1,6 +1,7 @@
 ---
 name: tdeemon
 source: https://github.com/tdeemon/tdeemon
+keywords: [nutrition, calorie tracker, diet, tdee, fitness, food, MyFitnessPal]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Day, Plan, Progress, Foods]

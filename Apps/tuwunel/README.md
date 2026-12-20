@@ -1,5 +1,6 @@
 ---
 source: https://github.com/matrix-construct/tuwunel
+keywords: [matrix, chat, messaging, homeserver, federated, Synapse, Conduit]
 services:
   - { name: Matrix API, path: /_matrix/client/versions, icon: server }
 variables:

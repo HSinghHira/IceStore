@@ -1,5 +1,6 @@
 ---
 source: https://github.com/tchapi/davis
+keywords: [caldav, carddav, webdav, calendar, contacts, sync]
 screenshots: [Dashboard, Edit user, Calendar sharing, Status page]
 services:
   - { name: Web App, path: /, icon: globe }

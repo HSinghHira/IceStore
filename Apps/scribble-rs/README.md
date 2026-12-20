@@ -1,5 +1,6 @@
 ---
 source: https://github.com/scribble-rs/scribble.rs
+keywords: [drawing game, pictionary, multiplayer, games, skribbl.io]
 screenshots: [Drawing round]
 services:
   - { name: Game, path: /, icon: globe }

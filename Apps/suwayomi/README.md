@@ -1,5 +1,6 @@
 ---
 site: https://suwayomi.org/
+keywords: [manga, manga reader, tachiyomi, comics, Tachiyomi]
 services:
   - { name: Web reader, path: /, icon: globe }
   - { name: GraphQL API, path: /api/graphql, icon: code }

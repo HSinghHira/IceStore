@@ -1,6 +1,7 @@
 ---
 site: https://waddington.github.io/job-application-tracker/
 source: https://github.com/waddington/job-application-tracker
+keywords: [job search, job applications, kanban, crm, career, recruiting, Huntr]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API Docs, path: /api/docs, icon: code }

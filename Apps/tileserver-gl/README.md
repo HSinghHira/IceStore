@@ -1,5 +1,6 @@
 ---
 source: https://github.com/maptiler/tileserver-gl
+keywords: [maps, map tiles, vector tiles, gis, openstreetmap, Mapbox]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

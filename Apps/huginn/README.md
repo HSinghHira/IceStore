@@ -1,5 +1,6 @@
 ---
 source: https://github.com/huginn/huginn
+keywords: [automation, agents, web scraping, monitoring, workflows, IFTTT, Zapier]
 screenshots: [Your agents, Agent event flow, Events]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/nextcloud-mcp
+keywords: [mcp, ai, nextcloud, files, notes, calendar]
 services:
   - { name: Web page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/dutchcoders/transfer.sh
+keywords: [file sharing, cli, uploads, file transfer]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

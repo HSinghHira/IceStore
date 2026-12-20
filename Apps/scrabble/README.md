@@ -1,5 +1,6 @@
 ---
 source: https://github.com/acidvegas/scrabble
+keywords: [word game, board game, multiplayer, games, Scrabble]
 screenshots: [Classic board, Lobby, Random board]
 services:
   - { name: Web App, path: /, icon: globe }

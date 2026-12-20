@@ -1,5 +1,6 @@
 ---
 site: https://degoog-org.github.io/docs/
+keywords: [search engine, metasearch, search, privacy, plugins, SearXNG, Google]
 services:
   - { name: Search, path: /, icon: search }
   - { name: Settings, path: /settings, icon: server }

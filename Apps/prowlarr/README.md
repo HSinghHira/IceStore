@@ -1,6 +1,7 @@
 ---
 site: https://prowlarr.com
 source: https://github.com/Prowlarr/Prowlarr
+keywords: [indexers, torrents, usenet, arr, sonarr, radarr, Jackett]
 screenshots: [Indexers]
 services:
   - { name: Web App, path: /, icon: globe }

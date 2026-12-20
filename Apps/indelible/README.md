@@ -1,5 +1,6 @@
 ---
 site: https://useindelible.com
+keywords: [read later, bookmarks, archive, articles, Pocket, Instapaper]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

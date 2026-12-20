@@ -1,5 +1,6 @@
 ---
 site: https://mailpit.axllent.org
+keywords: [email testing, smtp, mail catcher, developer, MailHog]
 services:
   - { name: Web UI, path: /, icon: mail }
 variables:

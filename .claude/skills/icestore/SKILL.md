@@ -84,7 +84,10 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
 4. **AIO only: write `.github/workflows/build-<app>.yml`** from
    `templates/build-workflow.yml`.
 5. **Write `Apps/<app>/docker-compose.yml`** per `references/COMPOSE.md`.
-6. **Write `Apps/<app>/README.md`** per `references/APP_README.md`, and add
+6. **Write `Apps/<app>/README.md`** per `references/APP_README.md`, always with
+   `keywords:` in the front matter (5 to 12 search words: what it does, its
+   category words and the products it replaces, e.g. `[notes, whiteboard,
+   Notion, Miro]`; `APP_README.md` "keywords" has the rules), and add
    `icon.png` (upstream's own logo; the roadmap icon in
    `site/static/img/roadmap/` when it is the right one).
 6a. **Screenshots: always, for every new app, before shipping.** Follow the

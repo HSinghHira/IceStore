@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/Aube
+keywords: [morning brief, news, ai, daily digest, summary, briefing]
 screenshots: [Briefs, Admin chat and memory, Master prompt]
 services:
   - { name: Web App, path: /, icon: monitor }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/amir20/dozzle
+keywords: [docker logs, logs, log viewer, containers, monitoring]
 screenshots: [Live container logs, Search in logs]
 services:
   - { name: Web App, path: /, icon: globe }

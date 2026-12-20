@@ -1,5 +1,6 @@
 ---
 source: https://github.com/brufdev/many-notes
+keywords: [notes, note taking, markdown, vaults, knowledge base, Obsidian]
 screenshots: [Note editor with links and tags]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ThePhaseless/Byparr
+keywords: [cloudflare bypass, anti-bot, cookies, scraping, FlareSolverr]
 services:
   - { name: API docs, path: /docs, icon: code }
 variables:

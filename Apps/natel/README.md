@@ -1,6 +1,7 @@
 ---
 site: https://natel.app
 source: https://github.com/KewinDousse/natel
+keywords: [contacts, carddav, address book, Google Contacts]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Contacts]

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/offen/offen
+keywords: [web analytics, analytics, privacy, website stats, Google Analytics]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

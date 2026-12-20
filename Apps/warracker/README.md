@@ -1,5 +1,6 @@
 ---
 site: https://github.com/sassanix/Warracker
+keywords: [warranties, receipts, product warranty, home inventory]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Dashboard, Status dashboard, Table view]

@@ -1,6 +1,7 @@
 ---
 site: https://stashapp.cc
 source: https://github.com/stashapp/stash
+keywords: [video library, organizer, tags, adult, nsfw, media]
 ---
 
 # Stash

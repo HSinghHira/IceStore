@@ -1,5 +1,6 @@
 ---
 site: https://tianji.dev
+keywords: [web analytics, uptime monitoring, server status, analytics, monitoring]
 services:
   - { name: Dashboard, path: /, icon: monitor }
 screenshots: [Website analytics, Monitors, Server status, Status page, Surveys]

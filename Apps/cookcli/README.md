@@ -1,5 +1,6 @@
 ---
 source: https://github.com/cooklang/cookcli
+keywords: [recipes, cooklang, shopping list, pantry, meal planning, cooking]
 screenshots: [Recipe book, Recipe with ingredients and steps, Shopping list]
 services:
   - { name: Web App, path: /, icon: globe }

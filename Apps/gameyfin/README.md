@@ -1,5 +1,6 @@
 ---
 source: https://github.com/gameyfin/gameyfin
+keywords: [games, game library, gaming, downloads, Steam]
 screenshots: [Library, Game page, Discover, Plugins]
 services:
   - { name: Web App, path: /, icon: globe }

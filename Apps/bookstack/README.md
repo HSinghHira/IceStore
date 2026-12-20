@@ -1,5 +1,6 @@
 ---
 site: https://www.bookstackapp.com/
+keywords: [wiki, documentation, knowledge base, docs, notes, Confluence]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /api/docs, icon: code }

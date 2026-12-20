@@ -1,5 +1,6 @@
 ---
 source: https://github.com/seansegal/tincisnotcatan
+keywords: [board game, catan, multiplayer, games, Settlers of Catan]
 services:
   - { name: Game, path: /home, icon: globe }
 ---

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/perber/leafwiki
+keywords: [wiki, markdown, documentation, knowledge base, notes]
 screenshots: [Page view, Editor with preview, Editor on a phone]
 services:
   - { name: Web App, path: /, icon: globe }

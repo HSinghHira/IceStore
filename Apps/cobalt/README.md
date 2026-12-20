@@ -1,5 +1,6 @@
 ---
 site: https://cobalt.tools/
+keywords: [video downloader, downloader, youtube, tiktok, instagram, media]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Paste a link and save]

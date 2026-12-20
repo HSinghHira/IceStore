@@ -1,6 +1,7 @@
 ---
 site: https://abrar74774.github.io/FossFLOW/
 source: https://github.com/Abrar74774/FossFLOW
+keywords: [diagrams, isometric diagrams, network diagram, infrastructure, drawing, Visio]
 variables:
   - name: HTTP_AUTH_USER
     group: Login

@@ -1,5 +1,6 @@
 ---
 site: https://www.firefly-iii.org/
+keywords: [personal finance, budget, money, expenses, accounting, transactions, YNAB, Mint]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/v1/about, icon: code }

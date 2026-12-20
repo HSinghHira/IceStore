@@ -1,6 +1,7 @@
 ---
 site: https://wakapi.dev
 source: https://github.com/muety/wakapi
+keywords: [coding time tracker, time tracking, wakatime, developer stats, WakaTime]
 screenshots: [Dashboard]
 services:
   - { name: Web App, path: /, icon: globe }

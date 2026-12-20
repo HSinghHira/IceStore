@@ -1,6 +1,7 @@
 ---
 site: https://file.pizza/
 source: https://github.com/kern/filepizza
+keywords: [file transfer, p2p, file sharing, send files, WeTransfer]
 screenshots: [Home]
 services:
   - { name: Web App, path: /, icon: globe }

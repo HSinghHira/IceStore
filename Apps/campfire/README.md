@@ -1,5 +1,6 @@
 ---
 source: https://github.com/basecamp/once-campfire
+keywords: [chat, group chat, messaging, team chat, rooms, Slack]
 screenshots: [Chat room, Rooms, Dark mode]
 services:
   - { name: Web App, path: /, icon: globe }

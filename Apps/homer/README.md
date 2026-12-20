@@ -1,6 +1,7 @@
 ---
 site: https://homer-demo.netlify.app
 source: https://github.com/bastienwirtz/homer
+keywords: [dashboard, start page, homepage, homelab, links]
 screenshots: [Demo dashboard]
 services:
   - { name: Dashboard, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://www.overleaf.com
 source: https://github.com/overleaf/overleaf
+keywords: [latex, writing, academic, papers, collaborative editing]
 screenshots: [Editor with PDF preview]
 services:
   - { name: Overleaf, path: /, icon: globe }

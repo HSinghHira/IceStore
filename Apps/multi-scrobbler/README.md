@@ -1,5 +1,6 @@
 ---
 source: https://github.com/FoxxMD/multi-scrobbler
+keywords: [scrobbling, last.fm, listenbrainz, music, jellyfin, plex, spotify]
 screenshots: [Dashboard, Source details, Plays, Logs]
 services:
   - { name: Web App, path: /, icon: globe }

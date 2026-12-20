@@ -2,6 +2,7 @@
 name: VSCodium
 site: https://vscodium.com/
 source: https://github.com/linuxserver/docker-vscodium-web
+keywords: [code editor, ide, coding, vs code, programming]
 services:
   - { name: "VSCodium (add ?tkn=your-token)", path: /, icon: code }
 screenshots: [Editor]

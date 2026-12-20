@@ -346,11 +346,19 @@ def check_readme(slug, app_dir):
         except yaml.YAMLError as ex:
             err(f"README.md front matter is not valid YAML: {ex}")
             return
-        unknown = set(fm) - {"name", "tagline", "category", "site", "demo", "source", "services", "screenshots", "variables", "featured"}
+        unknown = set(fm) - {"name", "tagline", "category", "site", "demo", "source", "services", "screenshots", "variables", "featured", "keywords"}
         if unknown:
             warn(f"README.md front matter keys the site ignores: {sorted(unknown)}")
         if "featured" in fm and not isinstance(fm["featured"], bool):
             err("README.md front matter featured must be true or false")
+        kw = fm.get("keywords")
+        if kw is None:
+            warn("README.md front matter has no keywords; add 5-12 search words (features, categories and the "
+                 "products it replaces, e.g. [notes, whiteboard, Notion]) so the site search finds it")
+        elif not isinstance(kw, list) or not all(isinstance(k, str) and k.strip() for k in kw):
+            err("README.md front matter keywords must be a list of words, e.g. [notes, wiki, Notion]")
+        elif len(kw) > 15:
+            warn(f"README.md front matter has {len(kw)} keywords; keep it to about 12 of the best")
         for s in fm.get("services") or []:
             ic = s.get("icon", "globe") if isinstance(s, dict) else (s[2] if len(s) > 2 else "globe")
             path = s.get("path", "/") if isinstance(s, dict) else (s[1] if len(s) > 1 else "/")

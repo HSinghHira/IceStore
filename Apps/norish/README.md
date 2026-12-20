@@ -1,5 +1,6 @@
 ---
 site: https://norish.dev
+keywords: [recipes, meal planning, groceries, shopping list, cooking, household]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Dashboard, Recipe, Meal planner, Groceries]

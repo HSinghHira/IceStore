@@ -1,5 +1,6 @@
 ---
 site: https://tandoor.dev/
+keywords: [recipes, meal planning, shopping list, cooking, recipe manager]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: Admin, path: /admin/, icon: server }

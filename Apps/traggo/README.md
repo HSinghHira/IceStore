@@ -1,5 +1,6 @@
 ---
 source: https://github.com/traggo/server
+keywords: [time tracking, tags, timesheets, Toggl]
 screenshots: [Dashboard, Calendar, Time list]
 services:
   - { name: Web App, path: /, icon: globe }

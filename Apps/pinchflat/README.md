@@ -1,5 +1,6 @@
 ---
 source: https://github.com/kieraneglin/pinchflat
+keywords: [youtube downloader, youtube, yt-dlp, channels, playlists, videos]
 screenshots: [Home, Media profile]
 services:
   - { name: Web App, path: /, icon: globe }

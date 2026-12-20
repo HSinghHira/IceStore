@@ -1,6 +1,7 @@
 ---
 name: ZimaBrain CE
 source: https://github.com/Jacko88888/zimabrain-ce
+keywords: [ai, diagnostics, zimaos, assistant, troubleshooting]
 services:
   - { name: Web UI, path: /, icon: monitor }
 screenshots: [Dashboard, Diagnostics, Report]

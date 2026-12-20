@@ -1,5 +1,6 @@
 ---
 source: https://github.com/IgnisDa/ryot
+keywords: [media tracker, movies, tv shows, books, games, workouts, fitness, Trakt, Goodreads]
 screenshots: [My movies, Show details, Measurements, Exercises]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://www.audiobookshelf.org
 source: https://github.com/advplyr/audiobookshelf
+keywords: [audiobooks, podcasts, ebooks, books, listening, Audible]
 screenshots: [Library, Bookshelf view]
 services:
   - { name: Web App, path: /, icon: globe }

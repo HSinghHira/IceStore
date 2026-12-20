@@ -1,5 +1,6 @@
 ---
 site: https://nocodb.com/
+keywords: [database, spreadsheet, no-code, tables, api, Airtable]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /api/v2/meta/swagger, icon: code }

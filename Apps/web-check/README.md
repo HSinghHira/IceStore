@@ -1,6 +1,7 @@
 ---
 site: https://web-check.xyz/
 source: https://github.com/lissy93/web-check
+keywords: [osint, website analysis, security, dns, ssl, whois]
 services:
   - { name: Web UI, path: /, icon: search }
 variables:

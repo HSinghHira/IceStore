@@ -1,5 +1,6 @@
 ---
 source: https://github.com/dbondarchuk/pocket-caddy
+keywords: [caddy, reverse proxy, pocket id, control panel, sso]
 screenshots: [Dashboard, Sites, Forward auth with Pocket ID, Certificates]
 services:
   - { name: Web App, path: /, icon: globe }

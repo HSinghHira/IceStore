@@ -1,5 +1,6 @@
 ---
 source: https://github.com/zer0tonin/Mikochi
+keywords: [file browser, files, streaming, file manager]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

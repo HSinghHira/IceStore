@@ -1,6 +1,7 @@
 ---
 site: https://pyload.net
 source: https://github.com/pyload/pyload
+keywords: [download manager, downloader, file hosts, JDownloader]
 ---
 
 # pyLoad

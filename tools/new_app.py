@@ -19,6 +19,7 @@ spec.yml (only `app`, `kind` and `title` are required):
     repo_url: https://github.com/go-vikunja/vikunja
     docs_url: https://vikunja.io/docs
     homepage_url: https://vikunja.io
+    keywords: [to-do, tasks, kanban, project management, Todoist, Trello]   # README search words
     health_path: /health          # aio only
 
 Writes:
@@ -44,6 +45,7 @@ KEYS = {  # spec key -> placeholder
     "category": "__CATEGORY__", "developer": "__DEVELOPER__", "tagline": "__TAGLINE__", "pitch": "__PITCH__",
     "repo_url": "__REPO_URL__", "docs_url": "__DOCS_URL__", "homepage_url": "__HOMEPAGE_URL__",
     "health_path": "__HEALTH_PATH__", "app_prefix": "__APP_PREFIX__", "internal_port": "__APP_INTERNAL_PORT__",
+    "keywords": "__KEYWORDS__",
 }
 
 WRAPPER_DOCKERFILE = """# syntax=docker/dockerfile:1.7
@@ -104,8 +106,11 @@ exec __UPSTREAM_CMD__ "$@"
 
 def fill(text, spec):
     for k, ph in KEYS.items():
-        if spec.get(k) not in (None, ""):
-            text = text.replace(ph, str(spec[k]))
+        v = spec.get(k)
+        if isinstance(v, list):  # keywords: [a, b] -> "a, b" inside the template's [ ]
+            v = ", ".join(str(x) for x in v)
+        if v not in (None, ""):
+            text = text.replace(ph, str(v))
     return text.replace("__DATE__", datetime.date.today().isoformat())
 
 

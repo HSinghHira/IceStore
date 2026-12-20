@@ -1,6 +1,7 @@
 ---
 site: https://rclone.org
 source: https://github.com/rclone/rclone
+keywords: [cloud sync, cloud storage, backup, sync, s3, google drive, dropbox]
 services:
   - { name: Web GUI, path: /, icon: globe }
 variables:

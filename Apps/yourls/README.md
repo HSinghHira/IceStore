@@ -1,6 +1,7 @@
 ---
 site: https://yourls.org/
 source: https://github.com/YOURLS/YOURLS
+keywords: [url shortener, short links, links, analytics, Bitly]
 screenshots: [Link statistics]
 services:
   - { name: Web App, path: /, icon: globe }

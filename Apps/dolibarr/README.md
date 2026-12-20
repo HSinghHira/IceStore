@@ -1,6 +1,7 @@
 ---
 site: https://www.dolibarr.org/
 source: https://github.com/Dolibarr/dolibarr
+keywords: [erp, crm, invoices, inventory, stock, accounting, business, Odoo, SAP]
 screenshots: [Home dashboard, Invoice statistics, Product tags and categories]
 services:
   - { name: Web App, path: /, icon: globe }

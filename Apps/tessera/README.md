@@ -1,5 +1,6 @@
 ---
 site: https://tessera-docs-three.vercel.app
+keywords: [file sharing, notes, expiring links, sharing]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Panel, path: /admin, icon: server }

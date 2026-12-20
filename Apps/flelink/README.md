@@ -1,6 +1,7 @@
 ---
 screenshots: [Chat, Engine]
 site: https://flelink.run
+keywords: [ai, llm, local ai, chat, openai api, models, Ollama, ChatGPT]
 services:
   - { name: Studio, path: /, icon: monitor }
   - { name: OpenAI API, path: /v1, icon: plug }

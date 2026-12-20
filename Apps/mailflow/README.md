@@ -1,5 +1,6 @@
 ---
 site: https://mailflow.sh
+keywords: [email, webmail, mail client, gmail, outlook, imap, inbox]
 services:
   - { name: Web App, path: /, icon: mail }
   - { name: CardDAV (contacts), path: /carddav, icon: server }

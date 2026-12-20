@@ -1,6 +1,7 @@
 ---
 site: https://remark42.com/
 source: https://github.com/umputun/remark42
+keywords: [comments, comment system, website, blog, Disqus]
 screenshots: [Comment thread, Moderation tools]
 services:
   - { name: Demo page, path: /web, icon: globe }

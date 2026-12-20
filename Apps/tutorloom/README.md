@@ -1,5 +1,6 @@
 ---
 site: https://www.tutorloom.io
+keywords: [lms, learning, courses, e-learning, training, Moodle]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API Docs, path: /api/docs/, icon: code }

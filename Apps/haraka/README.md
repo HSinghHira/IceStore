@@ -1,5 +1,6 @@
 ---
 source: https://github.com/haraka/Haraka
+keywords: [mail server, email, smtp, imap, webmail, Gmail]
 screenshots: [Webmail inbox, Calendar, Admin accounts]
 services:
   - { name: Web App, path: /, icon: globe }
