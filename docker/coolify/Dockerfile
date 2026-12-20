@@ -17,7 +17,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM coollabsio/coolify:4.7.12
+FROM coollabsio/coolify:4.7.13
 
 USER root
 

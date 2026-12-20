@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM amir20/dozzle:v11.6.3
+FROM amir20/dozzle:v11.6.4
 USER 0:0
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
