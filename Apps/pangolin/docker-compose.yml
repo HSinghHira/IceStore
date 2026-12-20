@@ -1,0 +1,230 @@
+name: pangolin
+
+services:
+  pangolin:
+    image: ghcr.io/hsinghhira/pangolin:latest
+    container_name: pangolin
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PANGOLIN_DOMAIN=pangolin.example.com
+      - BASE_DOMAIN=example.com
+      - LETSENCRYPT_EMAIL=
+    ports:
+      - target: 8080
+        published: "7324"
+        protocol: tcp
+      - target: 80
+        published: "7325"
+        protocol: tcp
+      - target: 443
+        published: "7326"
+        protocol: tcp
+      - target: 7327
+        published: "7327"
+        protocol: udp
+      - target: 7328
+        published: "7328"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/icon.png
+    x-casaos:
+      id: com.icestore.pangolin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PANGOLIN_DOMAIN
+          description:
+            en_US: >-
+              Required. The name of your Pangolin dashboard, like
+              pangolin.your-domain.com. It must point at your home's public
+              IP in your DNS.
+        - container: BASE_DOMAIN
+          description:
+            en_US: >-
+              Required. Your domain, like your-domain.com. Your apps are
+              shared under it, like jellyfin.your-domain.com.
+        - container: LETSENCRYPT_EMAIL
+          description:
+            en_US: >-
+              Your email for Let's Encrypt, which makes the free https
+              certificates. It is only used to warn you before one expires.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Local page that opens your Pangolin dashboard, published on host as 7324
+        - container: "80"
+          description:
+            en_US: >-
+              Traefik http (certificates and the https redirect), published on
+              host as 7325. Forward TCP 80 on your router to it.
+        - container: "443"
+          description:
+            en_US: >-
+              Traefik https (the dashboard and every shared app), published on
+              host as 7326. Forward TCP 443 on your router to it.
+        - container: "7327"
+          description:
+            en_US: >-
+              WireGuard for Newt sites (UDP). Forward UDP 7327 on your router
+              to the same port.
+        - container: "7328"
+          description:
+            en_US: >-
+              WireGuard for Pangolin clients (UDP). Forward UDP 7328 on your
+              router to the same port.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Pangolin's settings and database (config/), its WireGuard key,
+              the https certificates (letsencrypt/) and the secrets made on
+              first start. Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.pangolin
+  architectures:
+    - amd64
+    - arm64
+  main: pangolin
+  author: HSinghHira
+  category: Networking
+  developer: Fossorial
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pangolin/screenshot-1.png
+  title:
+    en_US: Pangolin
+  tagline:
+    en_US: Share your home apps on your own domain, with sign-in, over WireGuard.
+  description:
+    en_US: >-
+      Pangolin is a reverse proxy and VPN replacement built on WireGuard. Put
+      your apps on your own domain with automatic https, and choose who may
+      open each one. Small Newt connectors bring in apps from other
+      machines and networks without opening ports there. This is Pangolin in
+      a single container: the Pangolin server, the Gerbil WireGuard edge and
+      Traefik are inside, and the server secret and the setup token are made
+      for you on first start. Pangolin needs your own domain and four ports
+      forwarded on your router.
+
+
+      **Features**
+
+
+      - Web apps on your own domain with automatic https certificates
+
+      - Sign-in in front of every app, with users, roles and rules
+
+      - Pin codes, passwords, share links and email codes for guests
+
+      - Newt sites: reach apps on other machines and networks with no open
+        ports
+
+      - Clients that connect like a VPN, but only to what each user may use
+
+      - Sign-in with your own identity provider (OIDC)
+
+      - A log of who opened what and when
+
+      - Raw TCP and UDP resources, SSH and remote desktop
+
+
+      **How to use?**
+
+
+      1. Open Pangolin from the Zima OS dashboard. It sends you to
+         https://pangolin.your-domain.com.
+
+
+      2. The first time, go to /auth/initial-setup and enter the setup
+         token from the app's logs.
+
+
+      3. Make an organization, add a site and run the Newt command it shows.
+
+
+      4. Add a resource, like jellyfin.your-domain.com, and choose who may
+         open it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Pangolin only works on your own domain. You need a domain name
+           and a public IP address at home (not behind CGNAT).
+
+
+        2. In your DNS, point pangolin.your-domain.com and *.your-domain.com
+           at your home's public IP.
+
+
+        3. On your router, forward TCP 80 to port 7325 and TCP 443 to port
+           7326 of your ZimaOS. Forward UDP 7327 and UDP 7328 to the same
+           ports.
+
+
+        4. Open the app configuration and set PANGOLIN_DOMAIN (like
+           pangolin.your-domain.com), BASE_DOMAIN (your-domain.com) and
+           LETSENCRYPT_EMAIL.
+
+
+        5. More settings, like email and sign-up rules, are listed on the
+           Pangolin page at https://icestore.hsinghhira.me/app/pangolin/
+           (Variables tab). You can add them now or later in the app
+           settings.
+
+
+        6. Start the installation and wait about two minutes.
+
+
+        7. Open https://pangolin.your-domain.com/auth/initial-setup and make
+           the admin account.
+
+
+        8. The setup token is in the app's logs, in the box marked
+           CREDENTIALS. It is printed again on every start.
+  index: /
+  port_map: "7324"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.28.3"
+  update_at: "2026-12-19"
+  release_notes:
+    en_US: |-
+      - Single-container Pangolin with one data folder
+      - Ports 7324 (local page), 7325 (http), 7326 (https), 7327/udp and 7328/udp (WireGuard)
+      - The server secret and the first-admin setup token are made on first start, so each install gets its own
+      - fosrl/pangolin 1.28.3 (SQLite)
+      - fosrl/gerbil 1.6.1
+      - traefik v3.7.23 with the Badger plugin
+  repo: "https://github.com/fosrl/pangolin"
+  support: "https://github.com/fosrl/pangolin/issues"
+  docs: "https://docs.pangolin.net"
