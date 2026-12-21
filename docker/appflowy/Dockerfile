@@ -7,8 +7,8 @@ FROM appflowyinc/appflowy_cloud:0.23.2 AS img-cloud
 FROM appflowyinc/appflowy_worker:0.23.2 AS img-worker
 FROM appflowyinc/appflowy_search:0.23.2 AS img-search
 FROM appflowyinc/gotrue:0.23.2 AS img-gotrue
-FROM appflowyinc/admin_frontend:0.23.0 AS img-admin
-FROM appflowyinc/appflowy_web:0.22.12 AS img-web
+FROM appflowyinc/admin_frontend:0.23.3 AS img-admin
+FROM appflowyinc/appflowy_web:0.22.14 AS img-web
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
 FROM pgsty/silo:RELEASE.2026-12-16T00-00-00Z AS img-silo
 

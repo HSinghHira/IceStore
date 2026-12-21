@@ -20,7 +20,7 @@
 FROM ghcr.io/ente/server:0ff1d2c49460a197e041035aceab44a4a1b1a132 AS img-museum
 FROM ghcr.io/ente/web:a104de2f80920d32e26452a00e310d007e9617ba AS img-web
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
-FROM chrislusf/seaweedfs:4.58 AS img-seaweedfs
+FROM chrislusf/seaweedfs:4.59 AS img-seaweedfs
 
 FROM debian:trixie-slim
 

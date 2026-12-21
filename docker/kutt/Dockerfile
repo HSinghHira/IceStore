@@ -5,7 +5,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kutt/kutt:v3.2.6
+FROM kutt/kutt:v3.2.7
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

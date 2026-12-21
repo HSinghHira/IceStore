@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/oxynote/oxynote:0.13.1
+FROM ghcr.io/oxynote/oxynote:0.14.0
 
 USER root
 # Busybox's setpriv can't change user; util-linux's can.

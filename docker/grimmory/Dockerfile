@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM grimmory/grimmory:v3.6.0
+FROM grimmory/grimmory:v3.7.0
 
 RUN apk add --no-cache bash mariadb mariadb-client supervisor setpriv openssl curl
 
