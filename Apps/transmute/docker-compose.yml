@@ -1,0 +1,148 @@
+name: transmute
+
+services:
+  transmute:
+    image: ghcr.io/hsinghhira/transmute:latest
+    container_name: transmute
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3313
+        published: "7329"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--tries=1", "http://localhost:3313/api/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/icon.png
+    x-casaos:
+      id: com.icestore.transmute
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3313"
+          description:
+            en_US: Transmute web UI and REST API, published on host as 7329
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The SQLite database, your uploaded and converted files, and
+              .auth_secret_key, this install's own sign-in key made on first
+              start. Back this folder up.
+
+x-casaos:
+  id: com.icestore.transmute
+  architectures:
+    - amd64
+    - arm64
+  main: transmute
+  author: HSinghHira
+  category: Productivity
+  developer: Transmute
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/transmute/screenshot-1.png
+  title:
+    en_US: Transmute
+  tagline:
+    en_US: Convert and compress images, video, audio, documents and more on your own server
+  description:
+    en_US: >-
+      Transmute is a private file converter and compressor. It turns images,
+      video, audio, documents, spreadsheets, subtitles and fonts into other
+      formats, or makes them smaller, right on your ZimaOS box. Nothing is
+      sent to an outside service, and there are no file size limits or
+      watermarks.
+
+
+      **Features**
+
+
+      - 100+ formats: images, video, audio, documents, spreadsheets,
+        subtitles, fonts and 3D models
+
+      - Compress supported files to make them smaller
+
+      - User accounts with roles, API keys and optional OIDC / SSO sign-in
+
+      - A REST API with OpenAPI docs at /api/docs for automation
+
+      - Eight built-in themes, with automatic light and dark mode
+
+      - Optional GPU video encoding (NVIDIA, Intel QSV or VA-API)
+
+
+      **How to use?**
+
+
+      1. Open Transmute at http://[ZIMAOS-IP-ADDRESS]:7329.
+
+      2. Make your admin account on the first page.
+
+      3. Drop files into the workspace, pick the format you want and start
+         the conversion.
+
+      4. Download the results, or find earlier ones under Previously
+         Converted.
+
+      5. Add more users, API keys and themes in Settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open Transmute at http://[ZIMAOS-IP-ADDRESS]:7329 in your browser.
+
+
+        3. Make your admin account on the first page. The first account is
+           the admin.
+
+
+        4. Drop a file in the workspace, pick a new format and convert it.
+
+
+        5. More settings, like OIDC sign-in, guest access and GPU video
+           encoding, are listed on the Transmute page at
+           https://icestore.hsinghhira.me/app/transmute/ (Variables tab). You
+           can add them later in the app settings.
+  index: /
+  port_map: "7329"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.5.0"
+  update_at: "2026-12-21"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7329
+      - Built on ghcr.io/transmute-app/transmute 2.5.0, plus a start script that makes each install's own sign-in key, so people stay signed in after a restart
+  repo: "https://github.com/transmute-app/transmute"
+  support: "https://github.com/transmute-app/transmute/issues"
+  docs: "https://transmute.sh/docs/"
