@@ -1,6 +1,7 @@
 ---
 site: https://koillection.github.io
 source: https://github.com/benjaminjonard/koillection
+keywords: [collections, collection manager, inventory, books, games, catalog]
 screenshots: [Collection, Item page, Signs, Wishlist]
 services:
   - { name: Web App, path: /, icon: globe }

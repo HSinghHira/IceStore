@@ -1,6 +1,7 @@
 ---
 site: https://getarcane.app
 source: https://github.com/getarcaneapp/arcane
+keywords: [docker, containers, compose, docker management, images, Portainer]
 screenshots: [Dashboard]
 variables:
   - name: ARCANE_DEFAULT_ADMIN_PASSWORD

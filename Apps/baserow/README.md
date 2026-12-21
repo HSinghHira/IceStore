@@ -1,5 +1,6 @@
 ---
 site: https://baserow.io/
+keywords: [database, no-code, spreadsheet, app builder, tables, Airtable]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /api-docs, icon: code }

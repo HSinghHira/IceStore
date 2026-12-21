@@ -1,6 +1,7 @@
 ---
 site: https://mindsdb.com
 source: https://github.com/mindsdb/mindsdb
+keywords: [ai, sql, machine learning, databases, llm, data]
 variables:
   - name: MINDSDB_USERNAME
     group: Sign-in

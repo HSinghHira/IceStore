@@ -1,6 +1,7 @@
 ---
 name: WatchYourLAN
 site: https://github.com/aceberg/WatchYourLAN
+keywords: [network scanner, device discovery, lan, network monitoring, Fing]
 services:
   - { name: Web UI, path: /, icon: monitor }
 variables:

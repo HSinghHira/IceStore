@@ -1,6 +1,7 @@
 ---
 site: https://rsshub.app
 source: https://github.com/DIYgod/RSSHub
+keywords: [rss, feeds, rss generator, websites, social media]
 variables:
   - name: CACHE_EXPIRE
     group: Cache

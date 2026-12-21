@@ -2,6 +2,7 @@
 name: Disk Monitor
 site: https://github.com/isanto1306/Disk-Monitor
 source: https://github.com/isanto1306/Disk-Monitor
+keywords: [disk health, smart, hdd, ssd, temperature, storage, monitoring, zimaos]
 services:
   - { name: Dashboard, path: /, icon: monitor }
 screenshots: [Dashboard, Drive details, USB drive in standby, SMART check, Advanced SMART data, SMART history]

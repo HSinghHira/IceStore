@@ -1,6 +1,7 @@
 ---
 site: https://rustdesk.com
 source: https://github.com/rustdesk/rustdesk-server
+keywords: [remote desktop, remote access, relay server, TeamViewer, AnyDesk]
 services:
   - { name: ID server (type in the RustDesk app), path: /, icon: server }
 variables:

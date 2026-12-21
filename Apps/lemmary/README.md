@@ -1,6 +1,7 @@
 ---
 site: https://lemmary.app
 source: https://github.com/buldezir/lemmary
+keywords: [documents, ocr, research, library, pdf, search, knowledge base]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: MCP Server, path: /api/mcp, icon: plug }

@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Forceu/Gokapi
 source: https://github.com/Forceu/Gokapi
+keywords: [file sharing, share links, uploads, expiring links, WeTransfer]
 services:
   - { name: Web App, path: /admin, icon: globe }
   - { name: First-time Setup, path: /setup, icon: server }

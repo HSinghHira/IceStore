@@ -22,6 +22,9 @@ README front matter (all optional):
                              under App details; port picks another published port (default: the first)
   screenshots                captions for the screenshots, in order, e.g. [home, editor]
   featured                   true: shown in the Featured row (website and IceDash's IceStore)
+  keywords                   words people search for that the name and tagline miss: features,
+                             categories and the products it replaces, e.g. [notes, whiteboard, Notion].
+                             The site search matches them (after the name, before the tagline)
 
 Site files:
 
@@ -35,6 +38,7 @@ Site files:
   app-badge/                 the badge picker is a view in ice.js; the badge SVGs come from
                              .github/scripts/app_badges.py, run after this script
   roadmap.json               apps planned for the store, shown on roadmap/ (icons in static/img/roadmap/)
+  synonyms.json              groups of words the site search treats as one (note, notes, notebook ...)
   bundles.json               app bundles, listed at bundles/ and each a page at bundles/<id>/: id, name,
                              tagline, desc, keywords (for structured data), and apps (Apps/ folder
                              slugs, in order) and/or match (a slug glob, e.g. "ky*")
@@ -396,7 +400,41 @@ def load_app(folder):
         "compose": redact_text(raw).rstrip(), "intro": intro, "intro_md": intro_md,
         # the id in index.json (com.icestore.<compose name>) and the Featured flag
         "store_id": "com.icestore." + str(data.get("name") or slug), "featured": fm.get("featured") is True,
+        "keywords": keywords(folder.name, fm.get("keywords")),
     }
+
+
+def keywords(slug, v):
+    """README front matter keywords: a list (or one comma-separated string) of search words."""
+    if v is None:
+        warn(f"Apps/{slug}: no keywords in README front matter, search only knows its name and tagline")
+        return []
+    items = v.split(",") if isinstance(v, str) else v if isinstance(v, list) else []
+    if not items:
+        warn(f"Apps/{slug}: README keywords should be a list, e.g. [notes, wiki, Notion]")
+    out = []
+    for x in items:
+        x = re.sub(r"\s+", " ", str(x)).strip()
+        if x and x.lower() not in (k.lower() for k in out):
+            out.append(x)
+    return out
+
+
+def synonyms():
+    """site/synonyms.json: [[word, word, ...], ...]; the site search reads every word of a group as the first one."""
+    p = HERE / "synonyms.json"
+    if not p.exists():
+        return []
+    groups = [[str(w).strip().lower() for w in g if str(w).strip()] for g in json.loads(p.read_text(encoding="utf-8"))]
+    seen = {}
+    for g in groups:
+        for w in g:
+            if " " in w:
+                warn(f"synonyms.json: '{w}' has a space; search matches single words, so it is never used")
+            if w in seen and seen[w] != g[0]:
+                warn(f"synonyms.json: '{w}' is in two groups ({seen[w]}, {g[0]})")
+            seen.setdefault(w, g[0])
+    return [g for g in groups if len(g) > 1]
 
 
 # ---------------------------------------------------------------- rendering
@@ -459,10 +497,11 @@ def load_bundles(apps):
 
 
 def search_index(apps):
-    """search.json for the home search box: name, slug, category, tagline, icon, stars and bundle
+    """search.json for the home search box: name, slug, category, tagline, keywords, icon, stars and bundle
     names (what an app card's data-q matches). Fetched the first time the box gets focus."""
     # f is the icon's path; w=1 when the page should load it through wsrv.nl (as icon_cdn does)
     return js([{"n": a["name"], "s": a["slug"], "c": a["category"], "d": a["desc"], "f": a["icon_url"],
+                **({"kw": a["keywords"]} if a["keywords"] else {}),
                 "w": int(a["icon_cdn"].startswith("https://wsrv.nl/")), "k": a.get("stars") or 0,
                 **({"b": [b["name"] for b in a["bundles"]]} if a.get("bundles") else {})}
                for a in apps])
@@ -783,7 +822,7 @@ def write_data(apps, bundles, out, have_pil):
     rows, details = [], {}
     for a in apps:
         req = requirements(a)
-        row = {"s": a["slug"], "n": a["name"], "d": a["desc"], "c": a["category"],
+        row = {"s": a["slug"], "n": a["name"], "d": a["desc"], "c": a["category"], "kw": a["keywords"],
                "i": [where[a["slug"]] // 120, where[a["slug"]] % 120] if a["slug"] in where else None,
                "f": int(a["featured"]), "b": [b["id"] for b in a.get("bundles", [])],
                "ad": a["added"], "ud": a["updated"], "p": a["ports"][0] if a["ports"] else "",
@@ -800,7 +839,7 @@ def write_data(apps, bundles, out, have_pil):
             "svcs": [list(s) for s in a["svcs"]], "env": [list(x) for x in a["env"]], "more": [list(m) for m in a["more"]],
             "md": a["intro_md"], "yml": a["compose"], "req": req,
             "shots": [s + [captions[k] if k < len(captions) else ""] for k, s in enumerate(shots.get(a["slug"], []))]}
-    put("apps.json", {"apps": rows, "cats": categories(apps),
+    put("apps.json", {"apps": rows, "cats": categories(apps), "syn": synonyms(),
                       "bundles": [{"id": b["id"], "n": b["name"], "t": b.get("tagline", ""), "a": [x["slug"] for x in b["apps"]]}
                                   for b in bundles],
                       "oses": [[i, n, logo] for i, n, logo in OSES]})
@@ -981,6 +1020,7 @@ def write_pages(apps, bundles, cfg, out):
             "image": image or base + "img/og.png",
             "applicationCategory": APP_TYPES.get(a["category"].lower(), "UtilitiesApplication"),
             "operatingSystem": "Linux (Docker)",
+            **({"keywords": ", ".join(a["keywords"])} if a["keywords"] else {}),
             **({"processorRequirement": ", ".join(a["arch"])} if a["arch"] else {}),
             **({"softwareVersion": a["app_version"]} if a["app_version"] else {}),
             **({"dateModified": str(day)} if day else {}),

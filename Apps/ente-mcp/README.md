@@ -1,6 +1,7 @@
 ---
 site: https://github.com/anandhakrishnanaji/ente-mcp
 source: https://github.com/anandhakrishnanaji/ente-mcp
+keywords: [mcp, ai, photos, ente]
 screenshots: [Searching a trip and viewing thumbnails, Downloading an original]
 services:
   - { name: Status page, path: /, icon: info }

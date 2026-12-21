@@ -1,6 +1,7 @@
 ---
 site: https://downtify.henriquesebastiao.com/
 source: https://github.com/henriquesebastiao/downtify
+keywords: [spotify, music downloader, music, mp3, playlists]
 screenshots: [Home, Library, Playlist, Now playing]
 variables:
   - name: DOWNTIFY_DISABLE_AUTH

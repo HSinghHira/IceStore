@@ -1,6 +1,7 @@
 ---
 site: https://typesense.org
 source: https://github.com/typesense/typesense
+keywords: [search engine, full-text search, api, typo tolerance, Algolia, Elasticsearch]
 services:
   - { name: Health, path: /health, icon: check }
 variables:

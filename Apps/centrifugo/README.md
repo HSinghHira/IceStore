@@ -1,5 +1,6 @@
 ---
 source: https://github.com/centrifugal/centrifugo
+keywords: [websocket, real-time, pubsub, messaging, sse, push, Pusher, Socket.IO]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

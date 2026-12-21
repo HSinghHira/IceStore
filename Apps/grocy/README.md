@@ -1,6 +1,7 @@
 ---
 site: https://grocy.info
 source: https://github.com/grocy/grocy
+keywords: [groceries, pantry, inventory, shopping list, meal planning, chores, household]
 screenshots: [Stock overview, Meal plan, Chores, Shopping list]
 variables:
   - name: GROCY_CURRENCY

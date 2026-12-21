@@ -1,6 +1,7 @@
 ---
 site: https://dispatcharr.github.io/Dispatcharr-Docs/
 source: https://github.com/Dispatcharr/Dispatcharr
+keywords: [iptv, live tv, streams, m3u, epg, tv]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

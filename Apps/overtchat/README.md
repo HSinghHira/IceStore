@@ -1,6 +1,7 @@
 ---
 site: https://overtchat.com
 source: https://github.com/yoloyash/overtchat
+keywords: [ai, chat, llm, local ai, voice, family, ChatGPT]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Chat, Voice, Search with sources, Agent connections]

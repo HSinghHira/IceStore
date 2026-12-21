@@ -1,6 +1,7 @@
 ---
 site: https://www.onlyoffice.com/
 source: https://github.com/ONLYOFFICE/DocumentServer
+keywords: [office, documents, spreadsheets, presentations, word, excel, powerpoint, Microsoft Office, Google Docs]
 screenshots: [Docs, sheets, slides and PDFs, Editors]
 services:
   - { name: Web App, path: /, icon: globe }

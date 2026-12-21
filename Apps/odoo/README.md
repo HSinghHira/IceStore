@@ -1,5 +1,6 @@
 ---
 site: https://www.odoo.com
+keywords: [erp, crm, accounting, inventory, sales, business, invoicing, SAP]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Database Manager, path: /web/database/manager, icon: server }

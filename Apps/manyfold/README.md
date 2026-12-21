@@ -1,5 +1,6 @@
 ---
 source: https://github.com/manyfold3d/manyfold
+keywords: [3d printing, 3d models, stl, model library, Thingiverse, Printables]
 screenshots: [Problem finder, Browsing models, Tags]
 services:
   - { name: Web App, path: /, icon: globe }

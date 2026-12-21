@@ -1,6 +1,7 @@
 ---
 screenshots: [Home]
 site: https://tdarr.io/
+keywords: [transcoding, video conversion, media library, ffmpeg, handbrake, compression]
 services:
   - { name: Tdarr, path: /, icon: monitor }
 variables:

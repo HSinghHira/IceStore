@@ -1,5 +1,6 @@
 ---
 source: https://github.com/photoview/photoview
+keywords: [photos, photo gallery, gallery, albums]
 screenshots: [Timeline, First setup]
 services:
   - { name: Web App, path: /, icon: globe }

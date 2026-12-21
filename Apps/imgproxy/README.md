@@ -1,6 +1,7 @@
 ---
 site: https://imgproxy.net
 source: https://github.com/imgproxy/imgproxy
+keywords: [image resizing, image processing, thumbnails, cdn, convert, Cloudinary]
 services:
   - { name: Health check, path: /health, icon: check }
 variables:

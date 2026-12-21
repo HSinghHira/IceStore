@@ -1,5 +1,6 @@
 ---
 source: https://github.com/root-gg/plik
+keywords: [file sharing, uploads, temporary files, expiring links, cli]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

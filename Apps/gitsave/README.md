@@ -1,5 +1,6 @@
 ---
 site: https://github.com/TimWitzdam/GitSave
+keywords: [git backup, backup, repositories, github, gitlab]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: First Setup, path: /setup, icon: plus-circle }

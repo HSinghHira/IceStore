@@ -1,6 +1,7 @@
 ---
 site: https://openbot.run
 source: https://github.com/nightly-labs/openbot
+keywords: [ai agents, agents, automation, ai, bots]
 screenshots: [Agent chat, Launch plan, Marketplace, Import agents]
 services:
   - { name: Web App, path: /, icon: globe }

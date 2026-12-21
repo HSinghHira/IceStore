@@ -1,5 +1,6 @@
 ---
 source: https://github.com/smp46/pingvin-share-x
+keywords: [file sharing, share links, uploads, expiring links, WeTransfer]
 screenshots: [Start page]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://octoprint.org/
 source: https://github.com/OctoPrint/OctoPrint
+keywords: [3d printing, 3d printer, printer control, webcam, monitoring]
 screenshots: [Settings]
 services:
   - { name: Web App, path: /, icon: globe }

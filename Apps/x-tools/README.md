@@ -1,6 +1,7 @@
 ---
 name: xtools
 source: https://github.com/chenguangming/x-tools
+keywords: [developer tools, image tools, utilities, converters, id photos]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Home, Image cropper, ID photo, XML diff]

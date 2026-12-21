@@ -1,6 +1,7 @@
 ---
 site: https://www.sprout-track.com
 source: https://github.com/Oak-and-Sprout/sprout-track
+keywords: [baby tracker, baby, feeding, sleep, diapers, parenting, family]
 screenshots: [Daily log, Calendar]
 services:
   - { name: Sprout Track, path: /, icon: globe }

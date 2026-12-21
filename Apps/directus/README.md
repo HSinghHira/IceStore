@@ -1,6 +1,7 @@
 ---
 site: https://directus.io/
 source: https://github.com/directus/directus
+keywords: [headless cms, cms, api, database, content management, Strapi, Contentful]
 screenshots: [Products collection with the AI assistant]
 services:
   - { name: Studio, path: /admin, icon: monitor }

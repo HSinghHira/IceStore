@@ -1,6 +1,7 @@
 ---
 site: https://www.monicahq.com/
 source: https://github.com/monicahq/monica
+keywords: [personal crm, contacts, relationships, friends, family, reminders]
 screenshots: [Contact page]
 services:
   - { name: Web App, path: /, icon: globe }

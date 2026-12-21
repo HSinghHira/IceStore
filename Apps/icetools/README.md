@@ -1,5 +1,6 @@
 ---
 source: https://github.com/HSinghHira/IceTools
+keywords: [pdf tools, file tools, developer tools, converter, utilities]
 screenshots: [Dashboard (dark), Dashboard (light), Sign in]
 services:
   - { name: Dashboard, path: /, icon: grid }

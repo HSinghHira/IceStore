@@ -1,6 +1,7 @@
 ---
 site: https://www.qbittorrent.org
 source: https://github.com/qbittorrent/qBittorrent
+keywords: [torrents, torrent client, bittorrent, downloads, uTorrent, Transmission]
 services:
   - { name: Web UI, path: /, icon: globe }
 variables:

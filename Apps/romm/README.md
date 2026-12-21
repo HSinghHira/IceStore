@@ -1,6 +1,7 @@
 ---
 site: https://romm.app/
 source: https://github.com/rommapp/romm
+keywords: [retro games, roms, emulation, game library, gaming]
 screenshots: [Library, Home]
 services:
   - { name: Web App, path: /, icon: globe }

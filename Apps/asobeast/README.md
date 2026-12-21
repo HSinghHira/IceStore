@@ -2,6 +2,7 @@
 name: AsoBeast
 site: https://asobeast.com
 source: https://github.com/AsoBeast/asobeast
+keywords: [aso, keyword tracking, app store, google play, rankings, mobile apps, AppTweak, Sensor Tower]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Overview, Action Center]

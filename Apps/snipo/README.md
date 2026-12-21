@@ -1,5 +1,6 @@
 ---
 source: https://github.com/MohamedElashri/snipo
+keywords: [code snippets, snippets, code, gist, GitHub Gist]
 screenshots: [Snippets, Snippet view, Dark theme]
 services:
   - { name: Web App, path: /, icon: globe }

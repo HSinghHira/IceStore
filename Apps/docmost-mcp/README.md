@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Yundera/docmost-mcp
+keywords: [mcp, ai, wiki, docmost, documentation]
 services:
   - { name: Settings page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: code }

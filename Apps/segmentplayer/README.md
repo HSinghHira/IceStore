@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/SegmentPlayer
+keywords: [video player, transcoding, streaming, videos, browser player]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

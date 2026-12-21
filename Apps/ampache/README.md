@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ampache/ampache
+keywords: [music, music streaming, audio, subsonic, playlists, Spotify]
 screenshots: [Dashboard, Albums]
 services:
   - { name: Web App, path: /, icon: globe }

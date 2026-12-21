@@ -1,5 +1,6 @@
 ---
 source: https://github.com/tobychui/zoraxy
+keywords: [reverse proxy, https, ssl, letsencrypt, Nginx Proxy Manager]
 screenshots: [Status, Proxy rule settings, Statistics]
 services:
   - { name: Web App, path: /, icon: globe }

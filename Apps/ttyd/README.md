@@ -1,6 +1,7 @@
 ---
 site: https://tsl0922.github.io/ttyd/
 source: https://github.com/tsl0922/ttyd
+keywords: [terminal, shell, web terminal, ssh, command line]
 screenshots: [vim and a shell in the browser]
 services:
   - { name: Terminal, path: /, icon: code }

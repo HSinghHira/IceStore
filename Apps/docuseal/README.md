@@ -1,5 +1,6 @@
 ---
 site: https://www.docuseal.com
+keywords: [e-signature, sign documents, pdf, forms, contracts, DocuSign]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/P-Adamiec/free-games-claimer-remaster
+keywords: [free games, epic games, steam, gog, gaming, automation]
 screenshots: [Stores, Store sign-in, Claimed games, Log]
 services:
   - { name: Setup page, path: "/", icon: monitor }

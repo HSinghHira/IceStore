@@ -1,6 +1,7 @@
 ---
 screenshots: [Public resources, Sites, Resource launcher, Users]
 site: https://pangolin.net
+keywords: [reverse proxy, tunnel, remote access, wireguard, sso, Cloudflare Tunnel, ngrok]
 services:
   - { name: Local page, path: /, icon: globe }
 variables:

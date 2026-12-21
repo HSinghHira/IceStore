@@ -2,6 +2,7 @@
 name: Actual Budget
 site: https://actualbudget.org
 source: https://github.com/actualbudget/actual
+keywords: [budget, budgeting, envelope budgeting, personal finance, money, expenses, YNAB, Mint]
 screenshots: [Budget]
 variables:
   - name: ACTUAL_LOGIN_METHOD

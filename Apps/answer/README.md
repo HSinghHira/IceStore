@@ -1,6 +1,7 @@
 ---
 site: https://answer.apache.org
 source: https://github.com/apache/answer
+keywords: [q&a, questions and answers, forum, community, knowledge base, Stack Overflow]
 screenshots: [Questions, Question page, User profile]
 services:
   - { name: Web App, path: /, icon: globe }

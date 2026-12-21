@@ -1,6 +1,7 @@
 ---
 name: NPM Sync
 source: https://github.com/ToYoNiX/nginx-proxy-manager-sync
+keywords: [nginx proxy manager, reverse proxy, sync, replication]
 services:
   - { name: Web page, path: /, icon: globe }
   - { name: Status API, path: /api/v1/status, icon: code }

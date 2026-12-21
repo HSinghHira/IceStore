@@ -1,6 +1,7 @@
 ---
 site: https://filebrowserquantum.com
 source: https://github.com/gtsteffaniak/filebrowser
+keywords: [file manager, files, file sharing, web file manager, share links]
 screenshots: [Files]
 variables:
   - name: FILEBROWSER_OIDC_CLIENT_ID

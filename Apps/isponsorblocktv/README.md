@@ -2,6 +2,7 @@
 name: iSponsorBlockTV
 site: https://github.com/dmunozv04/iSponsorBlockTV
 source: https://github.com/dmunozv04/iSponsorBlockTV
+keywords: [youtube, sponsorblock, ad skipping, tv, ads]
 services:
   - { name: Setup Wizard, path: /, icon: monitor }
 variables:

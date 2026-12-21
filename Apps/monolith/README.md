@@ -1,5 +1,6 @@
 ---
 site: https://monolith-site-maxjafars-projects.vercel.app
+keywords: [workspace, pages, projects, calendar, databases, notes, Notion]
 services:
   - { name: Workspace, path: /, icon: globe }
   - { name: API Reference, path: /api/v1/openapi.json, icon: code }

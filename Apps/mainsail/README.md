@@ -1,6 +1,7 @@
 ---
 site: https://docs.mainsail.xyz
 source: https://github.com/mainsail-crew/mainsail
+keywords: [3d printing, 3d printer, klipper, moonraker, OctoPrint]
 screenshots: [Dashboard, Heightmap and viewer]
 services:
   - { name: Web App, path: /, icon: monitor }

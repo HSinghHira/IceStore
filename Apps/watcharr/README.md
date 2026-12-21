@@ -1,6 +1,7 @@
 ---
 site: https://watcharr.app
 source: https://github.com/sbondCo/Watcharr
+keywords: [watchlist, movies, tv shows, anime, tracker, Letterboxd, Trakt]
 screenshots: [Overview, Watch list, Movie details, Discover]
 services:
   - { name: Web App, path: /, icon: globe }

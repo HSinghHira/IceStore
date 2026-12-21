@@ -1,5 +1,6 @@
 ---
 site: https://github.com/AeternaLabsHQ/pullmd
+keywords: [markdown, converter, web scraping, documents, youtube, ai]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Help and API, path: /help, icon: info }

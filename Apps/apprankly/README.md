@@ -2,6 +2,7 @@
 name: AppRankly
 site: https://zmsp.github.io/AppRankly/
 source: https://github.com/zmsp/AppRankly
+keywords: [app analytics, aso, app store, google play, rankings, mobile apps, App Annie]
 services:
   - { name: Dashboard, path: /, icon: globe }
 screenshots: [Overview, App details, Retention, ASO]

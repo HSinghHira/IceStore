@@ -1,6 +1,7 @@
 ---
 site: https://github.com/worph/n8nmcp
 source: https://github.com/worph/n8nmcp
+keywords: [mcp, ai, n8n, automation, workflows]
 services:
   - { name: Setup page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

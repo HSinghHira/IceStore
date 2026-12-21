@@ -1,6 +1,7 @@
 ---
 name: Inkling
 source: https://github.com/PROVE1352/inkling
+keywords: [notes, note taking, databases, wiki, knowledge base, canvas, Notion, Obsidian]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Backlinks, Database board, Graph, Canvas]

@@ -1,6 +1,7 @@
 ---
 site: https://floci.io/floci/
 source: https://github.com/floci-io/floci
+keywords: [aws, aws emulator, cloud, s3, testing, developer, LocalStack]
 screenshots: [S3 buckets in the web console, Key explorer]
 services:
   - { name: Web Console, path: /_floci/ui, icon: monitor }

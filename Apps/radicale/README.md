@@ -1,6 +1,7 @@
 ---
 site: https://radicale.org
 source: https://github.com/Kozea/Radicale
+keywords: [caldav, carddav, calendar, contacts, sync]
 services:
   - { name: Web Page, path: /.web/, icon: globe }
   - { name: CalDAV / CardDAV, path: /, icon: server }

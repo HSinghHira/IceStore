@@ -1,5 +1,6 @@
 ---
 source: https://github.com/glanceapp/glance
+keywords: [dashboard, start page, rss, widgets, homepage, homelab]
 screenshots: [Home, Dashboard, Markets, Themes]
 services:
   - { name: Dashboard, path: /, icon: grid }

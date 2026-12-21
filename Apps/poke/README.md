@@ -1,6 +1,7 @@
 ---
 site: https://poketube.fun
 source: https://codeberg.org/ashleyirispuppy/poke
+keywords: [youtube, privacy, youtube frontend, invidious, videos]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Home, News, Music, Gaming]

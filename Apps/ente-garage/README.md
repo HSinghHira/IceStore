@@ -1,5 +1,6 @@
 ---
 site: https://ente.io
+keywords: [photos, photo backup, encrypted, gallery, s3, Google Photos, iCloud Photos]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API Server, path: /, icon: server, port: 6601 }

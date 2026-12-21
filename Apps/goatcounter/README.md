@@ -1,6 +1,7 @@
 ---
 site: https://www.goatcounter.com
 source: https://github.com/arp242/goatcounter
+keywords: [web analytics, analytics, privacy, website stats, Google Analytics]
 screenshots: [Pages, Referrers and systems, Text view]
 services:
   - { name: Dashboard, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 site: https://planka.app/
+keywords: [kanban, project management, boards, tasks, Trello]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Boards in action]

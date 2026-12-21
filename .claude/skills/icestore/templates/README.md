@@ -1,5 +1,6 @@
 ---
 site: __HOMEPAGE_URL__
+keywords: [__KEYWORDS__]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [__CAPTION_1__, __CAPTION_2__, __CAPTION_3__]

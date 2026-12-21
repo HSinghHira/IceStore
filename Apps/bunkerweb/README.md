@@ -1,5 +1,6 @@
 ---
 source: https://github.com/bunkerity/bunkerweb
+keywords: [waf, web application firewall, security, reverse proxy, nginx, Cloudflare]
 screenshots: [Dashboard, Services, New service (easy mode), Setup wizard]
 services:
   - { name: Web App, path: /, icon: globe }

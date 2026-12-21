@@ -1,5 +1,6 @@
 ---
 site: https://bookorbit.app
+keywords: [ebooks, audiobooks, comics, pdf, library, reading, books, Calibre]
 services:
   - { name: Library and readers, path: /, icon: globe }
 variables:

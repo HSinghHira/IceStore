@@ -1,5 +1,6 @@
 ---
 source: https://github.com/andrii-kryvoviaz/slink
+keywords: [image hosting, image sharing, sharex, screenshots, Imgur]
 screenshots: [Image page with resize and filters, Image details]
 services:
   - { name: Web App, path: /, icon: globe }

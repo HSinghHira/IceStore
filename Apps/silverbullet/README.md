@@ -1,5 +1,6 @@
 ---
 source: https://github.com/silverbulletmd/silverbullet
+keywords: [notes, note taking, markdown, knowledge base, wiki, Obsidian]
 screenshots: [A note page, Workbench query builder, Graph of linked pages]
 services:
   - { name: Web App, path: /, icon: globe }

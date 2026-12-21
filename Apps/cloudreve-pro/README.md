@@ -1,5 +1,6 @@
 ---
 site: https://github.com/Dvorinka/cloudreve
+keywords: [cloud storage, file sharing, files, file manager, Dropbox, Google Drive]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: WebDAV, path: /dav, icon: server }

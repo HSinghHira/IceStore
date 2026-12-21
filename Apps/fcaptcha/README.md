@@ -1,5 +1,6 @@
 ---
 site: https://webdecoy.com/product/fcaptcha-demo/
+keywords: [captcha, bot protection, spam, security, reCAPTCHA, hCaptcha]
 services:
   - { name: Interactive demo, path: /demo/, icon: globe }
   - { name: Health check, path: /health, icon: server }

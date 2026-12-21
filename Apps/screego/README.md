@@ -1,6 +1,7 @@
 ---
 site: https://screego.net/
 source: https://github.com/screego/server
+keywords: [screen sharing, screen share, webrtc, remote]
 services:
   - { name: Web App, path: /, icon: monitor }
 variables:

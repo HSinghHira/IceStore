@@ -1,5 +1,6 @@
 ---
 site: https://mealie.io/
+keywords: [recipes, meal planning, recipe manager, shopping list, cooking, Paprika]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API docs, path: /docs, icon: code }

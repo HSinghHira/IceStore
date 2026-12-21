@@ -1,6 +1,7 @@
 ---
 screenshots: [Wiki page]
 site: https://www.dokuwiki.org/
+keywords: [wiki, documentation, knowledge base, notes, MediaWiki]
 services:
   - { name: Wiki, path: /, icon: globe }
   - { name: Installer, path: /install.php, icon: server }

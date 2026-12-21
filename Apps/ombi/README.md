@@ -1,6 +1,7 @@
 ---
 site: https://ombi.io
 source: https://github.com/Ombi-app/Ombi
+keywords: [media requests, plex, jellyfin, emby, movies, tv shows, Overseerr, Jellyseerr]
 screenshots: [Discover]
 services:
   - { name: Web App, path: /, icon: globe }

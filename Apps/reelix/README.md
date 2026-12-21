@@ -1,6 +1,7 @@
 ---
 name: Reelix
 source: https://github.com/demonzoned/Reelix
+keywords: [movies, tv shows, books, audiobooks, music, arr, downloads, Radarr, Sonarr]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Dashboard, Quality profiles, Custom formats, System status]

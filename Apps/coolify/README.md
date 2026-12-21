@@ -1,6 +1,7 @@
 ---
 site: https://coolify.io
 source: https://github.com/coollabsio/coolify
+keywords: [paas, deploy, hosting, devops, self-hosted paas, docker, Heroku, Vercel, Netlify]
 screenshots: [Dashboard, Application settings, Domains, Server metrics]
 services:
   - { name: Dashboard, path: /, icon: globe }

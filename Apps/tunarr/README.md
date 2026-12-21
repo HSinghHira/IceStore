@@ -1,6 +1,7 @@
 ---
 screenshots: [Channels, TV guide, Channel settings]
 site: https://tunarr.com/
+keywords: [live tv, tv channels, iptv, plex, jellyfin, emby, PseudoTV]
 services:
   - { name: Tunarr, path: /, icon: monitor }
   - { name: Channel list (M3U), path: /api/channels.m3u, icon: file-code }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/econumo/econumo
+keywords: [budget, budgeting, family budget, personal finance, money, YNAB]
 screenshots: [Family budget]
 services:
   - { name: Web App, path: /, icon: globe }

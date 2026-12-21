@@ -1,6 +1,7 @@
 ---
 site: https://yacy.net
 source: https://github.com/yacy/yacy_search_server
+keywords: [search engine, p2p search, web crawler, decentralized search, Google]
 screenshots: [Search, Crawl start, Index browser]
 services:
   - { name: Search, path: /, icon: search }

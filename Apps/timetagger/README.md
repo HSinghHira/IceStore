@@ -1,5 +1,6 @@
 ---
 source: https://github.com/almarklein/timetagger
+keywords: [time tracking, timesheets, tags, reports, Toggl]
 screenshots: [Timeline and overview (demo)]
 services:
   - { name: Web App, path: /, icon: globe }

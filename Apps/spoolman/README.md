@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Donkie/Spoolman
 source: https://github.com/Donkie/Spoolman
+keywords: [3d printing, filament, inventory, spools, klipper]
 screenshots: [Library, Dashboard, Label designer]
 services:
   - { name: Web App, path: /, icon: globe }

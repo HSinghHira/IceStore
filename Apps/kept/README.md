@@ -1,6 +1,7 @@
 ---
 site: https://www.keepitkept.xyz/
 source: https://github.com/ericerkz/kept
+keywords: [notes, checklists, drawings, note taking, Google Keep]
 screenshots: [All notes, Drawing in a note, Nested checklist]
 services:
   - { name: Web App, path: /, icon: globe }

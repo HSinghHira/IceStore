@@ -2,6 +2,7 @@
 name: KyDNS
 site: https://busnes.app
 source: https://github.com/Busnes-app/KyDNS-server
+keywords: [dns, ad blocker, dns server, local dns, Pi-hole]
 services:
   - { name: Admin, path: /, icon: globe }
   - { name: First-run setup, path: /setup, icon: server }

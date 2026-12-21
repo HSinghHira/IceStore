@@ -1,6 +1,7 @@
 ---
 site: https://budibase.com/
 source: https://github.com/Budibase/budibase
+keywords: [low-code, internal tools, forms, workflows, app builder, Retool, Airtable]
 screenshots: [Requests app, Agent settings]
 services:
   - { name: Web App, path: /, icon: globe }

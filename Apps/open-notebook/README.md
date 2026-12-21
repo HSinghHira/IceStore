@@ -1,6 +1,7 @@
 ---
 site: https://www.open-notebook.ai
 source: https://github.com/lfnovo/open-notebook
+keywords: [ai, research, notes, notebooks, podcasts, NotebookLM]
 screenshots: [Notebook]
 services:
   - { name: Web app, path: /, icon: globe }

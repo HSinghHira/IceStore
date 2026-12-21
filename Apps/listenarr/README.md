@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Listenarrs/Listenarr
+keywords: [audiobooks, arr, downloader, library, Audible]
 screenshots: [Audiobooks, Search, Wanted]
 services:
   - { name: Web App, path: /, icon: globe }

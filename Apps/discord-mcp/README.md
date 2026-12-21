@@ -1,5 +1,6 @@
 ---
 source: https://github.com/BookJJun-IJ/DiscordMCP
+keywords: [mcp, discord, ai, bot, chat]
 services:
   - { name: Setup page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

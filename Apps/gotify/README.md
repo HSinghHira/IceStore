@@ -1,6 +1,7 @@
 ---
 site: https://gotify.net
 source: https://github.com/gotify/server
+keywords: [push notifications, notifications, alerts, messages, api, Pushover, ntfy]
 screenshots: [Messages]
 variables:
   - name: GOTIFY_REGISTRATION

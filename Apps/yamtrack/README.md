@@ -1,6 +1,7 @@
 ---
 site: https://fuzzygrim.github.io/Yamtrack/
 source: https://github.com/FuzzyGrim/Yamtrack
+keywords: [media tracker, movies, tv shows, anime, games, books, Trakt]
 screenshots: [Home, TV shows, Show details, Statistics]
 services:
   - { name: Web App, path: /, icon: globe }

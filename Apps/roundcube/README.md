@@ -1,6 +1,7 @@
 ---
 site: https://roundcube.net/
 source: https://github.com/roundcube/roundcubemail
+keywords: [webmail, email, mail client, imap, Gmail]
 screenshots: [Inbox, Compose]
 services:
   - { name: Web App, path: /, icon: globe }

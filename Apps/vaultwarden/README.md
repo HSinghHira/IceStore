@@ -1,6 +1,7 @@
 ---
 site: https://github.com/dani-garcia/vaultwarden
 source: https://github.com/dani-garcia/vaultwarden
+keywords: [password manager, passwords, bitwarden, vault, security, 1Password, LastPass, Bitwarden]
 services:
   - { name: Web vault, path: /, icon: globe }
   - { name: Admin page, path: /admin, icon: server }

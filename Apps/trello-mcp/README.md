@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/trello-mcp
+keywords: [mcp, trello, ai, kanban]
 services:
   - { name: Web page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

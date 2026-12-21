@@ -2,6 +2,7 @@
 name: Tailscale HTTPS Manager
 site: https://github.com/billyj80/tailscale-https-manager
 source: https://github.com/billyj80/tailscale-https-manager
+keywords: [tailscale, https, certificates, tailnet, reverse proxy]
 services:
   - { name: Dashboard, path: /, icon: globe }
 variables:

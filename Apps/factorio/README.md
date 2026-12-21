@@ -1,6 +1,7 @@
 ---
 site: https://factorio.com/
 source: https://github.com/factoriotools/factorio-docker
+keywords: [game server, gaming, multiplayer, game]
 services:
   - { name: Game server, path: /, icon: server }
 variables:

@@ -2,6 +2,7 @@
 name: Stoat Chat
 site: https://stoat.chat
 source: https://github.com/stoatchat/self-hosted
+keywords: [chat, messaging, community, voice chat, Discord, Revolt]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API, path: /api/, icon: server }

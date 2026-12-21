@@ -1,5 +1,6 @@
 ---
 site: https://trackie.nz
+keywords: [budget, budgeting, new zealand, personal finance, YNAB]
 services:
   - { name: Trackie, path: /, icon: globe }
   - { name: Sign-in server (Logto), path: /oidc/.well-known/openid-configuration, icon: plug, port: 6165 }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/liketrek/TREK
+keywords: [trip planner, travel, maps, budgets, packing list, TripIt, Wanderlog]
 screenshots: [Trips and maps, Shared list with map, Phone app]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://dockge.kuma.pet
 source: https://github.com/louislam/dockge
+keywords: [docker, compose, stacks, containers, docker management, Portainer]
 variables:
   - name: DOCKGE_ENABLE_CONSOLE
     group: Features

@@ -1,6 +1,7 @@
 ---
 screenshots: [Page layout, Navigation admin, Choose editor]
 site: https://js.wiki/
+keywords: [wiki, documentation, knowledge base, markdown, docs, Confluence]
 services:
   - { name: Wiki, path: /, icon: globe }
   - { name: Administration, path: /_admin, icon: server }

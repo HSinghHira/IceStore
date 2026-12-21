@@ -1,6 +1,7 @@
 ---
 site: https://transmissionbt.com
 source: https://github.com/transmission/transmission
+keywords: [torrents, torrent client, bittorrent, downloads, qBittorrent]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

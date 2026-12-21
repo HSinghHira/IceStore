@@ -1,5 +1,6 @@
 ---
 source: https://github.com/static-web-server/static-web-server
+keywords: [web server, static site, hosting, files, Nginx]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

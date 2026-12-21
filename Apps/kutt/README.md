@@ -1,6 +1,7 @@
 ---
 site: https://kutt.it
 source: https://github.com/thedevs-network/kutt
+keywords: [url shortener, short links, links, analytics, Bitly]
 screenshots: [Shorten links, Admin users, Log in]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://karatektus.github.io/pl_mail/docs/
 source: https://github.com/karatektus/pl_mail
+keywords: [email, webmail, mail client, calendar, imap]
 screenshots: [Inbox with calendar, Compose, Calendar, Dark theme]
 services:
   - { name: Mail, path: /, icon: mail }

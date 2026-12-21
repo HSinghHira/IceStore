@@ -1,6 +1,7 @@
 ---
 site: https://www.flipt.io
 source: https://github.com/flipt-io/flipt
+keywords: [feature flags, feature toggles, git, devops, LaunchDarkly]
 screenshots: [Flags]
 services:
   - { name: Web UI, path: /, icon: globe }

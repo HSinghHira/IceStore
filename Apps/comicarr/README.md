@@ -1,6 +1,7 @@
 ---
 site: https://comicarr.com
 source: https://github.com/frankieramirez/comicarr
+keywords: [comics, manga, comic books, downloader, Mylar]
 screenshots: [Library]
 services:
   - { name: Web App, path: /, icon: globe }

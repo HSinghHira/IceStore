@@ -1,5 +1,6 @@
 ---
 site: https://k7.kaybi.dev
+keywords: [media server, movies, tv shows, music, streaming, Plex, Jellyfin]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Home, Movie details, Movies, Series, Music album, Explore]

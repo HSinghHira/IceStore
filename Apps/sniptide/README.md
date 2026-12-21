@@ -2,6 +2,7 @@
 name: Sniptide
 site: https://sniptide.com
 source: https://github.com/Dino-Kupinic/sniptide
+keywords: [pastebin, code snippets, secrets, mcp, ai]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Compare revisions]

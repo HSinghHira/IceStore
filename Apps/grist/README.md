@@ -1,5 +1,6 @@
 ---
 source: https://github.com/gristlabs/grist-core
+keywords: [spreadsheet, database, tables, data, no-code, Airtable, Excel, Google Sheets]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

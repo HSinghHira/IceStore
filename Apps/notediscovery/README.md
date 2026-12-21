@@ -1,5 +1,6 @@
 ---
 site: https://www.notediscovery.com/
+keywords: [notes, note taking, markdown, knowledge base, graph, wiki, Obsidian]
 services:
   - { name: Web app, path: /, icon: globe }
   - { name: API docs, path: /docs, icon: code }

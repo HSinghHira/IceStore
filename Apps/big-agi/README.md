@@ -1,6 +1,7 @@
 ---
 site: https://big-agi.com
 source: https://github.com/enricoros/big-AGI
+keywords: [ai, chat, llm, chatbot, multi-model, ChatGPT, Claude, Gemini]
 screenshots: [Beam mode]
 services:
   - { name: Web App, path: /, icon: globe }

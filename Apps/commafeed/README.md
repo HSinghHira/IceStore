@@ -1,6 +1,7 @@
 ---
 site: https://www.commafeed.com
 source: https://github.com/Athou/commafeed
+keywords: [rss, feed reader, news, rss reader, Google Reader, Feedly]
 screenshots: [Dark mode, Light mode]
 services:
   - { name: Web App, path: /, icon: globe }

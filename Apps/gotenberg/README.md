@@ -1,6 +1,7 @@
 ---
 site: https://gotenberg.dev
 source: https://github.com/gotenberg/gotenberg
+keywords: [pdf, pdf conversion, html to pdf, office, api, document conversion]
 services:
   - { name: Health, path: /health, icon: check }
 variables:

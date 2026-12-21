@@ -2,6 +2,7 @@
 name: OpenCut
 source: https://github.com/OpenCut-app/opencut-classic
 site: https://opencut.app
+keywords: [video editor, video editing, editing, CapCut]
 services:
   - { name: Editor (https), path: /projects, icon: monitor }
   - { name: Plain http (for reverse proxies), path: /, icon: server, port: 7300 }

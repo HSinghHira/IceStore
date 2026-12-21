@@ -1,5 +1,6 @@
 ---
 site: https://github.com/petrjancar/habits
+keywords: [habit tracker, habits, streaks, goals, self-improvement]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Dashboard, path: /_/, icon: server }

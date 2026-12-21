@@ -1,6 +1,7 @@
 ---
 site: https://www.kimai.org/
 source: https://github.com/kimai/kimai
+keywords: [time tracking, timesheets, invoices, freelancers, billing, Toggl, Harvest]
 screenshots: [Dashboard, Project report]
 services:
   - { name: Web App, path: /, icon: globe }

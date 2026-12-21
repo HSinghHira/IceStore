@@ -1,6 +1,7 @@
 ---
 site: https://mediacms.io/
 source: https://github.com/mediacms-io/mediacms
+keywords: [video hosting, video sharing, media, streaming, YouTube, Vimeo]
 screenshots: [Home, Video page, Embed a video]
 services:
   - { name: Web Site, path: /, icon: globe }

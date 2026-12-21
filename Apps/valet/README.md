@@ -2,6 +2,7 @@
 name: Valet
 site: https://askvalet.dev
 source: https://github.com/askvalet/valet
+keywords: [dashboard, homelab, ai, homepage, assistant]
 services:
   - { name: Homepage, path: /, icon: globe }
   - { name: Wall display, path: /wall, icon: monitor }

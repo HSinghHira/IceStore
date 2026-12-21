@@ -1,6 +1,7 @@
 ---
 site: https://pi-hole.net
 source: https://github.com/pi-hole/pi-hole
+keywords: [ad blocker, dns, dns server, tracker blocking, privacy, AdGuard]
 services:
   - { name: Web page, path: /admin/, icon: globe }
 variables:

@@ -1,6 +1,7 @@
 ---
 site: https://openpanel.dev
 source: https://github.com/Openpanel-dev/openpanel
+keywords: [analytics, product analytics, web analytics, events, Mixpanel, Google Analytics]
 services:
   - { name: Dashboard, path: /, icon: globe }
   - { name: Tracking API, path: /api, icon: server }

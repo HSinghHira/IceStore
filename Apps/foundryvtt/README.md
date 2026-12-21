@@ -1,6 +1,7 @@
 ---
 site: https://foundryvtt.com/
 source: https://github.com/felddy/foundryvtt-docker
+keywords: [tabletop, rpg, dnd, virtual tabletop, games, Roll20]
 screenshots: [A scene with dynamic lighting]
 services:
   - { name: Web App, path: /, icon: globe }

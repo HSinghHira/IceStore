@@ -1,5 +1,6 @@
 ---
 source: https://github.com/epoupon/lms
+keywords: [music, music server, subsonic, music streaming, audio]
 services:
   - { name: Web App, path: /, icon: globe }
 ---

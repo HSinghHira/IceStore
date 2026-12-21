@@ -1,6 +1,7 @@
 ---
 featured: true
 site: https://affine.pro
+keywords: [docs, whiteboard, notes, note taking, knowledge base, wiki, databases, Notion, Miro]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Panel, path: /admin, icon: server }

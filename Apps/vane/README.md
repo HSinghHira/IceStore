@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ItzCrazyKns/Vane
+keywords: [ai, search engine, answer engine, research, Perplexity, Perplexica]
 screenshots: [Answer with sources, Home]
 services:
   - { name: Web App, path: /, icon: globe }

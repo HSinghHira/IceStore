@@ -1,5 +1,6 @@
 ---
 site: https://uptime.kuma.pet/
+keywords: [uptime monitor, monitoring, status page, alerts, health checks, UptimeRobot, Pingdom]
 services:
   - { name: Dashboard, path: /, icon: monitor }
 screenshots: [Dashboard, Light theme, Status page]

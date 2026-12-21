@@ -1,6 +1,7 @@
 ---
 site: https://sftpgo.com
 source: https://github.com/drakkan/sftpgo
+keywords: [sftp, ftp, webdav, file server, file transfer, s3]
 services:
   - { name: Web admin, path: /web/admin, icon: server }
   - { name: Web client, path: /web/client, icon: globe }

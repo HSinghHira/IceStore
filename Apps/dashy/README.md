@@ -1,6 +1,7 @@
 ---
 site: https://dashy.to
 source: https://github.com/Lissy93/dashy
+keywords: [dashboard, homelab, start page, homepage, status checks, Homer, Heimdall]
 screenshots: [Dashboard]
 variables:
   - name: BASIC_AUTH_USERNAME

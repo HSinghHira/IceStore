@@ -1,6 +1,7 @@
 ---
 site: https://evcc.io/
 source: https://github.com/evcc-io/evcc
+keywords: [ev charging, electric car, solar, energy, wallbox]
 screenshots: [Main page on phone and tablet, Charging statistics]
 services:
   - { name: Web App, path: /, icon: globe }

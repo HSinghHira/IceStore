@@ -1,6 +1,7 @@
 ---
 site: https://www.joomla.org/
 source: https://github.com/joomla/joomla-cms
+keywords: [cms, website, website builder, blog, WordPress]
 screenshots: [Administrator home dashboard]
 services:
   - { name: Web App, path: /, icon: globe }

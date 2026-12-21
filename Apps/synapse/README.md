@@ -1,5 +1,6 @@
 ---
 source: https://github.com/element-hq/synapse
+keywords: [matrix, chat, messaging, homeserver, federated, Element]
 services:
   - { name: Matrix API, path: /_matrix/client/versions, icon: server }
 variables:

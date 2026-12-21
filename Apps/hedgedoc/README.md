@@ -1,5 +1,6 @@
 ---
 site: https://hedgedoc.org/
+keywords: [markdown, notes, collaborative editing, real-time, slides, docs, HackMD]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: Features note, path: /features, icon: info }

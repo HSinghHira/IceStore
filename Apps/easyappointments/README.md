@@ -1,6 +1,7 @@
 ---
 site: https://easyappointments.org/
 source: https://github.com/alextselegidis/easyappointments
+keywords: [appointments, booking, scheduling, calendar, Calendly]
 screenshots: [Staff calendar, Booking page]
 services:
   - { name: Web App, path: /, icon: globe }

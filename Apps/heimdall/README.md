@@ -1,6 +1,7 @@
 ---
 site: https://heimdall.site
 source: https://github.com/linuxserver/Heimdall
+keywords: [dashboard, start page, homepage, links, homelab]
 screenshots: [All devices, Dashboard, Add application]
 services:
   - { name: Web App, path: /, icon: globe }

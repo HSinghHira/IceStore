@@ -1,5 +1,6 @@
 ---
 site: https://certimate.me/
+keywords: [ssl, certificates, letsencrypt, https, acme, tls, certbot]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Workflow]

@@ -1,6 +1,7 @@
 ---
 site: https://www.kasmweb.com
 source: https://github.com/linuxserver/docker-kasm
+keywords: [remote desktop, browser isolation, vdi, desktops, streaming, containers]
 services:
   - { name: Workspaces, path: /, icon: monitor }
   - { name: Install Wizard, path: /, icon: package, port: 6194 }

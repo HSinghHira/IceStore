@@ -1,6 +1,7 @@
 ---
 site: https://www.halo.run/
 source: https://github.com/halo-dev/halo
+keywords: [blog, website builder, cms, website, WordPress]
 screenshots: [Console dashboard]
 services:
   - { name: Web App, path: /, icon: globe }

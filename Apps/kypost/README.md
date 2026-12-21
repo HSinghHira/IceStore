@@ -1,6 +1,7 @@
 ---
 site: https://busnes.app/kypost.html
 source: https://github.com/Busnes-app/KyPost-Server
+keywords: [email, webmail, mail client, ai sorting, imap, Gmail]
 services:
   - { name: Web App, path: /, icon: mail }
 screenshots: [New message]

@@ -1,5 +1,6 @@
 ---
 site: https://github.com/technomancer702/nodecast-tv
+keywords: [iptv, live tv, xtream, m3u, movies, series, streaming]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

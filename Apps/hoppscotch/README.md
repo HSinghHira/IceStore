@@ -1,6 +1,7 @@
 ---
 site: https://hoppscotch.io
 source: https://github.com/hoppscotch/hoppscotch
+keywords: [api testing, rest, graphql, websocket, http client, Postman, Insomnia]
 screenshots: [REST request, Dark mode]
 services:
   - { name: App, path: /, icon: globe }

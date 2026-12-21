@@ -1,6 +1,7 @@
 ---
 site: https://annas-archive.pk
 source: https://github.com/worph/annas-torrents-webui
+keywords: [torrents, seeding, ebooks, archive, books, Anna's Archive]
 screenshots: [Dashboard]
 variables:
   - name: TORRENT_BACKEND

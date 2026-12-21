@@ -1,5 +1,6 @@
 ---
 source: https://github.com/go-shiori/shiori
+keywords: [bookmarks, read later, web archive, links, Pocket]
 screenshots: [Bookmarks as cards, Bookmarks as a list, Settings]
 services:
   - { name: Web App, path: /, icon: globe }

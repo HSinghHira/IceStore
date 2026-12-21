@@ -1,6 +1,7 @@
 ---
 site: https://hasura.io/
 source: https://github.com/hasura/graphql-engine
+keywords: [graphql, api, rest, database, postgres, backend]
 screenshots: [GraphiQL queries in the console]
 services:
   - { name: Console, path: /console, icon: monitor }

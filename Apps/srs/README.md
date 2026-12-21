@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ossrs/srs
+keywords: [live streaming, rtmp, webrtc, hls, media server, video]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

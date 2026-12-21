@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Doezer/Questarr/wiki
 source: https://github.com/Doezer/Questarr
+keywords: [games, game downloads, arr, library]
 screenshots: [Library, Discover, Release calendar, Downloads]
 services:
   - { name: Web App, path: /, icon: globe }

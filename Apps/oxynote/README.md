@@ -1,6 +1,7 @@
 ---
 site: https://oxynote.io
 source: https://github.com/oxynote/oxynote
+keywords: [wiki, documentation, metrics, logs, technical docs]
 screenshots: [Page with live logs and metrics, Chart editor, Draft review]
 services:
   - { name: Web App, path: /, icon: globe }

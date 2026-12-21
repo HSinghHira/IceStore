@@ -1,5 +1,6 @@
 ---
 site: https://appflowy.com
+keywords: [notes, note taking, docs, wiki, kanban, project management, databases, Notion]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Admin Console, path: /console, icon: server }

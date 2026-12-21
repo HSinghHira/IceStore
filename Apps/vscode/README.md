@@ -2,6 +2,7 @@
 name: VS Code
 site: https://code.visualstudio.com/
 source: https://github.com/linuxserver/docker-vscode
+keywords: [code editor, ide, coding, visual studio code, programming]
 services:
   - { name: VS Code (HTTPS), path: /, icon: code }
 variables:

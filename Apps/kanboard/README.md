@@ -1,6 +1,7 @@
 ---
 site: https://kanboard.org
 source: https://github.com/kanboard/kanboard
+keywords: [kanban, project management, tasks, boards, Trello]
 variables:
   - name: PLUGIN_INSTALLER
     group: Features

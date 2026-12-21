@@ -1,6 +1,7 @@
 ---
 screenshots: [Inbox, Compose]
 site: https://snappymail.eu/
+keywords: [webmail, email, mail client, imap, Gmail]
 services:
   - { name: Webmail, path: /, icon: mail }
   - { name: Admin panel, path: "/?admin", icon: server }

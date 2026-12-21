@@ -1,6 +1,7 @@
 ---
 site: https://sonarr.tv
 source: https://github.com/Sonarr/Sonarr
+keywords: [tv shows, tv downloader, arr, usenet, torrents, series]
 screenshots: [Series details]
 services:
   - { name: Web App, path: /, icon: globe }

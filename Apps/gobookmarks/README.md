@@ -1,5 +1,6 @@
 ---
 source: https://github.com/arran4/gobookmarks
+keywords: [bookmarks, start page, links, homepage]
 screenshots: [Start page, Edit mode, Edit as text, History]
 services:
   - { name: Web App, path: /, icon: globe }

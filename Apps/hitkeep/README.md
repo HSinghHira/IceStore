@@ -1,5 +1,6 @@
 ---
 source: https://github.com/HitKeep/hitkeep
+keywords: [web analytics, analytics, privacy, website stats, Google Analytics]
 screenshots: [Dashboard, Ecommerce]
 services:
   - { name: Web App, path: /, icon: globe }

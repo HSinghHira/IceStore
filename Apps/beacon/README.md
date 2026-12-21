@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/beacon
+keywords: [mcp, ai, mcp gateway, mcp proxy, ai tools]
 services:
   - { name: Web page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp/, icon: plug }

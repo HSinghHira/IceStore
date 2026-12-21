@@ -2,6 +2,7 @@
 name: Calibre-Web Automated
 site: https://github.com/crocodilestick/Calibre-Web-Automated
 source: https://github.com/crocodilestick/Calibre-Web-Automated
+keywords: [ebooks, books, ebook library, calibre, conversion, Kindle, Calibre]
 screenshots: [Library, Book details]
 variables:
   - name: HARDCOVER_TOKEN

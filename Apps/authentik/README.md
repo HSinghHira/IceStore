@@ -1,6 +1,7 @@
 ---
 featured: true
 site: https://goauthentik.io
+keywords: [sso, single sign-on, identity provider, oidc, saml, ldap, authentication, login, 2fa, Okta, Auth0, Keycloak]
 services:
   - { name: Sign-in and user dashboard, path: /, icon: globe }
   - { name: Admin interface, path: /if/admin/, icon: server }

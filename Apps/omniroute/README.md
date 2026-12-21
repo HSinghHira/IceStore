@@ -1,5 +1,6 @@
 ---
 site: https://github.com/diegosouzapw/OmniRoute
+keywords: [ai gateway, llm, api, router, openai, proxy, OpenRouter]
 services:
   - { name: Dashboard, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 site: https://github.com/mostafa-wahied/portracker
+keywords: [ports, port monitoring, homelab, network, discovery]
 services:
   - { name: Dashboard, path: /, icon: grid }
 variables:

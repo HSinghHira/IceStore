@@ -1,5 +1,6 @@
 ---
 source: https://github.com/bouncepaw/betula
+keywords: [bookmarks, fediverse, activitypub, links, del.icio.us, Pinboard]
 screenshots: [Bookmarks]
 services:
   - { name: Web App, path: /, icon: globe }

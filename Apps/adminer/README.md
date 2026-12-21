@@ -1,6 +1,7 @@
 ---
 site: https://www.adminer.org
 source: https://github.com/vrana/adminer
+keywords: [database, sql, mysql, postgresql, sqlite, database admin, phpMyAdmin]
 screenshots: [Table data, Table structure]
 services:
   - { name: Web App, path: /, icon: globe }

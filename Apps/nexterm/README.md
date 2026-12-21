@@ -1,5 +1,6 @@
 ---
 site: https://nexterm.dev/
+keywords: [ssh, vnc, rdp, terminal, remote access, server management, Termius]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Servers, Connections, SFTP, Monitoring]

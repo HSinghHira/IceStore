@@ -1,6 +1,7 @@
 ---
 site: https://github.com/seriousm4x/UpSnap
 source: https://github.com/seriousm4x/UpSnap
+keywords: [wake on lan, wol, power on, dashboard, network]
 screenshots: [Devices, Light theme, Settings]
 services:
   - { name: Web App, path: /, icon: globe }

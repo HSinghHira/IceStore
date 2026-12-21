@@ -1,5 +1,6 @@
 ---
 source: https://github.com/datarhei/restreamer
+keywords: [live streaming, restream, youtube, twitch, broadcast, Restream]
 screenshots: [Live stream overview]
 services:
   - { name: Web App, path: /, icon: globe }

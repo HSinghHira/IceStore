@@ -1,5 +1,6 @@
 ---
 site: https://ersatztv.org/
+keywords: [live tv, iptv, tv channels, epg, plex, jellyfin, Pseudotv]
 services:
   - { name: ErsatzTV, path: /, icon: monitor }
   - { name: Channel list (M3U), path: /iptv/channels.m3u, icon: file-code }

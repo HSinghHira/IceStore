@@ -1,6 +1,7 @@
 ---
 site: https://tracewayapp.com
 source: https://github.com/tracewayapp/traceway
+keywords: [observability, error tracking, logs, tracing, metrics, session replay, Sentry, Datadog]
 screenshots: [Issues, Trace, Logs]
 services:
   - { name: Web UI, path: /, icon: globe }

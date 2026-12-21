@@ -1,5 +1,6 @@
 ---
 source: https://github.com/thecybermacgyver/homi
+keywords: [family, household, calendar, budget, shared calendar]
 services:
   - { name: Web App, path: /, icon: grid }
 screenshots: [Dashboard, Calendar, Chequebook]

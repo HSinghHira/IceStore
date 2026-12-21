@@ -1,6 +1,7 @@
 ---
 site: https://kitchenowl.org
 source: https://github.com/TomBursch/kitchenowl
+keywords: [grocery list, shopping list, recipes, meal planning, expenses, household]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

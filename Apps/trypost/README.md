@@ -1,6 +1,7 @@
 ---
 site: https://trypost.it
 source: https://github.com/trypostit/trypost
+keywords: [social media scheduler, social media, scheduling, ai agents, marketing, Buffer, Hootsuite]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: MCP Server, path: /mcp, icon: plug }

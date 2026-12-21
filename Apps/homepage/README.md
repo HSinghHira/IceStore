@@ -1,6 +1,7 @@
 ---
 site: https://gethomepage.dev
 source: https://github.com/gethomepage/homepage
+keywords: [dashboard, start page, homelab, widgets, bookmarks, Heimdall, Homer]
 screenshots: [Dashboard, Sections]
 variables:
   - name: HOMEPAGE_AUTH_ENABLED

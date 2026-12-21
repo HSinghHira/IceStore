@@ -1,5 +1,6 @@
 ---
 site: https://tududi.com/
+keywords: [tasks, to-do, projects, notes, gtd, telegram, Todoist]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Light mode, Dark mode]

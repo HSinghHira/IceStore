@@ -1,5 +1,6 @@
 ---
 source: https://github.com/DavidFuchs/mcp-uptime-kuma
+keywords: [mcp, ai, uptime kuma, monitoring]
 services:
   - { name: MCP endpoint, path: /mcp, icon: code }
 variables:

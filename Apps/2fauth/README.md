@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Bubka/2FAuth
+keywords: [2fa, two factor, otp, totp, authenticator, one-time codes, mfa, Google Authenticator, Authy]
 screenshots: [Accounts and codes, Dark theme]
 services:
   - { name: Web App, path: /, icon: globe }

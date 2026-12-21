@@ -1,5 +1,6 @@
 ---
 source: https://github.com/TiddlyWiki/TiddlyWiki5
+keywords: [wiki, notes, notebook, knowledge base, personal wiki]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

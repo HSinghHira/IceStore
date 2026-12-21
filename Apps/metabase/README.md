@@ -1,6 +1,7 @@
 ---
 site: https://www.metabase.com
 source: https://github.com/metabase/metabase
+keywords: [business intelligence, bi, dashboards, analytics, sql, reports, charts, Tableau, Power BI, Looker]
 screenshots: [Dashboard]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/open-webui/open-terminal
+keywords: [ai, sandbox, terminal, agents, code execution, open webui]
 screenshots: [Analysing a CSV in Open WebUI, Serving a web page it built, Reading documents]
 services:
   - { name: API docs, path: /docs, icon: code }

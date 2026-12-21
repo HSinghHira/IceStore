@@ -1,6 +1,7 @@
 ---
 screenshots: [Dashboard, Stats, Stream map, Automations]
 site: https://tracearr.com
+keywords: [plex, jellyfin, emby, stream monitoring, stats, account sharing, Tautulli]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

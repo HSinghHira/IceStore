@@ -1,6 +1,7 @@
 ---
 site: https://chartdb.io
 source: https://github.com/chartdb/chartdb
+keywords: [database diagram, er diagram, schema, sql, dbdiagram, dbdiagram.io]
 screenshots: [Diagram editor, Dark mode, Light mode]
 services:
   - { name: Web App, path: /, icon: globe }

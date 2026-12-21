@@ -1,6 +1,7 @@
 ---
 site: https://nginx.org
 source: https://github.com/nginx/nginx
+keywords: [web server, static site, hosting, website, Apache]
 services:
   - { name: Web App, path: /, icon: globe }
 ---

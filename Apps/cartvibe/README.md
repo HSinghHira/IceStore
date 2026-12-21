@@ -1,6 +1,7 @@
 ---
 name: CartVibe
 source: https://github.com/wouekk/cartvibe
+keywords: [receipts, shopping list, groceries, spending, expenses, household, budget]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Dashboard (dark), Dashboard (light), Receipts, Receipt products]

@@ -2,6 +2,7 @@
 name: ComfyUI
 site: https://www.comfy.org/
 source: https://github.com/Comfy-Org/ComfyUI
+keywords: [ai, image generation, stable diffusion, flux, ai art, video generation, Midjourney, Automatic1111]
 screenshots: [Default workflow, Templates]
 services:
   - { name: Web UI, path: /, icon: globe }

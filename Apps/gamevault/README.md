@@ -1,5 +1,6 @@
 ---
 site: https://gamevau.lt
+keywords: [games, game library, gaming, drm-free, Steam]
 services:
   - { name: Web UI, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 site: https://sparkison.github.io/m3u-editor-docs/
+keywords: [iptv, m3u, playlists, epg, xtream, tv]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 site: https://docs.paperless-ngx.com/
+keywords: [documents, document management, ocr, scanning, archive, paperless, receipts]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/, icon: code }

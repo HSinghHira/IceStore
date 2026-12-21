@@ -1,6 +1,7 @@
 ---
 site: https://github.com/sentriz/gonic
 source: https://github.com/sentriz/gonic
+keywords: [music, subsonic, music server, music streaming, audio, Spotify]
 screenshots: [Admin page]
 services:
   - { name: Admin page, path: /admin/, icon: server }

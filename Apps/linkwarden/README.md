@@ -1,6 +1,7 @@
 ---
 site: https://linkwarden.app/
 source: https://github.com/linkwarden/linkwarden
+keywords: [bookmarks, web archive, read later, links, collaboration, Pocket, Raindrop]
 screenshots: [Dashboard, Desktop and phone, Browser extension]
 services:
   - { name: Web App, path: /, icon: globe }

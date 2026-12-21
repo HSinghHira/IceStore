@@ -1,6 +1,7 @@
 ---
 featured: true
 site: https://ghost.org
+keywords: [blog, newsletter, publishing, cms, memberships, Substack, WordPress, Medium]
 services:
   - { name: Site, path: /, icon: globe }
   - { name: Admin, path: /ghost/, icon: server }

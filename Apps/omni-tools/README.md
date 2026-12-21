@@ -1,6 +1,7 @@
 ---
 site: https://omnitools.app
 source: https://github.com/iib0011/omni-tools
+keywords: [tools, image tools, pdf tools, video tools, converters, utilities]
 screenshots: [Home]
 services:
   - { name: Tools, path: /, icon: grid }

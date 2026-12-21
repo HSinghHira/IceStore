@@ -1,5 +1,6 @@
 ---
 source: https://github.com/SamTV12345/PodFetch
+keywords: [podcasts, podcast manager, podcast player, downloads]
 screenshots: [Podcasts, Episode search, Info page]
 services:
   - { name: Web App, path: /, icon: globe }

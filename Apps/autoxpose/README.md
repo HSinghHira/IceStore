@@ -1,5 +1,6 @@
 ---
 site: https://github.com/mostafa-wahied/autoxpose
+keywords: [reverse proxy, dns, docker labels, domains, expose, Traefik]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Dashboard]

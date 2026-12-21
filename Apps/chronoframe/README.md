@@ -1,5 +1,6 @@
 ---
 source: https://github.com/HoshinoSuzumi/chronoframe
+keywords: [photos, photo gallery, gallery, maps, live photos, Google Photos]
 screenshots: [Photo wall, Photo details, Map, Dashboard photo library]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/TechJeeper/Printventory
+keywords: [3d printing, 3d models, stl, file organizer, tags]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ad-aures/castopod
+keywords: [podcast, podcast hosting, fediverse, audio, Anchor, Buzzsprout]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

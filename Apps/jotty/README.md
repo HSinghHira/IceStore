@@ -1,5 +1,6 @@
 ---
 source: https://github.com/fccview/jotty
+keywords: [notes, checklists, markdown, to-do, lists, Google Keep]
 screenshots: [Notes, Checklists, Markdown editor, Checklist]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/pbogre/jetlog
+keywords: [flights, flight log, travel, aviation, maps, Flighty]
 screenshots: [Dashboard with world map, All flights]
 services:
   - { name: Web App, path: /, icon: globe }

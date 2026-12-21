@@ -1,5 +1,6 @@
 ---
 site: https://jellyfin.org/
+keywords: [media server, movies, tv shows, streaming, music, video, Plex, Emby, Netflix]
 services:
   - { name: Jellyfin, path: /, icon: monitor }
 screenshots: [Home, Library, Details, Playback]

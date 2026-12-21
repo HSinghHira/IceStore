@@ -1,6 +1,7 @@
 ---
 site: https://busnes.app/kydrive.html
 source: https://github.com/Busnes-app/kydrive-server
+keywords: [cloud storage, file sharing, webdav, files, drive, Google Drive, Dropbox]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [My files]

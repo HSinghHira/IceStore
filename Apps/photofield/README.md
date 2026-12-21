@@ -1,5 +1,6 @@
 ---
 source: https://github.com/SmilyOrg/photofield
+keywords: [photos, photo viewer, gallery, photo library]
 screenshots: [Album timeline and wall layouts, Search by text, Photo menu]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://changedetection.io
 source: https://github.com/dgtlmoon/changedetection.io
+keywords: [website monitoring, change detection, price tracking, restock alerts, web scraping, Visualping]
 screenshots: [Watch list, What changed, Restock and price]
 variables:
   - name: FETCH_WORKERS

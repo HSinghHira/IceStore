@@ -1,5 +1,6 @@
 ---
 site: https://pocket-id.org
+keywords: [sso, oidc, oauth, passkeys, identity provider, login, authentication]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: First Setup, path: /setup, icon: plus-circle }

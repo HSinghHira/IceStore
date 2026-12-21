@@ -1,6 +1,7 @@
 ---
 site: https://kaneo.app/
 source: https://github.com/usekaneo/kaneo
+keywords: [project management, kanban, tasks, teams, Jira, Linear, Trello]
 screenshots: [Board, Backlog]
 services:
   - { name: Web App, path: /, icon: globe }

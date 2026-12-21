@@ -2,6 +2,7 @@
 name: PiGallery 2
 site: https://bpatrik.github.io/pigallery2/
 source: https://github.com/bpatrik/pigallery2
+keywords: [photos, photo gallery, gallery, folders, albums]
 screenshots: [Gallery]
 ---
 

@@ -1,5 +1,6 @@
 ---
 site: https://github.com/dimartarmizi/OmniCloud
+keywords: [cloud storage, cloud drives, file manager, google drive, dropbox, onedrive]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

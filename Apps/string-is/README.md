@@ -1,5 +1,6 @@
 ---
 source: https://github.com/recurser/string-is
+keywords: [developer tools, converters, encoders, formatter, text tools, json]
 screenshots: [Timestamp converter]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,6 +1,7 @@
 ---
 site: https://torsher.app
 source: https://github.com/torsher-app/torsher
+keywords: [media server, home cinema, movies, tv, streaming, Plex]
 services:
   - { name: Control Panel, path: /panel/, icon: server }
   - { name: TV Showcase, path: /, icon: monitor }

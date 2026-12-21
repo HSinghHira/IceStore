@@ -2,6 +2,7 @@
 name: Cal.diy
 site: https://cal.diy
 source: https://github.com/calcom/cal.diy
+keywords: [scheduling, booking, appointments, calendar, meetings, Cal.com, Calendly]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Mail Viewer, path: /mail/, icon: mail }

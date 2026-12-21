@@ -1,6 +1,7 @@
 ---
 name: OpenSignup
 source: https://github.com/richshaw/OpenSignup
+keywords: [sign-up sheets, volunteers, scheduling, events, SignUpGenius]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: Mail Viewer, path: /mail/, icon: mail }

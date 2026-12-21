@@ -1,6 +1,7 @@
 ---
 site: https://stumpapp.dev
 source: https://github.com/stumpapp/stump
+keywords: [comics, manga, ebooks, reader, media server, Komga]
 screenshots: [Series dark, Series light, Smart list filters]
 services:
   - { name: Web App, path: /, icon: globe }

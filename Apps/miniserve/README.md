@@ -1,5 +1,6 @@
 ---
 source: https://github.com/svenstaro/miniserve
+keywords: [file sharing, file server, http, folders, uploads]
 screenshots: [Folder listing]
 services:
   - { name: Web App, path: /, icon: globe }

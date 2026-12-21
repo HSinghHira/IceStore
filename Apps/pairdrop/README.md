@@ -1,5 +1,6 @@
 ---
 source: https://github.com/schlagmichdoch/PairDrop
+keywords: [file transfer, file sharing, p2p, local network, AirDrop, Snapdrop]
 screenshots: [Pair devices, Transfer request, Pair permanently]
 services:
   - { name: Web App, path: /, icon: globe }

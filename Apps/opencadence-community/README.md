@@ -1,6 +1,7 @@
 ---
 site: https://opencadence.app
 source: https://github.com/OpenCadence/opencadence
+keywords: [crm, freelancers, clients, projects, tasks, notes]
 services:
   - { name: Workspace, path: /, icon: globe }
 screenshots: [Today view]

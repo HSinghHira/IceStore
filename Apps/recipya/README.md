@@ -1,5 +1,6 @@
 ---
 source: https://github.com/reaper47/recipya
+keywords: [recipes, recipe manager, meal planning, cooking]
 screenshots: [Recipes]
 services:
   - { name: Web App, path: /, icon: globe }

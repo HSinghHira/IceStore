@@ -1,5 +1,6 @@
 ---
 source: https://github.com/dullage/flatnotes
+keywords: [notes, note taking, markdown, notebook, Evernote, Obsidian]
 services:
   - { name: Web App, path: /, icon: globe }
 variables:

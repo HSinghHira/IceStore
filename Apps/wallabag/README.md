@@ -1,5 +1,6 @@
 ---
 source: https://github.com/wallabag/wallabag
+keywords: [read later, articles, bookmarks, offline reading, Pocket, Instapaper]
 screenshots: [Unread articles]
 services:
   - { name: Web App, path: /, icon: globe }

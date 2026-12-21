@@ -1,5 +1,6 @@
 ---
 source: https://github.com/C4illin/ConvertX
+keywords: [file converter, conversion, images, documents, video, CloudConvert]
 screenshots: [Convert files]
 services:
   - { name: Web App, path: /, icon: globe }

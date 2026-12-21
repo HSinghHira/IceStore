@@ -1,5 +1,6 @@
 ---
 source: https://github.com/ether/etherpad-lite
+keywords: [collaborative editing, text editor, docs, real-time, notes, Google Docs]
 screenshots: [Pad with plugins]
 services:
   - { name: Web App, path: /, icon: globe }

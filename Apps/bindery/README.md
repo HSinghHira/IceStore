@@ -1,6 +1,7 @@
 ---
 site: https://github.com/vavallee/bindery/wiki
 source: https://github.com/vavallee/bindery
+keywords: [ebooks, audiobooks, books, downloader, library, readarr, Readarr]
 screenshots: [Books, Author, Calendar, Download queue]
 services:
   - { name: Web App, path: /, icon: globe }

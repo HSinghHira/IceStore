@@ -1,6 +1,7 @@
 ---
 site: https://www.spiderfoot.net/
 source: https://github.com/smicallef/spiderfoot
+keywords: [osint, reconnaissance, security, threat intelligence, pentesting]
 services:
   - { name: Web UI, path: /, icon: search }
 ---

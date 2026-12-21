@@ -1,6 +1,7 @@
 ---
 site: https://sillytavern.app
 source: https://github.com/SillyTavern/SillyTavern
+keywords: [ai, roleplay, chat, characters, llm, Character.AI]
 screenshots: [Chat, API connection]
 services:
   - { name: Web App, path: /, icon: globe }

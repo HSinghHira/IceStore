@@ -1,6 +1,7 @@
 ---
 site: https://www.traccar.org
 source: https://github.com/traccar/traccar
+keywords: [gps tracking, fleet tracking, vehicle tracking, location, gps]
 screenshots: [Live map]
 variables:
   - name: WEB_URL

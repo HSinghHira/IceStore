@@ -1,6 +1,7 @@
 ---
 screenshots: [Poll results, New poll, Voting]
 site: https://rallly.co
+keywords: [meeting polls, scheduling, polls, group planning, Doodle]
 services:
   - { name: Rallly, path: /, icon: globe }
   - { name: Mail Viewer, path: /mail, icon: mail }

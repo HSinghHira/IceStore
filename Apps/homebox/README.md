@@ -1,5 +1,6 @@
 ---
 site: https://homebox.software/
+keywords: [home inventory, inventory, belongings, warranties, assets, organization]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/v1/status, icon: code }

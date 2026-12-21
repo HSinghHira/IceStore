@@ -1,5 +1,6 @@
 ---
 site: https://syncthing.net/
+keywords: [file sync, sync, backup, p2p, folders, Dropbox, Resilio]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Folders and devices]

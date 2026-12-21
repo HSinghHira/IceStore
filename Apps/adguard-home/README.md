@@ -1,6 +1,7 @@
 ---
 site: https://adguard.com/adguard-home/overview.html
 source: https://github.com/AdguardTeam/AdGuardHome
+keywords: [ad blocker, dns, dns server, tracker blocking, privacy, parental control, Pi-hole]
 screenshots: [Dashboard]
 ---
 

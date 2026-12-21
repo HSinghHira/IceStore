@@ -1,5 +1,6 @@
 ---
 source: https://github.com/meeb/tubesync
+keywords: [youtube, youtube downloader, channels, playlists, media server, plex]
 screenshots: [Dashboard, Media, Source, Media item]
 services:
   - { name: Web App, path: /, icon: globe }

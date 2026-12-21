@@ -1,5 +1,6 @@
 ---
 site: https://www.usememos.com/
+keywords: [notes, note taking, quick notes, microblog, journal, timeline, Twitter, flomo]
 services:
   - { name: Memos, path: /, icon: globe }
 screenshots: [Timeline, Dark theme]

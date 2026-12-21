@@ -1,6 +1,7 @@
 ---
 site: https://busnes.app/manuals/kyyard-server/
 source: https://github.com/Busnes-app/KyYard-server
+keywords: [docker, kubernetes, containers, control panel, Portainer]
 services:
   - { name: Web App, path: /, icon: monitor }
 variables:

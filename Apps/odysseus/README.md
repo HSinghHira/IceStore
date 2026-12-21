@@ -1,5 +1,6 @@
 ---
 site: https://odysseus-dev.github.io/odysseus
+keywords: [ai, chat, agents, deep research, llm, ChatGPT]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Chat workspace]

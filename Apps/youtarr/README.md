@@ -1,6 +1,7 @@
 ---
 site: https://youtarr.com
 source: https://github.com/DialmasterOrg/Youtarr
+keywords: [youtube downloader, youtube, channels, plex, media server]
 services:
   - { name: Web UI, path: /, icon: globe }
 screenshots: [Home, Channels, Videos, Playlists]

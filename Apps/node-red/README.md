@@ -1,6 +1,7 @@
 ---
 site: https://nodered.org
 source: https://github.com/node-red/node-red
+keywords: [automation, low-code, iot, flows, smart home, integrations, IFTTT]
 screenshots: [Flow editor]
 services:
   - { name: Web App, path: /, icon: globe }

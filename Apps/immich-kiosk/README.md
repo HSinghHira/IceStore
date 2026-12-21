@@ -1,5 +1,6 @@
 ---
 source: https://github.com/damongolding/immich-kiosk
+keywords: [slideshow, photo frame, immich, photos, digital frame]
 screenshots: [Slideshow with clock, Split view with weather]
 services:
   - { name: Web App, path: /, icon: globe }

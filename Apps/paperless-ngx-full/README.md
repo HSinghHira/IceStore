@@ -1,6 +1,7 @@
 ---
 site: https://docs.paperless-ngx.com/
 source: https://github.com/paperless-ngx/paperless-ngx
+keywords: [documents, document management, ocr, scanning, archive, paperless, receipts]
 services:
   - { name: Web UI, path: /, icon: globe }
   - { name: API, path: /api/, icon: code }

@@ -1,6 +1,7 @@
 ---
 site: https://github.com/AlexSciFier/neonlink
 source: https://github.com/AlexSciFier/neonlink
+keywords: [bookmarks, start page, dashboard, links]
 screenshots: [Dashboard, Links, Links in the dark theme]
 variables:
   - name: FILE_SIZE_LIMIT

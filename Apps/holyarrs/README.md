@@ -1,5 +1,6 @@
 ---
 site: https://holyarrs.com
+keywords: [sonarr, radarr, lidarr, arr, downloads, tv shows, movies, music]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Explore with trailers, Home, Requests, Downloads]

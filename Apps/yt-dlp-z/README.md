@@ -1,6 +1,7 @@
 ---
 name: yt-dlp-z
 source: https://github.com/ZXY101/yt-dlp-z
+keywords: [youtube downloader, yt-dlp, video downloader, live stream recording]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Download, Queue, Subscriptions, Options]

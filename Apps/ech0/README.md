@@ -1,5 +1,6 @@
 ---
 site: https://www.ech0.app/
+keywords: [microblog, blog, posts, timeline, Twitter, Memos]
 services:
   - { name: Timeline, path: /, icon: globe }
   - { name: API docs, path: /api/docs, icon: code }

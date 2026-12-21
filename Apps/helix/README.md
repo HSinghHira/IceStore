@@ -1,5 +1,6 @@
 ---
 site: https://github.com/UnifiedKings/helix
+keywords: [music, music streaming, radio, recommendations, Pandora, Spotify]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Home, Search, Station creation, Station playback, Station tuning, Queue autofill, Add to queue, Play next, Reorder queue, Lobby]

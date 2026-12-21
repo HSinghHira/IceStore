@@ -1,6 +1,7 @@
 ---
 site: https://wallosapp.com
 source: https://github.com/ellite/Wallos
+keywords: [subscriptions, subscription tracker, expenses, budget, recurring payments]
 screenshots: [Dashboard, Calendar, Statistics]
 variables:
   - name: OIDC_ENABLED

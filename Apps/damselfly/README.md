@@ -1,5 +1,6 @@
 ---
 source: https://github.com/Webreaper/Damselfly
+keywords: [photos, photo manager, tagging, ai search, gallery, Lightroom]
 screenshots: [Browsing and keywords, Photo view, AI tags]
 services:
   - { name: Web App, path: /, icon: globe }

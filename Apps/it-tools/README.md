@@ -2,6 +2,7 @@
 featured: true
 site: https://it-tools.tech
 source: https://github.com/CorentinTh/it-tools
+keywords: [developer tools, converters, encoders, utilities, json, base64, CyberChef]
 screenshots: [All the tools, JSON prettify]
 ---
 

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/karimz1/imgcompress
+keywords: [image compression, image converter, image editor, upscaling, ai, TinyPNG]
 screenshots: [Upload and settings, Image editor]
 services:
   - { name: Web App, path: /, icon: globe }

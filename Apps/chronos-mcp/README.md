@@ -1,5 +1,6 @@
 ---
 source: https://github.com/worph/chronos-mcp
+keywords: [mcp, scheduler, cron, ai, automation]
 services:
   - { name: Web page, path: /, icon: monitor }
   - { name: MCP endpoint, path: /mcp, icon: plug }

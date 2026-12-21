@@ -1,6 +1,7 @@
 ---
 name: TEF Notes
 source: https://github.com/spyrosbazios/tef-notes
+keywords: [notes, tasks, offline, ai assistant, note taking, to-do]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: PocketBase admin, path: /_/, icon: server }

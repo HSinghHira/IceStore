@@ -1,6 +1,7 @@
 ---
 site: https://flyimg.io
 source: https://github.com/flyimg/flyimg
+keywords: [image resizing, image processing, cdn, thumbnails, crop, compress, Cloudinary]
 ---
 
 # Flyimg

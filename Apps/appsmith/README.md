@@ -1,6 +1,7 @@
 ---
 site: https://www.appsmith.com/
 source: https://github.com/appsmithorg/appsmith
+keywords: [low-code, internal tools, admin panel, dashboard, app builder, Retool]
 screenshots: [Table bound to a query, JavaScript in the editor]
 services:
   - { name: Web App, path: /, icon: globe }

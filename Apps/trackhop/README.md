@@ -2,6 +2,7 @@
 name: Trackhop
 site: https://trackhop.org
 source: https://github.com/xlollx/Trackhop
+keywords: [playlist sync, spotify, apple music, youtube music, tidal, plex, Soundiiz]
 services:
   - { name: Web App, path: /, icon: globe }
 screenshots: [Syncs, A sync, Stats, Services]

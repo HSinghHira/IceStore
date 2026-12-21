@@ -1,5 +1,6 @@
 ---
 source: https://github.com/theashutoshn/Folbum
+keywords: [photos, albums, gallery, zimaos, photo albums]
 services:
   - { name: Folbum, path: /, icon: monitor }
 screenshots: [Dashboard, Sync, Connection]

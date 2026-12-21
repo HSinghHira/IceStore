@@ -1,5 +1,6 @@
 ---
 source: https://github.com/cshum/imagor-studio
+keywords: [image gallery, image editor, photos, gallery, editor]
 screenshots: [Gallery, Layered image editor]
 services:
   - { name: Web App, path: /, icon: globe }

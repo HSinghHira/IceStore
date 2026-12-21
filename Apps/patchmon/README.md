@@ -1,6 +1,7 @@
 ---
 screenshots: [Dashboard, Patching, Reporting, SSH terminal]
 site: https://patchmon.net
+keywords: [patch management, linux updates, servers, updates, monitoring]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API docs, path: /api-docs, icon: code }

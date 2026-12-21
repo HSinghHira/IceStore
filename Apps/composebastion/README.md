@@ -1,5 +1,6 @@
 ---
 source: https://github.com/composebastion-admin/composebastion
+keywords: [docker, compose, containers, docker management, Portainer]
 screenshots: [Fleet dashboard, Services, Containers, Recovery Center]
 services:
   - { name: Web App, path: /, icon: globe }

@@ -1,5 +1,6 @@
 ---
 source: https://github.com/seerr-team/seerr
+keywords: [media requests, movies, tv shows, plex, jellyfin, emby, Overseerr, Jellyseerr]
 screenshots: [Discover, Settings]
 services:
   - { name: Web App, path: /, icon: globe }

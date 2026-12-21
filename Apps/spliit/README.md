@@ -1,5 +1,6 @@
 ---
 site: https://spliit.app/
+keywords: [expense sharing, split bills, shared expenses, group expenses, Splitwise]
 services:
   - { name: Web app, path: /, icon: globe }
 screenshots: [Spliit]

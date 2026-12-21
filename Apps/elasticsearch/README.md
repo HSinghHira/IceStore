@@ -1,6 +1,7 @@
 ---
 site: https://www.elastic.co/elasticsearch
 source: https://github.com/elastic/elasticsearch
+keywords: [search engine, full-text search, analytics, database, logs, Algolia]
 services:
   - { name: REST API, path: /, icon: server }
 ---

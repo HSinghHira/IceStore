@@ -1,6 +1,7 @@
 ---
 name: Octypo
 source: https://github.com/KBRglobal/octypo-engine-oss
+keywords: [ai, articles, writing, content generation, rss, translation]
 services:
   - { name: Admin panel, path: /admin, icon: globe }
   - { name: Health, path: /health, icon: info }

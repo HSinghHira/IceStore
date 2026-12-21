@@ -1,6 +1,7 @@
 ---
 site: https://tolgee.io
 source: https://github.com/tolgee/tolgee-platform
+keywords: [localization, translation, i18n, developer, Crowdin, Lokalise]
 services:
   - { name: Web App, path: /, icon: globe }
   - { name: API docs, path: /swagger-ui.html, icon: code }
