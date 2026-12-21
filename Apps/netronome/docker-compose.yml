@@ -1,0 +1,150 @@
+name: netronome
+
+services:
+  netronome:
+    image: ghcr.io/hsinghhira/netronome:latest
+    container_name: netronome
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7575
+        published: "7330"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--tries=1", "http://127.0.0.1:7575/api/auth/status"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/icon.png
+    x-casaos:
+      id: com.icestore.netronome
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "7575"
+          description:
+            en_US: Netronome web UI and API, published on host as 7330
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database (netronome.db), an optional config.toml in
+              .config/netronome, and .session_secret, this install's own
+              session secret made on first start. Back this folder up.
+
+x-casaos:
+  id: com.icestore.netronome
+  architectures:
+    - amd64
+    - arm64
+  main: netronome
+  author: HSinghHira
+  category: Networking
+  developer: autobrr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netronome/screenshot-1.png
+  title:
+    en_US: Netronome
+  tagline:
+    en_US: Network speed tests, packet loss and server monitoring in one dashboard
+  description:
+    en_US: >-
+      Netronome tests your internet speed with Speedtest.net, iperf3 or
+      LibreSpeed, on a schedule or when you ask. It also traces routes,
+      watches packet loss and DNS resolvers, and collects system and
+      bandwidth data from small agents on your other servers. When a value
+      goes past a limit, it sends you a notification.
+
+
+      **Features**
+
+
+      - Speed tests with Speedtest.net, iperf3 and LibreSpeed, by hand or on
+        a schedule, with history charts
+
+      - Traceroute and MTR packet loss monitors
+
+      - DNS resolver monitoring
+
+      - Agents that send CPU, memory, disk and bandwidth data from your
+        other servers
+
+      - Notifications to Discord, Telegram, ntfy, Gotify and more when a
+        limit is crossed
+
+      - Optional OIDC sign-in and a public speed test page
+
+
+      **How to use?**
+
+
+      1. Open Netronome at http://[ZIMAOS-IP-ADDRESS]:7330.
+
+      2. Make your user on the first page.
+
+      3. Pick a speed test server and run your first test.
+
+      4. Add a schedule so tests run by themselves.
+
+      5. Add packet loss monitors, agents and notifications in Settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open Netronome at http://[ZIMAOS-IP-ADDRESS]:7330 in your browser.
+
+
+        3. Make your user on the first page.
+
+
+        4. Run your first speed test.
+
+
+        5. More settings, like OIDC sign-in, a PostgreSQL database and
+           Tailscale, are listed on the Netronome page at
+           https://icestore.hsinghhira.me/app/netronome/ (Variables tab). You
+           can add them later in the app settings.
+  index: /
+  port_map: "7330"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.17.0"
+  update_at: "2026-12-21"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7330
+      - Built on ghcr.io/autobrr/netronome v0.17.0, plus a start script that makes each install's own session secret, so people stay signed in after a restart
+      - Runs as root inside the container so it can write the ZimaOS data folder and use MTR and privileged ping
+  repo: "https://github.com/autobrr/netronome"
+  support: "https://github.com/autobrr/netronome/issues"
+  docs: "https://netrono.me"
