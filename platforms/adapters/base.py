@@ -90,7 +90,7 @@ class Adapter:
         if fallback:
             for folder in sorted(set(DATA_FOLDER.findall(str(app.compose)))):
                 if not any(k == f"/DATA/{folder}" or k.startswith(f"/DATA/{folder}/") for k in pm):
-                    pm[f"/DATA/{folder}"] = fallback.replace("{folder}", folder.lower())
+                    pm[f"/DATA/{folder}"] = fallback.replace("{folder}", folder.lower()).replace("{Folder}", folder)
         return pm
 
     def words(self, s, app, **extra):
@@ -102,7 +102,8 @@ class Adapter:
             s = re.sub(r"/DATA/AppData/" + re.escape(app.slug) + r"\b", lambda _m: fmt(own, app), s)
         fallback = self.cfg.get("path_fallback")
         if fallback:
-            s = DATA_FOLDER.sub(lambda m: fallback.replace("{folder}", m.group(1).lower()), s)
+            s = DATA_FOLDER.sub(lambda m: fallback.replace("{folder}", m.group(1).lower())
+                                .replace("{Folder}", m.group(1)), s)
         root = (self.cfg.get("path_map") or {}).get("/DATA")
         if root:   # the whole storage, as in "your files (/DATA)"
             s = re.sub(r"(?<![\w.-])/DATA\b(?!/)", root, s)
