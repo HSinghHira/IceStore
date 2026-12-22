@@ -1,0 +1,53 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "SQLPage opens on port 7312 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/sqlpage/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "lovasoa/sqlpage:v0.48.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sqlpage/icon.png"
+      },
+      "ports": [
+        "7312:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/www",
+          "Target": "/var/www"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/etc/sqlpage"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

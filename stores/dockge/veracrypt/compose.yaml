@@ -1,0 +1,64 @@
+# Generated from Apps/veracrypt/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/veracrypt.yml.
+name: veracrypt
+services:
+  veracrypt:
+    image: ghcr.io/hsinghhira/veracrypt:latest
+    container_name: veracrypt
+    hostname: veracrypt
+    restart: unless-stopped
+    stop_grace_period: 60s
+    init: true
+    privileged: true
+    network_mode: bridge
+    ports:
+    - target: 8097
+      published: '7331'
+      protocol: tcp
+    environment:
+    - TZ=$TZ
+    - UI_USERNAME=admin
+    - UI_PASSWORD=
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${VERA-VAULTS_PATH}
+      target: /vaults
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${VERA-DRIVES_PATH}
+      target: /mnt/vc
+      bind:
+        create_host_path: true
+        propagation: rshared
+    - type: bind
+      source: /dev
+      target: /dev
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import socket; socket.create_connection(('127.0.0.1', 8097), 3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

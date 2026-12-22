@@ -1,0 +1,88 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Kopia opens on port 6802 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/kopia/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/kopia:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "KOPIA_SERVER_USERNAME=admin"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kopia/icon.png"
+      },
+      "ports": [
+        "6802:51515/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/app/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/app/cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/logs",
+          "Target": "/app/logs"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/repository",
+          "Target": "/repository"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/data",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/media",
+          "Target": "/media"
+        }
+      ],
+      "hostname": "kopia",
+      "stop_grace_period": 30,
+      "mem_limit": "2G",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-s",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:51515/"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 30,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:51515",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

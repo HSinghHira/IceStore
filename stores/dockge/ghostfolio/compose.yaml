@@ -1,0 +1,42 @@
+# Generated from Apps/ghostfolio/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/ghostfolio.yml.
+name: ghostfolio
+services:
+  ghostfolio:
+    image: ghcr.io/hsinghhira/ghostfolio:latest
+    container_name: ghostfolio
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3333
+      published: '6772'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3333/api/v1/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.05'
+          memory: 256M

@@ -1,0 +1,65 @@
+# Lidarr from IceStore (https://icestore.hsinghhira.me/app/lidarr/).
+# Generated from Apps/lidarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "lidarr"
+description = "Finds, downloads and organizes your music automatically"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6829/"]
+file_contents = '''
+# Generated from Apps/lidarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/lidarr.yml.
+name: lidarr
+services:
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls53
+    container_name: lidarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8686
+      published: '6829'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8686/ping
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

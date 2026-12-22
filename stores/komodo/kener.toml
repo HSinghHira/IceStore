@@ -1,0 +1,59 @@
+# Kener from IceStore (https://icestore.hsinghhira.me/app/kener/).
+# Generated from Apps/kener/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kener"
+description = "A good-looking status page with monitoring built in"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7067/"]
+file_contents = '''
+# Generated from Apps/kener/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kener.yml.
+name: kener
+services:
+  kener:
+    image: ghcr.io/hsinghhira/kener:latest
+    container_name: kener
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ORIGIN=http://${SERVER_IP}:7067
+    ports:
+    - target: 3000
+      published: '7067'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /app/database
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

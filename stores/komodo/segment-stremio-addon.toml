@@ -1,0 +1,56 @@
+# Segment Stremio Addon from IceStore (https://icestore.hsinghhira.me/app/segment-stremio-addon/).
+# Generated from Apps/segment-stremio-addon/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "segment-stremio-addon"
+description = "Watch your own videos in Stremio, transcoded on the fly"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7188/"]
+file_contents = '''
+# Generated from Apps/segment-stremio-addon/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/segment-stremio-addon.yml.
+name: segment-stremio-addon
+services:
+  segment-stremio-addon:
+    image: ghcr.io/hsinghhira/segment-stremio-addon:latest
+    container_name: segment-stremio-addon
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 7000
+      published: '7188'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /data/media
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /data/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/state
+      target: /data/state
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

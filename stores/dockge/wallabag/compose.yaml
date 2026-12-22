@@ -1,0 +1,45 @@
+# Generated from Apps/wallabag/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/wallabag.yml.
+name: wallabag
+services:
+  wallabag:
+    image: ghcr.io/hsinghhira/wallabag:latest
+    container_name: wallabag
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SYMFONY__ENV__DOMAIN_NAME=http://${SERVER_IP}:7223
+    ports:
+    - target: 80
+      published: '7223'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/wallabag/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/images
+      target: /var/www/wallabag/web/assets/images
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/api/info
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M

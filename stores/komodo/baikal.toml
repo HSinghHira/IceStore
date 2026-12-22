@@ -1,0 +1,59 @@
+# Baïkal from IceStore (https://icestore.hsinghhira.me/app/baikal/).
+# Generated from Apps/baikal/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "baikal"
+description = "Lightweight CalDAV and CardDAV server for your calendars and contacts"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6836/"]
+file_contents = '''
+# Generated from Apps/baikal/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/baikal.yml.
+name: baikal
+services:
+  baikal:
+    image: ckulka/baikal:0.10.1-nginx
+    container_name: baikal
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '6836'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /var/www/baikal/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/baikal/Specific
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/80
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

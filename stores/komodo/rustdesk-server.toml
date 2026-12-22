@@ -1,0 +1,65 @@
+# RustDesk Server from IceStore (https://icestore.hsinghhira.me/app/rustdesk-server/).
+# Generated from Apps/rustdesk-server/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rustdesk-server"
+description = "Your own ID and relay server for RustDesk remote desktop"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7158/"]
+file_contents = '''
+# Generated from Apps/rustdesk-server/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rustdesk-server.yml.
+name: rustdesk-server
+services:
+  rustdesk-server:
+    image: rustdesk/rustdesk-server-s6:1.1.16
+    container_name: rustdesk-server
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RELAY=${SERVER_IP}:7159
+    - ENCRYPTED_ONLY=1
+    ports:
+    - target: 21116
+      published: '7158'
+      protocol: tcp
+    - target: 21116
+      published: '7158'
+      protocol: udp
+    - target: 21115
+      published: '7157'
+      protocol: tcp
+    - target: 21117
+      published: '7159'
+      protocol: tcp
+    - target: 21118
+      published: '7160'
+      protocol: tcp
+    - target: 21119
+      published: '7161'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

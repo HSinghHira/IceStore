@@ -1,0 +1,78 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "VeraCrypt opens on port 7331 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/veracrypt/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/veracrypt:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "UI_USERNAME=admin",
+        "UI_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/icon.png"
+      },
+      "ports": [
+        "7331:8097/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/vera-vaults",
+          "Target": "/vaults"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/vera-drives",
+          "Target": "/mnt/vc"
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev",
+          "Target": "/dev"
+        }
+      ],
+      "privileged": true,
+      "hostname": "veracrypt",
+      "stop_grace_period": 60,
+      "mem_limit": "512M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket; socket.create_connection(('127.0.0.1', 8097), 3)"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8097",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

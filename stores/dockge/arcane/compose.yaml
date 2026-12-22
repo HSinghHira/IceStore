@@ -1,0 +1,50 @@
+# Generated from Apps/arcane/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/arcane.yml.
+name: arcane
+services:
+  arcane:
+    image: ghcr.io/hsinghhira/arcane:latest
+    container_name: arcane
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ARCANE_PROJECTS_DIRECTORY=${APPDATA}/projects
+    ports:
+    - target: 3552
+      published: '7302'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/projects
+      target: ${APPDATA}/projects
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /app/arcane
+      - health
+      - --timeout
+      - 2s
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

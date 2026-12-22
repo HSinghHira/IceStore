@@ -1,0 +1,61 @@
+# Discourse from IceStore (https://icestore.hsinghhira.me/app/discourse/).
+# Generated from Apps/discourse/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "discourse"
+description = "A modern community forum with topics, chat and moderation tools"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7029/"]
+file_contents = '''
+# Generated from Apps/discourse/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/discourse.yml.
+name: discourse
+services:
+  discourse:
+    image: ghcr.io/hsinghhira/discourse:latest
+    container_name: discourse
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7029
+    ports:
+    - target: 80
+      published: '7029'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /shared
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/srv/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3072M
+        reservations:
+          cpus: '0.25'
+          memory: 1536M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

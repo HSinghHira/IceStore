@@ -1,0 +1,60 @@
+# Habits from IceStore (https://icestore.hsinghhira.me/app/habits/).
+# Generated from Apps/habits/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "habits"
+description = "A small self-hosted habit tracker with streaks and statistics"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6171/"]
+file_contents = '''
+# Generated from Apps/habits/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/habits.yml.
+name: habits
+services:
+  habits:
+    image: ghcr.io/petrjancar/habits:2.0.1
+    container_name: habits
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PB_ADMIN_EMAIL=
+    - PB_ADMIN_PASSWORD=
+    ports:
+    - target: 8090
+      published: '6171'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/pb_data
+      target: /pb/pb_data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://127.0.0.1:8090/api/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

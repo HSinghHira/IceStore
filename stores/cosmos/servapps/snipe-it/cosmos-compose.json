@@ -1,0 +1,52 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Snipe-IT opens on port 7094 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/snipe-it/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/snipe-it:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "APP_URL=http://YOUR-SERVER-IP:7094"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snipe-it/icon.png"
+      },
+      "ports": [
+        "7094:80/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/icestore",
+          "Target": "/icestore"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/var/lib/snipeit"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "1G",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

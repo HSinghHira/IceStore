@@ -1,0 +1,70 @@
+# openHAB from IceStore (https://icestore.hsinghhira.me/app/openhab/).
+# Generated from Apps/openhab/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "openhab"
+description = "Open home automation platform for devices of every brand"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6855/"]
+file_contents = '''
+# Generated from Apps/openhab/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/openhab.yml.
+name: openhab
+services:
+  openhab:
+    image: openhab/openhab:5.2.5-debian
+    container_name: openhab
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_ID=$PUID
+    - GROUP_ID=$PGID
+    - CRYPTO_POLICY=unlimited
+    ports:
+    - target: 8080
+      published: '6855'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/conf
+      target: /openhab/conf
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/userdata
+      target: /openhab/userdata
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/addons
+      target: /openhab/addons
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8080
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

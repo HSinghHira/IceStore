@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "LocalAI opens on port 7279 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/localai/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "localai/localai:v5.3.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "LOCALAI_AUTH=true",
+        "LOCALAI_REGISTRATION_MODE=approval"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/localai/icon.png"
+      },
+      "ports": [
+        "7279:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/models",
+          "Target": "/models"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/backends",
+          "Target": "/backends"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/configuration",
+          "Target": "/configuration"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "8192M",
+      "cpus": 4.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

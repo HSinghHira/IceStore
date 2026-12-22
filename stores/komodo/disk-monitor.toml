@@ -1,0 +1,77 @@
+# Disk Monitor from IceStore (https://icestore.hsinghhira.me/app/disk-monitor/).
+# Generated from Apps/disk-monitor/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "disk-monitor"
+description = "See the health, temperature, sleep state and activity of every disk in your your server box."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6170/"]
+file_contents = '''
+# Generated from Apps/disk-monitor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/disk-monitor.yml.
+name: disk-monitor
+services:
+  disk-monitor:
+    image: ghcr.io/hsinghhira/disk-monitor:latest
+    container_name: disk-monitor
+    hostname: disk-monitor
+    restart: unless-stopped
+    stop_grace_period: 15s
+    init: true
+    network_mode: host
+    privileged: true
+    read_only: true
+    tmpfs:
+    - /tmp:size=64m,mode=1777
+    environment:
+    - TZ=$TZ
+    - DISK_MONITOR_USERNAME=admin
+    - DISK_MONITOR_PASSWORD=
+    volumes:
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /app/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /sys
+      target: /host/sys
+      read_only: true
+    - type: bind
+      source: /proc
+      target: /host/proc
+      read_only: true
+    - type: bind
+      source: /dev
+      target: /dev
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:6170/api/auth/status', timeout=3).read()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

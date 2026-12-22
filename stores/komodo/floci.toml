@@ -1,0 +1,53 @@
+# Floci from IceStore (https://icestore.hsinghhira.me/app/floci/).
+# Generated from Apps/floci/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "floci"
+description = "Free local AWS emulator, a LocalStack alternative"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7260/_floci/ui"]
+file_contents = '''
+# Generated from Apps/floci/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/floci.yml.
+name: floci
+services:
+  floci:
+    image: floci/floci:2.7.0
+    container_name: floci
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - FLOCI_BASE_URL=http://localhost:7260
+    - FLOCI_STORAGE_MODE=hybrid
+    - FLOCI_SERVICES_UI_PORT=7280
+    ports:
+    - target: 4566
+      published: '7260'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

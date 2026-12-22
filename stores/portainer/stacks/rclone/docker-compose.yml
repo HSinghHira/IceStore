@@ -1,0 +1,50 @@
+# Generated from Apps/rclone/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/rclone.yml.
+name: rclone
+services:
+  rclone:
+    image: ghcr.io/hsinghhira/rclone:latest
+    container_name: rclone
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RCLONE_GUI_USER=admin
+    ports:
+    - target: 8080
+      published: '6803'
+      protocol: tcp
+    - target: 5572
+      published: '6804'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /data
+    - type: bind
+      source: /media
+      target: /media
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M

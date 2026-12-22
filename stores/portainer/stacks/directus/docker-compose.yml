@@ -1,0 +1,51 @@
+# Generated from Apps/directus/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/directus.yml.
+name: directus
+services:
+  directus:
+    image: ghcr.io/hsinghhira/directus:latest
+    container_name: directus
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_EMAIL=admin@example.com
+    ports:
+    - target: 8055
+      published: '7099'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /directus/database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /directus/uploads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/extensions
+      target: /directus/extensions
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8055/server/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M

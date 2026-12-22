@@ -1,0 +1,41 @@
+# Generated from Apps/tuwunel/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/tuwunel.yml.
+name: tuwunel
+services:
+  tuwunel:
+    image: ghcr.io/hsinghhira/tuwunel:latest
+    container_name: tuwunel
+    restart: unless-stopped
+    stop_grace_period: 30m
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TUWUNEL_SERVER_NAME=${SERVER_IP}:7192
+    ports:
+    - target: 6167
+      published: '7192'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/tuwunel
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:6167/_matrix/client/versions
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

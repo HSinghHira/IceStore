@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Wiki|Docs opens on port 7215 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/wikidocs/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/wikidocs:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "MODE=public"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wikidocs/icon.png"
+      },
+      "ports": [
+        "7215:3210/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/datasets",
+          "Target": "/var/lib/wikidocs/datasets"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/icestore",
+          "Target": "/var/lib/wikidocs/icestore"
+        }
+      ],
+      "mem_limit": "256M",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO",
+          "/dev/null",
+          "http://127.0.0.1:3210/api/health"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3210",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

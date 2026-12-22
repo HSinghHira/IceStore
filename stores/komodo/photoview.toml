@@ -1,0 +1,60 @@
+# Photoview from IceStore (https://icestore.hsinghhira.me/app/photoview/).
+# Generated from Apps/photoview/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "photoview"
+description = "Simple photo gallery for your own server"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7201/"]
+file_contents = '''
+# Generated from Apps/photoview/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/photoview.yml.
+name: photoview
+services:
+  photoview:
+    image: photoview/photoview:2.4.0
+    container_name: photoview
+    restart: unless-stopped
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PHOTOVIEW_LISTEN_IP=0.0.0.0
+    - PHOTOVIEW_DATABASE_DRIVER=sqlite
+    - PHOTOVIEW_SQLITE_PATH=/home/photoview/database/photoview.db
+    ports:
+    - target: 80
+      published: '7201'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /home/photoview/database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /home/photoview/media-cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${GALLERY_PATH}
+      target: /photos
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+GALLERY_PATH=/srv/gallery
+'''

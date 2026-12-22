@@ -1,0 +1,67 @@
+# Suwayomi from IceStore (https://icestore.hsinghhira.me/app/suwayomi/).
+# Generated from Apps/suwayomi/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "suwayomi"
+description = "Manga reader server with extensions, downloads and a web reader"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6785/"]
+file_contents = '''
+# Generated from Apps/suwayomi/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/suwayomi.yml.
+name: suwayomi
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:v2.4.2512
+    container_name: suwayomi
+    user: 0:0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - AUTH_MODE=none
+    ports:
+    - target: 4567
+      published: '6785'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}/Manga
+      target: /home/suwayomi/.local/share/Tachidesk/downloads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /home/suwayomi/.local/share/Tachidesk
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:4567/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.05'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

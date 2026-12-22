@@ -1,0 +1,67 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Activepieces opens on port 7261 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/activepieces/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/activepieces:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "AP_FRONTEND_URL=http://localhost:7261",
+        "AP_DB_TYPE=PGLITE",
+        "AP_REDIS_TYPE=MEMORY"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/activepieces/icon.png"
+      },
+      "ports": [
+        "7261:80/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/root/.activepieces"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/usr/src/app/cache"
+        }
+      ],
+      "stop_grace_period": 705,
+      "mem_limit": "4096M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "http://127.0.0.1:80/api/v1/health"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 180,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

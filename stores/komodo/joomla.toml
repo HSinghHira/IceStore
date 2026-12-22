@@ -1,0 +1,64 @@
+# Joomla from IceStore (https://icestore.hsinghhira.me/app/joomla/).
+# Generated from Apps/joomla/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "joomla"
+description = "Build websites and online apps with a mature, flexible CMS"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7089/"]
+file_contents = '''
+# Generated from Apps/joomla/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/joomla.yml.
+name: joomla
+services:
+  joomla:
+    image: ghcr.io/hsinghhira/joomla:latest
+    container_name: joomla
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - JOOMLA_SITE_NAME=My Joomla site
+    - JOOMLA_ADMIN_EMAIL=admin@example.com
+    ports:
+    - target: 80
+      published: '7089'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/html
+      target: /var/www/html
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

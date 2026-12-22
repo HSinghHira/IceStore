@@ -1,0 +1,63 @@
+# Headscale from IceStore (https://icestore.hsinghhira.me/app/headscale/).
+# Generated from Apps/headscale/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "headscale"
+description = "Your own Tailscale control server, with a web dashboard"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7026/admin/"]
+file_contents = '''
+# Generated from Apps/headscale/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/headscale.yml.
+name: headscale
+services:
+  headscale:
+    image: ghcr.io/hsinghhira/headscale:latest
+    container_name: headscale
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - HEADSCALE_SERVER_URL=
+    ports:
+    - target: 3000
+      published: '7026'
+      protocol: tcp
+    - target: 8080
+      published: '7027'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3000/admin/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

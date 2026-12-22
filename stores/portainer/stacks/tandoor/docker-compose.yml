@@ -1,0 +1,43 @@
+# Generated from Apps/tandoor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/tandoor.yml.
+name: tandoor
+services:
+  tandoor:
+    image: ghcr.io/hsinghhira/tandoor:1.0.5
+    container_name: tandoor
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ENABLE_SIGNUP=0
+    ports:
+    - target: 80
+      published: '6770'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/accounts/login/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.05'
+          memory: 256M

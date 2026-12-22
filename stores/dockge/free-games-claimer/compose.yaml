@@ -1,0 +1,45 @@
+# Generated from Apps/free-games-claimer/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/free-games-claimer.yml.
+name: free-games-claimer
+services:
+  free-games-claimer:
+    image: ghcr.io/hsinghhira/free-games-claimer:latest
+    container_name: free-games-claimer
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SCHEDULER_TIMEZONE=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - STORES=epic,steam,gog
+    - VNC_URL=http://${SERVER_IP}:7144
+    - VNC_LOGIN_TIMEOUT=1800
+    - NOTIFY=
+    ports:
+    - target: 7080
+      published: '7144'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /fgc/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://localhost:7080/healthz || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M

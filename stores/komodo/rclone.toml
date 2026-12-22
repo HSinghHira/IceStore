@@ -1,0 +1,68 @@
+# Rclone from IceStore (https://icestore.hsinghhira.me/app/rclone/).
+# Generated from Apps/rclone/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rclone"
+description = "Web GUI to copy and sync files with over 70 cloud storage services"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6803/"]
+file_contents = '''
+# Generated from Apps/rclone/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rclone.yml.
+name: rclone
+services:
+  rclone:
+    image: ghcr.io/hsinghhira/rclone:latest
+    container_name: rclone
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RCLONE_GUI_USER=admin
+    ports:
+    - target: 8080
+      published: '6803'
+      protocol: tcp
+    - target: 5572
+      published: '6804'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /data
+    - type: bind
+      source: /media
+      target: /media
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

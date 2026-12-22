@@ -1,0 +1,66 @@
+# Audiobookshelf from IceStore (https://icestore.hsinghhira.me/app/audiobookshelf/).
+# Generated from Apps/audiobookshelf/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "audiobookshelf"
+description = "Audiobook and podcast server with apps for your phone"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6811/"]
+file_contents = '''
+# Generated from Apps/audiobookshelf/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/audiobookshelf.yml.
+name: audiobookshelf
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    container_name: audiobookshelf
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '6811'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/metadata
+      target: /metadata
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:80/healthcheck
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

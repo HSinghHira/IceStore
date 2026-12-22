@@ -1,0 +1,54 @@
+# RSS-Bridge from IceStore (https://icestore.hsinghhira.me/app/rss-bridge/).
+# Generated from Apps/rss-bridge/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rss-bridge"
+description = "Makes RSS and Atom feeds for websites that do not have one"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6834/"]
+file_contents = '''
+# Generated from Apps/rss-bridge/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rss-bridge.yml.
+name: rss-bridge
+services:
+  rss-bridge:
+    image: rssbridge/rss-bridge:2026-12-19
+    container_name: rss-bridge
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '6834'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/80
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

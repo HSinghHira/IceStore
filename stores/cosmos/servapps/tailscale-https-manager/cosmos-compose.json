@@ -1,0 +1,72 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Tailscale HTTPS Manager opens on port 7292 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/tailscale-https-manager/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/tailscale-https-manager:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "MANAGER_USER=admin",
+        "MANAGER_PASSWORD=",
+        "TAILSCALE_CONTAINER=tailscale"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tailscale-https-manager/icon.png"
+      },
+      "ports": [
+        "7292:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock"
+        }
+      ],
+      "hostname": "tailscale-https-manager",
+      "stop_grace_period": 10,
+      "mem_limit": "256M",
+      "cpus": 0.5,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "-T",
+          "3",
+          "http://127.0.0.1:8080/api/health"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

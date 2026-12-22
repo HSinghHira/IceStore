@@ -1,0 +1,55 @@
+# Local Deep Research from IceStore (https://icestore.hsinghhira.me/app/local-deep-research/).
+# Generated from Apps/local-deep-research/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "local-deep-research"
+description = "AI research assistant that writes cited reports from the web and your files"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7059/"]
+file_contents = '''
+# Generated from Apps/local-deep-research/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/local-deep-research.yml.
+name: local-deep-research
+services:
+  local-deep-research:
+    image: localdeepresearch/local-deep-research:2.1.0
+    container_name: local-deep-research
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5000
+      published: '7059'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://localhost:5000/api/v1/health', timeout=8)
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

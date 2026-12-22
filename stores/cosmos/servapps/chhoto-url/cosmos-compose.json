@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Chhoto URL opens on port 7120 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/chhoto-url/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/chhoto-url:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "CHHOTO_REDIRECT_METHOD=TEMPORARY",
+        "CHHOTO_SLUG_STYLE=Pair",
+        "CHHOTO_TRY_LONGER_SLUG=True"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/chhoto-url/icon.png"
+      },
+      "ports": [
+        "7120:4567/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "stop_grace_period": 10,
+      "mem_limit": "256M",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO",
+          "/dev/null",
+          "http://127.0.0.1:1729/healthz"
+        ],
+        "interval": 60,
+        "timeout": 10,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4567",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

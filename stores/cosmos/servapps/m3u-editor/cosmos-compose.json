@@ -1,0 +1,80 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "M3U Editor opens on port 6153 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/m3u-editor/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "sparkison/m3u-editor:0.14.11",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "APP_URL=http://localhost:6153",
+        "ENABLE_POSTGRES=true",
+        "DB_CONNECTION=pgsql",
+        "PG_DATABASE=m3ue",
+        "PG_USER=m3ue",
+        "PG_PASSWORD=eb1abcfc94286033ec33dae85e9f6291dff4079d1cb4be87",
+        "DB_HOST=localhost",
+        "DB_PORT=5432",
+        "DB_DATABASE=m3ue",
+        "DB_USERNAME=m3ue",
+        "DB_PASSWORD=eb1abcfc94286033ec33dae85e9f6291dff4079d1cb4be87"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/m3u-editor/icon.png"
+      },
+      "ports": [
+        "6153:36400/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/var/www/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/pgdata",
+          "Target": "/var/lib/postgresql/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/storage",
+          "Target": "/var/www/html/storage/app/public"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "3072M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-f",
+          "http://127.0.0.1:36400/up"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 120,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:36400",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

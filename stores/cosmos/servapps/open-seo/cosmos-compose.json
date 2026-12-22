@@ -1,0 +1,63 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "OpenSEO opens on port 6756 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/open-seo/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/every-app/open-seo:v0.1.36",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "DATAFORSEO_API_KEY=CHANGEME",
+        "AUTH_MODE=local_noauth",
+        "CLOUDFLARE_INCLUDE_PROCESS_ENV=true",
+        "VITE_SHOW_DEVTOOLS=false"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-seo/icon.png"
+      },
+      "ports": [
+        "6756:3001/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/.wrangler"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "3072M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 300,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3001",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

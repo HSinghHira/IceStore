@@ -7,15 +7,12 @@
     python platforms/generate.py --check               # exit 1 on any error
     python platforms/generate.py --compose-config      # also run `docker compose config` on the output
     python platforms/generate.py --write-repo          # also update the store files in the repo root
-    python platforms/generate.py --write-branch DIR    # also lay out the `platforms` branch in DIR
 
 Writes _platforms/<platform>/ (that platform's store) and _platforms/report.md
 (which app went where, and why some were left out). With --write-repo the
 stores are also copied to the repo root, where MOS Hub reads them:
-maintainer.json + compose/ + docker/*.json. With --write-branch the stores of
-Portainer, Runtipi, Cosmos, Dockge, Komodo and Yacht are put together in one
-folder, the content of the generated `platforms` branch (platforms.yml
-publishes it). Apps/ is only read, never changed.
+maintainer.json + compose/ + docker/*.json for MOS, and stores/<platform>/ for
+Portainer, Cosmos, Dockge, Komodo and Yacht. Apps/ is only read, never changed.
 """
 import argparse
 import os
@@ -100,33 +97,39 @@ def write_repo(adapter, out, root):
             shutil.copy2(src, dst)
 
 
-def write_branch(adapter, out, branch):
-    """Put this platform's store into the `platforms` branch folder, under its prefix."""
-    dst = branch / adapter.prefix if adapter.prefix else branch
-    dst.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(out, dst, dirs_exist_ok=True)
+def write_store(adapter, out, root):
+    """Replace stores/<prefix>/ in the repo with this platform's new store."""
+    dst = root / "stores" / adapter.prefix
+    shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(out, dst)
 
 
-def branch_readme(cfg, all_results):
-    """README.md of the `platforms` branch: what it is and how to add each store."""
+def stores_readme(cfg, all_results):
+    """stores/README.md: what the folder is and how to add each store."""
     store = cfg["store"]
-    raw, repo, branch = store["branch_raw"].rstrip("/"), store["repo"], store["branch"]
+    raw = store["raw"].rstrip("/")
     count = {p: sum(r.status == "ok" for r in res.values()) for p, res in all_results.items()}
-    n = lambda p: f"{count[p]} apps" if p in count else "not built in this run"  # noqa: E731
-    return f"""# IceStore for Portainer, Runtipi, Cosmos, Dockge, Komodo and Yacht
+    n = lambda p: f"{count[p]} apps" if p in count else "-"  # noqa: E731
+    return f"""# IceStore for Portainer, Cosmos Cloud, Dockge, Komodo and Yacht
 
-This branch is made by `platforms/generate.py` from the `Apps/` folder of
-[IceStore]({repo}) and replaced on every change. **Do not edit it**; change the
-app in `main` instead. Full details of every app: {store['site']}
+Made by `platforms/generate.py` from `Apps/` and replaced on every change.
+**Do not edit these files**; change the app in `Apps/` instead. Full details
+of every app: {store['site']}
 
 | Platform | Apps | Add it |
 |---|---|---|
-| Portainer | {n('portainer')} | Settings → App Templates → URL: `{raw}/portainer/templates.json` |
-| Runtipi | {n('runtipi')} | Settings → App Stores → Add App Store: `{repo}/tree/{branch}` |
+| Portainer | {n('portainer')} | Settings → General → App Templates: `{raw}/portainer/templates.json` |
 | Cosmos Cloud | {n('cosmos')} | Market → Sources → Add: `{raw}/cosmos/index.json` |
 | Yacht | {n('yacht')} | Templates → New Template → URL: `{raw}/yacht/templates.json` |
-| Dockge | {n('dockge')} | Copy `dockge/<app>/` into your stacks folder (below) |
-| Komodo | {n('komodo')} | Add `komodo/<app>.toml` as a Resource Sync (below) |
+| Dockge | {n('dockge')} | Copy `stores/dockge/<app>/` into your stacks folder (below) |
+| Komodo | {n('komodo')} | Add `stores/komodo/<app>.toml` as a Resource Sync (below) |
+
+## Portainer
+
+After adding the URL, open your environment → **Templates** → **Application**,
+pick an app, check the fields (time zone, app data folder) and press
+**Deploy the stack**. Portainer downloads this repository to read the app's
+compose file, so the first deploy takes a while.
 
 ## Dockge
 
@@ -146,17 +149,16 @@ files into **+ Compose**.
 
 Each app is a Stack with its compose file inside the TOML. In Komodo open
 **Syncs → New Resource Sync**, choose **Git Repo**, repo
-`HSinghHira/IceStore`, branch `{branch}`, resource path `komodo/ntfy.toml`
+`HSinghHira/IceStore`, branch `main`, resource path `stores/komodo/ntfy.toml`
 (one line per app you want). Or choose **UI Defined** and paste the file.
 Put the name of your Komodo server in `server` before you execute the sync.
 
 ## Folders
 
-App data goes where each platform keeps it: `${{APP_DATA_DIR}}` on Runtipi,
-`{{DefaultDataPath}}/<name>` on Cosmos, `!config/<app>` on Yacht, `./data`
-beside the stack on Dockge and Komodo, and `/srv/appdata/<app>` on Portainer
-(a field in the deploy form). Shared folders (media, downloads) are `/srv/...`
-or the platform's own media folder.
+App data goes where each platform keeps it: `{{DefaultDataPath}}/<name>` on
+Cosmos, `!config/<app>` on Yacht, `./data` beside the stack on Dockge and
+Komodo, and `/srv/appdata/<app>` on Portainer (a field in the deploy form).
+Shared folders (media, downloads) are `/srv/...` or the platform's own.
 """
 
 
@@ -187,24 +189,15 @@ def main():
     ap.add_argument("--check", action="store_true", help="exit 1 when any app has an error")
     ap.add_argument("--compose-config", action="store_true", help="run `docker compose config` on the output")
     ap.add_argument("--write-repo", action="store_true",
-                    help="also put the output in the repo root, where MOS Hub reads it")
-    ap.add_argument("--write-branch", metavar="DIR",
-                    help="also lay out the generated `platforms` branch in DIR (emptied first)")
+                    help="also put the output in the repo: MOS in the root, the rest in stores/")
     args = ap.parse_args()
-    if (args.write_repo or args.write_branch) and args.app:
-        ap.error("--write-repo and --write-branch build the whole store; leave out --app")
+    if args.write_repo and args.app:
+        ap.error("--write-repo builds the whole store; leave out --app")
 
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     apps = load_apps(args.app)
     out_root = Path(args.out).resolve()
     platforms = args.platform or [p for p in ADAPTERS if p in cfg["platforms"]]
-
-    branch = Path(args.write_branch).resolve() if args.write_branch else None
-    if branch:
-        if branch == ROOT or ROOT.is_relative_to(branch):
-            ap.error("--write-branch needs a folder of its own, outside the repo root")
-        shutil.rmtree(branch, ignore_errors=True)
-        branch.mkdir(parents=True)
 
     all_results, failed = {}, False
     for platform in platforms:
@@ -217,8 +210,8 @@ def main():
             compose_config(platform, out, results)
         if args.write_repo and not adapter.native and adapter.prefix is None:
             write_repo(adapter, out, ROOT)
-        if branch and adapter.prefix is not None:
-            write_branch(adapter, out, branch)
+        if args.write_repo and adapter.prefix is not None:
+            write_store(adapter, out, ROOT)
         all_results[platform] = results
         counts = {s: sum(r.status == s for r in results.values()) for s in ("ok", "skipped", "error")}
         print(f"{platform:9} ok {counts['ok']:3}  skipped {counts['skipped']:3}  errors {counts['error']:3}"
@@ -228,8 +221,9 @@ def main():
                 print(f"  ERROR {platform}/{r.slug}: {e}")
         failed |= counts["error"] > 0
 
-    if branch:
-        (branch / "README.md").write_text(branch_readme(cfg, all_results), encoding="utf-8", newline="\n")
+    if args.write_repo and not args.platform:
+        (ROOT / "stores").mkdir(exist_ok=True)
+        (ROOT / "stores" / "README.md").write_text(stores_readme(cfg, all_results), encoding="utf-8", newline="\n")
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "report.md").write_text(report(all_results, cfg), encoding="utf-8", newline="\n")
     print(f"report: {out_root / 'report.md'}")

@@ -1,0 +1,69 @@
+# CartVibe from IceStore (https://icestore.hsinghhira.me/app/cartvibe/).
+# Generated from Apps/cartvibe/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "cartvibe"
+description = "Household receipts, shared shopping lists and spending insights."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6717/"]
+file_contents = '''
+# Generated from Apps/cartvibe/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/cartvibe.yml.
+name: cartvibe
+services:
+  cartvibe:
+    image: ghcr.io/hsinghhira/cartvibe:latest
+    container_name: cartvibe
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '6717'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/sqlite
+      target: /app/cartvibe-api/sqlite
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/cartvibe-api/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /app/cartvibe-api/logs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

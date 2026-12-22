@@ -1,0 +1,71 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Arcane opens on port 7302 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/arcane/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/arcane:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "ARCANE_PROJECTS_DIRECTORY={DefaultDataPath}/{ServiceName}/projects"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arcane/icon.png"
+      },
+      "ports": [
+        "7302:3552/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/projects",
+          "Target": "/DATA/AppData/arcane/projects"
+        }
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/app/arcane",
+          "health",
+          "--timeout",
+          "2s"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 30,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3552",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

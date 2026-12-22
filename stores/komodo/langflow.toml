@@ -1,0 +1,56 @@
+# Langflow from IceStore (https://icestore.hsinghhira.me/app/langflow/).
+# Generated from Apps/langflow/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "langflow"
+description = "Visual builder for AI agents and workflows"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6864/"]
+file_contents = '''
+# Generated from Apps/langflow/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/langflow.yml.
+name: langflow
+services:
+  langflow:
+    image: ghcr.io/hsinghhira/langflow:latest
+    container_name: langflow
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - LANGFLOW_SUPERUSER=admin
+    ports:
+    - target: 7860
+      published: '6864'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/langflow
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health', timeout=5)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

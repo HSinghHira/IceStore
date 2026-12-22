@@ -1,0 +1,67 @@
+# AdGuard Home from IceStore (https://icestore.hsinghhira.me/app/adguard-home/).
+# Generated from Apps/adguard-home/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "adguard-home"
+description = "Block ads and trackers on every device in your home with your own DNS server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7271/"]
+file_contents = '''
+# Generated from Apps/adguard-home/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/adguard-home.yml.
+name: adguard-home
+services:
+  adguard-home:
+    image: adguard/adguardhome:v1.0.2
+    container_name: adguard-home
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command:
+    - --no-check-update
+    - -c
+    - /opt/adguardhome/conf/AdGuardHome.yaml
+    - -w
+    - /opt/adguardhome/work
+    - --web-addr
+    - 0.0.0.0:3000
+    environment:
+    - TZ=$TZ
+    - ADGUARD_HOME_DEFAULT_WEB_PORT=3000
+    ports:
+    - target: 3000
+      published: '7271'
+      protocol: tcp
+    - target: 53
+      published: '53'
+      protocol: udp
+    - target: 53
+      published: '53'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/conf
+      target: /opt/adguardhome/conf
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/work
+      target: /opt/adguardhome/work
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

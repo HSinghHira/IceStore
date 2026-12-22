@@ -1,0 +1,61 @@
+# Channel Club from IceStore (https://icestore.hsinghhira.me/app/channel-club/).
+# Generated from Apps/channel-club/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "channel-club"
+description = "Watch live TV together, from Dispatcharr or ErsatzTV."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6174/"]
+file_contents = '''
+# Generated from Apps/channel-club/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/channel-club.yml.
+name: channel-club
+services:
+  channel-club:
+    image: jonnike/channel-club:1.4.0
+    container_name: channel-club
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8334
+      published: '6174'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8334/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,64 @@
+# Gokapi from IceStore (https://icestore.hsinghhira.me/app/gokapi/).
+# Generated from Apps/gokapi/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "gokapi"
+description = "Share files with links that expire after a set number of downloads or days"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6874/admin"]
+file_contents = '''
+# Generated from Apps/gokapi/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/gokapi.yml.
+name: gokapi
+services:
+  gokapi:
+    image: f0rc3/gokapi:v2.2.4
+    container_name: gokapi
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 53842
+      published: '6874'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:53842/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

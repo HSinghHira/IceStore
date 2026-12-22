@@ -1,0 +1,61 @@
+# Dagu from IceStore (https://icestore.hsinghhira.me/app/dagu/).
+# Generated from Apps/dagu/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "dagu"
+description = "Workflow engine that runs scheduled jobs from simple YAML files"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6853/"]
+file_contents = '''
+# Generated from Apps/dagu/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/dagu.yml.
+name: dagu
+services:
+  dagu:
+    image: ghcr.io/dagucloud/dagu:2.31.1
+    container_name: dagu
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DAGU_TZ=$TZ
+    - PUID=${PUID:-1000}
+    - PGID=${PGID:-1000}
+    ports:
+    - target: 8080
+      published: '6853'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/dagu
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

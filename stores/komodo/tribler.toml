@@ -1,0 +1,66 @@
+# Tribler from IceStore (https://icestore.hsinghhira.me/app/tribler/).
+# Generated from Apps/tribler/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tribler"
+description = "A private BitTorrent client with built-in onion routing and search."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7268/ui/"]
+file_contents = '''
+# Generated from Apps/tribler/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tribler.yml.
+name: tribler
+services:
+  tribler:
+    image: ghcr.io/hsinghhira/tribler:latest
+    container_name: tribler
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - CORE_API_KEY=
+    ports:
+    - target: 8080
+      published: '7268'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/state
+      target: /state
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /home/ubuntu/Downloads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/ui/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+'''

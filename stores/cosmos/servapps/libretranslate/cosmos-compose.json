@@ -1,0 +1,66 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "LibreTranslate opens on port 6737 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/libretranslate/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "libretranslate/libretranslate:v1.11.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "LT_LOAD_ONLY=en,es,fr,de",
+        "LT_UPDATE_MODELS=true"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/libretranslate/icon.png"
+      },
+      "ports": [
+        "6737:5000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/models",
+          "Target": "/home/libretranslate/.local"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/db",
+          "Target": "/app/db"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 30,
+      "mem_limit": "4096M",
+      "cpus": 4.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "./venv/bin/python",
+          "scripts/healthcheck.py"
+        ],
+        "interval": 30,
+        "timeout": 60,
+        "start_period": 900,
+        "retries": 4
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:5000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

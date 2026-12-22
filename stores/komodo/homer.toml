@@ -1,0 +1,59 @@
+# Homer from IceStore (https://icestore.hsinghhira.me/app/homer/).
+# Generated from Apps/homer/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "homer"
+description = "A simple static start page for your server, set up with one YAML file"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6884/"]
+file_contents = '''
+# Generated from Apps/homer/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/homer.yml.
+name: homer
+services:
+  homer:
+    image: ghcr.io/hsinghhira/homer:latest
+    container_name: homer
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - INIT_ASSETS=1
+    ports:
+    - target: 8080
+      published: '6884'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/assets
+      target: /www/assets
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -Y
+      - 'off'
+      - --spider
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

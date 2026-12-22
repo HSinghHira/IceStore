@@ -29,8 +29,8 @@ class AppResult:
 class Adapter:
     name = ""
     native = False                # True: the platform reads Apps/ itself, nothing to write
-    # Where the output goes on the `platforms` branch (--write-branch): None = not on the
-    # branch (MOS lives in the main branch's root), "" = the branch root, "x" = x/.
+    # Where --write-repo puts the output: None = the repo root, through owned()/outputs()
+    # (MOS), "x" = the folder stores/x/ (replaced as a whole).
     prefix = None
 
     def __init__(self, cfg, store):

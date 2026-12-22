@@ -1,0 +1,58 @@
+# Zipline from IceStore (https://icestore.hsinghhira.me/app/zipline/).
+# Generated from Apps/zipline/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "zipline"
+description = "File and screenshot sharing server with short links"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6775/"]
+file_contents = '''
+# Generated from Apps/zipline/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/zipline.yml.
+name: zipline
+services:
+  zipline:
+    image: ghcr.io/hsinghhira/zipline:latest
+    container_name: zipline
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '6775'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:3000/api/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.05'
+          memory: 192M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

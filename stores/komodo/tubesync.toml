@@ -1,0 +1,55 @@
+# TubeSync from IceStore (https://icestore.hsinghhira.me/app/tubesync/).
+# Generated from Apps/tubesync/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tubesync"
+description = "Keep YouTube channels and playlists synced to your media server"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7057/"]
+file_contents = '''
+# Generated from Apps/tubesync/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tubesync.yml.
+name: tubesync
+services:
+  tubesync:
+    image: ghcr.io/hsinghhira/tubesync:latest
+    container_name: tubesync
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 4848
+      published: '7057'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/YouTube
+      target: /downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

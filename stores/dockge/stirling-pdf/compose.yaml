@@ -1,0 +1,53 @@
+# Generated from Apps/stirling-pdf/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/stirling-pdf.yml.
+name: stirling-pdf
+services:
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:3.6.2
+    container_name: stirling-pdf
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - SECURITY_ENABLELOGIN=false
+    ports:
+    - target: 8080
+      published: '6736'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/configs
+      target: /configs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/tessdata
+      target: /usr/share/tessdata
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /logs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/api/v1/info/status
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 4096M
+        reservations:
+          cpus: '0.00'
+          memory: 512M

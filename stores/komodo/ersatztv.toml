@@ -1,0 +1,56 @@
+# ErsatzTV from IceStore (https://icestore.hsinghhira.me/app/ersatztv/).
+# Generated from Apps/ersatztv/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ersatztv"
+description = "Make live TV channels, with a TV guide, from your own media"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7147/"]
+file_contents = '''
+# Generated from Apps/ersatztv/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ersatztv.yml.
+name: ersatztv
+services:
+  ersatztv:
+    image: ghcr.io/ersatztv/legacy:v26.16.0
+    container_name: ersatztv
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8409
+      published: '7147'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/transcode
+      target: /transcode
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4G
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

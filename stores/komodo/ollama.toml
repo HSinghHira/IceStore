@@ -1,0 +1,55 @@
+# Ollama from IceStore (https://icestore.hsinghhira.me/app/ollama/).
+# Generated from Apps/ollama/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ollama"
+description = "Runs open large language models on your own hardware behind a simple API"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6844/api/version"]
+file_contents = '''
+# Generated from Apps/ollama/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ollama.yml.
+name: ollama
+services:
+  ollama:
+    image: ollama/ollama:0.40.25
+    container_name: ollama
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - OLLAMA_KEEP_ALIVE=5m
+    ports:
+    - target: 11434
+      published: '6844'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/models
+      target: /root/.ollama
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - ollama
+      - list
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 16G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,44 @@
+# Generated from Apps/domain-locker/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/domain-locker.yml.
+name: domain-locker
+services:
+  domain-locker:
+    image: lissy93/domain-locker:0.3.12
+    container_name: domain-locker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - DL_ENV_TYPE=selfHosted
+    - DL_AUTH_PASSWORD=
+    ports:
+    - target: 3000
+      published: '6180'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - -q
+      - http://127.0.0.1:3000/api/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M

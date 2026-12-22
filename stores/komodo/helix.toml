@@ -1,0 +1,69 @@
+# Helix from IceStore (https://icestore.hsinghhira.me/app/helix/).
+# Generated from Apps/helix/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "helix"
+description = "A self-hosted Pandora or Spotify built on your own music library."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6105/"]
+file_contents = '''
+# Generated from Apps/helix/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/helix.yml.
+name: helix
+services:
+  helix:
+    image: ghcr.io/unifiedkings/helix:0.5.0
+    container_name: helix
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - HELIX_COOKIE_SECURE=false
+    ports:
+    - target: 8000
+      published: '6105'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/inbound_yt
+      target: /inbound_yt
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/beets_config
+      target: /data/helix/beets
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/custom_stations
+      target: /data/plugins/stations
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /data/music
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

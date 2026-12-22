@@ -1,0 +1,45 @@
+# Generated from Apps/semaphore/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/semaphore.yml.
+name: semaphore
+services:
+  semaphore:
+    image: ghcr.io/hsinghhira/semaphore:latest
+    container_name: semaphore
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SEMAPHORE_ADMIN=admin
+    - SEMAPHORE_ADMIN_EMAIL=admin@localhost
+    - SEMAPHORE_ADMIN_PASSWORD=
+    ports:
+    - target: 3000
+      published: '6778'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3000/api/ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.05'
+          memory: 128M

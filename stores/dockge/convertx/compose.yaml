@@ -1,0 +1,39 @@
+# Generated from Apps/convertx/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/convertx.yml.
+name: convertx
+services:
+  convertx:
+    image: ghcr.io/c4illin/convertx:v0.20.0
+    container_name: convertx
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - HTTP_ALLOWED=true
+    - ACCOUNT_REGISTRATION=false
+    ports:
+    - target: 3000
+      published: '6838'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/3000
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M

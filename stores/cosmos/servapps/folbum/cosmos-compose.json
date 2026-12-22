@@ -1,0 +1,78 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Folbum opens on port 6799 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/folbum/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/theashutoshn/folbum:v0.2.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "DATA_DIR=/app/data"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/folbum/icon.png"
+      },
+      "ports": [
+        "6799:8765/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/DATA",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/media",
+          "Target": "/media",
+          "ReadOnly": true
+        },
+        {
+          "Type": "tmpfs",
+          "Target": "/tmp"
+        }
+      ],
+      "user": "0:0",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "mem_limit": "256M",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health',timeout=5)"
+        ],
+        "interval": 30,
+        "timeout": 6,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8765",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+# Mediarium from IceStore (https://icestore.hsinghhira.me/app/mediarium/).
+# Generated from Apps/mediarium/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mediarium"
+description = "Movies, TV, music and books from search to library in one app"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6882/"]
+file_contents = '''
+# Generated from Apps/mediarium/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mediarium.yml.
+name: mediarium
+services:
+  mediarium:
+    image: ghcr.io/rdborg/mediarium:4.2.1
+    container_name: mediarium
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=${PUID:-1000}
+    - PGID=${PGID:-1000}
+    - DOWNLOADS_DIR=${DOWNLOADS_PATH}
+    - MOVIES_DIR=${MEDIA_PATH}/Movies
+    - TV_DIR=${MEDIA_PATH}/TV
+    ports:
+    - target: 8264
+      published: '6882'
+      protocol: tcp
+    - target: 6883
+      published: '6883'
+      protocol: tcp
+    - target: 6883
+      published: '6883'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -T
+      - '5'
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8264/api/version
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+MEDIA_PATH=/srv/media
+DATA_PATH=/srv
+'''

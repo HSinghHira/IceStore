@@ -1,0 +1,59 @@
+# Gerbera from IceStore (https://icestore.hsinghhira.me/app/gerbera/).
+# Generated from Apps/gerbera/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "gerbera"
+description = "UPnP/DLNA media server for TVs, consoles and players"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7221/"]
+file_contents = '''
+# Generated from Apps/gerbera/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/gerbera.yml.
+name: gerbera
+services:
+  gerbera:
+    image: ghcr.io/hsinghhira/gerbera:latest
+    container_name: gerbera
+    restart: unless-stopped
+    network_mode: host
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /var/run/gerbera
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /mnt/content
+      read_only: true
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7221/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

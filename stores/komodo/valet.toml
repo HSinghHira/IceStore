@@ -1,0 +1,65 @@
+# Valet from IceStore (https://icestore.hsinghhira.me/app/valet/).
+# Generated from Apps/valet/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "valet"
+description = "An AI homepage for your homelab that you can talk to."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6701/"]
+file_contents = '''
+# Generated from Apps/valet/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/valet.yml.
+name: valet
+services:
+  valet:
+    image: ghcr.io/askvalet/valet:0.10.0
+    container_name: valet
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 7575
+      published: '6701'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7575/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 48M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,58 @@
+# Restreamer from IceStore (https://icestore.hsinghhira.me/app/restreamer/).
+# Generated from Apps/restreamer/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "restreamer"
+description = "Live stream to YouTube, Twitch and more from your own server"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7047/"]
+file_contents = '''
+# Generated from Apps/restreamer/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/restreamer.yml.
+name: restreamer
+services:
+  restreamer:
+    image: datarhei/restreamer:2.12.0
+    container_name: restreamer
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - CORE_RTMP_ADDRESS=:7048
+    - CORE_SRT_ADDRESS=:7049
+    ports:
+    - target: 8080
+      published: '7047'
+      protocol: tcp
+    - target: 7048
+      published: '7048'
+      protocol: tcp
+    - target: 7049
+      published: '7049'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /core/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /core/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

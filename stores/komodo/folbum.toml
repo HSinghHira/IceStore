@@ -1,0 +1,69 @@
+# Folbum from IceStore (https://icestore.hsinghhira.me/app/folbum/).
+# Generated from Apps/folbum/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "folbum"
+description = "Turn your your server Photos folders into albums"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6799/"]
+file_contents = '''
+# Generated from Apps/folbum/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/folbum.yml.
+name: folbum
+services:
+  folbum:
+    image: ghcr.io/theashutoshn/folbum:v0.2.1
+    container_name: folbum
+    user: 0:0
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DATA_DIR=/app/data
+    ports:
+    - target: 8765
+      published: '6799'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+      read_only: true
+    - type: bind
+      source: /media
+      target: /media
+      read_only: true
+    tmpfs:
+    - /tmp:size=16m
+    security_opt:
+    - no-new-privileges:true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health',timeout=5)
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

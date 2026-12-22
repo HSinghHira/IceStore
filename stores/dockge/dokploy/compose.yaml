@@ -1,0 +1,57 @@
+# Generated from Apps/dokploy/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/dokploy.yml.
+name: dokploy
+services:
+  dokploy:
+    image: ghcr.io/hsinghhira/dokploy:latest
+    container_name: dokploy
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TRAEFIK_PORT=6184
+    - TRAEFIK_SSL_PORT=6185
+    ports:
+    - target: 3000
+      published: '6183'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/docker-config
+      target: /root/.docker
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /etc/dokploy
+      target: /etc/dokploy
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/api/trpc/settings.health
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M

@@ -3,12 +3,12 @@
 Komodo has no app store either. It creates resources from TOML ("Resource
 Sync"), and a Stack can carry its compose file and .env inside the TOML
 (`file_contents`, `environment`, from StackConfig in komodo_client). So each
-app is one self-contained file on the `platforms` branch:
+app is one self-contained file in the main branch:
 
-    komodo/<app>.toml
+    stores/komodo/<app>.toml
 
 People add it as a Resource Sync (Git repo mode: repo HSinghHira/IceStore,
-branch `platforms`, resource path `komodo/<app>.toml`), or paste it into a
+branch `main`, resource path `stores/komodo/<app>.toml`), or paste it into a
 UI-defined sync, set `server` to their Komodo server's name and execute the
 sync. Host folders default to ./data in the stack's run directory.
 """

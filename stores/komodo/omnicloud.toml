@@ -1,0 +1,61 @@
+# OmniCloud from IceStore (https://icestore.hsinghhira.me/app/omnicloud/).
+# Generated from Apps/omnicloud/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "omnicloud"
+description = "One workspace for every cloud drive you own"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6154/"]
+file_contents = '''
+# Generated from Apps/omnicloud/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/omnicloud.yml.
+name: omnicloud
+services:
+  omnicloud:
+    image: ghcr.io/hsinghhira/omnicloud:latest
+    container_name: omnicloud
+    hostname: omnicloud
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:6154
+    ports:
+    - target: 8080
+      published: '6154'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.50'
+          memory: 768M
+        reservations:
+          cpus: '0.10'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,58 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "MindsDB opens on port 7284 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/mindsdb/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "mindsdb/mindsdb:v26.1.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mindsdb/icon.png"
+      },
+      "ports": [
+        "7284:47334/tcp",
+        "7285:47335/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/storage",
+          "Target": "/root/mdb_storage"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "4096M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:47334/api/status"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 120,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:47334",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

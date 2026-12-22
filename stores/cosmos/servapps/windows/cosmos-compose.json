@@ -1,0 +1,67 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Windows opens on port 6187 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/windows/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/windows:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "VERSION=11",
+        "RAM_SIZE=4G",
+        "CPU_CORES=2",
+        "DISK_SIZE=64G",
+        "USERNAME=Docker",
+        "PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windows/icon.png"
+      },
+      "ports": [
+        "6187:8006/tcp",
+        "6188:3389/tcp",
+        "6188:3389/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/storage",
+          "Target": "/storage"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/shared",
+          "Target": "/shared"
+        }
+      ],
+      "devices": [
+        "/dev/kvm:/dev/kvm",
+        "/dev/net/tun:/dev/net/tun"
+      ],
+      "cap_add": [
+        "NET_ADMIN"
+      ],
+      "stop_grace_period": 120,
+      "mem_limit": "16384M",
+      "cpus": 4.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8006",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

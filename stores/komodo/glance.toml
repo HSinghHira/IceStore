@@ -1,0 +1,56 @@
+# Glance from IceStore (https://icestore.hsinghhira.me/app/glance/).
+# Generated from Apps/glance/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "glance"
+description = "Dashboard that puts your feeds, widgets and server stats on one page"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6808/"]
+file_contents = '''
+# Generated from Apps/glance/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/glance.yml.
+name: glance
+services:
+  glance:
+    image: ghcr.io/hsinghhira/glance:latest
+    container_name: glance
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '6808'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/api/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

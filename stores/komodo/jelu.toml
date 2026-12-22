@@ -1,0 +1,70 @@
+# Jelu from IceStore (https://icestore.hsinghhira.me/app/jelu/).
+# Generated from Apps/jelu/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "jelu"
+description = "Track the books you read, want to read and own"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7015/"]
+file_contents = '''
+# Generated from Apps/jelu/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/jelu.yml.
+name: jelu
+services:
+  jelu:
+    image: wabayang/jelu:0.90.5
+    container_name: jelu
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 11111
+      published: '7015'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/database
+      target: /database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/files/images
+      target: /files/images
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/files/imports
+      target: /files/imports
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/11111
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,56 @@
+# PsiTransfer from IceStore (https://icestore.hsinghhira.me/app/psitransfer/).
+# Generated from Apps/psitransfer/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "psitransfer"
+description = "Share files with a link: resumable uploads, expiry and passwords, no accounts"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7117/"]
+file_contents = '''
+# Generated from Apps/psitransfer/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/psitransfer.yml.
+name: psitransfer
+services:
+  psitransfer:
+    image: psitrax/psitransfer:v2.4.8
+    container_name: psitransfer
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7117'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

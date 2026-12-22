@@ -1,0 +1,59 @@
+# Radicale from IceStore (https://icestore.hsinghhira.me/app/radicale/).
+# Generated from Apps/radicale/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "radicale"
+description = "A small CalDAV and CardDAV server for your calendars and contacts"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6886/.web/"]
+file_contents = '''
+# Generated from Apps/radicale/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/radicale.yml.
+name: radicale
+services:
+  radicale:
+    image: ghcr.io/hsinghhira/radicale:latest
+    container_name: radicale
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RADICALE_USER=admin
+    - RADICALE_PASSWORD=
+    ports:
+    - target: 5232
+      published: '6886'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:5232/.web/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

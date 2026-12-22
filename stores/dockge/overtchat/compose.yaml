@@ -1,0 +1,42 @@
+# Generated from Apps/overtchat/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/overtchat.yml.
+name: overtchat
+services:
+  overtchat:
+    image: ghcr.io/hsinghhira/overtchat:latest
+    container_name: overtchat
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - BETTER_AUTH_URL=http://localhost:6139
+    ports:
+    - target: 4717
+      published: '6139'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - 'fetch(''http://127.0.0.1:4717/'').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() =>
+        process.exit(1))'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 192M

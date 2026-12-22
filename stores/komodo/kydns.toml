@@ -1,0 +1,54 @@
+# KyDNS from IceStore (https://icestore.hsinghhira.me/app/kydns/).
+# Generated from Apps/kydns/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kydns"
+description = "DNS for your home network with easy service names and ad blocking."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7000/"]
+file_contents = '''
+# Generated from Apps/kydns/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kydns.yml.
+name: kydns
+services:
+  kydns:
+    image: ghcr.io/hsinghhira/kydns:latest
+    container_name: kydns
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8053
+      published: '7000'
+      protocol: tcp
+    - target: 53
+      published: '53'
+      protocol: udp
+    - target: 53
+      published: '53'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/kydns
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

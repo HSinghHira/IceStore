@@ -1,0 +1,57 @@
+# linkding from IceStore (https://icestore.hsinghhira.me/app/linkding/).
+# Generated from Apps/linkding/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "linkding"
+description = "Bookmark manager that is fast, simple and good-looking"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6818/"]
+file_contents = '''
+# Generated from Apps/linkding/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/linkding.yml.
+name: linkding
+services:
+  linkding:
+    image: ghcr.io/hsinghhira/linkding:latest
+    container_name: linkding
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - LD_SUPERUSER_NAME=admin
+    ports:
+    - target: 9090
+      published: '6818'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /etc/linkding/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:9090/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

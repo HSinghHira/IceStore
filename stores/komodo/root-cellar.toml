@@ -1,0 +1,68 @@
+# Root Cellar from IceStore (https://icestore.hsinghhira.me/app/root-cellar/).
+# Generated from Apps/root-cellar/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "root-cellar"
+description = "Household apps in one place: a shared checkbook, notes, a movie collection and labels."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6711/"]
+file_contents = '''
+# Generated from Apps/root-cellar/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/root-cellar.yml.
+name: root-cellar
+services:
+  root-cellar:
+    image: ghcr.io/hsinghhira/root-cellar:latest
+    container_name: root-cellar
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '6711'
+      protocol: tcp
+    - target: 8085
+      published: '6712'
+      protocol: tcp
+    - target: 8093
+      published: '6713'
+      protocol: tcp
+    - target: 8095
+      published: '6714'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 768M
+        reservations:
+          cpus: '0.00'
+          memory: 96M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

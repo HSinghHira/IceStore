@@ -12,7 +12,6 @@ from .dockge import Dockge
 from .komodo import Komodo
 from .mos import MOS
 from .portainer import Portainer
-from .runtipi import Runtipi
 from .yacht import Yacht
 
-ADAPTERS = {a.name: a for a in (CasaOS, MOS, Portainer, Runtipi, Cosmos, Dockge, Komodo, Yacht)}
+ADAPTERS = {a.name: a for a in (CasaOS, MOS, Portainer, Cosmos, Dockge, Komodo, Yacht)}

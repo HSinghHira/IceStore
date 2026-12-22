@@ -1,0 +1,63 @@
+# LinkStack from IceStore (https://icestore.hsinghhira.me/app/linkstack/).
+# Generated from Apps/linkstack/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "linkstack"
+description = "Your own link-in-bio page with all your links in one place"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6776/"]
+file_contents = '''
+# Generated from Apps/linkstack/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/linkstack.yml.
+name: linkstack
+services:
+  linkstack:
+    image: ghcr.io/hsinghhira/linkstack:1.0.1
+    container_name: linkstack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SERVER_ADMIN=admin@example.com
+    - UPLOAD_MAX_FILESIZE=8M
+    ports:
+    - target: 80
+      published: '6776'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/htdocs
+      target: /htdocs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - -A
+      - HealthCheck
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

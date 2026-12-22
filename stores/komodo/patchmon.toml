@@ -1,0 +1,61 @@
+# PatchMon from IceStore (https://icestore.hsinghhira.me/app/patchmon/).
+# Generated from Apps/patchmon/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "patchmon"
+description = "See and install updates on all your Linux servers from one web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7323/"]
+file_contents = '''
+# Generated from Apps/patchmon/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/patchmon.yml.
+name: patchmon
+services:
+  patchmon:
+    image: ghcr.io/hsinghhira/patchmon:latest
+    container_name: patchmon
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7323
+    ports:
+    - target: 8080
+      published: '7323'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 384M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

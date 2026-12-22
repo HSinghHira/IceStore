@@ -1,0 +1,82 @@
+# HolyArrs from IceStore (https://icestore.hsinghhira.me/app/holyarrs/).
+# Generated from Apps/holyarrs/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "holyarrs"
+description = "One app to find, download and organize your shows, movies and music"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6754/"]
+file_contents = '''
+# Generated from Apps/holyarrs/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/holyarrs.yml.
+name: holyarrs
+services:
+  holyarrs:
+    image: holyarrs/holyarrs:1.4.12
+    container_name: holyarrs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 6262
+      published: '6754'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Movies
+      target: /movies
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/TV Shows
+      target: /tv
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /music
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /downloads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /holyarrs
+      - -healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.10'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+MEDIA_PATH=/srv/media
+'''

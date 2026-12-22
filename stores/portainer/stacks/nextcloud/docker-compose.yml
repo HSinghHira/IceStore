@@ -1,0 +1,40 @@
+# Generated from Apps/nextcloud/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/nextcloud.yml.
+name: nextcloud
+services:
+  nextcloud:
+    image: nextcloud:35.0.4-apache
+    container_name: nextcloud
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PHP_UPLOAD_LIMIT=16G
+    - PHP_MEMORY_LIMIT=1G
+    ports:
+    - target: 80
+      published: '6850'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/html
+      target: /var/www/html
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/80
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M

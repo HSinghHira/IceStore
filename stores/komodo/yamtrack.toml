@@ -1,0 +1,63 @@
+# Yamtrack from IceStore (https://icestore.hsinghhira.me/app/yamtrack/).
+# Generated from Apps/yamtrack/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "yamtrack"
+description = "Track movies, shows, anime, games, books and more"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7023/"]
+file_contents = '''
+# Generated from Apps/yamtrack/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/yamtrack.yml.
+name: yamtrack
+services:
+  yamtrack:
+    image: ghcr.io/hsinghhira/yamtrack:latest
+    container_name: yamtrack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - REGISTRATION=True
+    ports:
+    - target: 8000
+      published: '7023'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /yamtrack/db
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - -T
+      - '10'
+      - http://127.0.0.1:8000/health/
+      interval: 45s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

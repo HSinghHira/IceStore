@@ -1,0 +1,61 @@
+# Torsher from IceStore (https://icestore.hsinghhira.me/app/torsher/).
+# Generated from Apps/torsher/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "torsher"
+description = "Your home cinema in one container, built for the TV first"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6197/panel/"]
+file_contents = '''
+# Generated from Apps/torsher/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/torsher.yml.
+name: torsher
+services:
+  torsher:
+    image: ghcr.io/torsher-app/torsher:1.11.0
+    container_name: torsher
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ENGINE_PEER_PORT=6198
+    ports:
+    - target: 8080
+      published: '6197'
+      protocol: tcp
+    - target: 6198
+      published: '6198'
+      protocol: tcp
+    - target: 6198
+      published: '6198'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media/zimaos
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

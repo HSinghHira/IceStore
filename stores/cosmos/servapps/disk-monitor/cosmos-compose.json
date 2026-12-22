@@ -1,0 +1,73 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Disk Monitor opens on port 6170 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/disk-monitor/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/disk-monitor:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "network_mode": "host",
+      "environment": [
+        "TZ=Etc/UTC",
+        "DISK_MONITOR_USERNAME=admin",
+        "DISK_MONITOR_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/disk-monitor/icon.png"
+      },
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/app/cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys",
+          "Target": "/host/sys",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/proc",
+          "Target": "/host/proc",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/dev",
+          "Target": "/dev"
+        },
+        {
+          "Type": "tmpfs",
+          "Target": "/tmp"
+        }
+      ],
+      "privileged": true,
+      "hostname": "disk-monitor",
+      "stop_grace_period": 15,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6170/api/auth/status', timeout=3).read()"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 30,
+        "retries": 3
+      }
+    }
+  }
+}

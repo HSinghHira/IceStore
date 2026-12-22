@@ -1,0 +1,48 @@
+# Generated from Apps/annas-torrents/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/annas-torrents.yml.
+name: annas-torrents
+services:
+  annas-torrents:
+    image: ghcr.io/hsinghhira/annas-torrents:latest
+    container_name: annas-torrents
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - API_TOKEN=
+    - TORRENT_PORT=7266
+    ports:
+    - target: 8080
+      published: '7265'
+      protocol: tcp
+    - target: 7266
+      published: '7266'
+      protocol: tcp
+    - target: 7266
+      published: '7266'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

@@ -1,0 +1,61 @@
+# authentik from IceStore (https://icestore.hsinghhira.me/app/authentik/).
+# Generated from Apps/authentik/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "authentik"
+description = "Open-source identity provider. Single sign-on with OIDC, SAML, LDAP and more."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6123/"]
+file_contents = '''
+# Generated from Apps/authentik/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/authentik.yml.
+name: authentik
+services:
+  authentik:
+    image: ghcr.io/hsinghhira/authentik:latest
+    container_name: authentik
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - ADMIN_EMAIL=
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '6123'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/-/health/live/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

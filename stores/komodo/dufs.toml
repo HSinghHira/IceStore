@@ -1,0 +1,62 @@
+# Dufs from IceStore (https://icestore.hsinghhira.me/app/dufs/).
+# Generated from Apps/dufs/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "dufs"
+description = "Small file server with uploads, search and WebDAV"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6801/"]
+file_contents = '''
+# Generated from Apps/dufs/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/dufs.yml.
+name: dufs
+services:
+  dufs:
+    image: ghcr.io/hsinghhira/dufs:latest
+    container_name: dufs
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DUFS_USER=admin
+    - DUFS_ALLOW_ALL=true
+    ports:
+    - target: 5000
+      published: '6801'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /srv
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:5000/__dufs__/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

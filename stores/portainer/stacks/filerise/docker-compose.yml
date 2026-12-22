@@ -1,0 +1,55 @@
+# Generated from Apps/filerise/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/filerise.yml.
+name: filerise
+services:
+  filerise:
+    image: error311/filerise-docker:v3.51.0
+    container_name: filerise
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TIMEZONE=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - TOTAL_UPLOAD_SIZE=5G
+    - SECURE=false
+    ports:
+    - target: 80
+      published: '7013'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /var/www/uploads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/users
+      target: /var/www/users
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/metadata
+      target: /var/www/metadata
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

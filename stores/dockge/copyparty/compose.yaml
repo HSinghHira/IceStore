@@ -1,0 +1,42 @@
+# Generated from Apps/copyparty/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/copyparty.yml.
+name: copyparty
+services:
+  copyparty:
+    image: ghcr.io/hsinghhira/copyparty:latest
+    container_name: copyparty
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - COPYPARTY_USER=admin
+    ports:
+    - target: 3923
+      published: '6809'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /cfg
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /w
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import socket; socket.create_connection(('127.0.0.1', 3923), 5)
+      interval: 1m
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

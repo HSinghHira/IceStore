@@ -1,0 +1,48 @@
+# Generated from Apps/metube/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/metube.yml.
+name: metube
+services:
+  metube:
+    image: ghcr.io/alexta69/metube:2026.12.17
+    container_name: metube
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - STATE_DIR=/state
+    ports:
+    - target: 8081
+      published: '6731'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${DOWNLOADS_PATH}/metube
+      target: /downloads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/state
+      target: /state
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8081/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

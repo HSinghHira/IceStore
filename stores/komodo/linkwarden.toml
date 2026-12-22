@@ -1,0 +1,63 @@
+# Linkwarden from IceStore (https://icestore.hsinghhira.me/app/linkwarden/).
+# Generated from Apps/linkwarden/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "linkwarden"
+description = "Save bookmarks with a full copy of every page"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7069/"]
+file_contents = '''
+# Generated from Apps/linkwarden/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/linkwarden.yml.
+name: linkwarden
+services:
+  linkwarden:
+    image: ghcr.io/hsinghhira/linkwarden:latest
+    container_name: linkwarden
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7069'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /usr/bin/curl
+      - --silent
+      - --fail
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,44 @@
+# Generated from Apps/warracker/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/warracker.yml.
+name: warracker
+services:
+  warracker:
+    image: ghcr.io/hsinghhira/warracker:latest
+    container_name: warracker
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - MAX_UPLOAD_MB=32
+    - NGINX_MAX_BODY_SIZE_VALUE=32M
+    ports:
+    - target: 80
+      published: '6769'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.05'
+          memory: 192M

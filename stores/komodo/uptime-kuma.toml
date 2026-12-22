@@ -1,0 +1,55 @@
+# Uptime Kuma from IceStore (https://icestore.hsinghhira.me/app/uptime-kuma/).
+# Generated from Apps/uptime-kuma/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "uptime-kuma"
+description = "Watches your websites and services and tells you when one goes down"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6792/"]
+file_contents = '''
+# Generated from Apps/uptime-kuma/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/uptime-kuma.yml.
+name: uptime-kuma
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    container_name: uptime-kuma
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3001
+      published: '6792'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /app/extra/healthcheck
+      interval: 60s
+      timeout: 30s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.05'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

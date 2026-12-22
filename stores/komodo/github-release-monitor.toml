@@ -1,0 +1,60 @@
+# GitHub Release Monitor from IceStore (https://icestore.hsinghhira.me/app/github-release-monitor/).
+# Generated from Apps/github-release-monitor/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "github-release-monitor"
+description = "Get told when your favourite GitHub, GitLab, Codeberg and Forgejo projects ship a release"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6182/"]
+file_contents = '''
+# Generated from Apps/github-release-monitor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/github-release-monitor.yml.
+name: github-release-monitor
+services:
+  github-release-monitor:
+    image: ghcr.io/hsinghhira/github-release-monitor:latest
+    container_name: github-release-monitor
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - BETTER_AUTH_URL=http://localhost:6182
+    - GITHUB_ACCESS_TOKEN=
+    ports:
+    - target: 3000
+      published: '6182'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:3000/en/login
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 96M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

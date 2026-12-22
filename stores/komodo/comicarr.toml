@@ -1,0 +1,63 @@
+# Comicarr from IceStore (https://icestore.hsinghhira.me/app/comicarr/).
+# Generated from Apps/comicarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "comicarr"
+description = "Comic book and manga manager, built on Mylar3"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7032/"]
+file_contents = '''
+# Generated from Apps/comicarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/comicarr.yml.
+name: comicarr
+services:
+  comicarr:
+    image: ghcr.io/frankieramirez/comicarr:0.66.1
+    container_name: comicarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8090
+      published: '7032'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/', timeout=5)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

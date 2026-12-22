@@ -1,0 +1,59 @@
+# Etherpad from IceStore (https://icestore.hsinghhira.me/app/etherpad/).
+# Generated from Apps/etherpad/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "etherpad"
+description = "Real-time collaborative text editor"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7203/"]
+file_contents = '''
+# Generated from Apps/etherpad/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/etherpad.yml.
+name: etherpad
+services:
+  etherpad:
+    image: ghcr.io/hsinghhira/etherpad:latest
+    container_name: etherpad
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7203
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 9001
+      published: '7203'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/var
+      target: /opt/etherpad-lite/var
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:9001/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

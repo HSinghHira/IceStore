@@ -1,0 +1,64 @@
+# Opengist from IceStore (https://icestore.hsinghhira.me/app/opengist/).
+# Generated from Apps/opengist/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "opengist"
+description = "Pastebin for code snippets, powered by Git, like GitHub Gist"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6815/"]
+file_contents = '''
+# Generated from Apps/opengist/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/opengist.yml.
+name: opengist
+services:
+  opengist:
+    image: ghcr.io/thomiceli/opengist:1.16.0
+    container_name: opengist
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - UID=$PUID
+    - GID=$PGID
+    - OG_SSH_PORT=6816
+    ports:
+    - target: 6157
+      published: '6815'
+      protocol: tcp
+    - target: 6816
+      published: '6816'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /opengist
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:6157/healthcheck
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

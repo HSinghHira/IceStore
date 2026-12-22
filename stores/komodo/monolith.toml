@@ -1,0 +1,60 @@
+# Monolith from IceStore (https://icestore.hsinghhira.me/app/monolith/).
+# Generated from Apps/monolith/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "monolith"
+description = "A personal workspace for pages, projects, calendar and databases"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6138/"]
+file_contents = '''
+# Generated from Apps/monolith/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/monolith.yml.
+name: monolith
+services:
+  monolith:
+    image: ghcr.io/hsinghhira/monolith:latest
+    container_name: monolith
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:6138
+    ports:
+    - target: 8080
+      published: '6138'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3072M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

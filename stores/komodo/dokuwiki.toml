@@ -1,0 +1,61 @@
+# DokuWiki from IceStore (https://icestore.hsinghhira.me/app/dokuwiki/).
+# Generated from Apps/dokuwiki/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "dokuwiki"
+description = "Simple wiki that keeps its pages as plain text files, no database needed"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6783/"]
+file_contents = '''
+# Generated from Apps/dokuwiki/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/dokuwiki.yml.
+name: dokuwiki
+services:
+  dokuwiki:
+    image: dokuwiki/dokuwiki:2026-07-14c
+    container_name: dokuwiki
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PHP_TIMEZONE=$TZ
+    - PHP_UPLOADLIMIT=128M
+    ports:
+    - target: 8080
+      published: '6783'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /storage
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

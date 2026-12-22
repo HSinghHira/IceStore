@@ -1,0 +1,50 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "FilePizza opens on port 7113 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/filepizza/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "kern/filepizza:714aa8f",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "RATE_LIMIT_ENABLED=true"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filepizza/icon.png"
+      },
+      "ports": [
+        "7113:3000/tcp"
+      ],
+      "stop_grace_period": 10,
+      "mem_limit": "512M",
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

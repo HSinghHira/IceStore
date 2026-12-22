@@ -1,0 +1,71 @@
+# Part-DB from IceStore (https://icestore.hsinghhira.me/app/part-db/).
+# Generated from Apps/part-db/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "part-db"
+description = "Keep track of your electronic parts and where they are"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7019/"]
+file_contents = '''
+# Generated from Apps/part-db/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/part-db.yml.
+name: part-db
+services:
+  part-db:
+    image: ghcr.io/hsinghhira/part-db:latest
+    container_name: part-db
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DEFAULT_TIMEZONE=$TZ
+    - DEFAULT_LANG=en
+    - BASE_CURRENCY=EUR
+    - INSTANCE_NAME=Part-DB
+    ports:
+    - target: 80
+      published: '7019'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /var/www/html/var/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /var/www/html/uploads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/public_media
+      target: /var/www/html/public/media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

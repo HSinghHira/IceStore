@@ -1,0 +1,54 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "RustDesk Server opens on port 7158 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/rustdesk-server/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "rustdesk/rustdesk-server-s6:1.1.16",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "RELAY=YOUR-SERVER-IP:7159",
+        "ENCRYPTED_ONLY=1"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk-server/icon.png"
+      },
+      "ports": [
+        "7158:21116/tcp",
+        "7158:21116/udp",
+        "7157:21115/tcp",
+        "7159:21117/tcp",
+        "7160:21118/tcp",
+        "7161:21119/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:21116",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

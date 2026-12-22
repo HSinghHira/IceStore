@@ -1,0 +1,59 @@
+# Meilisearch from IceStore (https://icestore.hsinghhira.me/app/meilisearch/).
+# Generated from Apps/meilisearch/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "meilisearch"
+description = "Fast search engine API with typo tolerance and hybrid search"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6810/"]
+file_contents = '''
+# Generated from Apps/meilisearch/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/meilisearch.yml.
+name: meilisearch
+services:
+  meilisearch:
+    image: ghcr.io/hsinghhira/meilisearch:latest
+    container_name: meilisearch
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - MEILI_ENV=development
+    - MEILI_NO_ANALYTICS=true
+    ports:
+    - target: 7700
+      published: '6810'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /meili_data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:7700/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

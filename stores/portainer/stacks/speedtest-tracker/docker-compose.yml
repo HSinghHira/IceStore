@@ -1,0 +1,47 @@
+# Generated from Apps/speedtest-tracker/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/speedtest-tracker.yml.
+name: speedtest-tracker
+services:
+  speedtest-tracker:
+    image: ghcr.io/hsinghhira/speedtest-tracker:latest
+    container_name: speedtest-tracker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - SPEEDTEST_SCHEDULE=0 */6 * * *
+    - ADMIN_EMAIL=admin@example.com
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 80
+      published: '6768'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/api/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 128M
