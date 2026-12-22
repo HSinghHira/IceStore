@@ -4,6 +4,8 @@ Object.assign(I, {"briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 
 Object.assign(I, {"bookmark": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\" />", "bookmark-check": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z\" /><path d=\"m9 10 2 2 4-4\" />", "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" /><path d=\"M4 17v2\" /><path d=\"M5 18H3\" />"});
 const ICE = window.ICE || {};
 const BASE = ICE.base || 'https://icestore.hsinghhira.me/', REPO = ICE.repo || 'https://github.com/HSinghHira/IceStore';
+/* stores/ in main: the stores platforms/generate.py makes for Portainer, Cosmos, Dockge, Komodo and Yacht */
+const RAW = 'https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`;
@@ -319,9 +321,50 @@ const OS = {
     tip: 'The link stays the same when new apps are added.',
     cmd: `read -rsp "MOS API Token: " TOKEN\necho\ncurl -s -X POST http://localhost/api/v1/mos/hub/repositories \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d '["${REPO}"]' | jq .`,
     know: ['Create an API token in the MOS web UI: Settings, Network, Token, Add, Create.']
+  },
+  portainer: {
+    note: 'Adds IceStore as Portainer App Templates', url: RAW + 'portainer/templates.json',
+    steps: ['Open Settings, then General.', 'Paste the URL under App Templates and click Save application settings.', 'Open your environment, then Templates, then Application.', 'Pick an app, check its fields and click Deploy the stack.'],
+    tip: 'App data goes to /DATA/AppData/<app> unless you change it in the deploy form.',
+    know: ['Each app deploys as a Compose stack, downloaded from the IceStore GitHub repo, so the first deploy takes about a minute.', 'Works on a standalone Docker environment. Swarm environments do not list Compose templates.', 'On ZimaOS or CasaOS the default folders are the same ones IceStore uses there, so run an app from only one of them.']
+  },
+  cosmos: {
+    note: 'Adds IceStore as a Cosmos Market source', url: RAW + 'cosmos/index.json',
+    steps: ['Open Market in the Cosmos dashboard.', 'Click Sources, then Add.', 'Name it IceStore and paste the URL above.', 'Save, then find the apps in the Market.'],
+    tip: 'App data goes to the Cosmos storage folder, under the name you give the app.',
+    know: ['Cosmos Cloud 0.20 or newer.', 'Apps with more than one container are not in the Cosmos store; use Portainer, Dockge or Komodo for those.']
+  },
+  dockge: {
+    note: 'Ready-made stack folders: Dockge has no app store', url: REPO + '/tree/main/stores/dockge',
+    steps: ['Pick the app in the stores/dockge folder (the link above).', 'Run the command on your server, with the app\'s folder name.', 'Open Dockge: the app is in the stack list.', 'Check the .env values and click Deploy.'],
+    tip: 'Or click + Compose in Dockge and paste the app\'s compose.yaml and .env.',
+    cmd: `APP=ntfy\nmkdir -p /opt/stacks/$APP && cd /opt/stacks/$APP\ncurl -fsSLO ${RAW}dockge/$APP/compose.yaml\ncurl -fsSL -o .env ${RAW}dockge/$APP/.env`,
+    know: ['App data goes to ./data inside the stack folder.']
+  },
+  komodo: {
+    note: 'Adds apps as a Komodo Resource Sync', url: REPO,
+    steps: ['Open Syncs, then New Resource Sync.', 'Choose Git Repo: repo HSinghHira/IceStore, branch main.', 'Under resource paths, add stores/komodo/<app>.toml for each app you want.', 'Set server in each file to your Komodo server, then execute the sync.'],
+    tip: 'Or choose UI Defined and paste an app\'s .toml file.',
+    know: ['Each file is one Stack with its compose file inside, so nothing else is downloaded.', 'App data goes to ./data in the stack\'s folder on the server.']
+  },
+  yacht: {
+    note: 'Adds IceStore as a Yacht template', url: RAW + 'yacht/templates.json',
+    steps: ['Open Templates, then New Template.', 'Name it IceStore and paste the URL above.', 'Click Submit.', 'Open the template and deploy an app.'],
+    tip: 'Folders use your Yacht template variables, like !config and !media.',
+    know: ['Yacht templates hold one container, so apps that need privileged mode or a second container are not listed.', 'Yacht is no longer actively developed; the latest image may fail to deploy on a current Docker.']
   }
 };
 let osSel = OS[P.os] ? P.os : 'zimaos';
+/* the app page's "Also on" list: the other platforms that have this app, with its own files for Dockge and Komodo */
+const PL_FILE = { dockge: s => [RAW + `dockge/${s}/compose.yaml`, 'compose.yaml'], komodo: s => [RAW + `komodo/${s}.toml`, `${s}.toml`] };
+function platformsHTML(a, d) {
+  const pl = (d.pl || []).filter(p => D.oses.some(o => o[0] === p));
+  if (!pl.length) return '';
+  return `<p class="meta" style="margin:14px 0 6px">Also on</p>${pl.map(p => {
+    const name = D.oses.find(o => o[0] === p)[1], f = PL_FILE[p] && PL_FILE[p](a.s);
+    return `<div class="svc"><a href="#add" data-pl="${p}"><span class="pl"><img data-os="${p}" alt=""> ${esc(name)}</span></a>${f ? `<a class="meta" href="${esc(f[0])}" rel="noopener">${esc(f[1])}</a>` : ''}</div>`;
+  }).join('')}`;
+}
 function osPanel(id) {
   const o = OS[id], name = D.oses.find(x => x[0] === id)[1];
   const right = o.cmd
@@ -393,7 +436,7 @@ function home() {
 <section class="hero home" id="top"><div class="peg" id="peg" aria-hidden="true"></div>${pzBtn()}<div class="wrap">
   <div data-quiet>
     <h1 class="hx">${APPS.length} apps for the server you run at home</h1>
-    <p class="lead hx">IceStore is a free, open source community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. Add its link once and every app here shows up in your App Store.</p>
+    <p class="lead hx">IceStore is a free, open source community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS, also ready for Portainer, Cosmos Cloud, Dockge, Komodo and Yacht. Add its link once and every app here shows up in your App Store.</p>
     <div class="acts hx"><a class="btn tp" href="#add">Add IceStore</a><a class="btn ghost" href="#apps">Browse all apps</a></div>
     <div class="oses hx" aria-label="Works with">${D.oses.map(([id, n]) => `<span><img data-os="${id}" alt="">${esc(n)}</span>`).join('')}</div>
   </div>
@@ -636,7 +679,7 @@ async function appView(a) {
       ${(d.svcs || []).length ? `<div class="card" id="svcs"><h3>What opens in your browser</h3>
         <p class="hostn">Addresses use <b id="hosth">${esc(P.host || 'localhost')}</b>. <button type="button" class="txt" data-host>Change it</button></p>
         ${d.svcs.map((s, k) => `<div class="svc look" data-k="${k}"><a href="${esc(svcURL(s))}" rel="noopener"><b>${esc(s[0])}${ic('arrow-up-right')}</b><code>${esc(svcURL(s))}</code></a><button class="ib" type="button" data-cu="${k}" aria-label="Copy ${esc(s[0])} address">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div>`).join('')}</div>` : ''}
-      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button></div>
+      <div class="card"><h3>How to install</h3><p style="font-size:15px">Once IceStore is added to your system, open its App Store and search for ${esc(a.n)}. On MOS, find it in Docker, then MOS Hub.</p><a class="more" href="#add">Add IceStore first ${ic('arrow-right')}</a><button class="more txt" type="button" data-one style="margin-top:8px">Or add only ${esc(a.n)} ${ic('arrow-right')}</button>${platformsHTML(a, d)}</div>
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
@@ -647,6 +690,7 @@ async function appView(a) {
   bindHost(d.svcs || []);
   const side = $('.side'); if (side.offsetHeight > innerHeight - 100) side.style.position = 'static'; /* too tall to pin */
   $('#cyml').onclick = e => copy(d.yml, e.currentTarget, 'Compose file copied');
+  $$('[data-pl]').forEach(l => l.addEventListener('click', () => { osSel = l.dataset.pl; save({ os: osSel }); }));
   const oneP = $('#onep');
   $('[data-one]').onclick = () => { goTo(oneP.getBoundingClientRect().top + scrollY - 96); $('h2', oneP).setAttribute('tabindex', '-1'); $('h2', oneP).focus({ preventScroll: true }); };
   copyIn(oneP);
@@ -1078,7 +1122,7 @@ const FAQ = [
       <p>For ZimaOS:</p>${urlRow(MIRROR + 'store.json', 'ZimaOS link')}
       <p>For CasaOS, ReCasaOS and Homeio:</p>${urlRow(MIRROR + 'store.zip', 'Zip link')}`],
     ['search', 'What can the search box find?', `<p>Apps by name, description or category, and by what they do or replace, so “note taker” or “Google Photos” finds the right apps, even with rough spelling. The search box in the top bar also finds pages, categories and answers from these questions. On a computer, press <kbd>/</kbd> to open it from anywhere.</p>`],
-    ['systems', 'Which systems does it work with?', `<p>ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. CasaOS, ReCasaOS and Homeio share one zip file, so a single link serves all three. MOS adds IceStore as a MOS Hub repository.</p>`]
+    ['systems', 'Which systems does it work with?', `<p>ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. CasaOS, ReCasaOS and Homeio share one zip file, so a single link serves all three. MOS adds IceStore as a MOS Hub repository.</p><p>The same apps are also made for Portainer and Yacht (app templates), Cosmos Cloud (a Market source), Dockge (ready-made stack folders) and Komodo (Resource Sync files). Pick yours under <a href="#add">Add IceStore</a>.</p>`]
   ]],
   ['Installing apps', 'package', [
     ['install', 'How do I install an app?', `<p>Once IceStore is added, open your system's App Store, find the app and install it. Every app's page here shows its settings and its full Docker Compose file, so you can check them first.</p>`],
@@ -1389,7 +1433,7 @@ function extras() {
   const pages = [
     ["What's new", 'Apps added and updated, week by week', '#whats-new', 'sparkles', 'new latest recent added updated updates changes changelog rss feed'],
     ['Saved apps', 'The apps you saved on this device', '#saved', 'bookmark', 'saved save favourites favorites bookmarks list later'],
-    ['Add IceStore', 'The store link for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS', '#add', 'plus', 'add install setup link url source zimaos casaos recasaos homeio mos store'],
+    ['Add IceStore', 'The store link for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS', '#add', 'plus', 'add install setup link url source zimaos casaos recasaos homeio mos portainer cosmos dockge komodo yacht store'],
     ['Bundles', 'Apps that work well together', '#bundles', 'layers', 'bundles stack collection group'],
     ['Roadmap', 'Apps on the way to the store', '#roadmap', 'map', 'roadmap planned coming soon request'],
     ['App badges', 'A Get it on IceStore badge for your README', '#badge', 'badge-check', 'badge badges readme button embed'],

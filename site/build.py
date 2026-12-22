@@ -107,7 +107,30 @@ OSES = [  # id, name, logo (a path under site/static/, served by the site itself
     ("homeio", "Homeio", "img/os/homeio.webp"),
     # MOS ships a transparent black mark; this copy sits on white so it shows on the dark theme
     ("mos", "MOS", "img/os/mos.png"),
+    # Made from Apps/ by platforms/generate.py into stores/ (see stores/README.md)
+    ("portainer", "Portainer", "img/os/portainer.png"),
+    ("cosmos", "Cosmos Cloud", "img/os/cosmos.png"),
+    ("dockge", "Dockge", "img/os/dockge.png"),
+    ("komodo", "Komodo", "img/os/komodo.png"),
+    ("yacht", "Yacht", "img/os/yacht.png"),
 ]
+
+
+def platform_apps(root):
+    """{platform: set of app slugs} for the stores in stores/ (an app can be left out of one)."""
+    st = root / "stores"
+    found = {}
+    try:
+        found["portainer"] = {t["name"] for t in json.loads((st / "portainer/templates.json").read_text("utf-8"))["templates"]}
+        found["yacht"] = {t["name"] for t in json.loads((st / "yacht/templates.json").read_text("utf-8"))}
+        found["cosmos"] = {a["id"] for a in json.loads((st / "cosmos/index.json").read_text("utf-8"))["all"]}
+    except (OSError, ValueError, KeyError):
+        pass
+    if (st / "dockge").is_dir():
+        found["dockge"] = {p.name for p in (st / "dockge").iterdir() if (p / "compose.yaml").is_file()}
+    if (st / "komodo").is_dir():
+        found["komodo"] = {p.stem for p in (st / "komodo").glob("*.toml")}
+    return found
 # x-casaos category -> schema.org applicationCategory (anything else: UtilitiesApplication)
 APP_TYPES = {
     "productivity": "BusinessApplication", "documents": "BusinessApplication", "business": "BusinessApplication",
@@ -820,6 +843,7 @@ def write_data(apps, bundles, out, have_pil):
     where = sprites([(a["slug"], a["icon"]) for a in apps], out, "icons", 96, 12, 120) if have_pil else {}
     shots = screenshots(apps, out) if have_pil else {}
     rows, details = [], {}
+    on = platform_apps(ROOT)
     for a in apps:
         req = requirements(a)
         row = {"s": a["slug"], "n": a["name"], "d": a["desc"], "c": a["category"], "kw": a["keywords"],
@@ -838,6 +862,7 @@ def write_data(apps, bundles, out, have_pil):
             "ports": a["ports"], "arch": a["arch"], "site": a["site"], "src": a["src"], "demo": a["demo"],
             "svcs": [list(s) for s in a["svcs"]], "env": [list(x) for x in a["env"]], "more": [list(m) for m in a["more"]],
             "md": a["intro_md"], "yml": a["compose"], "req": req,
+            "pl": [p for p in ("portainer", "cosmos", "dockge", "komodo", "yacht") if a["slug"] in on.get(p, ())],
             "shots": [s + [captions[k] if k < len(captions) else ""] for k, s in enumerate(shots.get(a["slug"], []))]}
     put("apps.json", {"apps": rows, "cats": categories(apps), "syn": synonyms(),
                       "bundles": [{"id": b["id"], "n": b["name"], "t": b.get("tagline", ""), "a": [x["slug"] for x in b["apps"]]}
