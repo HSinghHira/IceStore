@@ -323,13 +323,13 @@ const OS = {
     know: ['Create an API token in the MOS web UI: Settings, Network, Token, Add, Create.']
   },
   portainer: {
-    note: 'Adds IceStore as Portainer App Templates', url: RAW + 'portainer/templates.json',
+    note: 'Adds IceStore as Portainer App Templates', url: BASE + 'portainer.json',
     steps: ['Open Settings, then General.', 'Paste the URL under App Templates and click Save application settings.', 'Open your environment, then Templates, then Application.', 'Pick an app, check its fields and click Deploy the stack.'],
     tip: 'App data goes to /DATA/AppData/<app> unless you change it in the deploy form.',
     know: ['Each app deploys as a Compose stack, downloaded from the IceStore GitHub repo, so the first deploy takes about a minute.', 'Works on a standalone Docker environment. Swarm environments do not list Compose templates.', 'On ZimaOS or CasaOS the default folders are the same ones IceStore uses there, so run an app from only one of them.']
   },
   cosmos: {
-    note: 'Adds IceStore as a Cosmos Market source', url: RAW + 'cosmos/index.json',
+    note: 'Adds IceStore as a Cosmos Market source', url: BASE + 'cosmos.json',
     steps: ['Open Market in the Cosmos dashboard.', 'Click Sources, then Add.', 'Name it IceStore and paste the URL above.', 'Save, then find the apps in the Market.'],
     tip: 'App data goes to the Cosmos storage folder, under the name you give the app.',
     know: ['Cosmos Cloud 0.20 or newer.', 'Apps with more than one container are not in the Cosmos store; use Portainer, Dockge or Komodo for those.']
@@ -348,7 +348,7 @@ const OS = {
     know: ['Each file is one Stack with its compose file inside, so nothing else is downloaded.', 'App data goes to ./data in the stack\'s folder on the server.']
   },
   yacht: {
-    note: 'Adds IceStore as a Yacht template', url: RAW + 'yacht/templates.json',
+    note: 'Adds IceStore as a Yacht template', url: BASE + 'yacht.json',
     steps: ['Open Templates, then New Template.', 'Name it IceStore and paste the URL above.', 'Click Submit.', 'Open the template and deploy an app.'],
     tip: 'Folders use your Yacht template variables, like !config and !media.',
     know: ['Yacht templates hold one container, so apps that need privileged mode or a second container are not listed.', 'Yacht is no longer actively developed; the latest image may fail to deploy on a current Docker.']
@@ -1120,7 +1120,11 @@ const FAQ = [
     ['add', 'How do I add IceStore to my system?', `<p>Go to <a href="#add">Add IceStore</a>, pick your system, copy the link and paste it into your App Store's sources. You only do this once. The link stays the same as new apps arrive.</p>`],
     ['rejected', "My system won't accept the store link", `<p>The website sits behind Cloudflare, and Cloudflare can sometimes answer a system's request with a browser check that the system can't pass. A mirror on jsDelivr serves the same store without that check. Use it in place of the usual link.</p>
       <p>For ZimaOS:</p>${urlRow(MIRROR + 'store.json', 'ZimaOS link')}
-      <p>For CasaOS, ReCasaOS and Homeio:</p>${urlRow(MIRROR + 'store.zip', 'Zip link')}`],
+      <p>For CasaOS, ReCasaOS and Homeio:</p>${urlRow(MIRROR + 'store.zip', 'Zip link')}
+      <p>For Portainer:</p>${urlRow(MIRROR + 'portainer.json', 'Portainer link')}
+      <p>For Cosmos Cloud:</p>${urlRow(MIRROR + 'cosmos.json', 'Cosmos Cloud link')}
+      <p>For Yacht:</p>${urlRow(MIRROR + 'yacht.json', 'Yacht link')}
+      <p>If jsDelivr is down too, the same files are on GitHub: ${[['Portainer', 'portainer/templates.json'], ['Cosmos Cloud', 'cosmos/index.json'], ['Yacht', 'yacht/templates.json']].map(([n, f]) => `<a href="${RAW + f}" rel="noopener">${n}</a>`).join(', ')}.</p>`],
     ['search', 'What can the search box find?', `<p>Apps by name, description or category, and by what they do or replace, so “note taker” or “Google Photos” finds the right apps, even with rough spelling. The search box in the top bar also finds pages, categories and answers from these questions. On a computer, press <kbd>/</kbd> to open it from anywhere.</p>`],
     ['systems', 'Which systems does it work with?', `<p>ZimaOS, CasaOS, ReCasaOS, Homeio and MOS. CasaOS, ReCasaOS and Homeio share one zip file, so a single link serves all three. MOS adds IceStore as a MOS Hub repository.</p><p>The same apps are also made for Portainer and Yacht (app templates), Cosmos Cloud (a Market source), Dockge (ready-made stack folders) and Komodo (Resource Sync files). Pick yours under <a href="#add">Add IceStore</a>.</p>`]
   ]],

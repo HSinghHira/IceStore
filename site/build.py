@@ -108,11 +108,11 @@ OSES = [  # id, name, logo (a path under site/static/, served by the site itself
     # MOS ships a transparent black mark; this copy sits on white so it shows on the dark theme
     ("mos", "MOS", "img/os/mos.png"),
     # Made from Apps/ by platforms/generate.py into stores/ (see stores/README.md)
-    ("portainer", "Portainer", "img/os/portainer.png"),
+    ("portainer", "Portainer", "img/os/portainer.svg"),
     ("cosmos", "Cosmos Cloud", "img/os/cosmos.png"),
     ("dockge", "Dockge", "img/os/dockge.png"),
-    ("komodo", "Komodo", "img/os/komodo.png"),
-    ("yacht", "Yacht", "img/os/yacht.png"),
+    ("komodo", "Komodo", "img/os/komodo.svg"),
+    ("yacht", "Yacht", "img/os/yacht.svg"),
 ]
 
 
