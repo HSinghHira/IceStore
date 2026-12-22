@@ -1,0 +1,43 @@
+# Generated from Apps/kavita/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kavita.yml.
+name: kavita
+services:
+  kavita:
+    image: jvmilazz0/kavita:0.9.2
+    container_name: kavita
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5000
+      published: '6812'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /kavita/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:5000/api/health
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M

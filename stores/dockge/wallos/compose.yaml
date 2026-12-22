@@ -1,0 +1,45 @@
+# Generated from Apps/wallos/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/wallos.yml.
+name: wallos
+services:
+  wallos:
+    image: bellamy/wallos:6.2.0
+    container_name: wallos
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '6735'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /var/www/html/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logos
+      target: /var/www/html/images/uploads/logos
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1/health.php
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

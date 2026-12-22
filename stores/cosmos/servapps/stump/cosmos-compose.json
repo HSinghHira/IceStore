@@ -1,0 +1,69 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Stump opens on port 7020 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/stump/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "aaronleopold/stump:0.1.16",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stump/icon.png"
+      },
+      "ports": [
+        "7020:10801/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/DATA"
+        }
+      ],
+      "stop_grace_period": 15,
+      "mem_limit": "1G",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "-T",
+          "5",
+          "http://127.0.0.1:10801/"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:10801",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

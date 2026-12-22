@@ -1,0 +1,54 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "yt-dlp-z opens on port 6705 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/yt-dlp-z/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/zxy101/yt-dlp-z:0.1.11",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yt-dlp-z/icon.png"
+      },
+      "ports": [
+        "6705:9742/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads/yt-dlp-z",
+          "Target": "/downloads"
+        }
+      ],
+      "stop_grace_period": 600,
+      "mem_limit": "1024M",
+      "cpus": 2.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:9742",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+# KyPulse from IceStore (https://icestore.hsinghhira.me/app/kypulse/).
+# Generated from Apps/kypulse/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kypulse"
+description = "Health checks, alerts and an audit log for your Ky Suite and other apps."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6878/"]
+file_contents = '''
+# Generated from Apps/kypulse/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kypulse.yml.
+name: kypulse
+services:
+  kypulse:
+    image: ghcr.io/hsinghhira/kypulse:latest
+    container_name: kypulse
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    init: true
+    environment:
+    - TZ=$TZ
+    - KYPULSE_APP_URL=https://pulse.example.com
+    - KYPULSE_ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '6878'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /app/backups
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/secrets
+      target: /app/secrets
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

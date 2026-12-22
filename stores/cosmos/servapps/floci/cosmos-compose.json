@@ -1,0 +1,54 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Floci opens on port 7260 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/floci/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "floci/floci:2.7.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "FLOCI_BASE_URL=http://localhost:7260",
+        "FLOCI_STORAGE_MODE=hybrid",
+        "FLOCI_SERVICES_UI_PORT=7280"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/floci/icon.png"
+      },
+      "ports": [
+        "7260:4566/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4566",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

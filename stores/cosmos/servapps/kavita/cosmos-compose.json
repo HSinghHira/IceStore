@@ -1,0 +1,65 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Kavita opens on port 6812 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/kavita/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "jvmilazz0/kavita:0.9.2",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kavita/icon.png"
+      },
+      "ports": [
+        "6812:5000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/kavita/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/DATA"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "2G",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:5000/api/health"
+        ],
+        "interval": 30,
+        "timeout": 15,
+        "start_period": 60,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:5000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

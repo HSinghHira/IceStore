@@ -1,0 +1,62 @@
+# Strava to Dawarich from IceStore (https://icestore.hsinghhira.me/app/strava-dawarich-sync/).
+# Generated from Apps/strava-dawarich-sync/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "strava-dawarich-sync"
+description = "Import your Strava activities into Dawarich, on its own."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6176/"]
+file_contents = '''
+# Generated from Apps/strava-dawarich-sync/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/strava-dawarich-sync.yml.
+name: strava-dawarich-sync
+services:
+  strava-dawarich-sync:
+    image: ghcr.io/hsinghhira/strava-dawarich-sync:latest
+    container_name: strava-dawarich-sync
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - STRAVA_CLIENT_ID=
+    - STRAVA_CLIENT_SECRET=
+    - DAWARICH_URL=
+    - DAWARICH_API_KEY=
+    ports:
+    - target: 8080
+      published: '6176'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).read()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

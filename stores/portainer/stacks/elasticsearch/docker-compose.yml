@@ -1,0 +1,53 @@
+# Generated from Apps/elasticsearch/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/elasticsearch.yml.
+name: elasticsearch
+services:
+  elasticsearch:
+    image: ghcr.io/hsinghhira/elasticsearch:latest
+    container_name: elasticsearch
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ELASTIC_PASSWORD=
+    - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+    - target: 9200
+      published: '7275'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /usr/share/elasticsearch/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -s
+      - -o
+      - /dev/null
+      - http://127.0.0.1:9200/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 512M

@@ -1,0 +1,63 @@
+# Listenarr from IceStore (https://icestore.hsinghhira.me/app/listenarr/).
+# Generated from Apps/listenarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "listenarr"
+description = "Automated audiobook collection manager"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7033/"]
+file_contents = '''
+# Generated from Apps/listenarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/listenarr.yml.
+name: listenarr
+services:
+  listenarr:
+    image: ghcr.io/listenarrs/listenarr:canary-1.11.6
+    container_name: listenarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 4545
+      published: '7033'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/4545
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

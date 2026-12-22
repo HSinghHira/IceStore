@@ -1,0 +1,53 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Imagor Studio opens on port 7216 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/imagor-studio/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "shumc/imagor-studio:1.2.5",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "DATABASE_URL=sqlite:///app/data/imagor-studio.db"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/imagor-studio/icon.png"
+      },
+      "ports": [
+        "7216:8000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/gallery",
+          "Target": "/app/gallery"
+        }
+      ],
+      "mem_limit": "1G",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

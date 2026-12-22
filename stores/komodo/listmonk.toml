@@ -1,0 +1,64 @@
+# listmonk from IceStore (https://icestore.hsinghhira.me/app/listmonk/).
+# Generated from Apps/listmonk/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "listmonk"
+description = "Newsletters and mailing lists on your own server"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7056/"]
+file_contents = '''
+# Generated from Apps/listmonk/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/listmonk.yml.
+name: listmonk
+services:
+  listmonk:
+    image: ghcr.io/hsinghhira/listmonk:latest
+    container_name: listmonk
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - LISTMONK_ADMIN_USER=admin
+    - LISTMONK_ADMIN_PASSWORD=
+    ports:
+    - target: 9000
+      published: '7056'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /listmonk/uploads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:9000/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

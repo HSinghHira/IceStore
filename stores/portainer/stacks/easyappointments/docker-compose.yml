@@ -1,0 +1,46 @@
+# Generated from Apps/easyappointments/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/easyappointments.yml.
+name: easyappointments
+services:
+  easyappointments:
+    image: ghcr.io/hsinghhira/easyappointments:latest
+    container_name: easyappointments
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - BASE_URL=http://${SERVER_IP}:7098
+    ports:
+    - target: 80
+      published: '7098'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /var/www/html/storage
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M

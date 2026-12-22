@@ -1,0 +1,60 @@
+# Memos from IceStore (https://icestore.hsinghhira.me/app/memos/).
+# Generated from Apps/memos/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "memos"
+description = "Quick notes on a timeline, like a private Twitter just for you"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6791/"]
+file_contents = '''
+# Generated from Apps/memos/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/memos.yml.
+name: memos
+services:
+  memos:
+    image: ghcr.io/usememos/memos:26.11.3
+    container_name: memos
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - MEMOS_PORT=5230
+    ports:
+    - target: 5230
+      published: '6791'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/opt/memos
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:5230/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,43 @@
+# Generated from Apps/healthchecks/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/healthchecks.yml.
+name: healthchecks
+services:
+  healthchecks:
+    image: ghcr.io/hsinghhira/healthchecks:1.0.1
+    container_name: healthchecks
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SITE_ROOT=http://${SERVER_IP}:6773
+    - SITE_NAME=Healthchecks
+    - ADMIN_EMAIL=admin@example.com
+    - ADMIN_PASSWORD=
+    - REGISTRATION_OPEN=False
+    ports:
+    - target: 8000
+      published: '6773'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /opt/healthchecks/fetchstatus.py
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 128M

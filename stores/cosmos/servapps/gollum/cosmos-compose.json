@@ -1,0 +1,59 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Gollum opens on port 6852 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/gollum/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "gollumwiki/gollum:v5.3.2",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "GOLLUM_AUTHOR_USERNAME=Gollum",
+        "GOLLUM_AUTHOR_EMAIL=gollum@localhost"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gollum/icon.png"
+      },
+      "ports": [
+        "6852:4567/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/wiki",
+          "Target": "/wiki"
+        }
+      ],
+      "mem_limit": "512M",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/4567"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4567",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

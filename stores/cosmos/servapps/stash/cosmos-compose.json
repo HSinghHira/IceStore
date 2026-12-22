@@ -1,0 +1,89 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Stash opens on port 6746 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/stash/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "stashapp/stash:v0.32.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "STASH_STASH=/data/",
+        "STASH_GENERATED=/generated/",
+        "STASH_METADATA=/metadata/",
+        "STASH_CACHE=/cache/"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stash/icon.png"
+      },
+      "ports": [
+        "6746:9999/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/root/.stash"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/metadata",
+          "Target": "/metadata"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/blobs",
+          "Target": "/blobs"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/generated",
+          "Target": "/generated"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "2048M",
+      "cpus": 4.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "--spider",
+          "http://127.0.0.1:9999/healthz"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 30,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:9999",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

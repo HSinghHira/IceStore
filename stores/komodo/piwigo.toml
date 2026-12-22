@@ -1,0 +1,71 @@
+# Piwigo from IceStore (https://icestore.hsinghhira.me/app/piwigo/).
+# Generated from Apps/piwigo/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "piwigo"
+description = "A photo gallery for your family, club or organisation"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7104/"]
+file_contents = '''
+# Generated from Apps/piwigo/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/piwigo.yml.
+name: piwigo
+services:
+  piwigo:
+    image: ghcr.io/hsinghhira/piwigo:latest
+    container_name: piwigo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 80
+      published: '7104'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/gallery
+      target: /gallery
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

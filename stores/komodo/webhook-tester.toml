@@ -1,0 +1,59 @@
+# Webhook Tester from IceStore (https://icestore.hsinghhira.me/app/webhook-tester/).
+# Generated from Apps/webhook-tester/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "webhook-tester"
+description = "Catch and inspect webhooks and HTTP requests in real time"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6897/"]
+file_contents = '''
+# Generated from Apps/webhook-tester/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/webhook-tester.yml.
+name: webhook-tester
+services:
+  webhook-tester:
+    image: tarampampam/webhook-tester:2.3.0
+    container_name: webhook-tester
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - STORAGE_DRIVER=fs
+    - FS_STORAGE_DIR=/data
+    - LOG_FORMAT=console
+    ports:
+    - target: 8080
+      published: '6897'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /bin/app
+      - start
+      - healthcheck
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,61 @@
+# ChannelTube from IceStore (https://icestore.hsinghhira.me/app/channeltube/).
+# Generated from Apps/channeltube/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "channeltube"
+description = "Keeps recent videos from YouTube channels you follow on your own server"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7128/"]
+file_contents = '''
+# Generated from Apps/channeltube/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/channeltube.yml.
+name: channeltube
+services:
+  channeltube:
+    image: thewicklowwolf/channeltube:0.9.18
+    container_name: channeltube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - auto_update_hour=4
+    ports:
+    - target: 5000
+      published: '7128'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /channeltube/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/ChannelTube/Video
+      target: /channeltube/downloads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/ChannelTube/Audio
+      target: /channeltube/audio_downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

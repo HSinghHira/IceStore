@@ -1,0 +1,51 @@
+# Castopod from IceStore (https://icestore.hsinghhira.me/app/castopod/).
+# Generated from Apps/castopod/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "castopod"
+description = "Host your own podcasts"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7256/"]
+file_contents = '''
+# Generated from Apps/castopod/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/castopod.yml.
+name: castopod
+services:
+  castopod:
+    image: ghcr.io/hsinghhira/castopod:latest
+    container_name: castopod
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - CP_BASEURL=http://${SERVER_IP}:7256
+    ports:
+    - target: 8080
+      published: '7256'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/media
+      target: /app/public/media
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

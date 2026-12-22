@@ -1,0 +1,78 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Dokploy opens on port 6183 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/dokploy/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/dokploy:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "TRAEFIK_PORT=6184",
+        "TRAEFIK_SSL_PORT=6185"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dokploy/icon.png"
+      },
+      "ports": [
+        "6183:3000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/docker-config",
+          "Target": "/root/.docker"
+        },
+        {
+          "Type": "bind",
+          "Source": "/etc/dokploy",
+          "Target": "/etc/dokploy"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "2048M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fs",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/trpc/settings.health"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 180,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

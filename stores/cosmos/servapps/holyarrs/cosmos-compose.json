@@ -1,0 +1,80 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "HolyArrs opens on port 6754 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/holyarrs/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "holyarrs/holyarrs:1.4.12",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/holyarrs/icon.png"
+      },
+      "ports": [
+        "6754:6262/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Movies",
+          "Target": "/movies"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/TV Shows",
+          "Target": "/tv"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Music",
+          "Target": "/music"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads",
+          "Target": "/downloads"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1024M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/holyarrs",
+          "-healthcheck"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:6262",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

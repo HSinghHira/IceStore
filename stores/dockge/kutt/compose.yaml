@@ -1,0 +1,46 @@
+# Generated from Apps/kutt/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kutt.yml.
+name: kutt
+services:
+  kutt:
+    image: ghcr.io/hsinghhira/kutt:latest
+    container_name: kutt
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DEFAULT_DOMAIN=${SERVER_IP}:6859
+    - SITE_NAME=Kutt
+    ports:
+    - target: 3000
+      published: '6859'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /kutt/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/custom
+      target: /kutt/custom
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3000/api/v2/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M

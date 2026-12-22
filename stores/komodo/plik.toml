@@ -1,0 +1,50 @@
+# Plik from IceStore (https://icestore.hsinghhira.me/app/plik/).
+# Generated from Apps/plik/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "plik"
+description = "Temporary file uploads with expiry, one-shot links, passwords and a command-line client"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7136/"]
+file_contents = '''
+# Generated from Apps/plik/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/plik.yml.
+name: plik
+services:
+  plik:
+    image: rootgg/plik:1.4.4
+    container_name: plik
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PLIKD_FEATURE_AUTHENTICATION=forced
+    - PLIKD_DEFAULT_ADMIN_LOGIN=admin
+    - PLIKD_DATA_BACKEND_CONFIG={"Directory":"/data/files"}
+    - PLIKD_METADATA_BACKEND_CONFIG={"Driver":"sqlite3","ConnectionString":"/data/plik.db"}
+    ports:
+    - target: 8080
+      published: '7136'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

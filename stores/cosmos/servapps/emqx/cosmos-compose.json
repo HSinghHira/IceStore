@@ -1,0 +1,68 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "EMQX opens on port 7294 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/emqx/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "emqx/emqx:6.3.3",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "EMQX_NODE__NAME=emqx@127.0.0.1"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/emqx/icon.png"
+      },
+      "ports": [
+        "7294:18083/tcp",
+        "7295:1883/tcp",
+        "7296:8083/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/opt/emqx/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/log",
+          "Target": "/opt/emqx/log"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 40,
+      "mem_limit": "1024M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/opt/emqx/bin/emqx",
+          "ctl",
+          "status"
+        ],
+        "interval": 30,
+        "timeout": 25,
+        "start_period": 60,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:18083",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

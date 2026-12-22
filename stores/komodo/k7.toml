@@ -1,0 +1,72 @@
+# K7 from IceStore (https://icestore.hsinghhira.me/app/k7/).
+# Generated from Apps/k7/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "k7"
+description = "Self-hosted media server for movies, series and music, for family and friends"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6186/"]
+file_contents = '''
+# Generated from Apps/k7/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/k7.yml.
+name: k7
+services:
+  k7:
+    image: ghcr.io/hsinghhira/k7:latest
+    container_name: k7
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - PUBLIC_URL=http://localhost:6186
+    - ADMIN_USERNAME=admin
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '6186'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/alive
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4096M
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

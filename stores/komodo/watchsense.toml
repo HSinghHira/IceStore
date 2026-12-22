@@ -1,0 +1,67 @@
+# WatchSense from IceStore (https://icestore.hsinghhira.me/app/watchsense/).
+# Generated from Apps/watchsense/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "watchsense"
+description = "TV series recommendations from your own viewing history and an AI model you pick"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6173/"]
+file_contents = '''
+# Generated from Apps/watchsense/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/watchsense.yml.
+name: watchsense
+services:
+  watchsense:
+    image: ghcr.io/peppeg/watchsense:1.1.2
+    container_name: watchsense
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 3000
+      published: '6173'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/exports
+      target: /app/exports
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - 'fetch(''http://127.0.0.1:3000/api/health'').then(r => process.exit(r.ok ? 0 : 1)).catch(() =>
+        process.exit(1))'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 96M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

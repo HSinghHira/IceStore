@@ -4,7 +4,7 @@ A community app store for [ZimaOS](https://www.zimaspace.com/ZimaOS), [CasaOS](h
 
 Browse the apps at **[icestore.hsinghhira.me](https://icestore.hsinghhira.me/)**.
 
-The same apps are also made for **Portainer, Runtipi, Cosmos Cloud, Dockge, Komodo and Yacht**. How to add them: [the `platforms` branch](https://github.com/HSinghHira/IceStore/tree/platforms#readme).
+The same apps are also made for **Portainer, Cosmos Cloud, Dockge, Komodo and Yacht**. How to add them: [stores/](stores/README.md).
 
 <!-- README-SVGS:START -->
 <p align="center"><img src="readme/hero.svg" width="100%" align="top" alt="IceStore: 3rd-Party Community AppStore for Zima OS, Casa OS, ReCasa OS, Homeio and MOS"

@@ -1,8 +1,8 @@
 """Yacht (SelfhostedPro/Yacht) templates (Templates -> New Template -> URL).
 
-One file on the `platforms` branch:
+One file in the main branch:
 
-    yacht/templates.json            a JSON list of container templates
+    stores/yacht/templates.json            a JSON list of container templates
 
 Yacht templates are single containers in the Portainer v1/v2 shape, read by
 backend/api/db/crud/templates.py: `title` and `platform` are required, ports

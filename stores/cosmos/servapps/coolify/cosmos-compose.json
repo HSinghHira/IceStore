@@ -1,0 +1,70 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Coolify opens on port 7257 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/coolify/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/coolify:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/coolify/icon.png"
+      },
+      "ports": [
+        "7257:8080/tcp",
+        "7290:80/tcp",
+        "7291:443/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/coolify",
+          "Target": "/data/coolify"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/state",
+          "Target": "/data/icestore"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/docker",
+          "Target": "/var/lib/docker"
+        }
+      ],
+      "privileged": true,
+      "stop_grace_period": 120,
+      "mem_limit": "8192M",
+      "cpus": 4.0,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "curl -fs -o /dev/null http://127.0.0.1:8080/api/health && timeout 10 docker info >/dev/null 2>&1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 300,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

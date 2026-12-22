@@ -1,0 +1,65 @@
+# Generated from Apps/romm/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/romm.yml.
+name: romm
+services:
+  romm:
+    image: ghcr.io/hsinghhira/romm:latest
+    container_name: romm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7092'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /romm/icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Games
+      target: /romm/library
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/resources
+      target: /romm/resources
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/assets
+      target: /romm/assets
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /romm/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/redis
+      target: /redis-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/api/heartbeat
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M

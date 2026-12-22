@@ -1,0 +1,48 @@
+# Generated from Apps/photoprism/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/photoprism.yml.
+name: photoprism
+services:
+  photoprism:
+    image: ghcr.io/hsinghhira/photoprism:latest
+    container_name: photoprism
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PHOTOPRISM_ADMIN_USER=admin
+    - PHOTOPRISM_SITE_URL=http://${SERVER_IP}:6858/
+    - PHOTOPRISM_DATABASE_DRIVER=sqlite
+    ports:
+    - target: 2342
+      published: '6858'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /photoprism/storage
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${GALLERY_PATH}
+      target: /photoprism/originals
+    - type: bind
+      source: ${APPDATA}/import
+      target: /photoprism/import
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - photoprism
+      - status
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M

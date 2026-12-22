@@ -1,0 +1,60 @@
+# yarr from IceStore (https://icestore.hsinghhira.me/app/yarr/).
+# Generated from Apps/yarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "yarr"
+description = "Yet another RSS reader, small and fast with a clean three-pane look"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6885/"]
+file_contents = '''
+# Generated from Apps/yarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/yarr.yml.
+name: yarr
+services:
+  yarr:
+    image: nkanaev/yarr:v2.9
+    container_name: yarr
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - YARR_ADDR=0.0.0.0:7070
+    - YARR_DB=/data/yarr.db
+    - YARR_AUTH=
+    ports:
+    - target: 7070
+      published: '6885'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7070/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

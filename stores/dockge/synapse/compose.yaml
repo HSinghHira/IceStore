@@ -1,0 +1,40 @@
+# Generated from Apps/synapse/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/synapse.yml.
+name: synapse
+services:
+  synapse:
+    image: ghcr.io/hsinghhira/synapse:latest
+    container_name: synapse
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SYNAPSE_SERVER_NAME=${SERVER_IP}:7194
+    ports:
+    - target: 8008
+      published: '7194'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8008/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

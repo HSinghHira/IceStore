@@ -1,0 +1,66 @@
+# Lychee from IceStore (https://icestore.hsinghhira.me/app/lychee/).
+# Generated from Apps/lychee/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "lychee"
+description = "Beautiful self-hosted photo gallery and album manager"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7219/"]
+file_contents = '''
+# Generated from Apps/lychee/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/lychee.yml.
+name: lychee
+services:
+  lychee:
+    image: ghcr.io/hsinghhira/lychee:latest
+    container_name: lychee
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_URL=http://${SERVER_IP}:7219
+    ports:
+    - target: 8000
+      published: '7219'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /app/public/uploads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /app/storage/logs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8000/up
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

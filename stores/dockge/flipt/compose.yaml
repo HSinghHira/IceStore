@@ -1,0 +1,47 @@
+# Generated from Apps/flipt/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/flipt.yml.
+name: flipt
+services:
+  flipt:
+    image: ghcr.io/flipt-io/flipt:v2.14.3
+    container_name: flipt
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - FLIPT_STORAGE_DEFAULT_BACKEND_TYPE=local
+    - FLIPT_STORAGE_DEFAULT_BACKEND_PATH=/var/opt/flipt
+    ports:
+    - target: 8080
+      published: '7314'
+      protocol: tcp
+    - target: 9000
+      published: '7315'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/opt/flipt
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8080/health
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

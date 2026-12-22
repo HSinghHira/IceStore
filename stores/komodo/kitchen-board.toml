@@ -1,0 +1,59 @@
+# Kitchen Board from IceStore (https://icestore.hsinghhira.me/app/kitchen-board/).
+# Generated from Apps/kitchen-board/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kitchen-board"
+description = "A family wall board for shopping, meals, calendars, chores and timers"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6179/"]
+file_contents = '''
+# Generated from Apps/kitchen-board/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kitchen-board.yml.
+name: kitchen-board
+services:
+  kitchen-board:
+    image: ghcr.io/hsinghhira/kitchen-board:latest
+    container_name: kitchen-board
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_EMAIL=CHANGEME@example.com
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 8000
+      published: '6179'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db')
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,56 @@
+# Immich Kiosk from IceStore (https://icestore.hsinghhira.me/app/immich-kiosk/).
+# Generated from Apps/immich-kiosk/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "immich-kiosk"
+description = "Photo-frame slideshow for your Immich library"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7210/"]
+file_contents = '''
+# Generated from Apps/immich-kiosk/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/immich-kiosk.yml.
+name: immich-kiosk
+services:
+  immich-kiosk:
+    image: ghcr.io/damongolding/immich-kiosk:0.48.1
+    container_name: immich-kiosk
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - KIOSK_IMMICH_URL=
+    - KIOSK_IMMICH_API_KEY=
+    - KIOSK_SHOW_TIME=true
+    ports:
+    - target: 3000
+      published: '7210'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /kiosk
+      - --healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,45 @@
+# Generated from Apps/seafile/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/seafile.yml.
+name: seafile
+services:
+  seafile:
+    image: ghcr.io/hsinghhira/seafile:latest
+    container_name: seafile
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7154
+    - INIT_SEAFILE_ADMIN_EMAIL=admin@example.com
+    - INIT_SEAFILE_ADMIN_PASSWORD=
+    ports:
+    - target: 80
+      published: '7154'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /shared
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/api2/ping/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3072M
+        reservations:
+          cpus: '0.05'
+          memory: 512M

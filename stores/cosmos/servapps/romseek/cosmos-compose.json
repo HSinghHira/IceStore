@@ -1,0 +1,58 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "RomSeek opens on port 6721 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/romseek/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/romseek:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PROWLARR_URL=http://CHANGEME-IP:9696",
+        "PROWLARR_KEY=",
+        "QBIT_URL=http://CHANGEME-IP:8080",
+        "QBIT_SAVE_PATH=/data/Downloads/roms",
+        "ROMM_URL=http://CHANGEME-IP:8080",
+        "ROMM_LIBRARY=/data/AppData/romm/library/roms"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romseek/icon.png"
+      },
+      "ports": [
+        "6721:8000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/state",
+          "Target": "/state"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/data"
+        }
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

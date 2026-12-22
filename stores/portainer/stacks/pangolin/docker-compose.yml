@@ -1,0 +1,57 @@
+# Generated from Apps/pangolin/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/pangolin.yml.
+name: pangolin
+services:
+  pangolin:
+    image: ghcr.io/hsinghhira/pangolin:latest
+    container_name: pangolin
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PANGOLIN_DOMAIN=pangolin.example.com
+    - BASE_DOMAIN=example.com
+    - LETSENCRYPT_EMAIL=
+    ports:
+    - target: 8080
+      published: '7324'
+      protocol: tcp
+    - target: 80
+      published: '7325'
+      protocol: tcp
+    - target: 443
+      published: '7326'
+      protocol: tcp
+    - target: 7327
+      published: '7327'
+      protocol: udp
+    - target: 7328
+      published: '7328'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 512M

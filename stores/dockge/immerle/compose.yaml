@@ -1,0 +1,48 @@
+# Generated from Apps/immerle/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/immerle.yml.
+name: immerle
+services:
+  immerle:
+    image: ghcr.io/immerle/immerle:0.0.15
+    container_name: immerle
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DATABASE_DSN=/data/immerle.db
+    - LIBRARY_DATA_DIR=/data
+    ports:
+    - target: 4533
+      published: '6108'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /music
+      read_only: true
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://127.0.0.1:4533/ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M

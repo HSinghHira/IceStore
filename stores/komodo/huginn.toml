@@ -1,0 +1,63 @@
+# Huginn from IceStore (https://icestore.hsinghhira.me/app/huginn/).
+# Generated from Apps/huginn/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "huginn"
+description = "Build agents that watch the web and act for you"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7190/"]
+file_contents = '''
+# Generated from Apps/huginn/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/huginn.yml.
+name: huginn
+services:
+  huginn:
+    image: ghcr.io/hsinghhira/huginn:latest
+    container_name: huginn
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TIMEZONE=Pacific Time (US & Canada)
+    ports:
+    - target: 3000
+      published: '7190'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/mysql
+      target: /var/lib/mysql
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/users/sign_in
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

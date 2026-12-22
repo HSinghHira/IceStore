@@ -1,0 +1,57 @@
+# Eigenfocus from IceStore (https://icestore.hsinghhira.me/app/eigenfocus/).
+# Generated from Apps/eigenfocus/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "eigenfocus"
+description = "Project boards, issues and time tracking without the clutter"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7014/"]
+file_contents = '''
+# Generated from Apps/eigenfocus/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/eigenfocus.yml.
+name: eigenfocus
+services:
+  eigenfocus:
+    image: eigenfocus/eigenfocus:1.6.0-free
+    container_name: eigenfocus
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7014'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/app-data
+      target: /eigenfocus-app/app-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/up
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

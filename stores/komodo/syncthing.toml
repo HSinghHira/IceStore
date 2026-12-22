@@ -1,0 +1,67 @@
+# Syncthing from IceStore (https://icestore.hsinghhira.me/app/syncthing/).
+# Generated from Apps/syncthing/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "syncthing"
+description = "Keeps folders in sync between your devices, with no cloud in between"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6793/"]
+file_contents = '''
+# Generated from Apps/syncthing/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/syncthing.yml.
+name: syncthing
+services:
+  syncthing:
+    image: syncthing/syncthing:2.2.0
+    container_name: syncthing
+    hostname: zimaos-syncthing
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - STGUIADDRESS=0.0.0.0:6793
+    volumes:
+    - type: bind
+      source: ${APPDATA}/syncthing
+      target: /var/syncthing
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -m
+      - '2'
+      - -o
+      - /dev/null
+      - http://127.0.0.1:6793/rest/noauth/health
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

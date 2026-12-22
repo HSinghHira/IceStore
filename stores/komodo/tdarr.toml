@@ -1,0 +1,90 @@
+# Tdarr from IceStore (https://icestore.hsinghhira.me/app/tdarr/).
+# Generated from Apps/tdarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tdarr"
+description = "Convert and clean up your whole video library automatically"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7148/"]
+file_contents = '''
+# Generated from Apps/tdarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tdarr.yml.
+name: tdarr
+services:
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:3.14.00
+    container_name: tdarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - serverIP=0.0.0.0
+    - serverPort=8266
+    - webUIPort=8265
+    - internalNode=true
+    - ffmpegVersion=7
+    ports:
+    - target: 8265
+      published: '7148'
+      protocol: tcp
+    - target: 8266
+      published: '7149'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/server
+      target: /app/server
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/configs
+      target: /app/configs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /app/logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /temp
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8265/
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4G
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

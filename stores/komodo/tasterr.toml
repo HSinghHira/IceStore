@@ -1,0 +1,58 @@
+# Tasterr from IceStore (https://icestore.hsinghhira.me/app/tasterr/).
+# Generated from Apps/tasterr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tasterr"
+description = "Netflix-style discovery for your Plex, Jellyfin and Seerr, with a taste profile per person"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7112/"]
+file_contents = '''
+# Generated from Apps/tasterr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tasterr.yml.
+name: tasterr
+services:
+  tasterr:
+    image: ghcr.io/hsinghhira/tasterr:1.0.1
+    container_name: tasterr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TMDB_API_KEY=
+    - SEERR_INTERNAL_URL=
+    - SEERR_API_KEY=
+    ports:
+    - target: 8000
+      published: '7112'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

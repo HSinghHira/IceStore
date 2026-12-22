@@ -1,9 +1,9 @@
 """Cosmos Cloud market (azukaar/Cosmos-Server; Market -> Sources -> Add).
 
-On the `platforms` branch:
+In the main branch:
 
-    cosmos/index.json                          {"source", "showcase", "all": [app, ...]}
-    cosmos/servapps/<app>/cosmos-compose.json  the install template
+    stores/cosmos/index.json                          {"source", "showcase", "all": [app, ...]}
+    stores/cosmos/servapps/<app>/cosmos-compose.json  the install template
 
 index.json has the fields Cosmos reads (src/market/update.go, appDefinition)
 and the layout of the official market (azukaar/cosmos-servapps-official,
@@ -201,7 +201,7 @@ class Cosmos(Adapter):
         text = escape_tags(json.dumps(template, indent=2, ensure_ascii=False))
         (d / "cosmos-compose.json").write_text(text + "\n", encoding="utf-8", newline="\n")
 
-        raw = self.store["branch_raw"].rstrip("/") + f"/{self.prefix}/servapps/{app.slug}"
+        raw = self.store["raw"].rstrip("/") + f"/{self.prefix}/servapps/{app.slug}"
         result.data = {
             "id": app.slug,
             "name": app.title,
@@ -224,7 +224,7 @@ class Cosmos(Adapter):
     def build_store(self, apps, results, out):
         allapps = [results[a.slug].data for a in apps if results[a.slug].status == "ok"]
         featured = {a.slug for a in apps if a.readme.get("featured")}
-        index = {"source": self.store["branch_raw"].rstrip("/") + f"/{self.prefix}/index.json",
+        index = {"source": self.store["raw"].rstrip("/") + f"/{self.prefix}/index.json",
                  "showcase": [x for x in allapps if x["id"] in featured][:6],
                  "all": allapps}
         (out / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n",

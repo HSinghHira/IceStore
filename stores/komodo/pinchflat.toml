@@ -1,0 +1,62 @@
+# Pinchflat from IceStore (https://icestore.hsinghhira.me/app/pinchflat/).
+# Generated from Apps/pinchflat/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "pinchflat"
+description = "Downloads YouTube channels and playlists on a schedule with yt-dlp"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6824/"]
+file_contents = '''
+# Generated from Apps/pinchflat/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/pinchflat.yml.
+name: pinchflat
+services:
+  pinchflat:
+    image: ghcr.io/kieraneglin/pinchflat:v2025.6.6
+    container_name: pinchflat
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8945
+      published: '6824'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/YouTube
+      target: /downloads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8945/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

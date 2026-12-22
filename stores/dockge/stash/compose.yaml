@@ -1,0 +1,70 @@
+# Generated from Apps/stash/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/stash.yml.
+name: stash
+services:
+  stash:
+    image: stashapp/stash:v0.32.1
+    container_name: stash
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - STASH_STASH=/data/
+    - STASH_GENERATED=/generated/
+    - STASH_METADATA=/metadata/
+    - STASH_CACHE=/cache/
+    ports:
+    - target: 9999
+      published: '6746'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /root/.stash
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/metadata
+      target: /metadata
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/blobs
+      target: /blobs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/generated
+      target: /generated
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:9999/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 128M

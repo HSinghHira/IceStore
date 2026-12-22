@@ -1,0 +1,57 @@
+# RomSeek from IceStore (https://icestore.hsinghhira.me/app/romseek/).
+# Generated from Apps/romseek/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "romseek"
+description = "Sonarr-style game search and library for RomM, using Prowlarr and qBittorrent."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6721/"]
+file_contents = '''
+# Generated from Apps/romseek/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/romseek.yml.
+name: romseek
+services:
+  romseek:
+    image: ghcr.io/hsinghhira/romseek:latest
+    container_name: romseek
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PROWLARR_URL=http://CHANGEME-IP:9696
+    - PROWLARR_KEY=
+    - QBIT_URL=http://CHANGEME-IP:8080
+    - QBIT_SAVE_PATH=/data/Downloads/roms
+    - ROMM_URL=http://CHANGEME-IP:8080
+    - ROMM_LIBRARY=/data/AppData/romm/library/roms
+    ports:
+    - target: 8000
+      published: '6721'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/state
+      target: /state
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /data
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

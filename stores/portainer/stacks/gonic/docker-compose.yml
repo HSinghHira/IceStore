@@ -1,0 +1,59 @@
+# Generated from Apps/gonic/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/gonic.yml.
+name: gonic
+services:
+  gonic:
+    image: ghcr.io/hsinghhira/gonic:latest
+    container_name: gonic
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - GONIC_ADMIN_PASSWORD=
+    - GONIC_SCAN_INTERVAL=60
+    - GONIC_SCAN_AT_START_ENABLED=true
+    ports:
+    - target: 80
+      published: '7005'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/podcasts
+      target: /podcasts
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /music
+      read_only: true
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:80/admin/login
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M

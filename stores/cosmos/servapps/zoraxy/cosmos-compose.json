@@ -1,0 +1,58 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Zoraxy opens on port 7077 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/zoraxy/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "zoraxydocker/zoraxy:v3.3.5",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PORT=7077",
+        "MDNS=false"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoraxy/icon.png"
+      },
+      "ports": [
+        "7077:7077/tcp",
+        "7075:80/tcp",
+        "7076:443/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/opt/zoraxy/config/"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/plugin",
+          "Target": "/opt/zoraxy/plugin/"
+        }
+      ],
+      "extra_hosts": [
+        "host.docker.internal:host-gateway"
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:7077",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

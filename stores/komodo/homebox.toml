@@ -1,0 +1,61 @@
+# HomeBox from IceStore (https://icestore.hsinghhira.me/app/homebox/).
+# Generated from Apps/homebox/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "homebox"
+description = "Home inventory for the things you own, where they are and what they cost"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6781/"]
+file_contents = '''
+# Generated from Apps/homebox/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/homebox.yml.
+name: homebox
+services:
+  homebox:
+    image: ghcr.io/hsinghhira/homebox:latest
+    container_name: homebox
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - HBOX_OPTIONS_ALLOW_REGISTRATION=true
+    - HBOX_WEB_MAX_UPLOAD_SIZE=10
+    ports:
+    - target: 7745
+      published: '6781'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7745/api/v1/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

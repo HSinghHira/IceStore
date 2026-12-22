@@ -1,0 +1,66 @@
+# Mealie from IceStore (https://icestore.hsinghhira.me/app/mealie/).
+# Generated from Apps/mealie/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mealie"
+description = "Recipe manager and meal planner that imports recipes from any site"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6767/"]
+file_contents = '''
+# Generated from Apps/mealie/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mealie.yml.
+name: mealie
+services:
+  mealie:
+    image: ghcr.io/hsinghhira/mealie:latest
+    container_name: mealie
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - BASE_URL=http://localhost:6767
+    - ALLOW_SIGNUP=false
+    - MEALIE_ADMIN_PASSWORD=
+    ports:
+    - target: 9000
+      published: '6767'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:9000/api/app/about
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

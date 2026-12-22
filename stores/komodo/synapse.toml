@@ -1,0 +1,58 @@
+# Synapse from IceStore (https://icestore.hsinghhira.me/app/synapse/).
+# Generated from Apps/synapse/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "synapse"
+description = "The Matrix homeserver by the Matrix team"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7194/_matrix/client/versions"]
+file_contents = '''
+# Generated from Apps/synapse/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/synapse.yml.
+name: synapse
+services:
+  synapse:
+    image: ghcr.io/hsinghhira/synapse:latest
+    container_name: synapse
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SYNAPSE_SERVER_NAME=${SERVER_IP}:7194
+    ports:
+    - target: 8008
+      published: '7194'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8008/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

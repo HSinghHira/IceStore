@@ -1,0 +1,61 @@
+# SnappyMail from IceStore (https://icestore.hsinghhira.me/app/snappymail/).
+# Generated from Apps/snappymail/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "snappymail"
+description = "Fast, light webmail for your existing email accounts"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6786/"]
+file_contents = '''
+# Generated from Apps/snappymail/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/snappymail.yml.
+name: snappymail
+services:
+  snappymail:
+    image: djmaze/snappymail:v3.3.3.1
+    container_name: snappymail
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - UPLOAD_MAX_SIZE=25M
+    - SECURE_COOKIES=false
+    ports:
+    - target: 8888
+      published: '6786'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/snappymail
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8888/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

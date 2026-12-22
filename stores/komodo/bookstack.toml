@@ -1,0 +1,65 @@
+# BookStack from IceStore (https://icestore.hsinghhira.me/app/bookstack/).
+# Generated from Apps/bookstack/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "bookstack"
+description = "Wiki that keeps your documentation in shelves, books, chapters and pages"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6758/"]
+file_contents = '''
+# Generated from Apps/bookstack/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/bookstack.yml.
+name: bookstack
+services:
+  bookstack:
+    image: ghcr.io/hsinghhira/bookstack:latest
+    container_name: bookstack
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - APP_URL=
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 80
+      published: '6758'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '5'
+      - http://127.0.0.1:80/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

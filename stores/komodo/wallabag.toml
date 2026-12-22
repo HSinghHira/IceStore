@@ -1,0 +1,63 @@
+# wallabag from IceStore (https://icestore.hsinghhira.me/app/wallabag/).
+# Generated from Apps/wallabag/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "wallabag"
+description = "Save web articles to read later, without the clutter"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7223/"]
+file_contents = '''
+# Generated from Apps/wallabag/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/wallabag.yml.
+name: wallabag
+services:
+  wallabag:
+    image: ghcr.io/hsinghhira/wallabag:latest
+    container_name: wallabag
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SYMFONY__ENV__DOMAIN_NAME=http://${SERVER_IP}:7223
+    ports:
+    - target: 80
+      published: '7223'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/wallabag/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/images
+      target: /var/www/wallabag/web/assets/images
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/api/info
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

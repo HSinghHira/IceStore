@@ -4,10 +4,10 @@ Dockge has no app store. It shows every folder in its stacks directory
 (/opt/stacks by default) that holds a compose.yaml, and reads the .env beside
 it. So the store is one ready-made stack folder per app:
 
-    dockge/<app>/compose.yaml
-    dockge/<app>/.env
+    stores/dockge/<app>/compose.yaml
+    stores/dockge/<app>/.env
 
-on the `platforms` branch. People copy a folder into /opt/stacks (or paste
+in the main branch. People copy a folder into /opt/stacks (or paste
 the two files into Dockge's "+ Compose" editor) and press Deploy. Host folders
 default to ./data inside the stack folder, which Dockge keeps with the stack.
 """

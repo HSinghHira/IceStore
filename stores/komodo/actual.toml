@@ -1,0 +1,56 @@
+# Actual Budget from IceStore (https://icestore.hsinghhira.me/app/actual/).
+# Generated from Apps/actual/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "actual"
+description = "A fast, private budgeting app based on envelope budgeting."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7286/"]
+file_contents = '''
+# Generated from Apps/actual/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/actual.yml.
+name: actual
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0
+    container_name: actual
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5006
+      published: '7286'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - src/scripts/health-check.js
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

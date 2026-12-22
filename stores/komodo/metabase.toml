@@ -1,0 +1,59 @@
+# Metabase from IceStore (https://icestore.hsinghhira.me/app/metabase/).
+# Generated from Apps/metabase/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "metabase"
+description = "Business intelligence tool for asking questions about your data and building dashboards"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6840/"]
+file_contents = '''
+# Generated from Apps/metabase/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/metabase.yml.
+name: metabase
+services:
+  metabase:
+    image: metabase/metabase:v0.66.1.3
+    container_name: metabase
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - JAVA_TIMEZONE=$TZ
+    - MB_DB_FILE=/metabase-data/metabase.db
+    ports:
+    - target: 3000
+      published: '6840'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /metabase-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 3m
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

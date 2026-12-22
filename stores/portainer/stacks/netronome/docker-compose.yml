@@ -1,0 +1,43 @@
+# Generated from Apps/netronome/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/netronome.yml.
+name: netronome
+services:
+  netronome:
+    image: ghcr.io/hsinghhira/netronome:latest
+    container_name: netronome
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 7575
+      published: '7330'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - --tries=1
+      - http://127.0.0.1:7575/api/auth/status
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M

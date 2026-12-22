@@ -1,0 +1,71 @@
+# Boot Stack Manager from IceStore (https://icestore.hsinghhira.me/app/boot-stack-manager/).
+# Generated from Apps/boot-stack-manager/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "boot-stack-manager"
+description = "Start your Docker apps a few minutes after boot, in the order you want, from a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7333/"]
+file_contents = '''
+# Generated from Apps/boot-stack-manager/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/boot-stack-manager.yml.
+name: boot-stack-manager
+services:
+  boot-stack-manager:
+    image: ghcr.io/hsinghhira/boot-stack-manager:latest
+    container_name: boot-stack-manager
+    hostname: boot-stack-manager
+    restart: unless-stopped
+    stop_grace_period: 10s
+    privileged: true
+    pid: host
+    network_mode: bridge
+    ports:
+    - target: 8080
+      published: '7333'
+      protocol: tcp
+    environment:
+    - TZ=$TZ
+    - MANAGER_USER=admin
+    - MANAGER_PASSWORD=
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - -T
+      - '3'
+      - http://127.0.0.1:8080/api/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

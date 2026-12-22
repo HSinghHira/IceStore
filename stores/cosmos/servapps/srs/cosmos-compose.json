@@ -1,0 +1,47 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "SRS opens on port 7062 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/srs/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ossrs/srs:v8.0.82",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "SRS_HTTP_SERVER_LISTEN=7062",
+        "SRS_HTTP_API_LISTEN=7063",
+        "SRS_LISTEN=7064",
+        "SRS_RTC_SERVER_LISTEN=7065"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/srs/icon.png"
+      },
+      "ports": [
+        "7062:7062/tcp",
+        "7063:7063/tcp",
+        "7064:7064/tcp",
+        "7065:7065/udp"
+      ],
+      "command": "./objs/srs -c conf/docker.conf",
+      "stop_grace_period": 20,
+      "mem_limit": "1G",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:7062",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

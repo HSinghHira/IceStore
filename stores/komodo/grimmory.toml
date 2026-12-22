@@ -1,0 +1,77 @@
+# Grimmory from IceStore (https://icestore.hsinghhira.me/app/grimmory/).
+# Generated from Apps/grimmory/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "grimmory"
+description = "A modern library for your ebooks, PDFs and comics"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7108/"]
+file_contents = '''
+# Generated from Apps/grimmory/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/grimmory.yml.
+name: grimmory
+services:
+  grimmory:
+    image: ghcr.io/hsinghhira/grimmory:latest
+    container_name: grimmory
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_ID=$PUID
+    - GROUP_ID=$PGID
+    ports:
+    - target: 6060
+      published: '7108'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Books
+      target: /books
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/bookdrop
+      target: /bookdrop
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:6060/api/v1/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

@@ -1,0 +1,61 @@
+# Maloja from IceStore (https://icestore.hsinghhira.me/app/maloja/).
+# Generated from Apps/maloja/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "maloja"
+description = "Self-hosted music scrobble database and stats"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7196/"]
+file_contents = '''
+# Generated from Apps/maloja/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/maloja.yml.
+name: maloja
+services:
+  maloja:
+    image: krateng/maloja:3.2.12
+    container_name: maloja
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - MALOJA_DATA_DIRECTORY=/data
+    ports:
+    - target: 42010
+      published: '7196'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:42010/apis/mlj_1/serverinfo
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

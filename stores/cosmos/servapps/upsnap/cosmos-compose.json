@@ -1,0 +1,55 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "UpSnap opens on port 6894 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/upsnap/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/seriousm4x/upsnap:5.7.5",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "network_mode": "host",
+      "environment": [
+        "TZ=Etc/UTC",
+        "UPSNAP_HTTP_LISTEN=0.0.0.0:6894",
+        "UPSNAP_INTERVAL=*/10 * * * * *",
+        "UPSNAP_SCAN_RANGE="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/upsnap/icon.png"
+      },
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/pb_data"
+        }
+      ],
+      "cap_add": [
+        "NET_RAW"
+      ],
+      "stop_grace_period": 10,
+      "mem_limit": "256M",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:6894/api/health"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 20,
+        "retries": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+# Generated from Apps/kanboard/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kanboard.yml.
+name: kanboard
+services:
+  kanboard:
+    image: kanboard/kanboard:v1.2.60
+    container_name: kanboard
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7297'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/plugins
+      target: /var/www/app/plugins
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost/healthcheck.php
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

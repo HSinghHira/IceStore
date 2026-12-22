@@ -1,0 +1,56 @@
+# Generated from Apps/espocrm/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/espocrm.yml.
+name: espocrm
+services:
+  espocrm:
+    image: ghcr.io/hsinghhira/espocrm:latest
+    container_name: espocrm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ESPOCRM_SITE_URL=http://${SERVER_IP}:7095
+    ports:
+    - target: 80
+      published: '7095'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/html/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/custom
+      target: /var/www/html/custom
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/client-custom
+      target: /var/www/html/client/custom
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M

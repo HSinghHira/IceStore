@@ -1,0 +1,55 @@
+# Generated from Apps/coolify/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/coolify.yml.
+name: coolify
+services:
+  coolify:
+    image: ghcr.io/hsinghhira/coolify:latest
+    container_name: coolify
+    restart: unless-stopped
+    stop_grace_period: 120s
+    network_mode: bridge
+    privileged: true
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7257'
+      protocol: tcp
+    - target: 80
+      published: '7290'
+      protocol: tcp
+    - target: 443
+      published: '7291'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/coolify
+      target: /data/coolify
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/state
+      target: /data/icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/docker
+      target: /var/lib/docker
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fs -o /dev/null http://127.0.0.1:8080/api/health && timeout 10 docker info >/dev/null 2>&1
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 8192M
+        reservations:
+          cpus: '0.50'
+          memory: 1024M

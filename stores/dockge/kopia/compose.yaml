@@ -1,0 +1,64 @@
+# Generated from Apps/kopia/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kopia.yml.
+name: kopia
+services:
+  kopia:
+    image: ghcr.io/hsinghhira/kopia:latest
+    container_name: kopia
+    hostname: kopia
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - KOPIA_SERVER_USERNAME=admin
+    ports:
+    - target: 51515
+      published: '6802'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /app/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /app/logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/repository
+      target: /repository
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /data
+      read_only: true
+    - type: bind
+      source: /media
+      target: /media
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -s
+      - -o
+      - /dev/null
+      - http://127.0.0.1:51515/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M

@@ -1,0 +1,58 @@
+# VERT from IceStore (https://icestore.hsinghhira.me/app/vert/).
+# Generated from Apps/vert/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "vert"
+description = "Convert files privately, video included, on your own server"
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7111/"]
+file_contents = '''
+# Generated from Apps/vert/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/vert.yml.
+name: vert
+services:
+  vert:
+    image: ghcr.io/hsinghhira/vert:1.0.2
+    container_name: vert
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 443
+      published: '7111'
+      protocol: tcp
+    - target: 80
+      published: '6118'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/certs
+      target: /certs
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/vertd/api/version
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

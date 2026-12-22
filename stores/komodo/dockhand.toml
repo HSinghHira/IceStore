@@ -1,0 +1,56 @@
+# Dockhand from IceStore (https://icestore.hsinghhira.me/app/dockhand/).
+# Generated from Apps/dockhand/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "dockhand"
+description = "Manage Docker containers, compose stacks and hosts from one page"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7114/"]
+file_contents = '''
+# Generated from Apps/dockhand/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/dockhand.yml.
+name: dockhand
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.62
+    container_name: dockhand
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7114'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

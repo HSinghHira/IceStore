@@ -1,0 +1,44 @@
+# Generated from Apps/lobehub/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/lobehub.yml.
+name: lobehub
+services:
+  lobehub:
+    image: ghcr.io/hsinghhira/lobehub:latest
+    container_name: lobehub
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7156
+    - OPENAI_API_KEY=
+    ports:
+    - target: 8080
+      published: '7156'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3072M
+        reservations:
+          cpus: '0.00'
+          memory: 768M

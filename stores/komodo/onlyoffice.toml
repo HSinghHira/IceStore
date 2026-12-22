@@ -1,0 +1,63 @@
+# ONLYOFFICE Docs from IceStore (https://icestore.hsinghhira.me/app/onlyoffice/).
+# Generated from Apps/onlyoffice/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "onlyoffice"
+description = "Edit Word, Excel and PowerPoint files online, for Nextcloud and more"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7084/"]
+file_contents = '''
+# Generated from Apps/onlyoffice/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/onlyoffice.yml.
+name: onlyoffice
+services:
+  onlyoffice:
+    image: ghcr.io/hsinghhira/onlyoffice:latest
+    container_name: onlyoffice
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7084'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/onlyoffice/Data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/lib
+      target: /var/lib/onlyoffice
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/fonts
+      target: /usr/share/fonts/truetype/custom
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fs http://127.0.0.1/healthcheck | grep -q true
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

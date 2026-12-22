@@ -1,0 +1,62 @@
+# Joplin Server from IceStore (https://icestore.hsinghhira.me/app/joplin-server/).
+# Generated from Apps/joplin-server/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "joplin-server"
+description = "Sync server for Joplin notes, with sharing and collaboration"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6764/"]
+file_contents = '''
+# Generated from Apps/joplin-server/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/joplin-server.yml.
+name: joplin-server
+services:
+  joplin-server:
+    image: ghcr.io/hsinghhira/joplin-server:1.0.1
+    container_name: joplin-server
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_BASE_URL=http://${SERVER_IP}:6764
+    - DEFAULT_ADMIN_PASSWORD=
+    ports:
+    - target: 22300
+      published: '6764'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:22300/api/ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.10'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

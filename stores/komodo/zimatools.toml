@@ -1,0 +1,68 @@
+# ZimaTools from IceStore (https://icestore.hsinghhira.me/app/zimatools/).
+# Generated from Apps/zimatools/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "zimatools"
+description = "Share one GPU fairly between your apps, and let AI assistants manage your NAS over MCP."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7334/"]
+file_contents = '''
+# Generated from Apps/zimatools/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/zimatools.yml.
+name: zimatools
+services:
+  zimatools:
+    image: ghcr.io/hsinghhira/zimatools:latest
+    container_name: zimatools
+    hostname: zimatools
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    ports:
+    - target: 8080
+      published: '7334'
+      protocol: tcp
+    environment:
+    - TZ=$TZ
+    - ZIMATOOLS_ADMIN_PASSWORD=
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,60 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Photoview opens on port 7201 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/photoview/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "photoview/photoview:2.4.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PHOTOVIEW_LISTEN_IP=0.0.0.0",
+        "PHOTOVIEW_DATABASE_DRIVER=sqlite",
+        "PHOTOVIEW_SQLITE_PATH=/home/photoview/database/photoview.db"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoview/icon.png"
+      },
+      "ports": [
+        "7201:80/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/database",
+          "Target": "/home/photoview/database"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/home/photoview/media-cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/gallery",
+          "Target": "/photos",
+          "ReadOnly": true
+        }
+      ],
+      "user": "0:0",
+      "mem_limit": "1G",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

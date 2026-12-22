@@ -1,0 +1,61 @@
+# Octypo from IceStore (https://icestore.hsinghhira.me/app/octypo/).
+# Generated from Apps/octypo/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "octypo"
+description = "Turns feeds and your documents into source-checked articles, in any language."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6719/admin"]
+file_contents = '''
+# Generated from Apps/octypo/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/octypo.yml.
+name: octypo
+services:
+  octypo:
+    image: ghcr.io/hsinghhira/octypo:latest
+    container_name: octypo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ANTHROPIC_API_KEY=
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 3000
+      published: '6719'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.10'
+          memory: 192M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

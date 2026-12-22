@@ -1,0 +1,56 @@
+# Generated from Apps/sillytavern/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/sillytavern.yml.
+name: sillytavern
+services:
+  sillytavern:
+    image: ghcr.io/hsinghhira/sillytavern:latest
+    container_name: sillytavern
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - SILLYTAVERN_BASICAUTHUSER_USERNAME=user
+    - SILLYTAVERN_BASICAUTHUSER_PASSWORD=
+    ports:
+    - target: 8000
+      published: '7021'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /home/node/app/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /home/node/app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/plugins
+      target: /home/node/app/plugins
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/extensions
+      target: /home/node/app/public/scripts/extensions/third-party
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - src/healthcheck.js
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

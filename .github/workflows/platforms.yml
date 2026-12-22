@@ -6,10 +6,9 @@ name: Build platform stores
 #   reads them: maintainer.json + compose/<Name>/ + docker/<Name>.json
 #   (MOS only reads *.json files directly in docker/, so IceStore's
 #   docker/<app>/ build folders are left alone).
-# - Portainer, Runtipi, Cosmos Cloud, Dockge, Komodo and Yacht are published
-#   to the `platforms` branch: one commit with no history, replaced each time
-#   (the same way as the `cdn` branch, with publish_cdn.sh), so it stays a few
-#   MB of text that those platforms clone or fetch quickly.
+# - Portainer, Cosmos Cloud, Dockge, Komodo and Yacht stores are committed to
+#   stores/<platform>/, where those platforms fetch them from (raw files, and
+#   a git clone for Portainer's Deploy button).
 # ZimaOS, CasaOS, ReCasaOS and Homeio are still built by release-store.yml
 # straight from Apps/.
 #
@@ -25,13 +24,11 @@ on:
       - "Apps/**"
       - "platforms/**"
       - ".github/workflows/platforms.yml"
-      - ".github/scripts/publish_cdn.sh"
   pull_request:
     paths:
       - "Apps/**"
       - "platforms/**"
       - ".github/workflows/platforms.yml"
-      - ".github/scripts/publish_cdn.sh"
   workflow_dispatch: {}
 
 permissions:
@@ -51,23 +48,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml==6.0.2 pillow==13.0.0
+      - run: pip install pyyaml==6.0.2
 
       - name: Generate and check
         run: |
-          python platforms/generate.py --check --compose-config --write-branch "$RUNNER_TEMP/platforms-branch"
+          python platforms/generate.py --check --compose-config
           cat _platforms/report.md >> "$GITHUB_STEP_SUMMARY"
 
-      # Before the MOS commit below, which resets the checkout to the newest main.
-      - name: Publish the platforms branch
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CDN_BRANCH: platforms
-          CDN_SOURCE: platforms.yml
-        run: bash .github/scripts/publish_cdn.sh "$RUNNER_TEMP/platforms-branch" "$RUNNER_TEMP/platforms-changed.txt"
-
-      - name: Commit the MOS templates
+      - name: Commit the MOS templates and the stores
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
@@ -78,17 +66,17 @@ jobs:
             git fetch --quiet origin main
             git reset --quiet --hard origin/main
             python platforms/generate.py --write-repo > /dev/null
-            git add -A -- maintainer.json compose ':(glob)docker/*.json'
+            git add -A -- maintainer.json compose ':(glob)docker/*.json' stores
             if git diff --cached --quiet; then
-              echo "MOS templates are up to date."
+              echo "MOS templates and stores are up to date."
               exit 0
             fi
-            git commit --quiet -m "Update MOS Hub templates from Apps/"
+            git commit --quiet -m "Update platform stores from Apps/"
             if git push --quiet origin HEAD:main; then
-              echo "Pushed the updated MOS templates."
+              echo "Pushed the updated platform stores."
               exit 0
             fi
             sleep 5
           done
-          echo "::error::Could not push the MOS templates after 3 tries"
+          echo "::error::Could not push the platform stores after 3 tries"
           exit 1

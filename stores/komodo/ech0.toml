@@ -1,0 +1,59 @@
+# Ech0 from IceStore (https://icestore.hsinghhira.me/app/ech0/).
+# Generated from Apps/ech0/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ech0"
+description = "Your own microblog timeline for short posts, links and media"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6782/"]
+file_contents = '''
+# Generated from Apps/ech0/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ech0.yml.
+name: ech0
+services:
+  ech0:
+    image: ghcr.io/hsinghhira/ech0:latest
+    container_name: ech0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 6277
+      published: '6782'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:6277/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

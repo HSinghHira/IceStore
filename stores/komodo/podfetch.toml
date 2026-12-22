@@ -1,0 +1,54 @@
+# PodFetch from IceStore (https://icestore.hsinghhira.me/app/podfetch/).
+# Generated from Apps/podfetch/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "podfetch"
+description = "Podcast manager that downloads your podcasts and plays them in the browser"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7138/"]
+file_contents = '''
+# Generated from Apps/podfetch/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/podfetch.yml.
+name: podfetch
+services:
+  podfetch:
+    image: samuel19982/podfetch:v6.1.0
+    container_name: podfetch
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - POLLING_INTERVAL=60
+    - DATABASE_URL=sqlite:///app/db/podcast.db
+    ports:
+    - target: 8000
+      published: '7138'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /app/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Podcasts
+      target: /app/podcasts
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

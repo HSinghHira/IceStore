@@ -1,0 +1,49 @@
+# Generated from Apps/tailscale/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/tailscale.yml.
+name: tailscale
+services:
+  tailscale:
+    image: ghcr.io/hsinghhira/tailscale:latest
+    container_name: tailscale
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    cap_add:
+    - NET_ADMIN
+    - NET_RAW
+    devices:
+    - /dev/net/tun:/dev/net/tun
+    environment:
+    - TZ=$TZ
+    - TS_AUTHKEY=
+    volumes:
+    - type: bind
+      source: ${APPDATA}/state
+      target: /var/lib/tailscale
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7264/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

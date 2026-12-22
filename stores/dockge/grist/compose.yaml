@@ -1,0 +1,41 @@
+# Generated from Apps/grist/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/grist.yml.
+name: grist
+services:
+  grist:
+    image: ghcr.io/hsinghhira/grist:latest
+    container_name: grist
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - GRIST_DEFAULT_EMAIL=admin@example.com
+    - GRIST_SINGLE_ORG=docs
+    ports:
+    - target: 8484
+      published: '7205'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/persist
+      target: /persist
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8484/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M

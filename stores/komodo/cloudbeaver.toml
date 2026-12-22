@@ -1,0 +1,55 @@
+# CloudBeaver from IceStore (https://icestore.hsinghhira.me/app/cloudbeaver/).
+# Generated from Apps/cloudbeaver/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "cloudbeaver"
+description = "Database manager in the browser, from the makers of DBeaver"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6856/"]
+file_contents = '''
+# Generated from Apps/cloudbeaver/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/cloudbeaver.yml.
+name: cloudbeaver
+services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.3.0
+    container_name: cloudbeaver
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8978
+      published: '6856'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/workspace
+      target: /opt/cloudbeaver/workspace
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - exec 3<>/dev/tcp/127.0.0.1/8978
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

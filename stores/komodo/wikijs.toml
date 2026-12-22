@@ -1,0 +1,71 @@
+# Wiki.js from IceStore (https://icestore.hsinghhira.me/app/wikijs/).
+# Generated from Apps/wikijs/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "wikijs"
+description = "Wiki with a visual and Markdown editor, search and Git sync"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6760/"]
+file_contents = '''
+# Generated from Apps/wikijs/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/wikijs.yml.
+name: wikijs
+services:
+  wikijs:
+    image: ghcr.io/hsinghhira/wikijs:latest
+    container_name: wikijs
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_EMAIL=admin@example.com
+    - ADMIN_PASS=
+    ports:
+    - target: 3000
+      published: '6760'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/content
+      target: /wiki/data/content
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/repo
+      target: /wiki/data/repo
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/_live
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.25'
+          memory: 384M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

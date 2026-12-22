@@ -1,0 +1,58 @@
+# Papra from IceStore (https://icestore.hsinghhira.me/app/papra/).
+# Generated from Apps/papra/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "papra"
+description = "A simple document archive for your receipts, bills and papers"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6890/"]
+file_contents = '''
+# Generated from Apps/papra/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/papra.yml.
+name: papra
+services:
+  papra:
+    image: ghcr.io/hsinghhira/papra:latest
+    container_name: papra
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_BASE_URL=http://${SERVER_IP}:6890
+    - AUTH_IS_REGISTRATION_ENABLED=true
+    ports:
+    - target: 1221
+      published: '6890'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/app-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - 'fetch(''http://127.0.0.1:1221/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

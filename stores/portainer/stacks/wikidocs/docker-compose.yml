@@ -1,0 +1,44 @@
+# Generated from Apps/wikidocs/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/wikidocs.yml.
+name: wikidocs
+services:
+  wikidocs:
+    image: ghcr.io/hsinghhira/wikidocs:latest
+    container_name: wikidocs
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - MODE=public
+    ports:
+    - target: 3210
+      published: '7215'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/datasets
+      target: /var/lib/wikidocs/datasets
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /var/lib/wikidocs/icestore
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO
+      - /dev/null
+      - http://127.0.0.1:3210/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M

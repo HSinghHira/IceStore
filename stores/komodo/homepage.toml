@@ -1,0 +1,66 @@
+# Homepage from IceStore (https://icestore.hsinghhira.me/app/homepage/).
+# Generated from Apps/homepage/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "homepage"
+description = "A fast start page for your homelab, with service widgets and bookmarks."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6733/"]
+file_contents = '''
+# Generated from Apps/homepage/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/homepage.yml.
+name: homepage
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.10.0
+    container_name: homepage
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - HOMEPAGE_ALLOWED_HOSTS=${SERVER_IP}:6733
+    ports:
+    - target: 3000
+      published: '6733'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - -Y
+      - 'off'
+      - http://127.0.0.1:3000/api/healthcheck
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

@@ -1,0 +1,59 @@
+# Homarr from IceStore (https://icestore.hsinghhira.me/app/homarr/).
+# Generated from Apps/homarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "homarr"
+description = "Dashboard for your home server with widgets for all your apps"
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:6774/"]
+file_contents = '''
+# Generated from Apps/homarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/homarr.yml.
+name: homarr
+services:
+  homarr:
+    image: ghcr.io/hsinghhira/homarr:latest
+    container_name: homarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 7575
+      published: '6774'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/appdata
+      target: /appdata
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7575/api/health/live
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.05'
+          memory: 192M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

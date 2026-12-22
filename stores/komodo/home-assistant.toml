@@ -1,0 +1,60 @@
+# Home Assistant from IceStore (https://icestore.hsinghhira.me/app/home-assistant/).
+# Generated from Apps/home-assistant/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "home-assistant"
+description = "Home automation hub that keeps control of your devices local."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7276/"]
+file_contents = '''
+# Generated from Apps/home-assistant/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/home-assistant.yml.
+name: home-assistant
+services:
+  home-assistant:
+    image: ghcr.io/hsinghhira/home-assistant:latest
+    container_name: home-assistant
+    restart: unless-stopped
+    stop_grace_period: 240s
+    network_mode: host
+    privileged: true
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /run/dbus
+      target: /run/dbus
+      read_only: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:7276/manifest.json
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

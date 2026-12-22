@@ -1,0 +1,44 @@
+# Generated from Apps/yamtrack/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/yamtrack.yml.
+name: yamtrack
+services:
+  yamtrack:
+    image: ghcr.io/hsinghhira/yamtrack:latest
+    container_name: yamtrack
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - REGISTRATION=True
+    ports:
+    - target: 8000
+      published: '7023'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /yamtrack/db
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - -T
+      - '10'
+      - http://127.0.0.1:8000/health/
+      interval: 45s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M

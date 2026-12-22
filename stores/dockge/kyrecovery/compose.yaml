@@ -1,0 +1,43 @@
+# Generated from Apps/kyrecovery/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kyrecovery.yml.
+name: kyrecovery
+services:
+  kyrecovery:
+    image: ghcr.io/busnes-app/kyrecovery-server:0.6.1.1
+    container_name: kyrecovery
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - KYRECOVERY_DATA_DIR=/app/data
+    ports:
+    - target: 8095
+      published: '6698'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8095/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

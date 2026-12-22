@@ -1,0 +1,70 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "PhotoPrism opens on port 6858 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/photoprism/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/photoprism:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PHOTOPRISM_ADMIN_USER=admin",
+        "PHOTOPRISM_SITE_URL=http://YOUR-SERVER-IP:6858/",
+        "PHOTOPRISM_DATABASE_DRIVER=sqlite"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photoprism/icon.png"
+      },
+      "ports": [
+        "6858:2342/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/storage",
+          "Target": "/photoprism/storage"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/gallery",
+          "Target": "/photoprism/originals"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/import",
+          "Target": "/photoprism/import"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "4G",
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "photoprism",
+          "status"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 120,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:2342",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+# Generated from Apps/kypost/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/kypost.yml.
+name: kypost
+services:
+  kypost:
+    image: ghcr.io/busnes-app/kypost-server:0.6.1.5
+    container_name: kypost
+    restart: unless-stopped
+    stop_grace_period: 300s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SERVER_BASE_URL=https://mail.example.com
+    - KYPOST_BIND=0.0.0.0
+    - ALLOW_INSECURE_HTTP=true
+    - KYPOST_DISABLE_AI_SORTING=false
+    ports:
+    - target: 5866
+      published: '6877'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /kypost/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/private
+      target: /kypost/private
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/state
+      target: /kypost/state
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /kypost/logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/ollama-models
+      target: /kypost/ollama-models
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:5866/api/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 6144M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
