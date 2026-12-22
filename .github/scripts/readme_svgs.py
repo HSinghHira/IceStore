@@ -439,11 +439,12 @@ def rich(s, size, x, y, max_w, lh):
 
 def stores(cfg, logos, urls):
     """Title, the site's OS tabs and one store panel per OS, taking turns on a loop."""
-    n = len(OSES)
+    oses = [o for o in OSES if o[0] in STORES]  # the app-store systems; Portainer and the rest have their own docs
+    n = len(oses)
     body = title(f'Add {cfg["site_name"]} to your OS', "Pick your system, copy the link and add it as a community store.")
 
     # the tab bar; the selected look sits on top and fades in and out with its panel
-    tabs = [(i, name, 24 + 10 + face("medium").width(name, 14) + 48) for i, name, _ in OSES]
+    tabs = [(i, name, 24 + 10 + face("medium").width(name, 14) + 48) for i, name, _ in oses]
     bw = 12 + sum(t[2] for t in tabs) + 6 * (n - 1)
     bx, by = (W - bw) / 2, 150
     body += rect(bx, by, bw, 58, 29, CARD, LINE)
@@ -460,7 +461,7 @@ def stores(cfg, logos, urls):
     y0, lw, rw, pad = 240, 470, 450, 28
     lx, rx = P, W - P - rw
     panels, h = "", 0
-    for j, (i, name, _) in enumerate(OSES):
+    for j, (i, name, _) in enumerate(oses):
         note, steps, foot, term = STORES[i]
         x = lx
         p = (app_icon(name, logos[i], x + pad, y0 + pad, 48, f"s{i}")
@@ -631,6 +632,8 @@ def main():
     }
     logos = {}
     for i, n, logo in OSES:
+        if i not in STORES:
+            continue
         try:
             logos[i] = picture(fetch(logo), 96)
         except Exception as ex:  # a letter tile is fine for a while
