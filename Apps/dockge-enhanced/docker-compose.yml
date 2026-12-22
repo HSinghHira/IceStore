@@ -1,0 +1,180 @@
+name: dockge-enhanced
+
+services:
+  dockge-enhanced:
+    image: ghcr.io/aerya/dockge-enhanced:20261222
+    container_name: dockge-enhanced
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOCKGE_STACKS_DIR=/DATA/AppData/dockge-enhanced/stacks
+      - DOCKGE_DATA_DIR=/app/data
+    ports:
+      - target: 5001
+        published: "7336"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/stacks
+        target: /DATA/AppData/dockge-enhanced/stacks
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backup
+        target: /backup
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/icon.png
+    x-casaos:
+      id: com.icestore.dockge-enhanced
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DOCKGE_STACKS_DIR
+          description:
+            en_US: >-
+              The folder that holds your compose stacks. It must be the same
+              path inside the app as on your ZimaOS box, so leave it as it
+              is.
+        - container: DOCKGE_DATA_DIR
+          description:
+            en_US: >-
+              Where Dockge Enhanced keeps its settings, accounts and history.
+              Leave it as it is.
+      ports:
+        - container: "5001"
+          description:
+            en_US: Dockge Enhanced web page, published on host as 7336
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Dockge Enhanced can start, stop and
+              update stacks. This gives it full control of Docker on your
+              ZimaOS box.
+        - container: /app/data
+          description:
+            en_US: Settings, accounts, history and schedules.
+        - container: /DATA/AppData/dockge-enhanced/stacks
+          description:
+            en_US: >-
+              Your stacks, one folder each with its compose.yaml and .env.
+              Back this folder up.
+        - container: /backup
+          description:
+            en_US: >-
+              A folder for local Restic backups. Pick /backup as the
+              destination path in the Backup page.
+
+x-casaos:
+  id: com.icestore.dockge-enhanced
+  architectures:
+    - amd64
+    - arm64
+  main: dockge-enhanced
+  author: HSinghHira
+  category: Developer
+  developer: Aerya
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockge-enhanced/screenshot-1.png
+  title:
+    en_US: Dockge Enhanced
+  tagline:
+    en_US: Dockge with backups, updates, monitoring and many servers in one place.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dockge-enhanced/](https://icestore.hsinghhira.me/app/dockge-enhanced/) for full details
+
+
+      Dockge Enhanced is an actively maintained fork of Dockge, the web page
+      for Docker compose stacks. It keeps Dockge's simple compose editor and
+      adds backups, image updates with rollback, monitoring, security checks
+      and control of several servers from one page.
+
+
+      **Features**
+
+
+      - Create, edit, start, stop and update compose stacks, with .env and
+      override editors
+
+      - Restic backups of stacks, bind mounts and volumes, with restore
+
+      - Image update checks, scheduled or automatic updates with rollback
+
+      - CPU, RAM and disk monitoring, crash-loop detection and auto-heal
+
+      - Several Dockge Enhanced servers linked together, with stack moves
+      between them
+
+      - Restricted accounts, two-factor sign-in, OIDC and Trivy scans
+
+
+      **How to use?**
+
+
+      1. Open Dockge Enhanced and create your admin account.
+
+
+      2. Click "Compose", paste or write a compose file and give the stack
+         a name.
+
+
+      3. Click "Deploy" and watch it start. Open Monitoring and Backup for
+         the extra tools.
+  tips:
+    before_install:
+      en_US: >-
+        1. Dockge Enhanced can control every container on your ZimaOS box.
+           Only give the login to people you trust.
+
+
+        2. Start the installation. It is ready in about a minute.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7336 and create your admin
+           account on the first page.
+
+
+        4. Your stacks are saved in /DATA/AppData/dockge-enhanced/stacks.
+           Stacks made there do not show up as ZimaOS apps.
+  index: /
+  port_map: "7336"
+  scheme: http
+  is_uncontrolled: false
+  version: "20261222"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/aerya/dockge-enhanced 20261222
+      - Web page on port 7336, stacks in /DATA/AppData/dockge-enhanced/stacks
+  repo: "https://github.com/Aerya/Dockge-Enhanced"
+  support: "https://github.com/Aerya/Dockge-Enhanced/issues"
+  docs: "https://github.com/Aerya/Dockge-Enhanced#readme"

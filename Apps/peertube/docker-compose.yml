@@ -1,0 +1,191 @@
+name: peertube
+
+services:
+  peertube:
+    image: ghcr.io/hsinghhira/peertube:latest
+    container_name: peertube
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7338
+      - PEERTUBE_ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 9000
+        published: "7338"
+        protocol: tcp
+      - target: 7339
+        published: "7339"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/api/v1/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/peertube/icon.png
+    x-casaos:
+      id: com.icestore.peertube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address you open PeerTube at, like
+              http://[ZIMAOS-IP-ADDRESS]:7338 with your ZimaOS IP filled in,
+              or https://video.example.com when a reverse proxy with your
+              domain points at port 7338. PeerTube waits on a help page
+              until it is set.
+        - container: PEERTUBE_ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email address of the root account and the instance's
+              contact address.
+      ports:
+        - container: "9000"
+          description:
+            en_US: PeerTube web page and API, published on host as 7338
+        - container: "7339"
+          description:
+            en_US: >-
+              RTMP for live streams from OBS and other streaming apps,
+              published on host as 7339
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your videos, thumbnails, captions, plugins and logs. This
+              folder grows with every upload.
+        - container: /config
+          description:
+            en_US: >-
+              local-production.json, the settings you change in
+              Administration, Configuration.
+        - container: /db
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis, secrets.env (this install's
+              PeerTube secret and database password) and .root_password.
+              Back this folder up with /data.
+
+x-casaos:
+  id: com.icestore.peertube
+  architectures:
+    - amd64
+    - arm64
+  main: peertube
+  author: HSinghHira
+  category: Media
+  developer: Framasoft
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/peertube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/peertube/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/peertube/screenshot-1.png
+  title:
+    en_US: PeerTube
+  tagline:
+    en_US: Your own video site, like YouTube, that can join the fediverse.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/peertube/](https://icestore.hsinghhira.me/app/peertube/) for full details
+
+
+      PeerTube is a free video platform you host yourself, made by
+      Framasoft. Upload and share videos, run live streams and build
+      channels and playlists. With a domain and https, your PeerTube can
+      follow other PeerTube servers and share videos across the fediverse.
+      This version has PostgreSQL and Redis inside, in one container.
+
+
+      **Features**
+
+
+      - Upload videos; PeerTube makes every size and HLS streams for you
+
+      - Live streaming from OBS on the RTMP port, with replays
+
+      - Channels, playlists, comments, subtitles and chapters
+
+      - Import videos from a link or a torrent, once turned on
+
+      - Users, quotas, moderation and plugins
+
+      - Follow other PeerTube servers and share with Mastodon
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7338 with your
+         ZimaOS IP before the first start.
+
+
+      2. Open the app's log and copy the root password from the
+         CREDENTIALS box.
+
+
+      3. Sign in as root, then go to Administration to name your instance
+         and upload your first video.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL in the settings below to
+           http://[ZIMAOS-IP-ADDRESS]:7338 with your ZimaOS IP filled in.
+           PeerTube saves this address with every video.
+
+
+        2. Start the installation. The first start takes about 2 minutes.
+
+
+        3. Open the app's log. The CREDENTIALS box shows the root password.
+           It is also in /DATA/AppData/peertube/db/.root_password.
+
+
+        4. Open your PUBLIC_URL and sign in as root with that password.
+
+
+        5. For federation with other servers you need a domain with https.
+           Point a reverse proxy at port 7338 and set PUBLIC_URL to that
+           https address.
+  index: /
+  port_map: "7338"
+  scheme: http
+  is_uncontrolled: false
+  version: "v9.0.1"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on chocobozzz/peertube v9.0.1 with PostgreSQL 17 and Redis inside
+      - Web page on port 7338, live stream RTMP on port 7339
+      - Each install makes its own PeerTube secret, database password and root password
+  repo: "https://github.com/Chocobozzz/PeerTube"
+  support: "https://github.com/Chocobozzz/PeerTube/issues"
+  docs: "https://docs.joinpeertube.org"

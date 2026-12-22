@@ -1,0 +1,200 @@
+name: headstarr
+
+services:
+  headstarr:
+    image: ghcr.io/hsinghhira/headstarr:latest
+    container_name: headstarr
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7337
+      - JELLYFIN_API_KEY=
+      - RADARR_API_KEY=
+      - SONARR_API_KEY=
+      - QBITTORRENT_USERNAME=admin
+      - QBITTORRENT_PASSWORD=
+    ports:
+      - target: 8097
+        published: "7337"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/icon.png
+    x-casaos:
+      id: com.icestore.headstarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files Headstarr writes. Filled in by
+              ZimaOS; leave it.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files Headstarr writes. Filled in by
+              ZimaOS; leave it.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address of Headstarr on your home network, like
+              http://[ZIMAOS-IP-ADDRESS]:7337 with your ZimaOS IP filled in.
+              Jellyfin apps on your TV and phone play from this address, so
+              localhost does not work.
+        - container: JELLYFIN_API_KEY
+          description:
+            en_US: >-
+              Required. Make one in Jellyfin, Dashboard, API Keys.
+        - container: RADARR_API_KEY
+          description:
+            en_US: >-
+              Radarr's API key, from Radarr, Settings, General. Leave it
+              empty if you only use Sonarr.
+        - container: SONARR_API_KEY
+          description:
+            en_US: >-
+              Sonarr's API key, from Sonarr, Settings, General. Leave it
+              empty if you only use Radarr.
+        - container: QBITTORRENT_USERNAME
+          description:
+            en_US: Your qBittorrent web UI user name.
+        - container: QBITTORRENT_PASSWORD
+          description:
+            en_US: Your qBittorrent web UI password.
+      ports:
+        - container: "8097"
+          description:
+            en_US: >-
+              Headstarr status page and the playback relay Jellyfin plays
+              from, published on host as 7337. Keep it on your home network.
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              headstarr.config.json (written from the app settings on every
+              start) and the state file with the key for playback links.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS data folder, at the same path as in qBittorrent,
+              Jellyfin, Radarr and Sonarr. Headstarr reads downloads in
+              /DATA/Downloads and writes the Downloading library to
+              /DATA/Media/Headstarr.
+
+x-casaos:
+  id: com.icestore.headstarr
+  architectures:
+    - amd64
+    - arm64
+  main: headstarr
+  author: HSinghHira
+  category: Media
+  developer: Headstarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/screenshot-1.png
+  title:
+    en_US: Headstarr
+  tagline:
+    en_US: Start watching in Jellyfin while the download is still running.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/headstarr/](https://icestore.hsinghhira.me/app/headstarr/) for full details
+
+
+      Headstarr sits next to Radarr, Sonarr, qBittorrent and Jellyfin. When a
+      movie or episode has downloaded far enough that the rest will arrive
+      before you get there, it shows up in a "Downloading" library in every
+      Jellyfin app. Press play. When the download finishes and Radarr or
+      Sonarr import it, the early entry is swapped for the real one and your
+      watch position carries over.
+
+
+      **Features**
+
+
+      - Watch movies and episodes in Jellyfin while they download
+
+      - Plays only pieces that are really downloaded, so no broken video
+
+      - Turns on sequential download in qBittorrent for you
+
+      - Imports finished episodes from season packs right away
+
+      - Keeps your watch position when the real file arrives
+
+      - No Jellyfin plugin and no change to your libraries
+
+
+      **How to use?**
+
+
+      1. Fill in the Jellyfin and Radarr or Sonarr API keys and PUBLIC_URL
+         in the app settings.
+
+
+      2. Request a movie or episode in Radarr or Sonarr as usual.
+
+
+      3. Open Jellyfin: it appears in the Downloading library once it can
+         play through. Open Headstarr's page to see each download.
+  tips:
+    before_install:
+      en_US: >-
+        1. Headstarr works with Jellyfin, qBittorrent and Radarr or Sonarr.
+           Install them first.
+
+
+        2. In the app settings, set PUBLIC_URL to
+           http://[ZIMAOS-IP-ADDRESS]:7337 with your ZimaOS IP filled in.
+
+
+        3. Paste your Jellyfin API key (Jellyfin, Dashboard, API Keys) and
+           your Radarr or Sonarr API key (Settings, General) into the app
+           settings.
+
+
+        4. Type your qBittorrent user name and password too.
+
+
+        5. Open http://[ZIMAOS-IP-ADDRESS]:7337 to see your downloads.
+           Jellyfin gets a new library called Downloading.
+  index: /
+  port_map: "7337"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.3.0"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Headstarr v0.3.0, built from upstream's source (upstream publishes no image)
+      - Status page and playback relay on port 7337; settings come from the app settings, no config file to edit
+  repo: "https://github.com/Headstarr/Headstarr"
+  support: "https://github.com/Headstarr/Headstarr/issues"
+  docs: "https://github.com/Headstarr/Headstarr#readme"
