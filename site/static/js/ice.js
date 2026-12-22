@@ -368,7 +368,7 @@ function platformsHTML(a, d) {
 function osPanel(id) {
   const o = OS[id], name = D.oses.find(x => x[0] === id)[1];
   const right = o.cmd
-    ? `<div class="term"><div class="tt"><span>Or add it from a terminal on ${esc(name)}</span><button class="ib" type="button" data-copy="cmd" aria-label="Copy the ${esc(name)} command">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div><pre><span class="p">user@${id}:~$</span> ${esc(o.cmd).replace(/\bapp-name\b/g, '<span class="ph">app-name</span>')}</pre></div>${o.know ? `<div class="know">${o.know.map(k => `<p>${esc(k)}</p>`).join('')}</div>` : ''}`
+    ? `<div class="term"><div class="tt"><span>Or add it from a terminal on ${esc(name)}</span><button class="ib" type="button" data-copy="cmd" aria-label="Copy the ${esc(name)} command">${ic('copy', 'cp')}${ic('check', 'ok')}</button></div><pre><span class="p">user@${id}:~$</span> ${esc(o.cmd).replace(/\bapp-name\b/g, '<span class="arg">app-name</span>')}</pre></div>${o.know ? `<div class="know">${o.know.map(k => `<p>${esc(k)}</p>`).join('')}</div>` : ''}`
     : `<div class="card"><h3>Good to know</h3><div class="know" style="margin:0">${o.know.map(k => `<p>${esc(k)}</p>`).join('')}</div></div>`;
   return `<div class="osp" id="osp"><div>
     <p class="osname">${esc(name)}</p>
