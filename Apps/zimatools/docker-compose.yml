@@ -1,0 +1,179 @@
+name: zimatools
+
+services:
+  zimatools:
+    image: ghcr.io/hsinghhira/zimatools:latest
+    container_name: zimatools
+    hostname: zimatools
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    ports:
+      - target: 8080
+        published: "7334"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+      - ZIMATOOLS_ADMIN_PASSWORD=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/icon.png
+    x-casaos:
+      id: com.icestore.zimatools
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: ZIMATOOLS_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The admin password for the dashboard and for approving AI
+              apps that connect with OAuth. Leave it blank and the app makes
+              a random one on first start. Find it in
+              /DATA/AppData/zimatools/data/admin-password.txt (open it with
+              the Files app) or in the app log. Or type your own (12
+              characters or more).
+      ports:
+        - container: "8080"
+          description:
+            en_US: The dashboard and the MCP server (/mcp), published on host as 7334
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              ZimaTools data (GPU leases, OAuth clients, config backups), the
+              admin password file (admin-password.txt) and the MCP token
+              (.mcp_token). Back this folder up and keep it private.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              Docker on your ZimaOS box, so ZimaTools can list, start, stop
+              and update your apps. This is full control of Docker.
+
+x-casaos:
+  id: com.icestore.zimatools
+  architectures:
+    - amd64
+  main: zimatools
+  author: HSinghHira
+  category: AI
+  developer: bobdivx
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zimatools/screenshot-1.png
+  title:
+    en_US: ZimaTools
+  tagline:
+    en_US: Share one GPU fairly between your apps, and let AI assistants manage your NAS over MCP.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/zimatools/](https://icestore.hsinghhira.me/app/zimatools/) for full details
+
+
+      ZimaTools turns your ZimaOS box into a small local AI server. A GPU
+      arbiter shares one graphics card fairly between your media server,
+      Ollama and AI agents, and an MCP server lets Grok, Cursor, Claude or
+      any MCP client manage your Docker apps, files and GPU.
+
+
+      **Features**
+
+
+      - GPU arbiter: apps ask for the GPU with a lease (VRAM, priority, time limit), so media playback wins over AI models and nobody runs out of memory
+
+      - MCP server with tools for Docker containers, app updates with rollback, the GPU, files and config backups
+
+      - Dashboard with a live GPU and VRAM graph, who holds the GPU, running apps and an image-update watchdog
+
+      - OAuth sign-in for remote AI connectors, or a fixed token on your home network
+
+      - English and French
+
+
+      **How to use?**
+
+
+      1. Open ZimaTools from the Zima OS dashboard and sign in with the admin
+         password from /DATA/AppData/zimatools/data/admin-password.txt.
+
+
+      2. Open the MCP page for copy-paste setup for Cursor, Claude, Codex,
+         Grok and other AI apps.
+
+
+      3. Point your AI app at http://[ZIMAOS-IP-ADDRESS]:7334/mcp with the
+         MCP token from the app log.
+
+
+      This app has full control of Docker on your box. Use it on your home
+      network only, unless you put it behind HTTPS with PUBLIC_BASE_URL.
+  tips:
+    before_install:
+      en_US: >-
+        1. Leave ZIMATOOLS_ADMIN_PASSWORD blank to get a random password, or
+           type your own long one.
+
+
+        2. Start the installation and open the app from the Zima OS
+           dashboard.
+
+
+        3. Sign in with the admin password. It is in
+           /DATA/AppData/zimatools/data/admin-password.txt (open it with the
+           Files app) and in the app log, in the box marked CREDENTIALS, with
+           the MCP token for your AI apps.
+
+
+        4. This app controls Docker on your box. Never open its port to the
+           internet without HTTPS.
+
+
+        More settings are listed on the ZimaTools page at
+        https://icestore.hsinghhira.me/app/zimatools/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "7334"
+  scheme: http
+  is_uncontrolled: false
+  version: "86edf65"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - Initial IceStore version, built on bobdivx/zimatools-mcp sha-86edf65 and bobdivx/zimatools-web sha-86edf65 in one container.
+      - Runs on port 7334.
+      - Each install makes its own admin password and MCP token on first start, shown in the CREDENTIALS box.
+  repo: "https://github.com/bobdivx/zimatools"
+  support: "https://github.com/bobdivx/zimatools/issues"
+  docs: "https://github.com/bobdivx/zimatools#readme"
