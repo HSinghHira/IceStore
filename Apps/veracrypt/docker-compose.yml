@@ -1,0 +1,218 @@
+name: veracrypt
+
+services:
+  veracrypt:
+    image: ghcr.io/hsinghhira/veracrypt:latest
+    container_name: veracrypt
+    hostname: veracrypt
+    restart: unless-stopped
+    stop_grace_period: 60s
+    init: true
+    privileged: true
+    network_mode: bridge
+    ports:
+      - target: 8097
+        published: "7331"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+      - UI_USERNAME=admin
+      - UI_PASSWORD=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/vera-vaults
+        target: /vaults
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/vera-drives
+        target: /mnt/vc
+        bind:
+          create_host_path: true
+          propagation: rshared
+      - type: bind
+        source: /dev
+        target: /dev
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8097), 3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/icon.png
+    x-casaos:
+      id: com.icestore.veracrypt
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: UI_USERNAME
+          description:
+            en_US: The username for the login screen. admin is fine, or pick your own.
+        - container: UI_PASSWORD
+          description:
+            en_US: >-
+              The password for the login screen. Leave it blank and the app
+              makes a random one on first start. Find it in
+              /DATA/AppData/veracrypt/data/password.txt (open it with the
+              Files app) or in the app log. Or type your own long password
+              here.
+      ports:
+        - container: "8097"
+          description:
+            en_US: The VeraCrypt web page, published on host as 7331
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              App settings (settings.json with Block HTTP and the two-factor
+              secret) and the login password file (password.txt). Delete
+              settings.json and restart to turn off two-factor and Block HTTP
+              if you are locked out.
+        - container: /vaults
+          description:
+            en_US: >-
+              Your encrypted VeraCrypt volume files. Copy them into
+              /DATA/vera-vaults with the Files app.
+        - container: /mnt/vc
+          description:
+            en_US: >-
+              Where unlocked volumes are mounted. They show in the Files app
+              under vera-drives while they are mounted. Anyone who can open
+              this folder can read them, so unmount when you are done.
+        - container: /dev
+          description:
+            en_US: >-
+              Your box's devices, so VeraCrypt can make loop and mapper
+              devices for the volumes.
+
+x-casaos:
+  id: com.icestore.veracrypt
+  architectures:
+    - amd64
+  main: veracrypt
+  author: HSinghHira
+  category: Others
+  developer: billyj80
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/veracrypt/screenshot-1.png
+  title:
+    en_US: VeraCrypt
+  tagline:
+    en_US: Unlock your VeraCrypt volumes on ZimaOS and open them in the Files app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/veracrypt/](https://icestore.hsinghhira.me/app/veracrypt/) for full details
+
+
+      The VeraCrypt console with a small, password-protected web page to
+      mount and unmount encrypted VeraCrypt volume files on your ZimaOS box.
+      A mounted volume shows up in the Files app under vera-drives, so you
+      can use it like any other folder, and is locked again when you
+      unmount it or stop the app.
+
+
+      **Features**
+
+
+      - Lists the volume files in /DATA/vera-vaults
+
+      - Mount a volume with its password and PIM, read-only if you like, and unmount it again
+
+      - Mounted volumes show in the Files app under vera-drives
+
+      - Works with ext4, exFAT and NTFS volumes
+
+      - Two-factor sign-in with an authenticator app, plus recovery codes
+
+      - Block HTTP switch, so the page only works through HTTPS
+
+
+      **How to use?**
+
+
+      1. Copy your VeraCrypt volume files into /DATA/vera-vaults with the
+         Files app.
+
+
+      2. Open VeraCrypt from the Zima OS dashboard and sign in as admin.
+         The password is in /DATA/AppData/veracrypt/data/password.txt,
+         unless you typed your own in UI_PASSWORD.
+
+
+      3. Pick a volume, type its password and mount it.
+
+
+      4. Open the Files app and go to vera-drives. Unmount when you are
+         done.
+
+
+      Volume files only: whole encrypted drives and keyfiles are not
+      supported. The app runs privileged, so use it on your home network
+      only and never open port 7331 to the internet.
+  tips:
+    before_install:
+      en_US: >-
+        1. This app needs full access to your ZimaOS box. It runs privileged
+           so it can unlock and mount volumes.
+
+
+        2. Leave UI_PASSWORD blank to get a random password, or type your own
+           long one.
+
+
+        3. Start the installation and open the app from the Zima OS
+           dashboard.
+
+
+        4. Sign in as admin. The password is in
+           /DATA/AppData/veracrypt/data/password.txt (open it with the Files
+           app) and in the app log, in the box marked CREDENTIALS.
+
+
+        5. Put your volume files in /DATA/vera-vaults. Unlocked volumes show
+           in the Files app under vera-drives.
+
+
+        6. Never open this app's port to the internet.
+
+
+        More settings are listed on the VeraCrypt page at
+        https://icestore.hsinghhira.me/app/veracrypt/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "7331"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.26.31"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - Initial IceStore version, built on ghcr.io/billyj80/veracrypt latest (VeraCrypt console 1.26.31; upstream only tags latest).
+      - Runs on port 7331.
+      - Each install makes its own random login password on first start when UI_PASSWORD is blank, instead of upstream's change-me.
+  repo: "https://github.com/billyj80/veracrypt"
+  support: "https://github.com/billyj80/veracrypt/issues"
+  docs: "https://github.com/billyj80/veracrypt#readme"

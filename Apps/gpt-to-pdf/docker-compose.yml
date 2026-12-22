@@ -1,0 +1,161 @@
+name: gpt-to-pdf
+
+services:
+  gpt-to-pdf:
+    image: ghcr.io/hsinghhira/gpt-to-pdf:1.0.0
+    container_name: gpt-to-pdf
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: 256m
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7332"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gpt-to-pdf/icon.png
+    x-casaos:
+      id: com.icestore.gpt-to-pdf
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+      ports:
+        - container: "8080"
+          description:
+            en_US: The GPT to PDF web page, published on host as 7332
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The app's database (postgres: rate limits, the PDF counter and
+              export history) and this install's secrets
+              (state/secrets.env). Back this folder up and keep it private.
+
+x-casaos:
+  id: com.icestore.gpt-to-pdf
+  architectures:
+    - amd64
+    - arm64
+  main: gpt-to-pdf
+  author: HSinghHira
+  category: Productivity
+  developer: Praful Mohite
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gpt-to-pdf/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gpt-to-pdf/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gpt-to-pdf/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gpt-to-pdf/screenshot-1.png
+  title:
+    en_US: GPT to PDF
+  tagline:
+    en_US: Turn public ChatGPT share links into clean, downloadable PDFs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gpt-to-pdf/](https://icestore.hsinghhira.me/app/gpt-to-pdf/) for full details
+
+
+      Paste a public ChatGPT share link and get a neatly formatted PDF of
+      the whole conversation. The page is fetched and turned into a PDF on
+      your ZimaOS box, with no account and no browser extension.
+      Originally developed by Praful Mohite.
+
+
+      **Features**
+
+
+      - Converts public ChatGPT share links (chatgpt.com/share/...) into PDFs
+
+      - Clean typography that works on phones and computers
+
+      - Markdown, tables, code blocks with syntax highlighting and math (KaTeX)
+
+      - Rendered by headless Chromium inside the app
+
+      - No login and no browser extension
+
+      - Built-in limits per visitor, so one device can't hog it
+
+
+      **How to use?**
+
+
+      1. In ChatGPT, open a conversation, click Share and copy the link.
+
+
+      2. Open GPT to PDF from the Zima OS dashboard.
+
+
+      3. Paste the link and click Generate PDF.
+
+
+      4. Wait a few seconds and save the PDF.
+
+
+      Only public share links work: private chats need a ChatGPT login,
+      which the app never has. There is no sign-in, so anyone who can open
+      the app can use it; keep it on your home network.
+  tips:
+    before_install:
+      en_US: >-
+        1. Nothing to set up. Just start the installation.
+
+
+        2. The first start takes a minute or two while the database is made.
+
+
+        3. Open the app from the Zima OS dashboard and paste a public ChatGPT
+           share link.
+
+
+        4. Your ZimaOS box must reach chatgpt.com to read the conversation.
+
+
+        5. There is no sign-in. Keep the app on your home network.
+
+
+        More settings are listed on the GPT to PDF page at
+        https://icestore.hsinghhira.me/app/gpt-to-pdf/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "7332"
+  scheme: http
+  is_uncontrolled: false
+  version: "78f1488"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - Initial IceStore version, built from github.com/PrafulCodes/GPT-to-PDF commit 78f1488 (upstream publishes no image or releases).
+      - Runs on port 7332, with PostgreSQL 17, Chromium and an nginx gateway inside one container.
+      - Each install makes its own database passwords and rate-limit secret on first start.
+      - For a home server: no redirect to the hosted site, works over plain http, no AdSense or Clarity scripts, and the PDF counter starts at 0.
+  repo: "https://github.com/PrafulCodes/GPT-to-PDF"
+  support: "https://github.com/PrafulCodes/GPT-to-PDF/issues"
+  docs: "https://github.com/PrafulCodes/GPT-to-PDF#readme"

@@ -1,0 +1,181 @@
+name: boot-stack-manager
+
+services:
+  boot-stack-manager:
+    image: ghcr.io/hsinghhira/boot-stack-manager:latest
+    container_name: boot-stack-manager
+    hostname: boot-stack-manager
+    restart: unless-stopped
+    stop_grace_period: 10s
+    privileged: true
+    pid: host
+    network_mode: bridge
+    ports:
+      - target: 8080
+        published: "7333"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+      - MANAGER_USER=admin
+      - MANAGER_PASSWORD=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/boot-stack-manager/icon.png
+    x-casaos:
+      id: com.icestore.boot-stack-manager
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: MANAGER_USER
+          description:
+            en_US: The username for the login screen. admin is fine, or pick your own.
+        - container: MANAGER_PASSWORD
+          description:
+            en_US: >-
+              The password for the login screen. Leave it blank and the app
+              makes a random one on first start. Find it in
+              /DATA/AppData/boot-stack-manager/data/password.txt (open it with
+              the Files app) or in the app log. Or type your own long password
+              here.
+      ports:
+        - container: "8080"
+          description:
+            en_US: The Boot Stack Manager web page, published on host as 7333
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your stack list and settings (stacks.json, settings.json with
+              the two-factor secret), the login password file (password.txt)
+              and the session secret (.session_secret). Back this folder up
+              and keep it private.
+
+x-casaos:
+  id: com.icestore.boot-stack-manager
+  architectures:
+    - amd64
+    - arm64
+  main: boot-stack-manager
+  author: HSinghHira
+  category: Developer
+  developer: billyj80
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/boot-stack-manager/icon.png
+  thumbnail: ""
+  screenshot_link: []
+  title:
+    en_US: Boot Stack Manager
+  tagline:
+    en_US: Start your Docker apps a few minutes after boot, in the order you want, from a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/boot-stack-manager/](https://icestore.hsinghhira.me/app/boot-stack-manager/) for full details
+
+
+      A small, password-protected web page that replaces hand-written
+      systemd boot scripts. For each Docker Compose stack it makes a
+      .service and .timer pair on your ZimaOS box, so the stack starts a
+      set number of minutes after boot. Handy when an app needs a disk, a
+      network share or another app to be ready first.
+
+
+      **Features**
+
+
+      - Pick a compose file from a list (it looks in /DATA/.casaos/apps and /DATA/AppData) and set a delay in minutes
+
+      - Start now, Stop, Logs, turn the boot timer on or off, change the delay, remove
+
+      - Finds boot timers you wrote by hand and imports them
+
+      - Health check: every few minutes, restart a container (and the database it needs first) when it is not healthy
+
+      - Drag cards to change their order
+
+      - Two-factor sign-in with an authenticator app, plus recovery codes
+
+
+      **How to use?**
+
+
+      1. Open Boot Stack Manager from the Zima OS dashboard.
+
+
+      2. Sign in as admin. The password is in
+         /DATA/AppData/boot-stack-manager/data/password.txt, unless you
+         typed your own in MANAGER_PASSWORD.
+
+
+      3. Click Add, Browse to an app's compose file and set the delay in
+         minutes.
+
+
+      4. Reboot, or click Start now, and check Logs.
+
+
+      This app runs as root on your ZimaOS box. Use it on your home
+      network only, and never open port 7333 to the internet.
+  tips:
+    before_install:
+      en_US: >-
+        1. This app needs full access to your ZimaOS box. It runs privileged
+           and writes systemd timers on the box itself.
+
+
+        2. Leave MANAGER_PASSWORD blank to get a random password, or type
+           your own long one.
+
+
+        3. Start the installation and open the app from the Zima OS
+           dashboard.
+
+
+        4. Sign in as admin. The password is in
+           /DATA/AppData/boot-stack-manager/data/password.txt (open it with
+           the Files app) and in the app log, in the box marked CREDENTIALS.
+
+
+        5. Never open this app's port to the internet.
+
+
+        More settings are listed on the Boot Stack Manager page at
+        https://icestore.hsinghhira.me/app/boot-stack-manager/ (Variables
+        tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7333"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2"
+  update_at: "2026-12-22"
+  release_notes:
+    en_US: |-
+      - Initial IceStore version, built on ghcr.io/billyj80/boot-stack-manager 2.2.
+      - Runs on port 7333.
+      - Each install makes its own session secret and, when MANAGER_PASSWORD is blank, its own random login password on first start, instead of CHANGE-THIS values.
+  repo: "https://github.com/billyj80/boot-stack-manager"
+  support: "https://github.com/billyj80/boot-stack-manager/issues"
+  docs: "https://github.com/billyj80/boot-stack-manager#readme"
