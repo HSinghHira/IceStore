@@ -1,10 +1,15 @@
-name: Build MOS Hub templates
+name: Build platform stores
 
-# Makes the MOS Hub templates from Apps/ (platforms/generate.py), checks them,
-# and commits them to the root of this repo, where MOS Hub reads them:
-#   maintainer.json + compose/<Name>/ + docker/<Name>.json
-# (MOS only reads *.json files directly in docker/, so IceStore's
-# docker/<app>/ build folders are left alone.)
+# Makes every other platform's store from Apps/ (platforms/generate.py) and
+# checks it. Then, on main:
+# - MOS Hub templates are committed to the root of this repo, where MOS Hub
+#   reads them: maintainer.json + compose/<Name>/ + docker/<Name>.json
+#   (MOS only reads *.json files directly in docker/, so IceStore's
+#   docker/<app>/ build folders are left alone).
+# - Portainer, Runtipi, Cosmos Cloud, Dockge, Komodo and Yacht are published
+#   to the `platforms` branch: one commit with no history, replaced each time
+#   (the same way as the `cdn` branch, with publish_cdn.sh), so it stays a few
+#   MB of text that those platforms clone or fetch quickly.
 # ZimaOS, CasaOS, ReCasaOS and Homeio are still built by release-store.yml
 # straight from Apps/.
 #
@@ -20,11 +25,13 @@ on:
       - "Apps/**"
       - "platforms/**"
       - ".github/workflows/platforms.yml"
+      - ".github/scripts/publish_cdn.sh"
   pull_request:
     paths:
       - "Apps/**"
       - "platforms/**"
       - ".github/workflows/platforms.yml"
+      - ".github/scripts/publish_cdn.sh"
   workflow_dispatch: {}
 
 permissions:
@@ -44,12 +51,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml==6.0.2
+      - run: pip install pyyaml==6.0.2 pillow==13.0.0
 
       - name: Generate and check
         run: |
-          python platforms/generate.py --check --compose-config
+          python platforms/generate.py --check --compose-config --write-branch "$RUNNER_TEMP/platforms-branch"
           cat _platforms/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Before the MOS commit below, which resets the checkout to the newest main.
+      - name: Publish the platforms branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CDN_BRANCH: platforms
+          CDN_SOURCE: platforms.yml
+        run: bash .github/scripts/publish_cdn.sh "$RUNNER_TEMP/platforms-branch" "$RUNNER_TEMP/platforms-changed.txt"
 
       - name: Commit the MOS templates
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

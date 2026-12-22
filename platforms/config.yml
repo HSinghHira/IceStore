@@ -13,6 +13,13 @@ store:
   maintainer: HSinghHira
   repo: https://github.com/HSinghHira/IceStore
   site: https://icestore.hsinghhira.me
+  # Portainer, Runtipi, Cosmos, Dockge, Komodo and Yacht read the generated
+  # `platforms` branch of this repo (one commit, replaced on every run by
+  # platforms.yml), never main: main is ~500 MB of screenshots, the branch a
+  # few MB of text. Files are fetched from raw.githubusercontent.com, which
+  # every one of them can reach and which allows browser fetches (Cosmos).
+  branch: platforms
+  branch_raw: https://raw.githubusercontent.com/HSinghHira/IceStore/platforms
 
 platforms:
   # Read straight from Apps/ by IceWhaleTech/build-appstore-action. Nothing is
@@ -70,3 +77,140 @@ platforms:
       Social: Network
       Developer: Utilities
       Others: Misc
+
+  # ---------------------------------------------------------------- platforms branch
+  # Wording shared by every platform below: ZimaOS names become plain ones.
+  # (YAML anchors keep the lists in one place.)
+
+  portainer:
+    title: Portainer
+    # Compose stacks deployed by Portainer: absolute host folders. They are the
+    # template's env fields, so people can change them in the deploy form.
+    path_map:
+      /DATA/AppData/$AppID: /srv/appdata/{slug}
+      /DATA/Downloads: /srv/downloads
+      /DATA/Media: /srv/media
+      /DATA: /srv
+    path_fallback: /srv/{folder}
+    vars: &stack_vars
+      TZ: Etc/UTC
+      PUID: "1000"
+      PGID: "1000"
+    placeholders: &ip
+      "[ZIMAOS-IP-ADDRESS]": YOUR-SERVER-IP
+      "[SERVER-IP]": YOUR-SERVER-IP
+    text_replace: &words
+      - ["[ZIMAOS-IP-ADDRESS]", "YOUR-SERVER-IP"]
+      - ["YOUR-ZIMAOS-IP", "YOUR-SERVER-IP"]
+      - ["your-zimaos-ip", "your-server-ip"]
+      - ["ZimaOS IP", "server IP"]
+      - ["Zima OS dashboard", "dashboard"]
+      - ["ZimaOS dashboard", "dashboard"]
+      - ["Zima OS", "your server"]
+      - ["ZimaOS", "your server"]
+    categories: &plain_categories
+      Media: Media
+      Productivity: Productivity
+      Home: Home Automation
+      Networking: Networking
+      AI: AI
+      Finance: Finance
+      Social: Social
+      Developer: Developer Tools
+      Others: Other
+
+  runtipi:
+    title: Runtipi
+    path_map:
+      /DATA/AppData/$AppID: ${APP_DATA_DIR}/data
+      /DATA/Downloads: ${ROOT_FOLDER_HOST}/media/torrents
+      /DATA/Media: ${ROOT_FOLDER_HOST}/media/data
+      /DATA: ${ROOT_FOLDER_HOST}/media
+    path_fallback: ${ROOT_FOLDER_HOST}/media/data/{folder}
+    # Runtipi fills in TZ and INTERNAL_IP (apps/app.helpers.ts); it has no user ids.
+    vars:
+      TZ: ${TZ}
+      PUID: "1000"
+      PGID: "1000"
+    placeholders:
+      "[ZIMAOS-IP-ADDRESS]": ${INTERNAL_IP}
+      "[SERVER-IP]": ${INTERNAL_IP}
+    text_replace: *words
+    # Runtipi's fixed category list (packages/common/src/schemas/app-info.ts).
+    categories:
+      Media: media
+      Productivity: utilities
+      Home: automation
+      Networking: network
+      AI: ai
+      Finance: finance
+      Social: social
+      Developer: development
+      Others: utilities
+
+  cosmos:
+    title: Cosmos Cloud
+    # Cosmos fills these in at install time ({ServiceName} is the name people pick).
+    path_map:
+      /DATA/AppData/$AppID: "{DefaultDataPath}/{ServiceName}"
+      /DATA/Downloads: "{DefaultDataPath}/downloads"
+      /DATA/Media: "{DefaultDataPath}/media"
+      /DATA: "{DefaultDataPath}"
+    path_fallback: "{DefaultDataPath}/{folder}"
+    vars:
+      AppID: "{slug}"
+      TZ: Etc/UTC
+      PUID: "1000"
+      PGID: "1000"
+    placeholders: *ip
+    text_replace: *words
+    categories: *plain_categories
+
+  dockge:
+    title: Dockge
+    # Relative folders live inside the stack folder (/opt/stacks/<app>/data).
+    path_map:
+      /DATA/AppData/$AppID: ./data
+      /DATA/Downloads: /srv/downloads
+      /DATA/Media: /srv/media
+      /DATA: /srv
+    path_fallback: /srv/{folder}
+    vars: *stack_vars
+    placeholders: *ip
+    text_replace: *words
+    categories: *plain_categories
+
+  komodo:
+    title: Komodo
+    # Relative folders live in the stack's run directory on the Periphery server.
+    path_map:
+      /DATA/AppData/$AppID: ./data
+      /DATA/Downloads: /srv/downloads
+      /DATA/Media: /srv/media
+      /DATA: /srv
+    path_fallback: /srv/{folder}
+    vars: *stack_vars
+    placeholders: *ip
+    text_replace: *words
+    categories: *plain_categories
+    # Komodo needs the name of the server to deploy on; people fill it in.
+    server: ""
+
+  yacht:
+    title: Yacht
+    # Yacht's own template variables (Settings -> Template Variables), so the
+    # folders follow each user's settings.
+    path_map:
+      /DATA/AppData/$AppID: "!config/{slug}"
+      /DATA/Downloads: "!downloads"
+      /DATA/Media: "!media"
+      /DATA: "!data"
+    path_fallback: "!data/{folder}"
+    vars:
+      AppID: "{slug}"
+      TZ: Etc/UTC
+      PUID: "!PUID"
+      PGID: "!PGID"
+    placeholders: *ip
+    text_replace: *words
+    categories: *plain_categories
