@@ -438,7 +438,7 @@ function home() {
     <h1 class="hx">${APPS.length} apps for the server you run at home</h1>
     <p class="lead hx">IceStore is a free, open source community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS, also ready for Portainer, Cosmos Cloud, Dockge, Komodo and Yacht. Add its link once and every app here shows up in your App Store.</p>
     <div class="acts hx"><a class="btn tp" href="#add">Add IceStore</a><a class="btn ghost" href="#apps">Browse all apps</a></div>
-    <div class="oses hx" aria-label="Works with">${D.oses.map(([id, n]) => `<span><img data-os="${id}" alt="">${esc(n)}</span>`).join('')}</div>
+    <div class="oses hx" aria-label="Works with">${D.oses.map(([id, n]) => `<span title="${esc(n)}"><img data-os="${id}" alt="${esc(n)}"></span>`).join('')}</div>
   </div>
   <div class="finder hx" id="hf" role="search">
     <div class="fin">${ic('search')}<input id="hq" type="search" placeholder="Search ${APPS.length} apps" autocomplete="off" spellcheck="false" aria-label="Search apps" aria-controls="hl"><kbd class="hk">/</kbd></div>
