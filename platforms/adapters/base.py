@@ -23,11 +23,15 @@ class AppResult:
     port: object = None           # the port the app opens on, for the report
     format: str = ""              # adapter-specific layout note, for the report
     path: Path = None             # the main file or folder written for the app
+    data: object = None           # an entry build_store puts in a store-wide index file
 
 
 class Adapter:
     name = ""
     native = False                # True: the platform reads Apps/ itself, nothing to write
+    # Where the output goes on the `platforms` branch (--write-branch): None = not on the
+    # branch (MOS lives in the main branch's root), "" = the branch root, "x" = x/.
+    prefix = None
 
     def __init__(self, cfg, store):
         self.cfg = cfg or {}
@@ -93,6 +97,9 @@ class Adapter:
         """App Store copy (description, notes) with platform wording."""
         for a, b in self.cfg.get("text_replace") or []:
             s = s.replace(fmt(a, app, **extra), fmt(b, app, **extra))
+        own = (self.cfg.get("path_map") or {}).get("/DATA/AppData/$AppID")
+        if own:   # "/DATA/AppData/ntfy/password.txt" -> "<this platform's app folder>/password.txt"
+            s = re.sub(r"/DATA/AppData/" + re.escape(app.slug) + r"\b", lambda _m: fmt(own, app), s)
         fallback = self.cfg.get("path_fallback")
         if fallback:
             s = DATA_FOLDER.sub(lambda m: fallback.replace("{folder}", m.group(1).lower()), s)
