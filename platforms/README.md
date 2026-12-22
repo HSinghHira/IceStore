@@ -90,7 +90,9 @@ docstring. In short:
   default branch, depth 1, on each deploy); the file is also inline in
   `stackFile` for the preview. Host folders, `TZ`,
   `PUID`/`PGID` and the server IP are the template's `env` fields (shown in
-  the deploy form). App data: `/srv/appdata/<app>`.
+  the deploy form). App data: `/DATA/AppData/<app>`, the ZimaOS folders
+  themselves (ZimaOS and CasaOS keep the system drive read-only; elsewhere
+  Docker creates /DATA).
 - **Cosmos Cloud**: Cosmos's own JSON template, every value written out
   (Cosmos creates the containers itself, without Compose). Literal `{name}`
   text is escaped for its whiskers templating. One service only, and no

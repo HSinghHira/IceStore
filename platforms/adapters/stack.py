@@ -90,12 +90,13 @@ def hint(var):
     return HINTS.get(var) or f"A shared folder on this server ({var.removesuffix('_PATH').lower()})."
 
 
-def check_body(body, r):
-    """Errors every generated stack shares: ZimaOS names that must never reach another platform."""
+def check_body(body, r, data_ok=False):
+    """Errors every generated stack shares: ZimaOS names that must never reach another platform.
+    data_ok: the platform uses /DATA folders on purpose (Portainer's defaults)."""
     for bad in ("$AppID", "${AppID}", "[ZIMAOS-IP-ADDRESS]", "x-casaos"):
         if bad in body:
             r.errors.append(f"output still has {bad}")
-    if re.search(r"(?<![\w.-])/DATA\b", body):
+    if not data_ok and re.search(r"(?<![\w.-])/DATA\b", body):
         r.errors.append("output still has /DATA")
 
 

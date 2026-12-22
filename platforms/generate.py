@@ -157,8 +157,9 @@ Put the name of your Komodo server in `server` before you execute the sync.
 
 App data goes where each platform keeps it: `{{DefaultDataPath}}/<name>` on
 Cosmos, `!config/<app>` on Yacht, `./data` beside the stack on Dockge and
-Komodo, and `/srv/appdata/<app>` on Portainer (a field in the deploy form).
-Shared folders (media, downloads) are `/srv/...` or the platform's own.
+Komodo, and `/DATA/AppData/<app>` on Portainer (a field in the deploy form; the
+same folders as ZimaOS, which keeps its system drive read-only). Shared
+folders (media, downloads) are `/srv/...` or the platform's own.
 """
 
 

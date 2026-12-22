@@ -18,6 +18,7 @@ Portainer shows them in the deploy form and passes them to the stack, so
 """
 import html
 import json
+import re
 
 from . import stack
 from .base import Adapter
@@ -87,4 +88,6 @@ class Portainer(Adapter):
                     r.errors.append(f"template has no {k}")
             if not (out / "stacks" / slug / "docker-compose.yml").is_file():
                 r.errors.append("the stack file the template names is missing")
-            stack.check_body(t["stackFile"] + json.dumps(t.get("env", [])), r)
+            stack.check_body(t["stackFile"] + json.dumps(t.get("env", [])), r, data_ok=True)
+            if re.search(r"(?<![\w.-])/DATA\b", t["stackFile"]):   # /DATA only as an env default
+                r.errors.append("compose file still has /DATA")
