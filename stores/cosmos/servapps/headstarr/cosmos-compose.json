@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Headstarr opens on port 7337 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/headstarr/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/headstarr:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "PUBLIC_URL=http://YOUR-SERVER-IP:7337",
+        "JELLYFIN_API_KEY=",
+        "RADARR_API_KEY=",
+        "SONARR_API_KEY=",
+        "QBITTORRENT_USERNAME=admin",
+        "QBITTORRENT_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/headstarr/icon.png"
+      },
+      "ports": [
+        "7337:8097/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/DATA"
+        }
+      ],
+      "extra_hosts": [
+        "host.docker.internal:host-gateway"
+      ],
+      "stop_grace_period": 15,
+      "mem_limit": "256M",
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8097",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
