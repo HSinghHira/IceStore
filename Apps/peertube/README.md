@@ -1,6 +1,7 @@
 ---
 site: https://joinpeertube.org
 source: https://github.com/Chocobozzz/PeerTube
+screenshots: [Video page]
 keywords: [video, video hosting, streaming, live streaming, fediverse, activitypub, federation, YouTube, Vimeo, Twitch]
 services:
   - { name: Web App, path: /, icon: globe }
