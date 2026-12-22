@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/diced/zipline:4.8.4
+FROM ghcr.io/diced/zipline:4.8.5
 
 USER root
 RUN apk add --no-cache postgresql17 postgresql17-contrib supervisor setpriv openssl bash

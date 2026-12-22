@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM directus/directus:12.7.0
+FROM directus/directus:12.8.0
 
 USER root
 RUN apk add --no-cache su-exec

@@ -10,7 +10,7 @@
 #   outline    chroot   (the upstream Node image as-is: API, web app and live collaboration)
 #   gateway    built-in (nginx on 8080)
 
-FROM outlinewiki/outline:1.14.0 AS img-outline
+FROM outlinewiki/outline:1.14.1 AS img-outline
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
 
 FROM debian:trixie-slim

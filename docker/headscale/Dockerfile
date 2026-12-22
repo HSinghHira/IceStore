@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves both tags below.
 
-FROM headscale/headscale:0.29.8 AS img-headscale
+FROM headscale/headscale:0.29.9 AS img-headscale
 
 FROM ghcr.io/tale/headplane:0.8.3
 

@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM huginn/huginn:v2026.11.30
+FROM huginn/huginn:v2026.12.21
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init
