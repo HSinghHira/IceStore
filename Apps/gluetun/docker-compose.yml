@@ -1,0 +1,201 @@
+name: gluetun
+
+services:
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.3
+    container_name: gluetun
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - VPN_SERVICE_PROVIDER=
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=
+      - WIREGUARD_ADDRESSES=
+      - OPENVPN_USER=
+      - OPENVPN_PASSWORD=
+      - SERVER_COUNTRIES=
+      - HTTPPROXY=on
+    ports:
+      - target: 8888
+        published: "7929"
+        protocol: tcp
+      - target: 8388
+        published: "7930"
+        protocol: tcp
+      - target: 8388
+        published: "7930"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /gluetun
+        bind:
+          create_host_path: true
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gluetun/icon.png
+    x-casaos:
+      id: com.icestore.gluetun
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: VPN_SERVICE_PROVIDER
+          description:
+            en_US: >-
+              Your VPN provider, like mullvad, nordvpn, protonvpn,
+              surfshark, private internet access, windscribe or custom.
+        - container: VPN_TYPE
+          description:
+            en_US: >-
+              wireguard or openvpn.
+        - container: WIREGUARD_PRIVATE_KEY
+          description:
+            en_US: >-
+              For WireGuard: the private key from your provider.
+        - container: WIREGUARD_ADDRESSES
+          description:
+            en_US: >-
+              For WireGuard: the address from your provider, like
+              10.64.222.21/32 (some providers need it).
+        - container: OPENVPN_USER
+          description:
+            en_US: >-
+              For OpenVPN: your VPN user name (not always your website
+              login).
+        - container: OPENVPN_PASSWORD
+          description:
+            en_US: >-
+              For OpenVPN: your VPN password.
+        - container: SERVER_COUNTRIES
+          description:
+            en_US: >-
+              Countries to connect to, separated by commas, like
+              Netherlands,Sweden. Leave empty for any.
+        - container: HTTPPROXY
+          description:
+            en_US: >-
+              on starts the HTTP proxy that sends traffic through the
+              VPN.
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              HTTP proxy through the VPN, published on host as 7929
+        - container: "8388"
+          description:
+            en_US: >-
+              Shadowsocks through the VPN, TCP and UDP (when SHADOWSOCKS=on),
+              published on host as 7930
+      volumes:
+        - container: /gluetun
+          description:
+            en_US: >-
+              Server lists, state and, for a custom provider, your
+              WireGuard or OpenVPN config file.
+
+x-casaos:
+  id: com.icestore.gluetun
+  architectures:
+    - amd64
+    - arm64
+  main: gluetun
+  author: HSinghHira
+  category: Networking
+  developer: "Quentin McGaw"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gluetun/icon.png
+  title:
+    en_US: "Gluetun"
+  tagline:
+    en_US: "VPN client for over 30 VPN providers, with a built-in HTTP proxy and Shadowsocks server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/gluetun/](https://icestore.hsinghhira.me/app/gluetun/)
+      for full details
+
+
+      Gluetun is a small VPN client that connects to Mullvad, NordVPN,
+      ProtonVPN, Surfshark, Private Internet Access, Windscribe, AirVPN
+      and many more, over WireGuard or OpenVPN. It has a kill switch so
+      nothing leaks when the VPN drops. Use its HTTP proxy or
+      Shadowsocks server to send any browser, phone or app on your
+      network through the VPN.
+
+
+      **Features**
+
+
+      - Over 30 VPN providers, plus any custom WireGuard or OpenVPN
+      server
+
+
+      - Kill switch: traffic is blocked when the VPN is down
+
+
+      - HTTP proxy and Shadowsocks server that go through the VPN
+
+
+      - DNS over TLS with ad and malware blocking
+
+
+      - Port forwarding for providers that offer it
+
+
+      **How to use?**
+
+
+      1. Set VPN_SERVICE_PROVIDER, VPN_TYPE and your VPN keys or user
+         and password in the app settings.
+
+
+      2. Open the app logs and wait for the line that shows your new
+         public IP.
+
+
+      3. In a browser or app, set the HTTP proxy to [ZIMAOS-IP-ADDRESS]
+         port 7929. Its traffic now goes through the VPN.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, get your WireGuard key or OpenVPN user
+           and password from your VPN provider.
+
+
+        2. Fill in VPN_SERVICE_PROVIDER, VPN_TYPE and the matching key
+           or user and password. The app will not connect without them.
+
+
+        3. Start the installation. The app logs show your public IP once
+           the VPN is up.
+
+
+        4. In your browser or apps, set the HTTP proxy to
+           [ZIMAOS-IP-ADDRESS] with port 7929.
+  index: /
+  port_map: "7929"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.41.3"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: qmcgaw/gluetun v3.41.3 with the HTTP proxy on port 7929 and Shadowsocks on 7930
+  repo: "https://github.com/passteque/gluetun"
+  support: "https://github.com/passteque/gluetun/issues"
+  docs: "https://github.com/qdm12/gluetun-wiki"
