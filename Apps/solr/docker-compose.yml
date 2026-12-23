@@ -1,0 +1,150 @@
+name: solr
+
+services:
+  solr:
+    image: ghcr.io/hsinghhira/solr:latest
+    container_name: solr
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SOLR_HEAP=1g
+    ports:
+      - target: 8983
+        published: "7926"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/solr
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/icon.png
+    x-casaos:
+      id: com.icestore.solr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: SOLR_HEAP
+          description:
+            en_US: >-
+              How much memory Solr may use for its heap, like 512m or
+              2g.
+      ports:
+        - container: "8983"
+          description:
+            en_US: >-
+              Solr admin page and API, published on host as 7926
+      volumes:
+        - container: /var/solr
+          description:
+            en_US: >-
+              Cores and collections, the built-in ZooKeeper data and
+              logs.
+
+x-casaos:
+  id: com.icestore.solr
+  architectures:
+    - amd64
+    - arm64
+  main: solr
+  author: HSinghHira
+  category: Developer
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solr/screenshot-1.png
+  title:
+    en_US: "Apache Solr"
+  tagline:
+    en_US: "Fast open source search platform built on Apache Lucene."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/solr/](https://icestore.hsinghhira.me/app/solr/)
+      for full details
+
+
+      Apache Solr is the search platform behind many large websites. It
+      indexes your documents and gives back fast full-text search with
+      facets, highlighting, spelling suggestions, geo search and vector
+      search, all through a simple HTTP API. Apps like Nextcloud,
+      Dovecot, Drupal and Islandora can use it as their search engine.
+
+
+      **Features**
+
+
+      - Full-text search with ranking, facets and highlighting
+
+
+      - Vector (dense) search for AI apps
+
+
+      - JSON, XML and CSV indexing over HTTP
+
+
+      - Admin page to create collections and try queries
+
+
+      - SolrCloud mode with a built-in ZooKeeper
+
+
+      **How to use?**
+
+
+      1. Open the Solr admin page.
+
+
+      2. Create a collection under Collections, or from the app terminal
+         with: solr create -c mycollection.
+
+
+      3. Send documents to
+         http://[ZIMAOS-IP-ADDRESS]:7926/solr/mycollection/update and
+         search them at /select.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the Solr admin page and create a collection under
+           Collections.
+
+
+        3. Point your apps at http://[ZIMAOS-IP-ADDRESS]:7926/solr/
+           followed by the collection name.
+
+
+        4. Solr has no sign-in by default. Use it only on your home
+           network.
+  index: /solr/
+  port_map: "7926"
+  scheme: http
+  is_uncontrolled: false
+  version: "10.1.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: solr 10.1.0 on port 7926
+      - The start script gives the data folder to the solr user, so the root-owned folder ZimaOS makes works
+  repo: "https://github.com/apache/solr"
+  support: "https://github.com/apache/solr/issues"
+  docs: "https://solr.apache.org/guide/solr/latest/"
