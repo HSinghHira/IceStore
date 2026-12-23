@@ -1,0 +1,52 @@
+# Shlink from IceStore (https://icestore.hsinghhira.me/app/shlink/).
+# Generated from Apps/shlink/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "shlink"
+description = "URL shortener with a REST API, visit stats and a web app."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7435/"]
+file_contents = '''
+# Generated from Apps/shlink/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/shlink.yml.
+name: shlink
+services:
+  shlink:
+    image: ghcr.io/hsinghhira/shlink:latest
+    container_name: shlink
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7435
+    ports:
+    - target: 8080
+      published: '7435'
+      protocol: tcp
+    - target: 8081
+      published: '7436'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /etc/shlink/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 96M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
