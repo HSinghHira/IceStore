@@ -1,0 +1,61 @@
+# Ocular from IceStore (https://icestore.hsinghhira.me/app/ocular/).
+# Generated from Apps/ocular/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ocular"
+description = "A simple yearly budget planner for income and expenses."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7344/"]
+file_contents = '''
+# Generated from Apps/ocular/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ocular.yml.
+name: ocular
+services:
+  ocular:
+    image: ghcr.io/hsinghhira/ocular:latest
+    container_name: ocular
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_USERNAME=admin
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 80
+      published: '7344'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
