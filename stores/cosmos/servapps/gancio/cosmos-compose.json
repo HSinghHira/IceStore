@@ -1,0 +1,51 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Gancio opens on port 7376 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/gancio/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "cisti/gancio:1.28.2",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "GANCIO_DATA=/home/node/data",
+        "GANCIO_DB_DIALECT=sqlite",
+        "GANCIO_DB_STORAGE=./gancio.sqlite"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gancio/icon.png"
+      },
+      "ports": [
+        "7376:13120/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/home/node/data"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:13120",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

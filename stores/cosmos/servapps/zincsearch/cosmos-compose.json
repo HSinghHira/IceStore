@@ -1,0 +1,51 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "ZincSearch opens on port 7375 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/zincsearch/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "public.ecr.aws/zinclabs/zincsearch:0.4.10",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "ZINC_DATA_PATH=/data",
+        "ZINC_FIRST_ADMIN_USER=admin",
+        "ZINC_FIRST_ADMIN_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zincsearch/icon.png"
+      },
+      "ports": [
+        "7375:4080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

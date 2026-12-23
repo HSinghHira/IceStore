@@ -1,0 +1,59 @@
+# Homelab Monitor from IceStore (https://icestore.hsinghhira.me/app/homelab-monitor/).
+# Generated from Apps/homelab-monitor/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "homelab-monitor"
+description = "Watch your servers, GPUs, containers and AI models in one place."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7394/"]
+file_contents = '''
+# Generated from Apps/homelab-monitor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/homelab-monitor.yml.
+name: homelab-monitor
+services:
+  homelab-monitor:
+    image: sikamikaniko123/homelab-monitor:0.40.8
+    container_name: homelab-monitor
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    pid: host
+    cgroup: host
+    security_opt:
+    - apparmor=unconfined
+    cap_add:
+    - SYS_PTRACE
+    environment:
+    - TZ=$TZ
+    - PORT=7394
+    - ENABLE_MCP=0
+    - ADMIN_PASSWORD=
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: /
+      target: /rootfs
+      read_only: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
