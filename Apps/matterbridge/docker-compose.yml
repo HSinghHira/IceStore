@@ -1,0 +1,173 @@
+name: matterbridge
+
+services:
+  matterbridge:
+    # auto-update: keep-major
+    image: luligu/matterbridge:3.11.8
+    container_name: matterbridge
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /root/Matterbridge
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /root/.matterbridge
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /root/.mattercert
+        bind:
+          create_host_path: true
+    command: ["matterbridge", "--docker", "--frontend", "7919"]
+    healthcheck:
+      test: ["CMD-SHELL", "mb_health http://localhost:7919/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/icon.png
+    x-casaos:
+      id: com.icestore.matterbridge
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "7919"
+          description:
+            en_US: >-
+              Matterbridge web page on port 7919 (host network)
+        - container: "5540"
+          description:
+            en_US: >-
+              Matter on port 5540 and up, host network. Your Matter
+              controller talks to the bridge here.
+      volumes:
+        - container: /root/Matterbridge
+          description:
+            en_US: >-
+              Installed plugins and their settings.
+        - container: /root/.matterbridge
+          description:
+            en_US: >-
+              Matterbridge settings and the Matter pairing data.
+        - container: /root/.mattercert
+          description:
+            en_US: >-
+              Matter certificates.
+
+x-casaos:
+  id: com.icestore.matterbridge
+  architectures:
+    - amd64
+    - arm64
+  main: matterbridge
+  author: HSinghHira
+  category: Home
+  developer: "Luligu"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matterbridge/screenshot-1.png
+  title:
+    en_US: "Matterbridge"
+  tagline:
+    en_US: "Brings your non-Matter smart home devices into Apple Home, Google Home, Alexa and SmartThings through Matter."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/matterbridge/](https://icestore.hsinghhira.me/app/matterbridge/)
+      for full details
+
+
+      Matterbridge is a Matter bridge with a web page and plugins. It
+      takes devices that don't speak Matter, from Zigbee2MQTT, Shelly,
+      Home Assistant, Somfy, Tuya and more, and shows them to any Matter
+      controller: Apple Home, Google Home, Amazon Alexa, SmartThings or
+      Home Assistant. Pair it once with a QR code and your devices
+      appear in the controller's app.
+
+
+      **Features**
+
+
+      - Shows non-Matter devices to Apple Home, Google Home, Alexa and
+      SmartThings
+
+
+      - Plugins for Zigbee2MQTT, Shelly, Home Assistant, Somfy Tahoma
+      and more
+
+
+      - Pair with a QR code from the web page
+
+
+      - Bridge mode (one pairing for all) or childbridge mode (one per
+      plugin)
+
+
+      - Install, update and configure plugins from the web page
+
+
+      **How to use?**
+
+
+      1. Open the Matterbridge web page.
+
+
+      2. Add the plugin for your devices (for example Zigbee2MQTT or
+         Shelly) and fill in its settings.
+
+
+      3. In Apple Home, Google Home or another Matter app, add a Matter
+         device and scan the QR code shown on the web page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It uses the host network, so Matter
+           controllers find it by themselves.
+
+
+        2. Open the web page and add the plugin for your devices.
+
+
+        3. In your Matter app, add a new device and scan the QR code
+           from the Matterbridge page.
+
+
+        4. Matterbridge also uses UDP ports 5540 and up and port 5353
+           (mDNS) on your ZimaOS.
+  index: /
+  port_map: "7919"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.11.8"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: luligu/matterbridge 3.11.8 on the host network, web page on port 7919
+      - Matter on 5540 and up, as upstream expects
+  repo: "https://github.com/Luligu/matterbridge"
+  support: "https://github.com/Luligu/matterbridge/issues"
+  docs: "https://github.com/Luligu/matterbridge/blob/main/README-DOCKER.md"
