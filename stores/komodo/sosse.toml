@@ -1,0 +1,57 @@
+# SOSSE from IceStore (https://icestore.hsinghhira.me/app/sosse/).
+# Generated from Apps/sosse/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "sosse"
+description = "Your own search engine and web crawler."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7411/"]
+file_contents = '''
+# Generated from Apps/sosse/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/sosse.yml.
+name: sosse
+services:
+  sosse:
+    image: ghcr.io/hsinghhira/sosse:latest
+    container_name: sosse
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7411'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/postgresql
+      target: /var/lib/postgresql
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /etc/sosse
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/sosse
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
