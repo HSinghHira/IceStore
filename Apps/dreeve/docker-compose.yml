@@ -1,0 +1,196 @@
+name: dreeve
+
+services:
+  dreeve:
+    image: ghcr.io/hsinghhira/dreeve:latest
+    container_name: dreeve
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7932
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7932"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/build
+        target: /var/www/build
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/watch
+        target: /var/www/watch
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /var/www/backups
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreeve/icon.png
+    x-casaos:
+      id: com.icestore.dreeve
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address you open Dreeve at. Put your ZimaOS IP in
+              place of [ZIMAOS-IP-ADDRESS], or your own domain.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The admin user name.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Leave empty to have a password made on the first start; it
+              is shown in the app logs. Or type your own.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Dreeve web page, published on host as 7932
+      volumes:
+        - container: /var/www/storage
+          description:
+            en_US: >-
+              The database, imported activity files and the made
+              secrets.
+        - container: /var/www/build
+          description:
+            en_US: >-
+              Pages Dreeve renders for you (a cache).
+        - container: /var/www/watch
+          description:
+            en_US: >-
+              Drop .fit, .tcx and .gpx files here and they are imported
+              every 5 minutes.
+        - container: /var/www/backups
+          description:
+            en_US: >-
+              Backups Dreeve makes.
+
+x-casaos:
+  id: com.icestore.dreeve
+  architectures:
+    - amd64
+    - arm64
+  main: dreeve
+  author: HSinghHira
+  category: Others
+  developer: "Robin Ingelbrecht"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreeve/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreeve/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreeve/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreeve/screenshot-1.png
+  title:
+    en_US: "Dreeve"
+  tagline:
+    en_US: "Your own dashboard for your sports and fitness data, formerly Statistics for Strava."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/dreeve/](https://icestore.hsinghhira.me/app/dreeve/)
+      for full details
+
+
+      Dreeve, formerly Statistics for Strava, turns your workouts into a
+      private dashboard: activities, monthly stats, heart rate zones and
+      training load, gear and maintenance, segments, a heatmap of
+      everywhere you have been, milestones and a yearly rewind. Import
+      FIT, TCX and GPX files, sync from Garmin, Polar, Wahoo or Apple
+      Health, or connect your Strava account.
+
+
+      **Features**
+
+
+      - Dashboard, activity list, monthly calendar and yearly rewind
+
+
+      - Heatmap, segments, Eddington number and milestones
+
+
+      - Gear stats with maintenance tracking
+
+
+      - Import FIT/TCX/GPX files or sync from Strava, Garmin, Polar,
+      Wahoo and more
+
+
+      - Admin panel for settings, automation rules and backups
+
+
+      **How to use?**
+
+
+      1. Open the app logs and find the box marked CREDENTIALS.
+
+
+      2. Open Dreeve, sign in to the admin panel and fill in your
+         athlete settings.
+
+
+      3. Drop your .fit, .tcx or .gpx files in
+         /DATA/AppData/dreeve/watch, or upload them in the admin panel.
+         They show up within 5 minutes.
+
+
+      4. To sync from Strava, set IMPORT_MODE=stravaApi and your Strava
+         API keys in the app settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, set APP_URL to
+           http://[ZIMAOS-IP-ADDRESS]:7932 with your ZimaOS IP.
+
+
+        2. Start the installation, then open the app logs. In the box
+           marked CREDENTIALS you find the admin user and password.
+
+
+        3. Open Dreeve, sign in and fill in your athlete settings.
+
+
+        4. Put your .fit, .tcx or .gpx files in
+           /DATA/AppData/dreeve/watch with the Files app. Dreeve imports
+           them every 5 minutes.
+  index: /
+  port_map: "7932"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.9.7"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: robiningelbrecht/dreeve v5.9.7 on port 7932
+      - The web app and the background daemon run in one container
+      - Each install makes its own APP_SECRET and admin password
+  repo: "https://github.com/dreeveapp/dreeve"
+  support: "https://github.com/dreeveapp/dreeve/issues"
+  docs: "https://docs.dreeve.app"
