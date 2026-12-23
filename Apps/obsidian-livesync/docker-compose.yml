@@ -1,0 +1,173 @@
+name: obsidian-livesync
+
+services:
+  obsidian-livesync:
+    image: ghcr.io/hsinghhira/obsidian-livesync:latest
+    container_name: obsidian-livesync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=
+    ports:
+      - target: 5984
+        published: "7918"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/couchdb/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/couchdb/etc/local.d
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/obsidian-livesync/icon.png
+    x-casaos:
+      id: com.icestore.obsidian-livesync
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: COUCHDB_USER
+          description:
+            en_US: >-
+              The CouchDB admin name. Obsidian signs in with it.
+        - container: COUCHDB_PASSWORD
+          description:
+            en_US: >-
+              Leave empty to have a password made on the first start; it
+              is shown in the app logs. Or type your own.
+      ports:
+        - container: "5984"
+          description:
+            en_US: >-
+              CouchDB, published on host as 7918. Obsidian syncs through
+              it and the admin page is at /_utils/.
+      volumes:
+        - container: /opt/couchdb/data
+          description:
+            en_US: >-
+              The synced notes (CouchDB databases) and the made
+              password.
+        - container: /opt/couchdb/etc/local.d
+          description:
+            en_US: >-
+              CouchDB settings: 10-livesync.ini is yours to edit.
+
+x-casaos:
+  id: com.icestore.obsidian-livesync
+  architectures:
+    - amd64
+    - arm64
+  main: obsidian-livesync
+  author: HSinghHira
+  category: Productivity
+  developer: "vorotamoroz"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/obsidian-livesync/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/obsidian-livesync/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/obsidian-livesync/screenshot-1.png
+  title:
+    en_US: "Obsidian LiveSync"
+  tagline:
+    en_US: "Your own CouchDB server for syncing Obsidian vaults with the Self-hosted LiveSync plugin."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/obsidian-livesync/](https://icestore.hsinghhira.me/app/obsidian-livesync/)
+      for full details
+
+
+      Self-hosted LiveSync is a community plugin that keeps your
+      Obsidian vaults in sync across your computers and phones through
+      your own server, with optional end-to-end encryption. This app is
+      that server: Apache CouchDB, set up the way the plugin needs it
+      (sign-in on, CORS for the Obsidian apps, large notes allowed),
+      with its own admin password.
+
+
+      **Features**
+
+
+      - Live sync of Obsidian notes between desktop and mobile
+
+
+      - Your notes stay on your ZimaOS
+
+
+      - End-to-end encryption with a passphrase only you know
+
+
+      - CouchDB settings for LiveSync written on the first start
+
+
+      - CouchDB admin page (Fauxton) to look at the databases
+
+
+      **How to use?**
+
+
+      1. Open the app logs and find the box marked CREDENTIALS.
+
+
+      2. In Obsidian, install the Self-hosted LiveSync community plugin
+         and open its setup.
+
+
+      3. Choose manual setup with CouchDB. Server URI is
+         http://[ZIMAOS-IP-ADDRESS]:7918, with the user and password
+         from the logs, and a database name such as obsidiannotes.
+
+
+      4. Run the plugin's check, let it fix what it offers, then turn on
+         LiveSync. Set up your other devices the same way, or with a
+         Setup URI from the first one.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app logs. In the box marked CREDENTIALS you find the
+           user (admin) and the password.
+
+
+        3. In Obsidian, install the community plugin Self-hosted
+           LiveSync. In its setup, pick CouchDB and type
+           http://[ZIMAOS-IP-ADDRESS]:7918 as the server, with that user
+           and password.
+
+
+        4. Obsidian on phones only syncs over HTTPS. For phones, put a
+           reverse proxy or a tunnel with your own domain in front of
+           this app.
+  index: /_utils/
+  port_map: "7918"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.5.4"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: CouchDB 3.5.4 set up for Self-hosted LiveSync on port 7918
+      - The first start writes the LiveSync CouchDB settings (single node, sign-in, CORS, sizes)
+      - Each install makes its own admin password
+  repo: "https://github.com/vrtmrz/obsidian-livesync"
+  support: "https://github.com/vrtmrz/obsidian-livesync/issues"
+  docs: "https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/setup_own_server.md"
