@@ -1,0 +1,58 @@
+# RackPeek from IceStore (https://icestore.hsinghhira.me/app/rackpeek/).
+# Generated from Apps/rackpeek/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rackpeek"
+description = "Write down every server, system and service in your home lab."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7364/"]
+file_contents = '''
+# Generated from Apps/rackpeek/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rackpeek.yml.
+name: rackpeek
+services:
+  rackpeek:
+    image: aptacode/rackpeek:v2.4.0
+    container_name: rackpeek
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7364'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://localhost:8080/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

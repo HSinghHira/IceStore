@@ -1,0 +1,62 @@
+# Houndarr from IceStore (https://icestore.hsinghhira.me/app/houndarr/).
+# Generated from Apps/houndarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "houndarr"
+description = "Slow, steady missing and upgrade searches for Sonarr, Radarr and the rest."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7346/"]
+file_contents = '''
+# Generated from Apps/houndarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/houndarr.yml.
+name: houndarr
+services:
+  houndarr:
+    image: ghcr.io/av1155/houndarr:v1.14.0
+    container_name: houndarr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8877
+      published: '7346'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - http://localhost:8877/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

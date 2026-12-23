@@ -1,0 +1,45 @@
+# Generated from Apps/pkvault/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/pkvault.yml.
+name: pkvault
+services:
+  pkvault:
+    image: ghcr.io/chnapy/pkvault:2.6.1
+    container_name: pkvault
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7351'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /pkvault
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOCUMENTS_PATH}/PKVault/saves
+      target: /data/saves
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://localhost:3000/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M

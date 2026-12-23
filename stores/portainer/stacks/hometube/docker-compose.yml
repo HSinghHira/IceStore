@@ -1,0 +1,54 @@
+# Generated from Apps/hometube/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/hometube.yml.
+name: hometube
+services:
+  hometube:
+    image: ghcr.io/egalitarianmonkey/hometube:2.15.0
+    container_name: hometube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - VIDEOS_FOLDER=/data/videos
+    - TMP_DOWNLOAD_FOLDER=/data/tmp
+    - YOUTUBE_COOKIES_FILE_PATH=/config/youtube_cookies.txt
+    ports:
+    - target: 8501
+      published: '7363'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}/Videos/HomeTube
+      target: /data/videos
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/tmp
+      target: /data/tmp
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -qO-
+      - http://127.0.0.1:8501/_stcore/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M

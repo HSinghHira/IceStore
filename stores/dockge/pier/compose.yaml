@@ -1,0 +1,41 @@
+# Generated from Apps/pier/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/pier.yml.
+name: pier
+services:
+  pier:
+    image: ghcr.io/zniehna/pier-dashboard:0.2.4
+    container_name: pier
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5005
+      published: '7350'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:5005/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

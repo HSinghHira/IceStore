@@ -1,0 +1,60 @@
+# Gitea Mirror from IceStore (https://icestore.hsinghhira.me/app/gitea-mirror/).
+# Generated from Apps/gitea-mirror/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "gitea-mirror"
+description = "Copy your GitHub repositories into your own Gitea or Forgejo."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7353/"]
+file_contents = '''
+# Generated from Apps/gitea-mirror/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/gitea-mirror.yml.
+name: gitea-mirror
+services:
+  gitea-mirror:
+    image: ghcr.io/raylabshq/gitea-mirror:v3.94.0
+    container_name: gitea-mirror
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 4321
+      published: '7353'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --no-verbose
+      - --tries=1
+      - --spider
+      - http://localhost:4321/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
