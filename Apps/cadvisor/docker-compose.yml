@@ -1,0 +1,174 @@
+name: cadvisor
+
+services:
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7903"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /
+        target: /rootfs
+        read_only: true
+      - type: bind
+        source: /var/run
+        target: /var/run
+        read_only: true
+      - type: bind
+        source: /sys
+        target: /sys
+        read_only: true
+      - type: bind
+        source: /var/lib/docker
+        target: /var/lib/docker
+        read_only: true
+      - type: bind
+        source: /dev/disk
+        target: /dev/disk
+        read_only: true
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cadvisor/icon.png
+    x-casaos:
+      id: com.icestore.cadvisor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              cAdvisor web page and metrics, published on host as 7903
+      volumes:
+        - container: /rootfs
+          description:
+            en_US: >-
+              Your whole system, read only, to measure disk use.
+        - container: /var/run
+          description:
+            en_US: >-
+              Read only, to find the Docker socket.
+        - container: /sys
+          description:
+            en_US: >-
+              Read only, for the machine and container numbers.
+        - container: /var/lib/docker
+          description:
+            en_US: >-
+              Docker's own folder, read only, for each container's
+              details.
+        - container: /dev/disk
+          description:
+            en_US: >-
+              Read only, for disk names.
+
+x-casaos:
+  id: com.icestore.cadvisor
+  architectures:
+    - amd64
+    - arm64
+  main: cadvisor
+  author: HSinghHira
+  category: Developer
+  developer: "Google"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cadvisor/icon.png
+  title:
+    en_US: cAdvisor
+  tagline:
+    en_US: See the CPU, memory, network and disk use of every running container.
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/cadvisor/](https://icestore.hsinghhira.me/app/cadvisor/)
+      for full details
+
+
+      cAdvisor (Container Advisor) shows how much CPU, memory, network
+      and disk every running container uses, live and over the last
+      minutes. It also serves the numbers as Prometheus metrics.
+
+
+      **Features**
+
+
+      - Live CPU, memory, network and disk graphs for each container
+
+
+      - A view of the whole machine and of every Docker container
+
+
+      - Prometheus metrics at /metrics
+
+
+      - A REST API for other tools
+
+
+      - Read-only: it only looks, it changes nothing
+
+
+      **How to use?**
+
+
+      1. Open cAdvisor.
+
+
+      2. Click Docker Containers to see each app.
+
+
+      3. Click a container to see its graphs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open cAdvisor. The first page shows the whole machine.
+
+
+        3. Click Docker Containers at the top to see each app on its
+           own.
+
+
+        4. cAdvisor reads your system folders and the Docker folder,
+           read only, so it needs full access (privileged). It has no
+           sign-in, so keep it on your home network.
+  index: /
+  port_map: "7903"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.61.1"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/google/cadvisor v0.61.1 on port 7903
+      - Runs privileged with read-only access to /, /sys, /var/run, /var/lib/docker and /dev/disk
+  repo: "https://github.com/google/cadvisor"
+  support: "https://github.com/google/cadvisor/issues"
+  docs: "https://github.com/google/cadvisor/blob/master/docs/running.md"
