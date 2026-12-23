@@ -1,0 +1,195 @@
+name: wavelog
+
+services:
+  wavelog:
+    image: ghcr.io/hsinghhira/wavelog:latest
+    container_name: wavelog
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7951"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/html/application/config/docker
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/html/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/userdata
+        target: /var/www/html/userdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backup
+        target: /var/www/html/backup
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/icon.png
+    x-casaos:
+      id: com.icestore.wavelog
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns Wavelog's files. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns Wavelog's files. It is filled in by
+              ZimaOS.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Wavelog web page, published on host as 7951
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database and this install's database password.
+        - container: /var/www/html/application/config/docker
+          description:
+            en_US: >-
+              config.php and database.php, written by the installer.
+        - container: /var/www/html/uploads
+          description:
+            en_US: >-
+              Uploaded files.
+        - container: /var/www/html/userdata
+          description:
+            en_US: >-
+              QSL cards and other user files.
+        - container: /var/www/html/backup
+          description:
+            en_US: >-
+              Backups made from Wavelog.
+
+x-casaos:
+  id: com.icestore.wavelog
+  architectures:
+    - amd64
+    - arm64
+  main: wavelog
+  author: HSinghHira
+  category: Others
+  developer: "Wavelog team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wavelog/screenshot-1.png
+  title:
+    en_US: "Wavelog"
+  tagline:
+    en_US: "Web-based amateur radio logbook with LoTW, eQSL, QRZ and Club Log sync, awards and live maps."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/wavelog/](https://icestore.hsinghhira.me/app/wavelog/)
+      for full details
+
+
+      Wavelog is a logbook for amateur radio operators that runs in the
+      browser. Log QSOs by hand or live from your radio with CAT control
+      and WSJT-X, then sync with Logbook of The World, eQSL, QRZ.com,
+      Club Log and HRDLog. It tracks awards like DXCC, WAS, IOTA and
+      POTA, shows your contacts on maps, prints QSL labels, and supports
+      several stations and operators. MariaDB is built in, so it runs as
+      one container.
+
+
+      **Features**
+
+
+      - Log QSOs by hand, from CAT control or WSJT-X
+
+
+      - Sync with LoTW, eQSL, QRZ.com, Club Log and HRDLog
+
+
+      - Awards: DXCC, WAS, IOTA, POTA, SOTA, WWFF and more
+
+
+      - Maps, statistics and a public logbook page
+
+
+      - Several station locations and operators
+
+
+      - QSL labels and ADIF import and export
+
+
+      - MariaDB built in
+
+
+      **How to use?**
+
+
+      1. Open Wavelog. The first visit opens its installer.
+
+
+      2. At the Database step, type the details from the CREDENTIALS box
+         in the app log.
+
+
+      3. Make your first user, then sign in and set up your station
+         location.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app's log in ZimaOS. The CREDENTIALS box shows the
+           database details for the installer.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7951 and follow the
+           installer. At the Database step use host 127.0.0.1 and the
+           name, user and password from the log.
+  index: /
+  port_map: "7951"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.6"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/wavelog/wavelog 3.2.6 with MariaDB inside, on port 7951
+      - The database and its password are made on the first start and shown for the web installer
+  repo: "https://github.com/wavelog/wavelog"
+  support: "https://github.com/wavelog/wavelog/issues"
+  docs: "https://github.com/wavelog/wavelog/wiki"
