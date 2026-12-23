@@ -1,0 +1,189 @@
+name: omada
+
+services:
+  omada:
+    image: mbentley/omada-controller:6.4.0.53
+    container_name: omada
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+      - MANAGE_HTTPS_PORT=7921
+      - MANAGE_HTTP_PORT=7922
+      - PORTAL_HTTP_PORT=7922
+      - PORTAL_HTTPS_PORT=7923
+      - UPGRADE_HTTPS_PORT=7924
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/tplink/EAPController/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/tplink/EAPController/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/omada/icon.png
+    x-casaos:
+      id: com.icestore.omada
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: MANAGE_HTTPS_PORT
+          description:
+            en_US: >-
+              The controller web page (https). Keep it at 7921, the port
+              the store opens.
+        - container: MANAGE_HTTP_PORT
+          description:
+            en_US: >-
+              Plain http port; it sends you on to https. Keep 7922.
+        - container: PORTAL_HTTP_PORT
+          description:
+            en_US: >-
+              Guest portal http port. Keep 7922.
+        - container: PORTAL_HTTPS_PORT
+          description:
+            en_US: >-
+              Guest portal https port. Keep 7923.
+        - container: UPGRADE_HTTPS_PORT
+          description:
+            en_US: >-
+              Port devices fetch firmware upgrades from. Keep 7924.
+      ports:
+        - container: "7921"
+          description:
+            en_US: >-
+              Controller web page (https) on port 7921, host network
+        - container: "7922"
+          description:
+            en_US: >-
+              http on port 7922, sends you on to https, host network
+        - container: "7923"
+          description:
+            en_US: >-
+              Guest portal (https) on port 7923, host network
+        - container: "7924"
+          description:
+            en_US: >-
+              Firmware upgrades for devices on port 7924, host network
+        - container: "29810"
+          description:
+            en_US: >-
+              Device discovery on UDP 29810 and the Omada app on UDP
+              27001, host network. Devices also use TCP 29811 to 29817.
+      volumes:
+        - container: /opt/tplink/EAPController/data
+          description:
+            en_US: >-
+              The controller database, settings and backups.
+        - container: /opt/tplink/EAPController/logs
+          description:
+            en_US: >-
+              Controller and database logs.
+
+x-casaos:
+  id: com.icestore.omada
+  architectures:
+    - amd64
+    - arm64
+  main: omada
+  author: HSinghHira
+  category: Networking
+  developer: "mbentley"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/omada/icon.png
+  title:
+    en_US: "TP-Link Omada Controller"
+  tagline:
+    en_US: "Controller to set up and manage TP-Link Omada access points, switches and gateways."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/omada/](https://icestore.hsinghhira.me/app/omada/)
+      for full details
+
+
+      The Omada Software Controller from TP-Link lets you set up and
+      look after your Omada Wi-Fi access points, switches and gateways
+      from one web page: networks and Wi-Fi, guest portals, firmware
+      updates, statistics and alerts. This is mbentley's well known
+      Docker image of it, with the built-in database.
+
+
+      **Features**
+
+
+      - Adopt and manage Omada access points, switches and gateways
+
+
+      - Wi-Fi networks, VLANs and guest portals
+
+
+      - Firmware upgrades for all devices from one place
+
+
+      - Client and traffic statistics, alerts and logs
+
+
+      - Automatic backups
+
+
+      **How to use?**
+
+
+      1. Open the controller at https://[ZIMAOS-IP-ADDRESS]:7921 and
+         accept the browser warning (the certificate is self-signed).
+
+
+      2. Create a local account and follow the setup wizard.
+
+
+      3. Your Omada devices on the same network show up under Devices.
+         Adopt them there.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a few minutes.
+
+
+        2. It uses the host network, so your Omada devices find it by
+           themselves.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7921 and accept the browser
+           warning about the certificate.
+
+
+        4. Create a local account, then follow the setup wizard and
+           adopt your devices.
+
+
+        5. The controller also uses ports 29810 to 29817, 27001 and
+           27217 on your ZimaOS. Other apps must not use them.
+  index: /
+  port_map: "7921"
+  scheme: https
+  is_uncontrolled: false
+  version: "6.4.0.53"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: mbentley/omada-controller 6.4.0.53 on the host network, web page on https port 7921
+      - Portal on 7923 and firmware upgrades on 7924; device discovery keeps its fixed ports
+  repo: "https://github.com/mbentley/docker-omada-controller"
+  support: "https://github.com/mbentley/docker-omada-controller/issues"
+  docs: "https://github.com/mbentley/docker-omada-controller#readme"
