@@ -1,0 +1,155 @@
+name: houndarr
+
+services:
+  houndarr:
+    image: ghcr.io/av1155/houndarr:v1.14.0
+    container_name: houndarr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8877
+        published: "7346"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8877/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/icon.png
+    x-casaos:
+      id: com.icestore.houndarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files Houndarr writes. Filled in by
+              ZimaOS; leave it.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files Houndarr writes. Filled in by
+              ZimaOS; leave it.
+      ports:
+        - container: "8877"
+          description:
+            en_US: >-
+              Houndarr web page, published on host as 7346
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Houndarr database, its encryption key for your API keys,
+              and logs.
+
+x-casaos:
+  id: com.icestore.houndarr
+  architectures:
+    - amd64
+    - arm64
+  main: houndarr
+  author: HSinghHira
+  category: Media
+  developer: "av1155"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/houndarr/screenshot-1.png
+  title:
+    en_US: Houndarr
+  tagline:
+    en_US: Slow, steady missing and upgrade searches for Sonarr, Radarr and the rest.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/houndarr/](https://icesto
+      re.hsinghhira.me/app/houndarr/) for full details
+
+
+      Houndarr asks Sonarr, Radarr, Lidarr, Readarr and Whisparr to search
+      for missing and cutoff-unmet items a few at a time, on a schedule,
+      so your indexers and download client are never flooded.
+
+
+      **Features**
+
+
+      - Works with Sonarr, Radarr, Lidarr, Readarr and Whisparr
+
+      - Small batches with a wait between them and an hourly cap
+
+      - Searches for missing items and for upgrades
+
+      - Cooldowns so the same item is not searched again too soon
+
+      - A dashboard with library health and a full search log
+
+      - API keys are kept encrypted
+
+
+      **How to use?**
+
+
+      1. Open Houndarr from the Zima OS dashboard.
+
+
+      2. Make your admin account on the first page.
+
+
+      3. Add each *arr app with its address and API key, then turn it on.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Open Houndarr from the Zima OS dashboard. The first page asks
+           you to make the admin account, so do it right away.
+
+
+        3. Add Sonarr, Radarr or your other apps with their address, like
+           http://[ZIMAOS-IP-ADDRESS]:8989 for Sonarr, and their API key.
+
+
+        4. More settings, like secure cookies behind HTTPS, a URL base and
+           sign-in through a proxy, are listed on the Houndarr page at
+           https://icestore.hsinghhira.me/app/houndarr/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7346"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.14.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/av1155/houndarr v1.14.0 on port 7346
+  repo: "https://github.com/av1155/houndarr"
+  support: "https://github.com/av1155/houndarr/issues"
+  docs: "https://github.com/av1155/houndarr#readme"

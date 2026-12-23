@@ -1,0 +1,176 @@
+name: hometube
+
+services:
+  hometube:
+    image: ghcr.io/egalitarianmonkey/hometube:2.15.0
+    container_name: hometube
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - VIDEOS_FOLDER=/data/videos
+      - TMP_DOWNLOAD_FOLDER=/data/tmp
+      - YOUTUBE_COOKIES_FILE_PATH=/config/youtube_cookies.txt
+    ports:
+      - target: 8501
+        published: "7363"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Media/Videos/HomeTube
+        target: /data/videos
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/tmp
+        target: /data/tmp
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hometube/icon.png
+    x-casaos:
+      id: com.icestore.hometube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: VIDEOS_FOLDER
+          description:
+            en_US: >-
+              Where finished videos go inside the container. Leave it.
+        - container: TMP_DOWNLOAD_FOLDER
+          description:
+            en_US: >-
+              Where downloads are kept while they run. Leave it.
+        - container: YOUTUBE_COOKIES_FILE_PATH
+          description:
+            en_US: >-
+              A cookies file for sites that ask you to sign in. Leave it.
+      ports:
+        - container: "8501"
+          description:
+            en_US: >-
+              HomeTube web page, published on host as 7363
+      volumes:
+        - container: /data/videos
+          description:
+            en_US: >-
+              Finished videos, sorted for your media server.
+        - container: /data/tmp
+          description:
+            en_US: >-
+              Downloads while they run.
+        - container: /config
+          description:
+            en_US: >-
+              Settings and an optional cookies file (youtube_cookies.txt).
+
+x-casaos:
+  id: com.icestore.hometube
+  architectures:
+    - amd64
+    - arm64
+  main: hometube
+  author: HSinghHira
+  category: Media
+  developer: "EgalitarianMonkey"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hometube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hometube/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hometube/screenshot-1.png
+  title:
+    en_US: HomeTube
+  tagline:
+    en_US: Download videos and file them for your media server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/hometube/](https://icesto
+      re.hsinghhira.me/app/hometube/) for full details
+
+
+      HomeTube downloads videos with yt-dlp and files them neatly for
+      Jellyfin, Plex or Emby. Paste a link, pick the quality and the
+      folder, and the video lands in your library with the right name,
+      subtitles and cover.
+
+
+      **Features**
+
+
+      - Paste a link from YouTube and many other sites
+
+      - Pick quality, audio language and subtitles
+
+      - Cut out parts with SponsorBlock or by time
+
+      - Whole playlists into one folder
+
+      - Names and folders ready for Jellyfin and Plex
+
+      - Cookies support for videos that need a sign-in
+
+
+      **How to use?**
+
+
+      1. Open HomeTube from the Zima OS dashboard.
+
+
+      2. Paste a video link and pick a folder.
+
+
+      3. Find the video in /DATA/Media/Videos/HomeTube.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Videos are saved in /DATA/Media/Videos/HomeTube. Add that
+           folder to Jellyfin or Plex.
+
+
+        3. HomeTube has no sign-in. Keep it on your home network.
+
+
+        4. More settings, like audio languages, subtitles and extra yt-dlp
+           options, are listed on the HomeTube page at
+           https://icestore.hsinghhira.me/app/hometube/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7363"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.15.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/egalitarianmonkey/hometube 2.15.0 on port 7363
+      - Videos go in /DATA/Media/Videos/HomeTube
+      - Runs as root so it can write the ZimaOS folders
+  repo: "https://github.com/EgalitarianMonkey/hometube"
+  support: "https://github.com/EgalitarianMonkey/hometube/issues"
+  docs: "https://github.com/EgalitarianMonkey/hometube#readme"
