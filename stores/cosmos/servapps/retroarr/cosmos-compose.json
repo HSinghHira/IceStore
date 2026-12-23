@@ -1,0 +1,65 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "RetroArr opens on port 7404 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/retroarr/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/riddix/retroarr:1.0.248",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "DOTNET_RUNNING_IN_CONTAINER=true"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retroarr/icon.png"
+      },
+      "ports": [
+        "7404:2727/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/app/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Games",
+          "Target": "/media"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/savestates",
+          "Target": "/app/savestates"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads",
+          "Target": "/downloads"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:2727",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

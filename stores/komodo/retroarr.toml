@@ -1,0 +1,69 @@
+# RetroArr from IceStore (https://icestore.hsinghhira.me/app/retroarr/).
+# Generated from Apps/retroarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "retroarr"
+description = "Manage your PC and retro game library, like Sonarr for games."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7404/"]
+file_contents = '''
+# Generated from Apps/retroarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/retroarr.yml.
+name: retroarr
+services:
+  retroarr:
+    image: ghcr.io/riddix/retroarr:1.0.248
+    container_name: retroarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - DOTNET_RUNNING_IN_CONTAINER=true
+    ports:
+    - target: 2727
+      published: '7404'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Games
+      target: /media
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/savestates
+      target: /app/savestates
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+MEDIA_PATH=/srv/media
+'''
