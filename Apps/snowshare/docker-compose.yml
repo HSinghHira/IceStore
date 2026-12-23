@@ -1,0 +1,161 @@
+name: snowshare
+
+services:
+  snowshare:
+    image: ghcr.io/hsinghhira/snowshare:latest
+    container_name: snowshare
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NEXTAUTH_URL=http://[ZIMAOS-IP-ADDRESS]:7934
+      - ALLOW_SIGNUP=true
+    ports:
+      - target: 3000
+        published: "7934"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snowshare/icon.png
+    x-casaos:
+      id: com.icestore.snowshare
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: NEXTAUTH_URL
+          description:
+            en_US: >-
+              The address you open SnowShare at. Put your ZimaOS IP in
+              place of [ZIMAOS-IP-ADDRESS], or your own domain.
+        - container: ALLOW_SIGNUP
+          description:
+            en_US: >-
+              true lets new users register. Set false once your accounts
+              exist.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              SnowShare web page, published on host as 7934
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and the made secrets.
+        - container: /app/uploads
+          description:
+            en_US: >-
+              Shared files.
+
+x-casaos:
+  id: com.icestore.snowshare
+  architectures:
+    - amd64
+    - arm64
+  main: snowshare
+  author: HSinghHira
+  category: Productivity
+  developer: "TuroYT"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snowshare/icon.png
+  title:
+    en_US: "SnowShare"
+  tagline:
+    en_US: "Share files, short links and code snippets from your own server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/snowshare/](https://icestore.hsinghhira.me/app/snowshare/)
+      for full details
+
+
+      SnowShare is a self-hosted place to share things: upload files of
+      any size with resumable uploads, make short links, and paste code
+      with syntax highlighting. Shares can expire, have a password or a
+      download limit, and can be end-to-end encrypted. An admin panel
+      sets quotas, anonymous sharing, OAuth sign-in, email and branding.
+
+
+      **Features**
+
+
+      - File sharing with resumable uploads, expiry, passwords and
+      download limits
+
+
+      - Short links and code pastes with syntax highlighting
+
+
+      - End-to-end encrypted shares
+
+
+      - Users, quotas and anonymous sharing set in the admin panel
+
+
+      - OAuth sign-in, SMTP and S3 storage from the admin panel
+
+
+      **How to use?**
+
+
+      1. Open SnowShare. The first page asks you to create the
+         administrator account.
+
+
+      2. Share a file, a link or a snippet from the home page.
+
+
+      3. Open the admin panel for quotas, sign-up, email and branding.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, set NEXTAUTH_URL to
+           http://[ZIMAOS-IP-ADDRESS]:7934 with your ZimaOS IP.
+
+
+        2. Start the installation. The first start sets up the database
+           and takes about a minute.
+
+
+        3. Open SnowShare and create the administrator account on the
+           first page.
+
+
+        4. Once your accounts exist, set ALLOW_SIGNUP to false so
+           strangers can't register.
+  index: /
+  port_map: "7934"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: turodev/snowshare 2.0.0 on port 7934
+      - PostgreSQL 17 runs inside the same container
+      - Each install makes its own database password and NEXTAUTH_SECRET
+      - Telemetry is off unless TELEMETRY=true
+  repo: "https://github.com/TuroYT/snowshare"
+  support: "https://github.com/TuroYT/snowshare/issues"
+  docs: "https://github.com/TuroYT/snowshare#readme"
