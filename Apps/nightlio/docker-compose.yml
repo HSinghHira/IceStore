@@ -1,0 +1,145 @@
+name: nightlio
+
+services:
+  nightlio:
+    image: ghcr.io/hsinghhira/nightlio:latest
+    container_name: nightlio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7914"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nightlio/icon.png
+    x-casaos:
+      id: com.icestore.nightlio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Nightlio web app and API, published on host as 7914
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The SQLite database with your entries, and the made
+              secrets (icestore-secrets.env).
+
+x-casaos:
+  id: com.icestore.nightlio
+  architectures:
+    - amd64
+    - arm64
+  main: nightlio
+  author: HSinghHira
+  category: Productivity
+  developer: "shirsakm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nightlio/icon.png
+  title:
+    en_US: "Nightlio"
+  tagline:
+    en_US: "Private mood tracker and daily journal, a Daylio alternative."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/nightlio/](https://icestore.hsinghhira.me/app/nightlio/)
+      for full details
+
+
+      Nightlio is a mood tracker and daily journal that you host
+      yourself. Log how you feel on a five-point scale, tag what
+      influenced it, write notes in Markdown, and see patterns on a
+      calendar and in charts. The API and the web app run together in
+      one container.
+
+
+      **Features**
+
+
+      - Five-point mood scale with your own tags, like Sleep or Work
+
+
+      - Journal notes in Markdown for every entry
+
+
+      - Calendar, averages, streaks and statistics
+
+
+      - Goals and achievements to build the habit
+
+
+      - Works on phones and computers in the browser
+
+
+      **How to use?**
+
+
+      1. Open Nightlio. You are signed in to your own journal straight
+         away.
+
+
+      2. Click Add Entry, pick a mood and tags, and write a note.
+
+
+      3. Check Statistics and History to see your patterns.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open Nightlio. There is no sign-in: it opens your journal
+           straight away, so keep it on your home network.
+
+
+        3. Click Add Entry to write your first entry.
+
+
+        4. More settings, like Google sign-in, are listed on the
+           Nightlio page at https://icestore.hsinghhira.me/app/nightlio/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7914"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.7"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/shirsakm/nightlio-api 0.1.7 and nightlio-frontend 0.1.7 in one container, on port 7914
+      - nginx serves the web app and passes /api/ to the API, as upstream's frontend image does
+      - Each install makes its own SECRET_KEY and JWT_SECRET
+  repo: "https://github.com/shirsakm/nightlio"
+  support: "https://github.com/shirsakm/nightlio/issues"
+  docs: "https://github.com/shirsakm/nightlio#readme"
