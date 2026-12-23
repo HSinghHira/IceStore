@@ -1,0 +1,173 @@
+name: homelab-monitor
+
+services:
+  homelab-monitor:
+    image: sikamikaniko123/homelab-monitor:0.40.8
+    container_name: homelab-monitor
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    pid: host
+    cgroup: host
+    security_opt:
+      - apparmor=unconfined
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      - TZ=$TZ
+      - PORT=7394
+      - ENABLE_MCP=0
+      - ADMIN_PASSWORD=
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /
+        target: /rootfs
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/icon.png
+    x-casaos:
+      id: com.icestore.homelab-monitor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PORT
+          description:
+            en_US: >-
+              The port of the dashboard. It runs on the host network, so
+              this is the port you open.
+        - container: ENABLE_MCP
+          description:
+            en_US: >-
+              0 keeps the MCP server for AI tools off. Set 1 to turn it on
+              (port 9810).
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Type a dashboard password before you install. Empty means no
+              sign-in, and the page can stop and start containers.
+      ports:
+        - container: "7394"
+          description:
+            en_US: >-
+              Homelab Monitor dashboard on the host network, published on
+              host as 7394
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so it can list, start and stop
+              containers.
+        - container: /rootfs
+          description:
+            en_US: >-
+              Your whole disk, read only, for disk use.
+        - container: /data
+          description:
+            en_US: >-
+              The history database and settings.
+
+x-casaos:
+  id: com.icestore.homelab-monitor
+  architectures:
+    - amd64
+    - arm64
+  main: homelab-monitor
+  author: HSinghHira
+  category: Developer
+  developer: "SikamikanikoBG"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homelab-monitor/screenshot-1.png
+  title:
+    en_US: Homelab Monitor
+  tagline:
+    en_US: Watch your servers, GPUs, containers and AI models in one place.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/homelab-monitor/](https:/
+      /icestore.hsinghhira.me/app/homelab-monitor/) for full details
+
+
+      Homelab Monitor is a dashboard for your home lab. It shows CPU,
+      memory, disks, network, GPUs, Docker containers and local AI model
+      servers, keeps months of history, and works out power use and cost.
+
+
+      **Features**
+
+
+      - CPU, memory, disk, network and GPU with history
+
+      - Docker containers and systemd services, with start and stop
+
+      - Finds Ollama, vLLM and 30 more model servers
+
+      - Power use and cost reports
+
+      - Benchmarks for your local AI models
+
+      - A public status page and Prometheus metrics
+
+
+      **How to use?**
+
+
+      1. Open Homelab Monitor from the Zima OS dashboard.
+
+
+      2. Sign in with the password you typed.
+
+
+      3. Look at the Overview, then the Containers and GPU tabs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Type a password in ADMIN_PASSWORD before you install. Without
+           one there is no sign-in, and the page can stop your containers.
+
+
+        2. Start the installation.
+
+
+        3. Homelab Monitor uses the host network. Its page uses port 7394
+           on your ZimaOS address.
+
+
+        4. More settings, like the sample interval, history length and
+           update checks, are listed on the Homelab Monitor page at
+           https://icestore.hsinghhira.me/app/homelab-monitor/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7394"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.40.8"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: sikamikaniko123/homelab-monitor 0.40.8 on the host network, port 7394
+  repo: "https://github.com/SikamikanikoBG/homelab-monitor"
+  support: "https://github.com/SikamikanikoBG/homelab-monitor/issues"
+  docs: "https://sikamikanikobg.github.io/homelab-monitor/"

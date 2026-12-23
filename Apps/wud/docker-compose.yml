@@ -1,0 +1,153 @@
+name: wud
+
+services:
+  wud:
+    image: getwud/wud:9.11.0
+    container_name: wud
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WUD_AUTH_ADMIN_USER=admin
+      - WUD_AUTH_ADMIN_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7367"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/store
+        target: /store
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wud/icon.png
+    x-casaos:
+      id: com.icestore.wud
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: WUD_AUTH_ADMIN_USER
+          description:
+            en_US: >-
+              The user name of the first admin account.
+        - container: WUD_AUTH_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Type a password for the admin account before you install.
+              WUD will not start without it.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              WUD web page and API, published on host as 7367
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, read only, so WUD can see your
+              containers.
+        - container: /store
+          description:
+            en_US: >-
+              The WUD database with users and found updates.
+
+x-casaos:
+  id: com.icestore.wud
+  architectures:
+    - amd64
+    - arm64
+  main: wud
+  author: HSinghHira
+  category: Developer
+  developer: "getwud"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wud/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wud/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wud/screenshot-1.png
+  title:
+    en_US: WUD
+  tagline:
+    en_US: Find out when your Docker images have a new version.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wud/](https://icestore.hs
+      inghhira.me/app/wud/) for full details
+
+
+      WUD (What's Up Docker) watches your running containers and checks
+      their registries for newer image versions. It shows what can be
+      updated and can tell you through many notification services.
+
+
+      **Features**
+
+
+      - Finds newer tags for every running container
+
+      - Works with Docker Hub, GHCR, GitLab, Quay and more
+
+      - Notifications by email, Telegram, ntfy, Discord, MQTT and many
+      others
+
+      - Rules per container with labels
+
+      - Users with roles and API tokens
+
+
+      **How to use?**
+
+
+      1. Open WUD from the Zima OS dashboard.
+
+
+      2. Sign in with the admin user name and the password you typed.
+
+
+      3. See which containers have updates.
+  tips:
+    before_install:
+      en_US: >-
+        1. Type a password in WUD_AUTH_ADMIN_PASSWORD before you install.
+           WUD will not start without one.
+
+
+        2. Start the installation.
+
+
+        3. Open WUD and sign in as admin with that password.
+
+
+        4. More settings, like the check schedule and notification
+           triggers, are listed on the WUD page at
+           https://icestore.hsinghhira.me/app/wud/ (Variables tab). You can
+           add them now or later in the app settings.
+  index: /
+  port_map: "7367"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.11.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: getwud/wud 9.11.0 on port 7367
+      - Reads the Docker socket read only
+  repo: "https://github.com/getwud/wud"
+  support: "https://github.com/getwud/wud/issues"
+  docs: "https://getwud.github.io/wud/"

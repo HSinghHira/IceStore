@@ -1,0 +1,142 @@
+name: glances
+
+services:
+  glances:
+    image: nicolargo/glances:5.0.0.1
+    container_name: glances
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    pid: host
+    environment:
+      - TZ=$TZ
+      - GLANCES_OPT=-w -p 7371
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /
+        target: /rootfs
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glances/icon.png
+    x-casaos:
+      id: com.icestore.glances
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: GLANCES_OPT
+          description:
+            en_US: >-
+              Starts the web page on port 7371 of your ZimaOS. Keep -w and
+              -p 7371.
+      ports:
+        - container: "7371"
+          description:
+            en_US: >-
+              Glances web page on the host network, published on host as
+              7371
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, read only, so Glances can list your
+              containers.
+        - container: /rootfs
+          description:
+            en_US: >-
+              Your whole disk, read only, so Glances can show disk use.
+
+x-casaos:
+  id: com.icestore.glances
+  architectures:
+    - amd64
+    - arm64
+    - arm
+  main: glances
+  author: HSinghHira
+  category: Developer
+  developer: "nicolargo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glances/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glances/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glances/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glances/screenshot-1.png
+  title:
+    en_US: Glances
+  tagline:
+    en_US: See everything your server is doing on one page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/glances/](https://icestor
+      e.hsinghhira.me/app/glances/) for full details
+
+
+      Glances is a system monitor. It shows CPU, memory, load, disks,
+      network, sensors, processes and Docker containers in one page that
+      updates every few seconds.
+
+
+      **Features**
+
+
+      - CPU, memory, load, swap and processes
+
+      - Disk, file system and network use
+
+      - Docker containers with their CPU and memory
+
+      - Sensors, RAID and SMART where the hardware has them
+
+      - Alerts when something goes over a limit
+
+      - A REST API and exports to InfluxDB, Prometheus and more
+
+
+      **How to use?**
+
+
+      1. Open Glances from the Zima OS dashboard.
+
+
+      2. Watch the numbers; red means a limit is passed.
+
+
+      3. Click a column title to sort the processes.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Glances uses the host network and sees the host processes so it
+           can show your whole server. Its page uses port 7371 on your ZimaOS
+           address.
+
+
+        3. Glances has no sign-in. Keep it on your home network.
+  index: /
+  port_map: "7371"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.0.0.1"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: nicolargo/glances 5.0.0.1 on the host network, port 7371
+  repo: "https://github.com/nicolargo/glances"
+  support: "https://github.com/nicolargo/glances/issues"
+  docs: "https://glances.readthedocs.io"

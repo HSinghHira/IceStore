@@ -1,0 +1,144 @@
+name: scrutiny
+
+services:
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:v0.11.0-omnibus
+    container_name: scrutiny
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7379"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/scrutiny/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/influxdb
+        target: /opt/scrutiny/influxdb
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scrutiny/icon.png
+    x-casaos:
+      id: com.icestore.scrutiny
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Scrutiny web page, published on host as 7379
+      volumes:
+        - container: /run/udev
+          description:
+            en_US: >-
+              Device details from the host, read only, to name your disks.
+        - container: /opt/scrutiny/config
+          description:
+            en_US: >-
+              Scrutiny settings (scrutiny.yaml and collector.yaml).
+        - container: /opt/scrutiny/influxdb
+          description:
+            en_US: >-
+              The history of your disk health.
+
+x-casaos:
+  id: com.icestore.scrutiny
+  architectures:
+    - amd64
+    - arm64
+  main: scrutiny
+  author: HSinghHira
+  category: Others
+  developer: "AnalogJ"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scrutiny/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scrutiny/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scrutiny/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scrutiny/screenshot-1.png
+  title:
+    en_US: Scrutiny
+  tagline:
+    en_US: Watch the health of your hard drives with S.M.A.R.T.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/scrutiny/](https://icesto
+      re.hsinghhira.me/app/scrutiny/) for full details
+
+
+      Scrutiny reads the S.M.A.R.T. data of your hard drives and SSDs,
+      keeps its history, and warns you before a disk fails. It uses real
+      failure rates from Backblaze to judge each value.
+
+
+      **Features**
+
+
+      - S.M.A.R.T. data for every disk, with history
+
+      - Failure thresholds based on real drive data
+
+      - Temperature charts
+
+      - Notifications by email, Discord, Telegram, ntfy and more
+
+      - A clean dashboard with every disk at a glance
+
+
+      **How to use?**
+
+
+      1. Open Scrutiny from the Zima OS dashboard.
+
+
+      2. Wait for the first scan, or restart the app to scan now.
+
+
+      3. Click a disk to see its details.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Scrutiny runs privileged so it can read your disks.
+
+
+        3. The first scan runs a few minutes after start, then once a day.
+           Scrutiny has no sign-in, so keep it on your home network.
+  index: /
+  port_map: "7379"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.11.0-omnibus"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/analogj/scrutiny v0.11.0-omnibus on port 7379
+  repo: "https://github.com/AnalogJ/scrutiny"
+  support: "https://github.com/AnalogJ/scrutiny/issues"
+  docs: "https://github.com/AnalogJ/scrutiny#readme"
