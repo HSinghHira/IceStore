@@ -1,0 +1,188 @@
+name: lyrion
+
+services:
+  lyrion:
+    image: lmscommunity/lyrionmusicserver:9.2.0
+    container_name: lyrion
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HTTP_PORT=7913
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/playlist
+        target: /playlist
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lyrion/icon.png
+    x-casaos:
+      id: com.icestore.lyrion
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the settings files. Filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the settings files. Filled in by
+              ZimaOS.
+        - container: HTTP_PORT
+          description:
+            en_US: >-
+              The web page port. Keep it at 7913, the port the store
+              opens.
+      ports:
+        - container: "7913"
+          description:
+            en_US: >-
+              Lyrion web page on port 7913 (host network)
+        - container: "3483"
+          description:
+            en_US: >-
+              Player connections (SlimProto) on port 3483, host network.
+              Players look for it here.
+        - container: "9090"
+          description:
+            en_US: >-
+              Command line interface for remote controls and Home
+              Assistant, host network
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Settings, plugins, the music library database, caches and
+              logs.
+        - container: /music
+          description:
+            en_US: >-
+              Your music. Lyrion reads it from here (read only).
+        - container: /playlist
+          description:
+            en_US: >-
+              Saved playlists.
+
+x-casaos:
+  id: com.icestore.lyrion
+  architectures:
+    - amd64
+    - arm64
+  main: lyrion
+  author: HSinghHira
+  category: Media
+  developer: "LMS Community"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lyrion/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lyrion/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lyrion/screenshot-1.png
+  title:
+    en_US: "Lyrion Music Server"
+  tagline:
+    en_US: "Music server for Squeezebox and compatible players, formerly Logitech Media Server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/lyrion/](https://icestore.hsinghhira.me/app/lyrion/)
+      for full details
+
+
+      Lyrion Music Server, the community continuation of Logitech Media
+      Server, streams your music library to Squeezebox players,
+      piCorePlayer, WiiM and other compatible players around the house,
+      all in sync. Add streaming services and radio with plugins, and
+      control it from the web, phone apps or Home Assistant.
+
+
+      **Features**
+
+
+      - Plays your own music library on every player, in sync or
+      separately
+
+
+      - Works with Squeezebox, piCorePlayer, Squeezelite, UPnP and
+      Chromecast (with plugins)
+
+
+      - Hundreds of plugins: Spotify, Qobuz, TIDAL, internet radio,
+      podcasts
+
+
+      - Web interface plus phone apps like iPeng, Squeezer and Material
+      Skin
+
+
+      - Home Assistant and remote control support
+
+
+      **How to use?**
+
+
+      1. Put your music in /DATA/Media/Music.
+
+
+      2. Open Lyrion and finish the setup wizard. Pick /music as the
+         music folder.
+
+
+      3. Turn on a player on your network; it finds Lyrion by itself.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music. Lyrion reads it from
+           there.
+
+
+        2. Start the installation. It uses the host network, so players
+           find it by themselves.
+
+
+        3. Open Lyrion and follow the setup wizard. Choose /music as the
+           music folder.
+
+
+        4. Lyrion also uses ports 3483 and 9090 on your ZimaOS. Other
+           apps must not use them.
+  index: /
+  port_map: "7913"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.2.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: lmscommunity/lyrionmusicserver 9.2.0 on the host network, web page on port 7913
+      - Players connect on 3483 and the CLI is on 9090, as upstream expects
+  repo: "https://github.com/LMS-Community/slimserver"
+  support: "https://github.com/LMS-Community/slimserver/issues"
+  docs: "https://lyrion.org/getting-started/"
