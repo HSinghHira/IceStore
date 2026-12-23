@@ -1,0 +1,159 @@
+name: otel-lgtm
+
+services:
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    container_name: otel-lgtm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7906"
+        protocol: tcp
+      - target: 4317
+        published: "7907"
+        protocol: tcp
+      - target: 4318
+        published: "7908"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otel-lgtm/icon.png
+    x-casaos:
+      id: com.icestore.otel-lgtm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Grafana web page, published on host as 7906
+        - container: "4317"
+          description:
+            en_US: >-
+              OpenTelemetry (OTLP) over gRPC, published on host as 7907.
+              Point your apps here.
+        - container: "4318"
+          description:
+            en_US: >-
+              OpenTelemetry (OTLP) over HTTP, published on host as 7908.
+              Point your apps here.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The stored metrics, logs, traces, profiles and Grafana
+              settings.
+
+x-casaos:
+  id: com.icestore.otel-lgtm
+  architectures:
+    - amd64
+    - arm64
+  main: otel-lgtm
+  author: HSinghHira
+  category: Developer
+  developer: "Grafana Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otel-lgtm/icon.png
+  title:
+    en_US: "OTEL LGTM"
+  tagline:
+    en_US: "OpenTelemetry backend in one container: Grafana, Loki, Tempo, Prometheus and Pyroscope."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/otel-lgtm/](https://icestore.hsinghhira.me/app/otel-lgtm/)
+      for full details
+
+
+      OTEL LGTM is Grafana's ready-made OpenTelemetry backend in a
+      single container. Send metrics, logs, traces and profiles from
+      your apps over OTLP, then look at them in Grafana. The
+      OpenTelemetry Collector, Prometheus, Loki, Tempo, Pyroscope and
+      Grafana are all inside and already wired together.
+
+
+      **Features**
+
+
+      - One OTLP endpoint for metrics, logs, traces and profiles
+
+
+      - Grafana with the data sources already set up
+
+
+      - Prometheus for metrics, Loki for logs, Tempo for traces,
+      Pyroscope for profiles
+
+
+      - Ready dashboards for common OpenTelemetry data
+
+
+      - Made for development, testing and home labs
+
+
+      **How to use?**
+
+
+      1. Open Grafana. You are signed in as an admin straight away.
+
+
+      2. Point your apps' OpenTelemetry exporter at
+         http://[ZIMAOS-IP-ADDRESS]:7908 (HTTP) or port 7907 (gRPC).
+
+
+      3. Use Explore in Grafana to look at your metrics, logs and
+         traces.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open Grafana. You are let in as an admin with no sign-in, so
+           keep it on your home network.
+
+
+        3. In your apps, set OTEL_EXPORTER_OTLP_ENDPOINT to
+           http://[ZIMAOS-IP-ADDRESS]:7908 to send data over HTTP, or
+           use port 7907 for gRPC.
+
+
+        4. More settings, like Grafana sign-in, are listed on the OTEL
+           LGTM page at https://icestore.hsinghhira.me/app/otel-lgtm/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7906"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.44.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: grafana/otel-lgtm 0.44.0 on ports 7906 (Grafana), 7907 (OTLP gRPC) and 7908 (OTLP HTTP)
+      - Inside: Grafana 13.4.0, Prometheus 3.17.0, Tempo 3.1.2, Loki 3.7.11, Pyroscope 2.5.1, OpenTelemetry Collector 0.167.0
+      - Data is kept in /data
+  repo: "https://github.com/grafana/docker-otel-lgtm"
+  support: "https://github.com/grafana/docker-otel-lgtm/issues"
+  docs: "https://github.com/grafana/docker-otel-lgtm#readme"
