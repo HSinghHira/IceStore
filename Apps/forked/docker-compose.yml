@@ -1,0 +1,153 @@
+name: forked
+
+services:
+  forked:
+    image: ghcr.io/hsinghhira/forked:latest
+    container_name: forked
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8081
+        published: "7900"
+        protocol: tcp
+      - target: 8080
+        published: "7901"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/icon.png
+    x-casaos:
+      id: com.icestore.forked
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8081"
+          description:
+            en_US: >-
+              The recipe book you can edit, published on host as 7900. Keep
+              it on your home network.
+        - container: "8080"
+          description:
+            en_US: >-
+              The same recipe book, read only, published on host as 7901.
+              This is the one to share.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with all your recipes, and the made
+              database password.
+
+x-casaos:
+  id: com.icestore.forked
+  architectures:
+    - amd64
+    - arm64
+  main: forked
+  author: HSinghHira
+  category: Home
+  developer: "Rafayel Gardishyan"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forked/screenshot-1.png
+  title:
+    en_US: Forked
+  tagline:
+    en_US: Personal recipe book laid out like a ring-binder notebook.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/forked/](https://icestore.hsinghhira.me/app/forked/)
+      for full details
+
+
+      Forked is a personal recipe book that looks like a ring-binder
+      notebook. Write your recipes once, scale them to any yield, switch
+      between metric and imperial, and print them neatly. PostgreSQL is
+      inside the one container.
+
+
+      **Features**
+
+
+      - Recipes sorted A to Z like a notebook with tabs
+
+      - Scale ingredients to any number of servings
+
+      - Metric and imperial units
+
+      - Clean printouts of every recipe
+
+      - A read-only copy you can share with family and friends
+
+
+      **How to use?**
+
+
+      1. Open Forked on port 7900. This is the copy you can edit.
+
+
+      2. Click New Recipe and write your first recipe.
+
+
+      3. Share http://[ZIMAOS-IP-ADDRESS]:7901 with others. They can read
+         and print, but not change anything.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open Forked. This page on port 7900 lets you add and change
+           recipes, with no sign-in. Keep it on your home network.
+
+
+        3. Port 7901 shows the same recipes, read only. Share that one.
+
+
+        4. More settings, like the site title and footer, are listed on the
+           Forked page at https://icestore.hsinghhira.me/app/forked/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7900"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/rafayelgardishyan/forked 1.1.0 with PostgreSQL 17 inside, on ports 7900 (edit) and 7901 (read only)
+      - Each install makes its own database password
+      - Editing works over plain http on your network, with no passkey needed
+  repo: "https://github.com/RafayelGardishyan/Forked"
+  support: "https://github.com/RafayelGardishyan/Forked/issues"
+  docs: "https://github.com/RafayelGardishyan/Forked#readme"
