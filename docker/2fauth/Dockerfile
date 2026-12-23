@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM 2fauth/2fauth:9.1.0
+FROM 2fauth/2fauth:10.0.0
 
 USER root
 # Busybox's setpriv can't change user; util-linux's can.

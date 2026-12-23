@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM discourse/discourse:2026.7.7
+FROM discourse/discourse:2026.7.8
 
 # PostgreSQL ${PG_MAJOR} and pgvector from PGDG (already set up in the base
 # image) and Redis, without the default cluster Debian would make.

@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM joplin/server:3.7.6
+FROM joplin/server:3.8.1
 
 USER root
 # PostgreSQL's major version is pinned (16), so a newer Debian under the

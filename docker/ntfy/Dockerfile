@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM binwiederhier/ntfy:v2.38.4
+FROM binwiederhier/ntfy:v2.39.0
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/

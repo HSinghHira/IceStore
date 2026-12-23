@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/linkwarden/linkwarden:v2.17.0
+FROM ghcr.io/linkwarden/linkwarden:v2.18.0
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends postgresql-15 supervisor && \
