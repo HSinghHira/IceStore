@@ -1,0 +1,66 @@
+# Dreeve from IceStore (https://icestore.hsinghhira.me/app/dreeve/).
+# Generated from Apps/dreeve/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "dreeve"
+description = "Your own dashboard for your sports and fitness data, formerly Statistics for Strava."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7932/"]
+file_contents = '''
+# Generated from Apps/dreeve/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/dreeve.yml.
+name: dreeve
+services:
+  dreeve:
+    image: ghcr.io/hsinghhira/dreeve:latest
+    container_name: dreeve
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_URL=http://${SERVER_IP}:7932
+    - ADMIN_USERNAME=admin
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '7932'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /var/www/storage
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/build
+      target: /var/www/build
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/watch
+      target: /var/www/watch
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /var/www/backups
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
