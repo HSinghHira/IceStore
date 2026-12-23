@@ -451,10 +451,9 @@ function home() {
   view.innerHTML = `
 <section class="hero home" id="top"><div class="peg" id="peg" aria-hidden="true"></div>${pzBtn()}<div class="wrap">
   <div data-quiet>
-    <h1 class="hx">${APPS.length} apps for the server you run at home</h1>
-    <p class="lead hx">IceStore is a free, open source community app store for ZimaOS, CasaOS, ReCasaOS, Homeio and MOS, also ready for Portainer, Cosmos Cloud, Dockge, Komodo and Yacht. Add its link once and every app here shows up in your App Store.</p>
+    <h1 class="hx hsw"><span class="sr">${APPS.length} apps for the server you run at home</span><span aria-hidden="true"><span class="ln">${APPS.length} apps for</span><span class="ln"><span class="swp" id="swp">${D.oses.map(([id, n], i) => `<span class="${i ? '' : 'on'}">${esc(n)}</span>`).join('')}</span> server</span><span class="ln">you run at home</span></span></h1>
+    <p class="lead hx">A free, open source app store built by the community. Add one link to ZimaOS, CasaOS, ReCasaOS, Homeio or MOS and every app here shows up in your App Store, ready to install. Run Portainer, Cosmos Cloud, Dockge, Komodo or Yacht instead? They get their own ready-made store too.</p>
     <div class="acts hx"><a class="btn tp" href="#add">Add IceStore</a><a class="btn ghost" href="#apps">Browse all apps</a></div>
-    <div class="oses hx" aria-label="Works with">${D.oses.map(([id, n]) => `<span title="${esc(n)}"><img data-os="${id}" alt="${esc(n)}"></span>`).join('')}</div>
   </div>
   <div class="finder hx" id="hf" role="search">
     <div class="fin">${ic('search')}<input id="hq" type="search" placeholder="Search ${APPS.length} apps" autocomplete="off" spellcheck="false" aria-label="Search apps" aria-controls="hl"><kbd class="hk">/</kbd></div>
@@ -462,7 +461,7 @@ function home() {
     <ul class="flist" id="hl" role="listbox" aria-label="Apps"></ul>
     <div class="ffoot"><span class="meta">Spelling can be rough: try “jelyfin”</span><a href="#apps">All apps ${ic('arrow-right')}</a></div>
   </div>
-</div>${marquee()}</section>
+</div>${marquee()}<div class="reel" id="reel" aria-hidden="true">${D.oses.map(([id], i) => `<span style="--d:${i}"><img data-os="${id}" alt=""></span>`).join('')}</div></section>
 
 <section class="cband" id="cats"><div class="wrap">
   <div class="sh"><div><h2>Browse by category</h2><p>${CATS.length} shelves, from media servers to home automation.</p></div><a class="more" href="#apps">All ${APPS.length} apps ${ic('arrow-right')}</a></div>
@@ -916,6 +915,43 @@ function badges(start) {
   rows(); show();
   const sel = $('#bl [aria-selected=true]'); if (sel) $('#bl').scrollTop = sel.offsetTop - $('#bl').offsetTop - 60;
   startField();
+}
+
+/* ---------- hero word swap: the platform name in the headline changes every few seconds,
+   and the logo reel in the left margin rolls to the same platform ---------- */
+let swapT = 0;
+function stopSwap() { clearInterval(swapT); swapT = 0; }
+function startSwap() {
+  stopSwap();
+  const sw = $('#swp'), reel = $('#reel');
+  if (!sw) return;
+  const words = $$('span', sw), tiles = reel ? $$('span', reel) : [], n = words.length;
+  let cur = 0;
+  const fit = () => { sw.style.width = words[cur].offsetWidth + 'px'; };
+  const place = jump => tiles.forEach((t, i) => {
+    let d = (i - cur + n) % n; if (d > n / 2) d -= n;
+    const was = +t.dataset.d || 0;
+    t.classList.toggle('jump', !!jump || Math.abs(d - was) > 1);
+    t.dataset.d = d; t.style.setProperty('--o', d);
+    t.classList.toggle('on', d === 0); t.classList.toggle('near', Math.abs(d) === 1);
+  });
+  /* the reel sits level with the swapped word */
+  const level = () => { if (!reel) return; const h = sw.closest('.hero').getBoundingClientRect(), r = sw.getBoundingClientRect(); reel.style.top = (r.top - h.top + r.height / 2) + 'px'; };
+  fit(); place(true); level();
+  document.fonts && document.fonts.ready.then(() => { if (sw.isConnected) { fit(); level(); } });
+  const ro = new ResizeObserver(() => { if (!sw.isConnected) return ro.disconnect(); fit(); level(); });
+  ro.observe(sw.closest('.hero'));
+  if (RM.matches) return;
+  swapT = setInterval(() => {
+    if (!sw.isConnected) { stopSwap(); ro.disconnect(); return; }
+    if (!P.mo || document.hidden) return;
+    const old = words[cur];
+    cur = (cur + 1) % n;
+    old.classList.remove('on'); old.classList.add('off');
+    setTimeout(() => old.classList.remove('off'), 700);
+    words[cur].classList.add('on');
+    fit(); place(); level();
+  }, 2400);
 }
 
 /* ---------- ice lattice: the hero background ----------
@@ -1518,7 +1554,7 @@ function route(prev) {
   navs++;
   if (k === 'home' && curKey === 'home') { if (h) goTo('#' + h); else goTo(0); setNav(h === 'add' || h === 'bundles' ? h : ''); return; }
   if (isBadge(k) && curKey && isBadge(curKey)) { curKey = k; badgePick(BY[k.slice(6)] || null); return; }
-  stopField();
+  stopField(); stopSwap();
   curKey = k;
   document.title = pageTitle(k);
   if (k === 'home') home();
@@ -1537,6 +1573,7 @@ function route(prev) {
   else notFound();
   setNav(k === 'apps' || k.startsWith('c-') ? 'apps' : k.startsWith('b-') ? 'bundles' : k === 'roadmap' ? 'roadmap' : isBadge(k) ? 'badge' : h === 'add' || h === 'bundles' ? h : h === 'add' ? 'add' : '');
   fillLogos();
+  if (k === 'home') startSwap();
   const y = pos[k];
   if (k === 'home' && h && h !== 'top') requestAnimationFrame(() => goTo('#' + h, true));
   else if (k.startsWith('faq-') && $('#q-' + k.slice(4)) && !route.back) {}
