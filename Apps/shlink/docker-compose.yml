@@ -1,0 +1,158 @@
+name: shlink
+
+services:
+  shlink:
+    image: ghcr.io/hsinghhira/shlink:latest
+    container_name: shlink
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7435
+    ports:
+      - target: 8080
+        published: "7435"
+        protocol: tcp
+      - target: 8081
+        published: "7436"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /etc/shlink/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shlink/icon.png
+    x-casaos:
+      id: com.icestore.shlink
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address of your short links. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP address, or use your own domain.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Short links and the REST API. The bare address opens the web
+              app., published on host as 7435
+        - container: "8081"
+          description:
+            en_US: >-
+              Shlink web app, published on host as 7436
+      volumes:
+        - container: /etc/shlink/data
+          description:
+            en_US: >-
+              The SQLite database with every short link and visit, and the
+              made API key.
+
+x-casaos:
+  id: com.icestore.shlink
+  architectures:
+    - amd64
+    - arm64
+  main: shlink
+  author: HSinghHira
+  category: Networking
+  developer: "Shlink"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shlink/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shlink/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shlink/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shlink/screenshot-1.png
+  title:
+    en_US: Shlink
+  tagline:
+    en_US: URL shortener with a REST API, visit stats and a web app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/shlink/](https://icestore
+      .hsinghhira.me/app/shlink/) for full details
+
+
+      Shlink is a self-hosted URL shortener. Make short links with your
+      own slugs and tags, see who visited them and from where, and manage
+      everything from the web app or its REST API. The web app comes in
+      the same container, already connected.
+
+
+      **Features**
+
+
+      - Short links with custom slugs, tags and titles
+
+      - Visit stats with referrers, browsers and charts
+
+      - Expiry dates and visit limits
+
+      - QR codes for every link
+
+      - Several domains
+
+      - REST API and a CLI
+
+      - Redirect rules by device, language or query
+
+      - The web app is included and already connected
+
+
+      **How to use?**
+
+
+      1. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_URL with your ZimaOS IP
+         address.
+
+
+      2. Open Shlink. It sends you to the web app; click Shlink there.
+
+
+      3. Make your first short link under Create short URL.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_URL with your ZimaOS IP
+           address. Short links use it.
+
+
+        2. Start the installation.
+
+
+        3. Open Shlink and click Shlink in the web app. It is already
+           connected.
+
+
+        4. More settings, like GeoLite, redirects and a database server,
+           are listed on the Shlink page at
+           https://icestore.hsinghhira.me/app/shlink/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7435"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.2.1"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: shlinkio/shlink 5.2.1 and shlink-web-client 4.9.1 in one image, on ports 7436 (web app) and 7435 (short links)
+      - Each install makes its own API key; the web app is already connected with it
+      - Short links keep the port number of PUBLIC_URL
+  repo: "https://github.com/shlinkio/shlink"
+  support: "https://github.com/shlinkio/shlink/issues"
+  docs: "https://shlink.io/documentation/"
