@@ -11,8 +11,9 @@ variables:
     group: Security
     default: ""
     description: >-
-      Signs manager sessions. Leave it empty for a new one each start
-      (managers sign in again after a restart), or set 32 or more random
+      Signs manager sessions. Leave it empty: one is made on first start
+      and kept in the config folder as .jwt_secret, so managers stay signed
+      in after a restart. Set your own only with 32 or more random
       characters.
 ---
 
@@ -30,10 +31,10 @@ Razzia is a quiz game you host yourself. You show the questions on a big screen,
 
 ## How to use
 
-1. Open Razzia from the your dashboard and go to /manager.
-2. Sign in with your manager password and start a quiz.
+1. Open Razzia from your dashboard and go to /manager.
+2. Sign in with the manager password from the app log and start a quiz.
 3. Players open the Razzia address on their phones and type the PIN.
 
 ## Before you install
 
-Type your own manager password in `MANAGER_PASSWORD` before you install; the manager page stays locked while it is empty. Your quizzes are in the config folder, which starts with an example quiz.
+You can type your own manager password in `MANAGER_PASSWORD`, or leave it empty: Razzia then makes one on first start and shows it in the app log, in the CREDENTIALS box. It is also saved as `.manager_password` in the config folder (`/DATA/AppData/razzia/config`). Your quizzes are in the config folder, which starts with an example quiz.
