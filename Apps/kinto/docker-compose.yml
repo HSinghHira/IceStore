@@ -1,0 +1,157 @@
+name: kinto
+
+services:
+  kinto:
+    image: ghcr.io/hsinghhira/kinto:latest
+    container_name: kinto
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8888
+        published: "7936"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kinto/icon.png
+    x-casaos:
+      id: com.icestore.kinto
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ADMIN_USER
+          description:
+            en_US: >-
+              The admin account name.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Leave empty to have a password made on the first start; it
+              is shown in the app logs. Or type your own (applied on
+              every start).
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              Kinto API and admin page, published on host as 7936
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, kinto.ini (yours to edit) and the
+              made passwords.
+
+x-casaos:
+  id: com.icestore.kinto
+  architectures:
+    - amd64
+    - arm64
+  main: kinto
+  author: HSinghHira
+  category: Developer
+  developer: "Mozilla"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kinto/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kinto/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kinto/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kinto/screenshot-1.png
+  title:
+    en_US: "Kinto"
+  tagline:
+    en_US: "JSON storage API with sync, sharing and fine-grained permissions, from Mozilla."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/kinto/](https://icestore.hsinghhira.me/app/kinto/)
+      for full details
+
+
+      Kinto is a small, generic JSON storage service from Mozilla. Apps
+      store records in buckets and collections over a simple HTTP API,
+      with sync for offline-first apps, sharing between users and
+      permissions down to each record. It comes with a web admin page to
+      browse and edit your data. Firefox uses Kinto to ship its remote
+      settings.
+
+
+      **Features**
+
+
+      - Store JSON records in buckets and collections over HTTP
+
+
+      - Sync for offline-first apps, with change history
+
+
+      - Permissions per bucket, collection and record
+
+
+      - User accounts built in
+
+
+      - Web admin page to browse and edit data
+
+
+      **How to use?**
+
+
+      1. Open the app logs and find the box marked CREDENTIALS.
+
+
+      2. Open the admin page at
+         http://[ZIMAOS-IP-ADDRESS]:7936/v1/admin/, choose Basic Auth
+         and sign in with that user and password.
+
+
+      3. Create buckets and collections, or point your apps at the API
+         at http://[ZIMAOS-IP-ADDRESS]:7936/v1/.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start sets up the database.
+
+
+        2. Open the app logs. In the box marked CREDENTIALS you find the
+           admin user and password.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7936/v1/admin/ and sign in
+           with Basic Auth.
+
+
+        4. Anyone who can reach the app can make an account, as upstream
+           ships it. Only admin may create buckets.
+  index: /v1/admin/
+  port_map: "7936"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.6.2"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: kinto/kinto-server 26.6.2 on port 7936
+      - PostgreSQL 15 runs inside the same container, so data survives restarts (upstream keeps it in memory)
+      - The first start writes kinto.ini with its own secrets and creates the admin account
+  repo: "https://github.com/Kinto/kinto"
+  support: "https://github.com/Kinto/kinto/issues"
+  docs: "https://kinto.readthedocs.io/en/latest/"
