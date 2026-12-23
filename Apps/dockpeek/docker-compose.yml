@@ -1,0 +1,164 @@
+name: dockpeek
+
+services:
+  dockpeek:
+    image: ghcr.io/hsinghhira/dockpeek:latest
+    container_name: dockpeek
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USERNAME=admin
+      - PASSWORD=
+    ports:
+      - target: 8000
+        published: "7354"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/icon.png
+    x-casaos:
+      id: com.icestore.dockpeek
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: USERNAME
+          description:
+            en_US: >-
+              The user name you sign in with.
+        - container: PASSWORD
+          description:
+            en_US: >-
+              Leave empty and a password is made for you and shown in the
+              log. Or type your own.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Dockpeek web page, published on host as 7354
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, read only, so Dockpeek can list your
+              containers.
+        - container: /data
+          description:
+            en_US: >-
+              The secret key and the made password (icestore folder).
+
+x-casaos:
+  id: com.icestore.dockpeek
+  architectures:
+    - amd64
+    - arm64
+  main: dockpeek
+  author: HSinghHira
+  category: Developer
+  developer: "dockpeek"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dockpeek/screenshot-1.png
+  title:
+    en_US: Dockpeek
+  tagline:
+    en_US: See every container with a quick link to its web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dockpeek/](https://icesto
+      re.hsinghhira.me/app/dockpeek/) for full details
+
+
+      Dockpeek is a light Docker dashboard. It lists every container with
+      its ports as links you click to open the web page, shows which
+      images have updates, and lets you read logs, all from one page.
+
+
+      **Features**
+
+
+      - Every container with clickable port links
+
+      - Update checks for images, and one-click updates
+
+      - Live container logs
+
+      - Search and filter by name, tag or status
+
+      - Labels to rename links or hide containers
+
+      - Several Docker hosts on one page
+
+
+      **How to use?**
+
+
+      1. Open Dockpeek from the Zima OS dashboard.
+
+
+      2. Sign in with the user name and password from the log.
+
+
+      3. Click a port to open that app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Open the Dockpeek log in the ZimaOS app settings. It shows your
+           user name and the password made for you.
+
+
+        3. Dockpeek can see your Docker containers, so keep the password
+           safe.
+
+
+        4. More settings, like the host name, port grouping and Traefik
+           links, are listed on the Dockpeek page at
+           https://icestore.hsinghhira.me/app/dockpeek/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7354"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.7.3"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: dockpeek v1.7.3 on port 7354
+      - Each install makes its own secret key and password instead of admin/admin
+      - Reads the Docker socket read only
+  repo: "https://github.com/dockpeek/dockpeek"
+  support: "https://github.com/dockpeek/dockpeek/issues"
+  docs: "https://github.com/dockpeek/dockpeek#readme"

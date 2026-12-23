@@ -1,0 +1,148 @@
+name: gitea-mirror
+
+services:
+  gitea-mirror:
+    image: ghcr.io/raylabshq/gitea-mirror:v3.94.0
+    container_name: gitea-mirror
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4321
+        published: "7353"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4321/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/icon.png
+    x-casaos:
+      id: com.icestore.gitea-mirror
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "4321"
+          description:
+            en_US: >-
+              Gitea Mirror web page, published on host as 7353
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The Gitea Mirror database and the secrets it makes on first
+              start.
+
+x-casaos:
+  id: com.icestore.gitea-mirror
+  architectures:
+    - amd64
+    - arm64
+  main: gitea-mirror
+  author: HSinghHira
+  category: Developer
+  developer: "RayLabs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitea-mirror/screenshot-1.png
+  title:
+    en_US: Gitea Mirror
+  tagline:
+    en_US: Copy your GitHub repositories into your own Gitea or Forgejo.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gitea-
+      mirror/](https://icestore.hsinghhira.me/app/gitea-mirror/) for full
+      details
+
+
+      Gitea Mirror copies repositories from GitHub, GitLab and Codeberg
+      into your own Gitea or Forgejo, and keeps them in sync. Mirror your
+      own repos, your starred repos and whole organizations, with issues,
+      releases and wikis.
+
+
+      **Features**
+
+
+      - Mirrors from GitHub, GitLab and Codeberg
+
+      - Your repos, starred repos and organizations
+
+      - Issues, pull requests, releases, labels and wikis too
+
+      - Syncs on a schedule
+
+      - Keeps a copy when the source is deleted
+
+      - A dashboard with activity and errors
+
+
+      **How to use?**
+
+
+      1. Open Gitea Mirror from the Zima OS dashboard and make your
+         account.
+
+
+      2. Add your GitHub token and your Gitea address and token.
+
+
+      3. Pick what to mirror and start.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Open Gitea Mirror from the Zima OS dashboard and make your
+           account on the first page.
+
+
+        3. You need a GitHub token and a Gitea or Forgejo token. Make them
+           in each site settings first.
+
+
+        4. More settings, like your GitHub and Gitea details, the sync
+           interval and sign-up, are listed on the Gitea Mirror page at
+           https://icestore.hsinghhira.me/app/gitea-mirror/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7353"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.94.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/raylabshq/gitea-mirror v3.94.0 on port 7353
+      - Runs as root so it can write the ZimaOS data folder
+  repo: "https://github.com/RayLabsHQ/gitea-mirror"
+  support: "https://github.com/RayLabsHQ/gitea-mirror/issues"
+  docs: "https://github.com/RayLabsHQ/gitea-mirror#readme"
