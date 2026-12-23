@@ -1,0 +1,49 @@
+# Generated from Apps/matterbridge/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/matterbridge.yml.
+name: matterbridge
+services:
+  matterbridge:
+    image: luligu/matterbridge:3.11.8
+    container_name: matterbridge
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: host
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/plugins
+      target: /root/Matterbridge
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /root/.matterbridge
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/certs
+      target: /root/.mattercert
+      bind:
+        create_host_path: true
+    command:
+    - matterbridge
+    - --docker
+    - --frontend
+    - '7919'
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - mb_health http://localhost:7919/health
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
