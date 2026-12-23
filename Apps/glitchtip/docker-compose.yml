@@ -1,0 +1,164 @@
+name: glitchtip
+
+services:
+  glitchtip:
+    image: ghcr.io/hsinghhira/glitchtip:latest
+    container_name: glitchtip
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GLITCHTIP_DOMAIN=http://[ZIMAOS-IP-ADDRESS]:7937
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7937"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/icon.png
+    x-casaos:
+      id: com.icestore.glitchtip
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: GLITCHTIP_DOMAIN
+          description:
+            en_US: >-
+              The address you open GlitchTip at. Put your ZimaOS IP in
+              place of [ZIMAOS-IP-ADDRESS], or your own domain. Your
+              apps send errors here.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email of the admin account made on the first start.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Leave empty to have a password made on the first start; it
+              is shown in the app logs. Or type your own.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              GlitchTip web page and event intake, published on host as
+              7937
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, uploads (source maps, debug
+              files) and the made secrets.
+
+x-casaos:
+  id: com.icestore.glitchtip
+  architectures:
+    - amd64
+    - arm64
+  main: glitchtip
+  author: HSinghHira
+  category: Developer
+  developer: "Burke Software"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/glitchtip/screenshot-1.png
+  title:
+    en_US: "GlitchTip"
+  tagline:
+    en_US: "Open-source error tracking, uptime monitoring and logs, compatible with Sentry SDKs."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/glitchtip/](https://icestore.hsinghhira.me/app/glitchtip/)
+      for full details
+
+
+      GlitchTip collects the errors and crashes from your apps, groups
+      them into issues and tells you about them by email or webhook. It
+      works with the Sentry SDKs, so most apps only need a new DSN. It
+      also watches your websites with uptime monitors, collects logs and
+      performance traces, and handles releases and source maps.
+
+
+      **Features**
+
+
+      - Error tracking that works with the Sentry SDKs
+
+
+      - Uptime monitors with alerts
+
+
+      - Logs and performance monitoring
+
+
+      - Releases, source maps and debug files
+
+
+      - Organizations, teams and projects
+
+
+      **How to use?**
+
+
+      1. Open the app logs and find the box marked CREDENTIALS.
+
+
+      2. Sign in at http://[ZIMAOS-IP-ADDRESS]:7937 and create your
+         organization and a project.
+
+
+      3. Copy the project's DSN into your app's Sentry SDK setup.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, set GLITCHTIP_DOMAIN to
+           http://[ZIMAOS-IP-ADDRESS]:7937 with your ZimaOS IP. Sign-in
+           and the DSN addresses use it.
+
+
+        2. Start the installation. The first start sets up the database
+           and takes a minute or two.
+
+
+        3. Open the app logs. In the box marked CREDENTIALS you find the
+           admin email and password.
+
+
+        4. Sign in, create an organization and a project, and put its
+           DSN in your apps.
+  index: /
+  port_map: "7937"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.0.3"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: glitchtip/glitchtip 7.0.3 on port 7937
+      - PostgreSQL 17 runs inside the same container; Valkey is not needed
+      - Each install makes its own SECRET_KEY, database password and admin account
+  repo: "https://github.com/burke-software/GlitchTip"
+  support: "https://github.com/burke-software/GlitchTip/issues"
+  docs: "https://glitchtip.com/documentation"
