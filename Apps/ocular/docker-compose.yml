@@ -1,0 +1,158 @@
+name: ocular
+
+services:
+  ocular:
+    image: ghcr.io/hsinghhira/ocular:latest
+    container_name: ocular
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7344"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ocular/icon.png
+    x-casaos:
+      id: com.icestore.ocular
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The name of the first admin account, made on first start.
+              Letters, numbers and _ only, up to 32.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The first admin's password. Leave it empty to get a random one,
+              shown in the app's logs in the box marked CREDENTIALS. It is
+              only used when the account is made; change it in Ocular later.
+      ports:
+        - container: "80"
+          description:
+            en_US: Ocular web app and API, published on host as 7344
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your budgets (genesis folder) and this install's sign-in secret
+              and first password (icestore folder). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.ocular
+  architectures:
+    - amd64
+    - arm64
+  main: ocular
+  author: HSinghHira
+  category: Finance
+  developer: Simon Reinisch
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ocular/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ocular/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ocular/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ocular/screenshot-1.png
+  title:
+    en_US: Ocular
+  tagline:
+    en_US: A simple yearly budget planner for income and expenses.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ocular/](https://icestore.hsinghhira.me/app/ocular/) for full details
+
+
+      Ocular is a budget planner. Lay out your income and expenses month by
+      month for the year, in groups you make yourself, and see at a glance
+      where your money goes and how much is left.
+
+
+      **Features**
+
+
+      - Plan every month of the year in one table
+
+      - Your own groups and categories of income and expenses
+
+      - Charts and a yearly summary
+
+      - Several years side by side
+
+      - Accounts for each person in your home, made by the admin
+
+      - Import and export your data; works offline as an app
+
+
+      **How to use?**
+
+
+      1. Find the admin password in the app's logs, in the box marked
+         CREDENTIALS.
+
+
+      2. Open Ocular from the Zima OS dashboard and sign in as admin.
+
+
+      3. Add your income and expenses for each month.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Leave ADMIN_PASSWORD empty to get a random
+           password, or type your own.
+
+
+        2. Wait about half a minute, then open the app's logs. The user name
+           and password are in the box marked CREDENTIALS.
+
+
+        3. Open Ocular from the Zima OS dashboard and sign in.
+
+
+        4. Change your password in Ocular's tools menu.
+
+
+        5. More settings, like how long a sign-in lasts, are listed on the
+           Ocular page at https://icestore.hsinghhira.me/app/ocular/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7344"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.5.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ocular v2.5.0 on port 7344
+      - The sign-in secret and the first admin password are made on first start for each install
+      - Sign-in works over plain http on your home network (GENESIS_JWT_COOKIE_ALLOW_HTTP=true)
+  repo: "https://github.com/simonwep/ocular"
+  support: "https://github.com/simonwep/ocular/issues"
+  docs: "https://ocularbudget.org/installation/deploy.html"
