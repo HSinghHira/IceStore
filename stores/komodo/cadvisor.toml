@@ -1,0 +1,76 @@
+# cAdvisor from IceStore (https://icestore.hsinghhira.me/app/cadvisor/).
+# Generated from Apps/cadvisor/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "cadvisor"
+description = "See the CPU, memory, network and disk use of every running container."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7903/"]
+file_contents = '''
+# Generated from Apps/cadvisor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/cadvisor.yml.
+name: cadvisor
+services:
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    privileged: true
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7903'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /
+      target: /rootfs
+      read_only: true
+    - type: bind
+      source: /var/run
+      target: /var/run
+      read_only: true
+    - type: bind
+      source: /sys
+      target: /sys
+      read_only: true
+    - type: bind
+      source: /var/lib/docker
+      target: /var/lib/docker
+      read_only: true
+    - type: bind
+      source: /dev/disk
+      target: /dev/disk
+      read_only: true
+    devices:
+    - /dev/kmsg:/dev/kmsg
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+'''
