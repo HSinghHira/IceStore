@@ -1,6 +1,7 @@
 ---
 site: https://shipshipship.io
 source: https://github.com/GauthierNelkinsky/ShipShipShip
+screenshots: [Admin and public page, Dark mode]
 keywords: [changelog, roadmap, release notes, feedback, newsletter, Canny, Beamer, Headway]
 services:
   - { name: Admin, path: /admin, icon: monitor }
