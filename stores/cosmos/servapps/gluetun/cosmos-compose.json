@@ -1,0 +1,63 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Gluetun opens on port 7929 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/gluetun/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "qmcgaw/gluetun:v3.41.3",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "VPN_SERVICE_PROVIDER=",
+        "VPN_TYPE=wireguard",
+        "WIREGUARD_PRIVATE_KEY=",
+        "WIREGUARD_ADDRESSES=",
+        "OPENVPN_USER=",
+        "OPENVPN_PASSWORD=",
+        "SERVER_COUNTRIES=",
+        "HTTPPROXY=on"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gluetun/icon.png"
+      },
+      "ports": [
+        "7929:8888/tcp",
+        "7930:8388/tcp",
+        "7930:8388/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/gluetun"
+        }
+      ],
+      "devices": [
+        "/dev/net/tun:/dev/net/tun"
+      ],
+      "cap_add": [
+        "NET_ADMIN"
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8888",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

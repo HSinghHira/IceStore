@@ -1,0 +1,65 @@
+# Gluetun from IceStore (https://icestore.hsinghhira.me/app/gluetun/).
+# Generated from Apps/gluetun/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "gluetun"
+description = "VPN client for over 30 VPN providers, with a built-in HTTP proxy and Shadowsocks server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7929/"]
+file_contents = '''
+# Generated from Apps/gluetun/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/gluetun.yml.
+name: gluetun
+services:
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.3
+    container_name: gluetun
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - VPN_SERVICE_PROVIDER=
+    - VPN_TYPE=wireguard
+    - WIREGUARD_PRIVATE_KEY=
+    - WIREGUARD_ADDRESSES=
+    - OPENVPN_USER=
+    - OPENVPN_PASSWORD=
+    - SERVER_COUNTRIES=
+    - HTTPPROXY=on
+    ports:
+    - target: 8888
+      published: '7929'
+      protocol: tcp
+    - target: 8388
+      published: '7930'
+      protocol: tcp
+    - target: 8388
+      published: '7930'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /gluetun
+      bind:
+        create_host_path: true
+    cap_add:
+    - NET_ADMIN
+    devices:
+    - /dev/net/tun:/dev/net/tun
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
