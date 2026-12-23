@@ -1,0 +1,161 @@
+name: paperclip
+
+services:
+  paperclip:
+    image: ghcr.io/hsinghhira/paperclip:latest
+    container_name: paperclip
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PAPERCLIP_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7902
+    ports:
+      - target: 3100
+        published: "7902"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/paperclip
+        target: /paperclip
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3100/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paperclip/icon.png
+    x-casaos:
+      id: com.icestore.paperclip
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PAPERCLIP_PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7902. Sign-in only works at this address.
+      ports:
+        - container: "3100"
+          description:
+            en_US: >-
+              Paperclip web page and API, published on host as 7902
+      volumes:
+        - container: /paperclip
+          description:
+            en_US: >-
+              Everything Paperclip keeps: its built-in PostgreSQL database,
+              backups, agent workspaces, uploads and the made auth secrets
+              (icestore-secrets.env). Back it up.
+
+x-casaos:
+  id: com.icestore.paperclip
+  architectures:
+    - amd64
+    - arm64
+  main: paperclip
+  author: HSinghHira
+  category: AI
+  developer: "Paperclip"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paperclip/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paperclip/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paperclip/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paperclip/screenshot-1.png
+  title:
+    en_US: Paperclip
+  tagline:
+    en_US: Run and manage AI coding agents like a company, from one board.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/paperclip/](https://icestore.hsinghhira.me/app/paperclip/)
+      for full details
+
+
+      Paperclip is a board for running AI agents such as Claude Code, Codex
+      and OpenCode. Give them roles, goals and tasks, watch their runs, set
+      budgets and approve what they do. The Claude, Codex and OpenCode
+      command-line tools and a PostgreSQL database are already inside.
+
+
+      **Features**
+
+
+      - Agents with roles like CEO, CTO and engineer, and an org chart
+
+      - Tasks, sub-tasks, goals, projects and routines
+
+      - Live runs, workspaces and code diffs for every task
+
+      - Budgets, spending and approvals before agents act
+
+      - Works with Claude Code, Codex, OpenCode and more
+
+      - Built-in database with hourly backups
+
+
+      **How to use?**
+
+
+      1. Set PAPERCLIP_PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7902 with
+         your ZimaOS IP.
+
+
+      2. Open Paperclip and create your account.
+
+
+      3. Choose Claim this instance to become the admin, then follow the
+         setup steps.
+  tips:
+    before_install:
+      en_US: >-
+        1. Find PAPERCLIP_PUBLIC_URL. It says
+           http://[ZIMAOS-IP-ADDRESS]:7902. Put your ZimaOS IP in place of
+           [ZIMAOS-IP-ADDRESS], like http://192.168.1.20:7902. You must do
+           this, or sign-in won't work.
+
+
+        2. Start the installation. The download is very big (about 17 GB),
+           so it can take a long time.
+
+
+        3. Open Paperclip and click Sign in / Create account. Make your
+           account.
+
+
+        4. Click Claim this instance. You are now the admin.
+
+
+        5. To let agents work, add an API key like ANTHROPIC_API_KEY or
+           OPENAI_API_KEY. These and more settings are listed on the
+           Paperclip page at https://icestore.hsinghhira.me/app/paperclip/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7902"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.1221.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/paperclipai/paperclip 2026.1221.0 on port 7902
+      - Each install makes its own BETTER_AUTH_SECRET and tool-action signing secret
+      - The first admin is claimed in the browser after sign-up
+  repo: "https://github.com/paperclipai/paperclip"
+  support: "https://github.com/paperclipai/paperclip/issues"
+  docs: "https://github.com/paperclipai/paperclip/tree/master/doc"
