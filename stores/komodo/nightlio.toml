@@ -1,0 +1,59 @@
+# Nightlio from IceStore (https://icestore.hsinghhira.me/app/nightlio/).
+# Generated from Apps/nightlio/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nightlio"
+description = "Private mood tracker and daily journal, a Daylio alternative."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7914/"]
+file_contents = '''
+# Generated from Apps/nightlio/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nightlio.yml.
+name: nightlio
+services:
+  nightlio:
+    image: ghcr.io/hsinghhira/nightlio:latest
+    container_name: nightlio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7914'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/api/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 96M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

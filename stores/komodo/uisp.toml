@@ -1,0 +1,59 @@
+# UISP from IceStore (https://icestore.hsinghhira.me/app/uisp/).
+# Generated from Apps/uisp/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "uisp"
+description = "Ubiquiti UISP (formerly UNMS) network management, all in one container."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7915/"]
+file_contents = '''
+# Generated from Apps/uisp/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/uisp.yml.
+name: uisp
+services:
+  uisp:
+    image: nico640/docker-unms:3.1.73
+    container_name: uisp
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - PUBLIC_HTTPS_PORT=7915
+    - PUBLIC_WS_PORT=7915
+    ports:
+    - target: 443
+      published: '7915'
+      protocol: tcp
+    - target: 80
+      published: '7916'
+      protocol: tcp
+    - target: 2055
+      published: '7917'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
