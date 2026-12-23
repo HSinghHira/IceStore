@@ -1,0 +1,60 @@
+# Lyrion Music Server from IceStore (https://icestore.hsinghhira.me/app/lyrion/).
+# Generated from Apps/lyrion/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "lyrion"
+description = "Music server for Squeezebox and compatible players, formerly Logitech Media Server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7913/"]
+file_contents = '''
+# Generated from Apps/lyrion/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/lyrion.yml.
+name: lyrion
+services:
+  lyrion:
+    image: lmscommunity/lyrionmusicserver:9.2.0
+    container_name: lyrion
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - HTTP_PORT=7913
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /music
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/playlist
+      target: /playlist
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
