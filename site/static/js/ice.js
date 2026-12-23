@@ -62,7 +62,14 @@ async function copy(text, btn, msg = 'Copied') {
   }
   if (ok) {
     toast(msg);
-    if (btn) { btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1600); }
+    if (btn) {
+      /* the tick replaces the copy icon, and a "Copy" label reads "Copied" until it resets */
+      const lbl = [...btn.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+      if (lbl) { lbl.orig = lbl.orig || lbl.textContent; lbl.textContent = 'Copied'; }
+      btn.classList.add('done');
+      clearTimeout(btn.doneH);
+      btn.doneH = setTimeout(() => { btn.classList.remove('done'); if (lbl) lbl.textContent = lbl.orig; }, 1600);
+    }
   } else toast('Select the text and copy it yourself.', 'Couldn\'t copy.');
 }
 function goTo(target, immediate) {
@@ -389,6 +396,15 @@ function bindOS(root) {
     if (motion()) G.from('#osp > *', { autoAlpha: 0, y: 6, duration: .3, stagger: .05, ease: 'power3.out' });
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.os); });
+  /* a soft pill glides behind whichever logo the pointer is on */
+  seg.addEventListener('pointerover', e => {
+    const b = e.target.closest('button');
+    if (!b || e.pointerType === 'touch') return;
+    seg.style.setProperty('--hx', b.offsetLeft + 'px');
+    seg.style.setProperty('--hw', b.offsetWidth + 'px');
+    seg.classList.add('hv');
+  });
+  seg.addEventListener('pointerleave', () => seg.classList.remove('hv'));
   seg.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const ids = Object.keys(OS), k = ids.indexOf(osSel);
@@ -402,7 +418,7 @@ function bindOS(root) {
 }
 const addHTML = () => `<section class="add" id="add"><div class="wrap">
   <div class="sh"><div><h2>Add IceStore to your system</h2><p>Pick your system, copy the link, and paste it into its App Store. You only do this once.</p></div></div>
-  <div class="seg" role="tablist" aria-label="System">${D.oses.map(([id, n]) => `<button type="button" role="tab" data-os="${id}" title="${esc(n)}" aria-selected="${id === osSel}" tabindex="${id === osSel ? 0 : -1}"><img data-os="${id}" alt=""><span class="osn">${esc(n)}</span></button>`).join('')}</div>
+  <div class="seg" role="tablist" aria-label="System"><span class="hov" aria-hidden="true"></span>${D.oses.map(([id, n]) => `<button type="button" role="tab" data-os="${id}" title="${esc(n)}" aria-selected="${id === osSel}" tabindex="${id === osSel ? 0 : -1}"><img data-os="${id}" alt=""><span class="osn">${esc(n)}</span></button>`).join('')}</div>
   ${osPanel(osSel)}
 </div></section>`;
 
