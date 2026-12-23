@@ -1,0 +1,149 @@
+name: xandikos
+
+services:
+  xandikos:
+    image: ghcr.io/jelmer/xandikos:v0.4.11
+    container_name: xandikos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - AUTOCREATE=true
+      - DEFAULTS=true
+    ports:
+      - target: 8000
+        published: "7939"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/xandikos/icon.png
+    x-casaos:
+      id: com.icestore.xandikos
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: AUTOCREATE
+          description:
+            en_US: >-
+              Make the user folders on the first start.
+        - container: DEFAULTS
+          description:
+            en_US: >-
+              Make one calendar and one address book on the first start.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              CalDAV and CardDAV, published on host as 7939
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your calendars and contacts, each a Git repository.
+
+x-casaos:
+  id: com.icestore.xandikos
+  architectures:
+    - amd64
+    - arm64
+  main: xandikos
+  author: HSinghHira
+  category: Productivity
+  developer: "Jelmer Vernooij"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/xandikos/icon.png
+  title:
+    en_US: "Xandikos"
+  tagline:
+    en_US: "Light CalDAV and CardDAV server that keeps your calendars and contacts in Git."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/xandikos/](https://icestore.hsinghhira.me/app/xandikos/)
+      for full details
+
+
+      Xandikos is a small, standards-compliant CalDAV and CardDAV
+      server. Your calendars and address books are stored as plain files
+      in Git repositories, so every change is kept in history and easy
+      to back up. It works with Thunderbird, DAVx5 on Android, Apple
+      Calendar and Contacts, Evolution, GNOME and vdirsyncer.
+
+
+      **Features**
+
+
+      - CalDAV calendars and tasks, CardDAV contacts
+
+
+      - Every change kept in Git history
+
+
+      - Works with Thunderbird, DAVx5, Apple, Evolution and vdirsyncer
+
+
+      - Makes a default calendar and address book on the first start
+
+
+      - Small and fast
+
+
+      **How to use?**
+
+
+      1. In your calendar or contacts app, add a CalDAV or CardDAV
+         account with the server http://[ZIMAOS-IP-ADDRESS]:7939/.
+
+
+      2. Apps that can't find calendars by themselves use
+         http://[ZIMAOS-IP-ADDRESS]:7939/user/calendars/calendar or
+         /user/contacts/addressbook.
+
+
+      3. Create more calendars from your app, or as Git repositories in
+         the data folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It makes one calendar and one address
+           book.
+
+
+        2. In your calendar or contacts app, add a CalDAV or CardDAV
+           account with http://[ZIMAOS-IP-ADDRESS]:7939/ as the server.
+           Any user name and password work.
+
+
+        3. Xandikos has no sign-in of its own. Use it only on your home
+           network, or put a reverse proxy with a password in front of
+           it.
+  index: /
+  port_map: "7939"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.4.11"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/jelmer/xandikos v0.4.11 on port 7939
+      - Runs as root so it can write the data folder ZimaOS makes; makes a default calendar and address book
+  repo: "https://github.com/jelmer/xandikos"
+  support: "https://github.com/jelmer/xandikos/issues"
+  docs: "https://github.com/jelmer/xandikos#readme"
