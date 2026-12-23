@@ -1,0 +1,153 @@
+name: ergo
+
+services:
+  ergo:
+    image: ghcr.io/ergochat/ergo:v2.19.1
+    container_name: ergo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6667
+        published: "7927"
+        protocol: tcp
+      - target: 6697
+        published: "7928"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /ircd
+        bind:
+          create_host_path: true
+    init: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ergo/icon.png
+    x-casaos:
+      id: com.icestore.ergo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "6667"
+          description:
+            en_US: >-
+              IRC without TLS, published on host as 7927
+        - container: "6697"
+          description:
+            en_US: >-
+              IRC with TLS (self-signed certificate), published on host
+              as 7928
+      volumes:
+        - container: /ircd
+          description:
+            en_US: >-
+              ircd.yaml (the server settings), the database and the TLS
+              certificate.
+
+x-casaos:
+  id: com.icestore.ergo
+  architectures:
+    - amd64
+    - arm64
+  main: ergo
+  author: HSinghHira
+  category: Social
+  developer: "Ergo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ergo/icon.png
+  title:
+    en_US: "Ergo"
+  tagline:
+    en_US: "Modern IRC server with accounts, history and bouncer features built in."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/ergo/](https://icestore.hsinghhira.me/app/ergo/)
+      for full details
+
+
+      Ergo is a modern IRC server written in Go. It has user accounts
+      and nickname protection (NickServ and ChanServ) built in, keeps
+      chat history, and can act as a bouncer so you stay connected from
+      several devices. Point any IRC client, like HexChat, Halloy, The
+      Lounge, Weechat or Textual, at it.
+
+
+      **Features**
+
+
+      - Accounts and nickname protection built in, no separate services
+      needed
+
+
+      - Chat history and always-on clients (bouncer mode)
+
+
+      - TLS with a self-signed certificate made on the first start
+
+
+      - Modern IRCv3 support
+
+
+      - One settings file, ircd.yaml
+
+
+      **How to use?**
+
+
+      1. Open the app logs on the first start and note the line "Oper
+         username:password is admin:...".
+
+
+      2. In your IRC client, add the server [ZIMAOS-IP-ADDRESS] on port
+         7927 (or 7928 with TLS, allowing the self-signed certificate).
+
+
+      3. Register your nickname with /msg NickServ register <password>.
+
+
+      4. To get admin rights, type /oper admin <the password from the
+         logs>.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app logs right away. The first start shows a line
+           "Oper username:password is admin:..." with your admin
+           password. Write it down: it is only shown once.
+
+
+        3. In your IRC client, add the server [ZIMAOS-IP-ADDRESS] with
+           port 7927, or port 7928 for TLS.
+
+
+        4. To change the server name or other settings, edit ircd.yaml
+           in /DATA/AppData/ergo/data with the Files app and restart the
+           app.
+  index: /
+  port_map: "7927"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.19.1"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/ergochat/ergo v2.19.1 on ports 7927 (IRC) and 7928 (IRC over TLS)
+  repo: "https://github.com/ergochat/ergo"
+  support: "https://github.com/ergochat/ergo/issues"
+  docs: "https://github.com/ergochat/ergo/blob/master/docs/MANUAL.md"
