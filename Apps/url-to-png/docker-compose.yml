@@ -1,0 +1,149 @@
+name: url-to-png
+
+services:
+  url-to-png:
+    image: ghcr.io/jasonraimondi/url-to-png:v2.1.4
+    container_name: url-to-png
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - STORAGE_PROVIDER=filesystem
+      - IMAGE_STORAGE_PATH=/data
+    ports:
+      - target: 3089
+        published: "7931"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/url-to-png/icon.png
+    x-casaos:
+      id: com.icestore.url-to-png
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: STORAGE_PROVIDER
+          description:
+            en_US: >-
+              Where made screenshots are kept for next time: filesystem
+              (the data folder), s3, couchdb, or stub to keep nothing.
+        - container: IMAGE_STORAGE_PATH
+          description:
+            en_US: >-
+              The folder for kept screenshots. Keep /data.
+      ports:
+        - container: "3089"
+          description:
+            en_US: >-
+              Screenshot API, published on host as 7931
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Screenshots that were already made, kept so the same
+              request is answered fast.
+
+x-casaos:
+  id: com.icestore.url-to-png
+  architectures:
+    - amd64
+    - arm64
+  main: url-to-png
+  author: HSinghHira
+  category: Developer
+  developer: "Jason Raimondi"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/url-to-png/icon.png
+  title:
+    en_US: "URL-to-PNG"
+  tagline:
+    en_US: "Screenshot service: give it a web address and it sends back a PNG of the page."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/url-to-png/](https://icestore.hsinghhira.me/app/url-to-png/)
+      for full details
+
+
+      URL-to-PNG runs a headless Chromium and turns any web page into a
+      PNG picture. Ask for
+      http://[ZIMAOS-IP-ADDRESS]:7931/?url=https://example.com and you
+      get a screenshot back, at the size you ask for, in light or dark
+      mode, as a phone or a desktop, and with the full page if you like.
+      Use it for link previews, thumbnails, dashboards and Open Graph
+      images.
+
+
+      **Features**
+
+
+      - One URL in, a PNG out
+
+
+      - Width, height, viewport, full page, mobile and dark mode options
+
+
+      - Keeps made screenshots on disk, in S3 or in CouchDB
+
+
+      - Allow and block lists for the sites it may open
+
+
+      - Optional encrypted request links so others can't misuse it
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7931/?url=https://example.com
+         in a browser to get a screenshot.
+
+
+      2. Add &width=1200&height=630 for a set size, or
+         &isFullHeight=true for the whole page.
+
+
+      3. Use the same address in your apps or HTML img tags.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7931/?url=https://example.com
+           to get your first screenshot.
+
+
+        3. It opens any address it is given, also ones on your home
+           network. Keep it on your home network, or set ALLOW_LIST to
+           the sites it may open.
+  index: /ping
+  port_map: "7931"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.1.4"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/jasonraimondi/url-to-png v2.1.4 on port 7931
+      - Screenshots are kept in the data folder (STORAGE_PROVIDER=filesystem)
+  repo: "https://github.com/jasonraimondi/url-to-png"
+  support: "https://github.com/jasonraimondi/url-to-png/issues"
+  docs: "https://github.com/jasonraimondi/url-to-png/tree/main/docs"
