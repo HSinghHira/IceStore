@@ -1,0 +1,160 @@
+name: qloapps
+
+services:
+  qloapps:
+    image: ghcr.io/hsinghhira/qloapps:latest
+    container_name: qloapps
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7469"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qloapps/icon.png
+    x-casaos:
+      id: com.icestore.qloapps
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              QloApps booking website and admin, published on host as 7469
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The QloApps files with your settings, pictures and modules (www),
+              the MySQL database (mysql) and secrets.env with the database
+              passwords made for this install. Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.qloapps
+  architectures:
+    - amd64
+    - arm64
+  main: qloapps
+  author: HSinghHira
+  category: Others
+  developer: "Webkul"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qloapps/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qloapps/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qloapps/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qloapps/screenshot-1.png
+  title:
+    en_US: "QloApps"
+  tagline:
+    en_US: "Hotel booking website, reservation system and property manager in one."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/qloapps/](https://icestore.hsinghhira.me/app/qloapps/)
+      for full details
+
+
+      QloApps is a hotel reservation system and booking engine. It gives your hotel or guest house its own booking website and a back office to run rooms, rates, bookings, guests and payments. MySQL is inside the container, with a password made for this install.
+
+
+      **Features**
+
+
+      - Booking website with room search, availability and online checkout
+
+
+      - Back office for rooms, room types, prices, seasons and extra services
+
+
+      - Front desk tools: bookings, check-in and check-out, guests and invoices
+
+
+      - Several hotels in one install
+
+
+      - Payment modules, taxes, coupons and email notifications
+
+
+      - Many languages and currencies
+
+
+      **How to use?**
+
+
+      1. Open QloApps from the Zima OS dashboard. The installer opens.
+
+
+      2. Follow its steps. On the database step, type the details from the app's logs, in the box marked CREDENTIALS.
+
+
+      3. When it says it is done, restart QloApps in the Zima OS dashboard.
+
+
+      4. Open the admin address from the CREDENTIALS box in the logs and sign in with the email and password you picked.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute or two.
+
+
+        2. Open QloApps from the Zima OS dashboard, or go to http://[ZIMAOS-IP-ADDRESS]:7469 from another device. Use the address you will always use: QloApps remembers it during setup and sends visitors to it.
+
+
+        3. The installer opens. Follow its steps.
+
+
+        4. On the database step, open the app's logs and find the box marked CREDENTIALS. Type the database server, name, login and password from it.
+
+
+        5. When the installer is done, restart QloApps in the Zima OS dashboard.
+
+
+        6. Open the logs again. The CREDENTIALS box now shows the admin address. Sign in there with the email and password you picked in the installer.
+  index: /
+  port_map: "7469"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.8.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: webkul/qloapps_docker 1.8.0 (Apache, PHP 8.4, MySQL 8) on port 7469
+      - Shop files and the MySQL data live in /data, the database password is made for this install, MySQL only listens inside the container and SSH is off
+      - After the installer, the next start removes the install folder and gives the admin folder a secret name
+      - A newer image does not replace shop files already in /data/www; upgrade QloApps from its back office
+  repo: "https://github.com/Qloapps/QloApps"
+  support: "https://github.com/Qloapps/QloApps/issues"
+  docs: "https://qloapps.com/qlo-reservation-system/"
