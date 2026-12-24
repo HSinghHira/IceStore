@@ -1,0 +1,184 @@
+name: pinepods
+
+services:
+  pinepods:
+    image: madeofpendletonwool/pinepods:0.9.3
+    container_name: pinepods
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8040
+        published: "7613"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/pinepods/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/downloads
+        target: /opt/pinepods/downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /opt/pinepods/backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Podcasts
+        target: /opt/pinepods/local-media
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/icon.png
+    x-casaos:
+      id: com.icestore.pinepods
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns downloaded episodes and backups. Filled in
+              from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns downloaded episodes and backups. Filled in
+              from ZimaOS.
+      ports:
+        - container: "8040"
+          description:
+            en_US: PinePods web app, API and gpodder sync, published on host as 7613
+      volumes:
+        - container: /opt/pinepods/data
+          description:
+            en_US: The SQLite database with your users, podcasts and listening history.
+        - container: /opt/pinepods/downloads
+          description:
+            en_US: Episodes you download for offline listening.
+        - container: /opt/pinepods/backups
+          description:
+            en_US: Backups you make from the settings page.
+        - container: /opt/pinepods/local-media
+          description:
+            en_US: >-
+              Your own audio files, for the Add Local Podcast feature. It is
+              /DATA/Media/Podcasts on ZimaOS.
+
+x-casaos:
+  id: com.icestore.pinepods
+  architectures:
+    - amd64
+    - arm64
+  main: pinepods
+  author: HSinghHira
+  category: Media
+  developer: "madeofpendletonwool"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pinepods/screenshot-1.png
+  title:
+    en_US: "PinePods"
+  tagline:
+    en_US: "Your own podcast server: subscribe, download and listen from any device."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/pinepods/](https://icestore.hsinghhira.me/app/pinepods/)
+      for full details
+
+
+      PinePods is a podcast app that runs on your own server. It keeps your
+      subscriptions, queue and listening progress in one place for every
+      person in the house, plays in the browser and syncs with the PinePods
+      phone and desktop apps and with gpodder apps like AntennaPod.
+
+
+      **Features**
+
+
+      - Search and subscribe to podcasts, or add any RSS feed
+
+
+      - Download episodes to your server for offline listening
+
+
+      - Queue, saved episodes, smart playlists and listening history
+
+
+      - Chapters, transcripts and video podcasts
+
+
+      - Several users, each with their own library and settings
+
+
+      - Built-in gpodder sync for AntennaPod and other podcast apps
+
+
+      - Runs as one container with SQLite, no database server needed
+
+
+      **How to use?**
+
+
+      1. Open PinePods from the Zima OS dashboard.
+
+
+      2. Create the admin account on the first page.
+
+
+      3. Search for a podcast and subscribe.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. No settings are needed.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7613 in your browser.
+
+
+        3. Create the admin account on the first page. Anyone who opens the
+           page first can do this, so do it right after installing.
+
+
+        4. Your own audio files go in /DATA/Media/Podcasts, for the Add Local
+           Podcast feature.
+
+
+        5. More settings are listed on the PinePods page at
+           https://icestore.hsinghhira.me/app/pinepods/ (Variables tab). You can
+           add them now or later in the app settings.
+  index: /
+  port_map: "7613"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: PinePods 0.9.3 on port 7613, with SQLite
+  repo: "https://github.com/madeofpendletonwool/PinePods"
+  support: "https://github.com/madeofpendletonwool/PinePods/issues"
+  docs: "https://www.pinepods.online/docs/intro"
