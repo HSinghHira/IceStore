@@ -1,0 +1,62 @@
+# Safebucket from IceStore (https://icestore.hsinghhira.me/app/safebucket/).
+# Generated from Apps/safebucket/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "safebucket"
+description = "Share files with your team and with outside people, from storage on your own server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7526/"]
+file_contents = '''
+# Generated from Apps/safebucket/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/safebucket.yml.
+name: safebucket
+services:
+  safebucket:
+    image: ghcr.io/hsinghhira/safebucket:latest
+    container_name: safebucket
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7526
+    - APP__ADMIN_EMAIL=CHANGEME@example.com
+    - APP__ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '7526'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

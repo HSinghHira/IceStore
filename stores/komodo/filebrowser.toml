@@ -1,0 +1,70 @@
+# File Browser from IceStore (https://icestore.hsinghhira.me/app/filebrowser/).
+# Generated from Apps/filebrowser/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "filebrowser"
+description = "Browse, upload, edit and share the files on your server from a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7521/"]
+file_contents = '''
+# Generated from Apps/filebrowser/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/filebrowser.yml.
+name: filebrowser
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.63.23
+    container_name: filebrowser
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7521'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${DATA_PATH}
+      target: /srv
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/database
+      target: /database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:80/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

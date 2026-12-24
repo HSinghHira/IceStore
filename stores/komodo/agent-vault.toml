@@ -1,0 +1,61 @@
+# Agent Vault from IceStore (https://icestore.hsinghhira.me/app/agent-vault/).
+# Generated from Apps/agent-vault/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "agent-vault"
+description = "Keep API keys away from your AI agents: a vault and proxy that adds them on the way out."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7522/"]
+file_contents = '''
+# Generated from Apps/agent-vault/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/agent-vault.yml.
+name: agent-vault
+services:
+  agent-vault:
+    image: ghcr.io/hsinghhira/agent-vault:latest
+    container_name: agent-vault
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 14321
+      published: '7522'
+      protocol: tcp
+    - target: 14322
+      published: '7523'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:14321/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

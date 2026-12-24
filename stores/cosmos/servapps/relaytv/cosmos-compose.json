@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "RelayTV opens on port 7525 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/relaytv/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/mcgeezy/relaytv:v0.15.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "network_mode": "host",
+      "environment": [
+        "TZ=Etc/UTC",
+        "RELAYTV_PORT=7525",
+        "RELAYTV_MODE=drm-qt"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/icon.png"
+      },
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "/run/udev",
+          "Target": "/run/udev",
+          "ReadOnly": true
+        },
+        {
+          "Type": "tmpfs",
+          "Target": "/tmp"
+        }
+      ],
+      "privileged": true,
+      "security_opt": [
+        "apparmor:unconfined"
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "2048M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "http://127.0.0.1:7525/health"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 60,
+        "retries": 5
+      }
+    }
+  }
+}
