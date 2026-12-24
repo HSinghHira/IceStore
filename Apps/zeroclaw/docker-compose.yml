@@ -1,0 +1,164 @@
+name: zeroclaw
+
+services:
+  zeroclaw:
+    image: ghcr.io/zeroclaw-labs/zeroclaw:v0.9.1
+    container_name: zeroclaw
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ZEROCLAW_gateway__host=0.0.0.0
+      - ZEROCLAW_gateway__allow_public_bind=true
+    ports:
+      - target: 42617
+        published: "7460"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /zeroclaw-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "zeroclaw", "status", "--format=exit-code"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zeroclaw/icon.png
+    x-casaos:
+      id: com.icestore.zeroclaw
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ZEROCLAW_gateway__host
+          description:
+            en_US: >-
+              Lets the gateway answer from outside the container. Keep
+              0.0.0.0.
+        - container: ZEROCLAW_gateway__allow_public_bind
+          description:
+            en_US: >-
+              Confirms the gateway listens on the network. Keep true.
+              Sign-in still needs the pairing code.
+      ports:
+        - container: "42617"
+          description:
+            en_US: ZeroClaw gateway and dashboard, published on host as 7460
+      volumes:
+        - container: /zeroclaw-data
+          description:
+            en_US: >-
+              config.toml, the agent's memory, workspace and identity
+              keys.
+
+x-casaos:
+  id: com.icestore.zeroclaw
+  architectures:
+    - amd64
+    - arm64
+  main: zeroclaw
+  author: HSinghHira
+  category: AI
+  developer: "ZeroClaw Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zeroclaw/icon.png
+  title:
+    en_US: "ZeroClaw"
+  tagline:
+    en_US: "Small, fast, autonomous AI assistant with a gateway, dashboard and chat channels."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/zeroclaw/](https://icestore.hsinghhira.me/app/zeroclaw/)
+      for full details
+
+
+      ZeroClaw is a lightweight AI assistant runtime written in Rust. It
+      runs agents that can chat, use tools, remember things and run on a
+      schedule, and connects them to Telegram, Discord, Slack and more.
+      The web dashboard lets you chat, browse memory, edit the config and
+      manage scheduled jobs.
+
+
+      **Features**
+
+
+      - Works with OpenRouter, OpenAI, Anthropic, Gemini, Ollama and
+        other providers
+
+
+      - Chat channels: Telegram, Discord, Slack, Matrix, LINE and more
+
+
+      - Long-term memory, tools, MCP and scheduled (cron) jobs
+
+
+      - Approval for risky actions, with sandboxing and tool receipts
+
+
+      - Web dashboard and HTTP/WebSocket API
+
+
+      - Uses very little memory
+
+
+      **How to use?**
+
+
+      1. Open the app's log and copy the pairing code.
+
+
+      2. Open ZeroClaw and enter the pairing code.
+
+
+      3. Add your AI provider key in the config (or set it before
+         install), then start chatting.
+  tips:
+    before_install:
+      en_US: >-
+        1. Optional: add ZEROCLAW_providers__models__openrouter__default__api_key
+           with your OpenRouter API key in the app settings, or set up a
+           provider later in the dashboard.
+
+
+        2. Start the installation. It starts in a few seconds.
+
+
+        3. Open the app's log in ZimaOS and copy the one-time pairing
+           code.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7460 and enter the code.
+
+
+        5. More settings (other providers, model, channels) are listed
+           on the ZeroClaw page at
+           https://icestore.hsinghhira.me/app/zeroclaw/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7460"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.9.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/zeroclaw-labs/zeroclaw v0.9.1 on port 7460
+  repo: "https://github.com/zeroclaw-labs/zeroclaw"
+  support: "https://github.com/zeroclaw-labs/zeroclaw/issues"
+  docs: "https://github.com/zeroclaw-labs/zeroclaw/tree/master/docs/book/src"
