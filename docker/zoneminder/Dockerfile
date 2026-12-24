@@ -20,7 +20,7 @@ RUN apt-get update \
 # svc-mariadb starts with the other services; upstream's init-db depends on it.
 COPY s6/ /etc/s6-overlay/s6-rc.d/
 RUN chmod +x /etc/s6-overlay/s6-rc.d/svc-mariadb/run \
- && touch /etc/s6-overlay/s6-rc.d/user/contents.d/svc-mariadb \
+ && touch /etc/s6-overlay/user-bundles.d/user/contents.d/svc-mariadb \
           /etc/s6-overlay/s6-rc.d/init-db/dependencies.d/svc-mariadb
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
