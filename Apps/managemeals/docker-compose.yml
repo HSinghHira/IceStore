@@ -1,0 +1,164 @@
+name: managemeals
+
+services:
+  managemeals:
+    image: ghcr.io/hsinghhira/managemeals:latest
+    container_name: managemeals
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7527
+      - USER_REGISTER_ENABLED=true
+    ports:
+      - target: 8080
+        published: "7527"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/managemeals/icon.png
+    x-casaos:
+      id: com.icestore.managemeals
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open ManageMeals at, like
+              http://192.168.1.20:7527. Only used for links in emails; the
+              app itself works from any address.
+        - container: USER_REGISTER_ENABLED
+          description:
+            en_US: >-
+              Set to false after you made your account, so nobody else can
+              sign up.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ManageMeals web app, published on host as 7527
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything ManageMeals keeps: the MongoDB database (mongo), the
+              search index (typesense), the cache (valkey) and the secrets
+              made on first start (state).
+
+x-casaos:
+  id: com.icestore.managemeals
+  architectures:
+    - amd64
+    - arm64
+  main: managemeals
+  author: HSinghHira
+  category: Home
+  developer: "ManageMeals"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/managemeals/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/managemeals/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/managemeals/screenshot-1.png
+  title:
+    en_US: "ManageMeals"
+  tagline:
+    en_US: "Keep your recipes in one place: import them from any website, plan meals and make shopping lists."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/managemeals/](https://icestore.hsinghhira.me/app/managemeals/)
+      for full details
+
+
+      ManageMeals is a recipe manager. Paste a link to import a recipe from almost any cooking site, sort recipes into categories and tags, search them, plan your week and build shopping lists. This all-in-one image has MongoDB, Valkey, Typesense search and the recipe importer inside.
+
+
+      **Features**
+
+
+      - Import recipes from a link, or write your own
+
+
+      - Categories, tags, favourites and full-text search
+
+
+      - Meal planner and shopping lists
+
+
+      - Share recipes and use a browser bookmarklet to import
+
+
+      - Several accounts on one install
+
+
+      **How to use?**
+
+
+      1. Open ManageMeals and choose Sign up to make your account.
+
+
+      2. Press + and paste the link of a recipe page to import it.
+
+
+      3. Set USER_REGISTER_ENABLED to false in the app settings so nobody else can sign up.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open ManageMeals and choose Sign up to make your account.
+
+
+        3. Then set USER_REGISTER_ENABLED to false in the app settings, so nobody else can sign up.
+
+
+        4. Change localhost in PUBLIC_URL to your ZimaOS IP if you turn on emails, so links in them work.
+
+
+        5. MongoDB 7 needs a processor with AVX (most Intel and AMD from 2011 on) or, on ARM, ARMv8.2 (not a Raspberry Pi 4).
+
+
+        6. More settings are listed on the ManageMeals page at https://icestore.hsinghhira.me/app/managemeals/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7527"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/managemeals/manage-meals-api latest, manage-meals-web latest, manage-meals-scraper latest, manage-meals-search-sync latest (upstream publishes only latest), mongo 7.0.50, typesense 28.0 and Debian's redis-server for Valkey, in one container on port 7527
+      - mongo-express from upstream's compose is left out
+  repo: "https://github.com/managemeals/manage-meals-web"
+  support: "https://github.com/managemeals/manage-meals-web/issues"
+  docs: "https://github.com/managemeals/manage-meals-api#readme"
