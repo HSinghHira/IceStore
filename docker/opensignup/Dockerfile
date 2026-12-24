@@ -25,8 +25,11 @@ ARG OPENSIGNUP_REF=66294005d715611729e574ad5de4227cc3703935
 FROM node:22.24.0-alpine3.25
 ARG OPENSIGNUP_REF
 
+# Alpine 3.25 dropped postgresql16; installs keep PostgreSQL 16 data, so it
+# comes from Alpine 3.24's community repository (it runs on 3.25's libraries).
 RUN set -eux; \
-    apk add --no-cache bash sed curl openssl tzdata setpriv postgresql16 postgresql16-client nginx supervisor; \
+    apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
+      bash sed curl openssl tzdata setpriv postgresql16 postgresql16-client nginx supervisor; \
     addgroup -S -g 1001 signup; adduser -S -u 1001 -G signup -h /app signup
 
 # The mail viewer: one static binary from the mailpit image.

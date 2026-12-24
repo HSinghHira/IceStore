@@ -11,9 +11,12 @@
 FROM ghcr.io/busnes-app/kypulse-server:0.6.1.6
 
 # The start script runs as root (ZimaOS makes the bind folders as root) and
-# drops to 10001:10001, upstream's user, with setpriv.
+# drops to 10001:10001, upstream's user, with busybox chpst. Upstream's image is
+# distroless (no shell), so a static busybox is added for the
+# script and the wget healthcheck; busybox's own setpriv can't change users.
 USER 0:0
-RUN apk add --no-cache setpriv
+COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
+RUN ["/bin/busybox", "--install", "-s", "/bin"]
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY kypulse /usr/local/bin/kypulse

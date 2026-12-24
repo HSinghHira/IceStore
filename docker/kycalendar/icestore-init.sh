@@ -148,4 +148,4 @@ cred_add USER admin
 
 # Docker gives stdout/stderr to root; let the app user write its log there.
 chown "$APP_UID:$APP_GID" "/proc/$$/fd/1" "/proc/$$/fd/2"
-exec setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups /app/kycalendar "$@"
+exec chpst -u "$APP_UID:$APP_GID" /app/kycalendar "$@"

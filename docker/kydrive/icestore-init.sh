@@ -131,7 +131,7 @@ cred_add USER admin
     n=$((n + 3)); [ "$n" -lt 600 ] || exit 0
     sleep 3
   done
-  if setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups /app/kydrive-server bulk-init; then
+  if chpst -u "$APP_UID:$APP_GID" /app/kydrive-server bulk-init; then
     log "file backup repository ready in $BULK."
   else
     log "bulk-init failed (see above): KyDrive runs, but its file backups won't until this is fixed."
@@ -150,4 +150,4 @@ cred_add USER admin
 
 # Docker gives stdout/stderr to root; let the app user write its log there.
 chown "$APP_UID:$APP_GID" "/proc/$$/fd/1" "/proc/$$/fd/2"
-exec setpriv --reuid="$APP_UID" --regid="$APP_GID" --clear-groups /app/kydrive-server "$@"
+exec chpst -u "$APP_UID:$APP_GID" /app/kydrive-server "$@"

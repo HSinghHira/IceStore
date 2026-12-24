@@ -2,11 +2,18 @@
 #
 # Pocket ID, as upstream ships it, plus one IceStore start script that gives
 # every install its own ENCRYPTION_KEY (made on first start, kept in the data
-# folder). Nothing else is changed.
+# folder), and runs it as PUID:PGID like Pocket ID 2 did.
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
 FROM ghcr.io/pocket-id/pocket-id:v3.3.0
+
+# Pocket ID 3's image is distroless (no shell) and runs as 65532, so a static
+# busybox is added for the start script, which runs as root to fix the data
+# folder's owner and then drops to PUID:PGID with chpst.
+USER 0:0
+COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
+RUN ["/bin/busybox", "--install", "-s", "/bin"]
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 RUN chmod +x /usr/local/bin/icestore-init

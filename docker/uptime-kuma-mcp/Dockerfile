@@ -9,6 +9,9 @@
 
 FROM davidfuchs/mcp-uptime-kuma:0.18.0
 
+# Upstream's image runs as node; the start script runs as root, as
+# it did before, so it can write the bind folder ZimaOS makes as root.
+USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
 # --build-context common=docker/_common).

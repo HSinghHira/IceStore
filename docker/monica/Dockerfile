@@ -10,6 +10,9 @@
 
 FROM monica:6.0.0-apache
 
+# Upstream's image runs as www-data; apt, MariaDB and supervisord need root.
+# Apache still drops to www-data on its own.
+USER root
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \
     rm -rf /var/lib/apt/lists/*

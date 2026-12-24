@@ -1,7 +1,10 @@
 #!/bin/sh
 # IceStore start script for Pocket ID. Makes sure /app/data/.encryption_key
-# holds the key in use, then hands over to upstream's entrypoint (which fixes
-# ownership of /app/data and drops to PUID:PGID).
+# holds the key in use, gives /app/data and /app/cache to PUID:PGID and starts
+# Pocket ID as that user. Pocket ID 3's image has no entrypoint of its own
+# (it is distroless and runs as 65532); Pocket ID 2's entrypoint did the same
+# chown and drop, with 1000:1000 when PUID/PGID are unset, so installs from
+# before 3 keep owning their files.
 #
 #   - ENCRYPTION_KEY set (from the app settings): that key is used and written
 #     to the file, as upstream would use it.
@@ -40,4 +43,9 @@ fi
 unset ENCRYPTION_KEY
 export ENCRYPTION_KEY_FILE
 
-exec /app/docker/entrypoint.sh "$@"
+# ZimaOS passes PUID/PGID; blank or missing means 1000, as Pocket ID 2 did.
+APP_UID=${PUID:-1000}
+APP_GID=${PGID:-1000}
+mkdir -p /app/data /app/cache
+chown -R "$APP_UID:$APP_GID" /app/data /app/cache
+exec chpst -u "$APP_UID:$APP_GID" "$@"
