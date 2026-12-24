@@ -1,0 +1,155 @@
+name: windmill
+
+services:
+  windmill:
+    image: ghcr.io/hsinghhira/windmill:latest
+    container_name: windmill
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    shm_size: 1g
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "7519"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/icon.png
+    x-casaos:
+      id: com.icestore.windmill
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Windmill web app, API and webhooks, published on host as 7519
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your scripts, flows, apps and
+              job history, the worker's dependency cache and job logs, and
+              the database password (secrets.env).
+
+x-casaos:
+  id: com.icestore.windmill
+  architectures:
+    - amd64
+    - arm64
+  main: windmill
+  author: HSinghHira
+  category: Developer
+  developer: "Windmill Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/windmill/screenshot-1.png
+  title:
+    en_US: "Windmill"
+  tagline:
+    en_US: "Turn scripts into workflows, internal apps and schedules, in Python, TypeScript, Go, Bash and more."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/windmill/](https://icestore.hsinghhira.me/app/windmill/)
+      for full details
+
+
+      Windmill is a developer platform for internal tools. Write a
+      script in Python, TypeScript, Go, Bash, SQL and more, and Windmill
+      gives it a form, an API and a schedule; chain scripts into flows
+      and build apps on top. It is an open source alternative to
+      Retool, Airflow and Zapier. This app runs the server and one
+      worker together, with PostgreSQL inside.
+
+
+      **Features**
+
+
+      - Scripts in many languages with a web editor and auto UI
+
+
+      - Flows with branches, loops, retries and approvals
+
+
+      - Low-code app builder for internal tools
+
+
+      - Schedules, webhooks and an HTTP API for everything
+
+
+      - Resources and secrets for databases and services
+
+
+      **How to use?**
+
+
+      1. Open Windmill from the Zima OS dashboard.
+
+
+      2. Sign in with admin@windmill.dev and changeme, then set your
+         own email and password.
+
+
+      3. Make a workspace and write your first script.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about five
+           minutes.
+
+
+        2. Open Windmill from the dashboard.
+
+
+        3. Sign in with admin@windmill.dev and the password changeme. Do
+           this right away.
+
+
+        4. Windmill asks you to set your own email and password. Do it
+           before anything else.
+
+
+        5. More settings are listed on the Windmill page at
+           https://icestore.hsinghhira.me/app/windmill/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7519"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.918.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/windmill-labs/windmill 1.918.0 in standalone mode with PostgreSQL 18 inside, on port 7519
+  repo: "https://github.com/windmill-labs/windmill"
+  support: "https://github.com/windmill-labs/windmill/issues"
+  docs: "https://www.windmill.dev/docs"
