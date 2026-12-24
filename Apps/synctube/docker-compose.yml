@@ -1,0 +1,151 @@
+name: synctube
+
+services:
+  synctube:
+    image: ghcr.io/hsinghhira/synctube:latest
+    container_name: synctube
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4200
+        published: "7466"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/user
+        target: /app/user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:4200/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/synctube/icon.png
+    x-casaos:
+      id: com.icestore.synctube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "4200"
+          description:
+            en_US: >-
+              SyncTube web page and its websocket, published on host as 7466
+      volumes:
+        - container: /app/user
+          description:
+            en_US: >-
+              SyncTube's user folder: config.json (your own settings),
+              users.json (admin logins and bans), state.json (playlist and
+              chat), logs, crash reports and uploaded videos in cache.
+
+x-casaos:
+  id: com.icestore.synctube
+  architectures:
+    - amd64
+    - arm64
+  main: synctube
+  author: HSinghHira
+  category: Media
+  developer: "RblSb"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/synctube/icon.png
+  title:
+    en_US: "SyncTube"
+  tagline:
+    en_US: "Watch videos together in sync with friends, with a shared playlist and chat."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/synctube/](https://icestore.hsinghhira.me/app/synctube/)
+      for full details
+
+
+      SyncTube is a small watch-party server. Everyone who opens the page sees the same video at the same moment, adds videos to one shared playlist and talks in the chat. The leader controls play, pause and seeking for everybody.
+
+
+      **Features**
+
+
+      - YouTube videos, shorts, streams and playlists, Twitch, Vimeo, Streamable, VK, PeerTube, raw mp4 and m3u8 links and iframes
+
+
+      - Leader button to play, pause and seek for everyone at once
+
+
+      - Play a local video while it uploads to the server
+
+
+      - Subtitles (vtt, srt, ass) and an extra audio track
+
+
+      - Chat with emotes and commands like /30 to jump 30 seconds
+
+
+      - Admin accounts that can lock the playlist, clear the chat and ban people
+
+
+      **How to use?**
+
+
+      1. Open SyncTube from the Zima OS dashboard. On the first visit you see a setup page: pick an admin name and password.
+
+
+      2. Type a name to join the chat.
+
+
+      3. Paste a video link to add it to the playlist.
+
+
+      4. Send the page address to your friends so they can watch with you.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open SyncTube from the Zima OS dashboard, or go to http://[ZIMAOS-IP-ADDRESS]:7466 from another device.
+
+
+        3. The first visit shows a setup page. Pick an admin name and a password and save it.
+
+
+        4. Send http://[ZIMAOS-IP-ADDRESS]:7466 to friends on your network. For friends outside your home, put it behind a reverse proxy or tunnel with your domain.
+
+
+        5. To change the channel name or the limits, put a config.json file in the app's user folder (see the SyncTube page at https://icestore.hsinghhira.me/app/synctube/), then restart the app.
+  index: /
+  port_map: "7466"
+  scheme: http
+  is_uncontrolled: false
+  version: "8e8df1e"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: built from github.com/RblSb/SyncTube commit 8e8df1e (upstream has no releases or image) on haxe 4.3.7-alpine3.25, port 7466
+      - The server-side video cache (yt-dlp and ffmpeg) is not included; uploads and every player still work
+  repo: "https://github.com/RblSb/SyncTube"
+  support: "https://github.com/RblSb/SyncTube/issues"
+  docs: "https://github.com/RblSb/SyncTube/blob/master/user/README.md"
