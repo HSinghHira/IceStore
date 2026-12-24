@@ -1,0 +1,67 @@
+# PinePods from IceStore (https://icestore.hsinghhira.me/app/pinepods/).
+# Generated from Apps/pinepods/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "pinepods"
+description = "Your own podcast server: subscribe, download and listen from any device."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7613/"]
+file_contents = '''
+# Generated from Apps/pinepods/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/pinepods.yml.
+name: pinepods
+services:
+  pinepods:
+    image: madeofpendletonwool/pinepods:0.9.3
+    container_name: pinepods
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8040
+      published: '7613'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /opt/pinepods/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/downloads
+      target: /opt/pinepods/downloads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /opt/pinepods/backups
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Podcasts
+      target: /opt/pinepods/local-media
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
