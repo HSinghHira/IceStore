@@ -1,0 +1,171 @@
+name: tracim
+
+services:
+  tracim:
+    image: algoo/tracim:4.12.0
+    container_name: tracim
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DATABASE_TYPE=sqlite
+      - TRACIM_WEBSITE__BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7569
+    ports:
+      - target: 80
+        published: "7569"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/tracim
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/tracim
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fs"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tracim/icon.png
+    x-casaos:
+      id: com.icestore.tracim
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DATABASE_TYPE
+          description:
+            en_US: >-
+              The database. sqlite keeps everything in the data folder; leave
+              it as sqlite.
+        - container: TRACIM_WEBSITE__BASE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, for
+              example http://192.168.1.20:7569, or use your own https address.
+              Tracim only loads its pages from this address.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Tracim web page, API, WebDAV and CalDAV, published on host as
+              7569
+      volumes:
+        - container: /etc/tracim
+          description:
+            en_US: >-
+              Tracim settings (development.ini), plugins and custom toolbox.
+        - container: /var/tracim
+          description:
+            en_US: >-
+              The SQLite database, uploaded files, previews, agendas and logs.
+              Back up this folder.
+
+x-casaos:
+  id: com.icestore.tracim
+  architectures:
+    - amd64
+  main: tracim
+  author: HSinghHira
+  category: Productivity
+  developer: "Algoo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tracim/icon.png
+  title:
+    en_US: "Tracim"
+  tagline:
+    en_US: "Team collaboration in shared spaces: files, notes, threads, tasks, agendas and kanban boards."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/tracim/](https://icestore.hsinghhira.me/app/tracim/)
+      for full details
+
+
+      Tracim is a collaboration platform for teams. Work is organised in shared spaces, and each space holds files with versions, notes, discussion threads, tasks, kanban boards, logbooks and an agenda. Members get notified of what changed, can comment on everything, and can mount a space as a network drive through WebDAV.
+
+
+      **Features**
+
+
+      - Shared spaces with roles for readers, contributors, content managers and space managers
+
+
+      - Files with version history and previews of office documents, PDFs and images
+
+
+      - Rich-text notes, discussion threads, todos, kanban boards and logbooks
+
+
+      - Agendas per user and per space through CalDAV
+
+
+      - Public share links and upload links for people outside the team
+
+
+      - WebDAV access so you can open a space as a drive
+
+
+      - Interface in English, French, German, Portuguese and Arabic
+
+
+      **How to use?**
+
+
+      1. Before you install, set TRACIM_WEBSITE__BASE_URL to your ZimaOS address.
+
+
+      2. Open Tracim and sign in as admin@admin.admin with the password admin@admin.admin.
+
+
+      3. Change the admin email and password in your profile, then create a space and invite your team.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set TRACIM_WEBSITE__BASE_URL: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7569 for example. You must do this, or the pages won't load from other devices.
+
+
+        2. Start the installation. The first start takes two or three minutes while the database is created.
+
+
+        3. Open Tracim from the ZimaOS dashboard and sign in with email admin@admin.admin and password admin@admin.admin.
+
+
+        4. Change that email and password straight away under My account.
+
+
+        5. To open a space as a drive, use the /webdav address shown in the space settings.
+  index: /
+  port_map: "7569"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.12.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: algoo/tracim 4.12.0 (the newest public image; newer images are for paying customers) with SQLite, on port 7569. amd64 only, as upstream publishes no arm64 image
+  repo: "https://github.com/tracim/tracim"
+  support: "https://github.com/tracim/tracim/issues"
+  docs: "https://github.com/tracim/tracim/tree/develop/docs.legacy"
