@@ -1,0 +1,160 @@
+name: seaweedfs
+
+services:
+  seaweedfs:
+    image: ghcr.io/hsinghhira/seaweedfs:latest
+    container_name: seaweedfs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 12535
+        published: "7500"
+        protocol: tcp
+      - target: 8333
+        published: "7501"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9333/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seaweedfs/icon.png
+    x-casaos:
+      id: com.icestore.seaweedfs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "12535"
+          description:
+            en_US: >-
+              SeaweedFS Admin UI (cluster, buckets, users and a file
+              browser), published on host as 7500
+        - container: "8333"
+          description:
+            en_US: >-
+              S3 API for apps and backup tools, published on host as 7501
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Every stored file and bucket, the filer database and this
+              install's keys (.icestore/secrets.env). Back it up as a
+              whole.
+
+x-casaos:
+  id: com.icestore.seaweedfs
+  architectures:
+    - amd64
+    - arm64
+  main: seaweedfs
+  author: HSinghHira
+  category: Others
+  developer: "Chris Lu"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seaweedfs/icon.png
+  title:
+    en_US: "SeaweedFS"
+  tagline:
+    en_US: "Fast file and S3 object storage for your own server, with an Admin UI."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/seaweedfs/](https://icestore.hsinghhira.me/app/seaweedfs/)
+      for full details
+
+
+      SeaweedFS is a fast storage system for billions of files. This
+      app runs it as one node (`weed mini`): a master, a volume server,
+      the filer and an S3 API in one container, plus the Admin UI to
+      manage buckets, S3 users and files. Use it as your own S3 for
+      backups, photo apps and anything that speaks S3, like MinIO or
+      Amazon S3.
+
+
+      **Features**
+
+
+      - S3 compatible API with access keys made for this install
+
+
+      - Admin UI with buckets, S3 users, a file browser and cluster
+        status
+
+
+      - Small files are stored and read very fast
+
+
+      - Built-in upkeep jobs (vacuum, balancing, erasure coding)
+
+
+      - Optional first bucket made on start (S3_BUCKET)
+
+
+      **How to use?**
+
+
+      1. Open SeaweedFS from the Zima OS dashboard and sign in to the
+         Admin UI with the login from the app's logs.
+
+
+      2. Make a bucket under Object Store, Buckets.
+
+
+      3. In your other app or backup tool, use the S3 endpoint
+         http://[ZIMAOS-IP-ADDRESS]:7501 with the access key and secret
+         key from the logs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about a minute.
+
+
+        2. Open the app's logs and find the box marked CREDENTIALS. It has
+           the Admin UI password and your S3 keys.
+
+
+        3. Open SeaweedFS from the dashboard and sign in as admin.
+
+
+        4. Apps that use S3 connect to http://[ZIMAOS-IP-ADDRESS]:7501
+           with the S3 keys from the box.
+
+
+        5. More settings, like a bucket to make on start, are listed on
+           the SeaweedFS page at https://icestore.hsinghhira.me/app/seaweedfs/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7500"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.59"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: chrislusf/seaweedfs 4.59 (weed mini) with per-install S3 keys and Admin UI password, Admin UI on 7500 and S3 on 7501
+  repo: "https://github.com/seaweedfs/seaweedfs"
+  support: "https://github.com/seaweedfs/seaweedfs/issues"
+  docs: "https://github.com/seaweedfs/seaweedfs/wiki"
