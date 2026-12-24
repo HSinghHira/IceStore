@@ -1,0 +1,145 @@
+name: svix
+
+services:
+  svix:
+    image: ghcr.io/hsinghhira/svix:latest
+    container_name: svix
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8071
+        published: "7463"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/svix/icon.png
+    x-casaos:
+      id: com.icestore.svix
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "8071"
+          description:
+            en_US: Svix API, published on host as 7463
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and this install's secrets and API
+              token (secrets.env). Back up secrets.env: SVIX_MAIN_SECRET
+              in it can't be changed later.
+
+x-casaos:
+  id: com.icestore.svix
+  architectures:
+    - amd64
+    - arm64
+  main: svix
+  author: HSinghHira
+  category: Developer
+  developer: "Svix"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/svix/icon.png
+  title:
+    en_US: "Svix"
+  tagline:
+    en_US: "Webhooks sending service with retries, signatures and delivery logs."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/svix/](https://icestore.hsinghhira.me/app/svix/)
+      for full details
+
+
+      Svix is the open-source webhooks server. Your app hands Svix an
+      event with one API call, and Svix delivers it to every endpoint
+      that subscribed, signs it, retries when it fails and keeps a log of
+      every attempt. It is an API with no web page; use it from your code
+      with one of its SDKs. PostgreSQL is built in.
+
+
+      **Features**
+
+
+      - Send webhooks to many endpoints with one API call
+
+
+      - Automatic retries with backoff
+
+
+      - Signed payloads (HMAC or Ed25519)
+
+
+      - Event types, filtering and channels
+
+
+      - Delivery logs and replay
+
+
+      - SDKs for JavaScript, Python, Go, Java, Ruby, Rust, PHP and more
+
+
+      **How to use?**
+
+
+      1. Copy the API token from the app log, in the box marked
+         CREDENTIALS.
+
+
+      2. In a Svix SDK, set the server URL to
+         http://[ZIMAOS-IP-ADDRESS]:7463 and use the token.
+
+
+      3. Create an application, add endpoints and send messages.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute
+           while the database is set up.
+
+
+        2. Open the app's log. The box marked CREDENTIALS shows the API
+           token.
+
+
+        3. Svix has no web page. Use the API at
+           http://[ZIMAOS-IP-ADDRESS]:7463 with the token, or see the API
+           docs at http://[ZIMAOS-IP-ADDRESS]:7463/docs
+
+
+        4. More settings (retry schedule, HTTPS-only endpoints, log
+           level) are listed on the Svix page at
+           https://icestore.hsinghhira.me/app/svix/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /docs
+  port_map: "7463"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.107.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: svix/svix-server v1.107.1 with PostgreSQL 18 inside, on port 7463
+      - Queue and cache in memory (one server, no Redis); secrets and an API token made for this install
+  repo: "https://github.com/svix/svix-webhooks"
+  support: "https://github.com/svix/svix-webhooks/issues"
+  docs: "https://docs.svix.com"
