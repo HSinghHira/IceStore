@@ -1,0 +1,170 @@
+name: safebucket
+
+services:
+  safebucket:
+    image: ghcr.io/hsinghhira/safebucket:latest
+    container_name: safebucket
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7526
+      - APP__ADMIN_EMAIL=CHANGEME@example.com
+      - APP__ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7526"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/safebucket/icon.png
+    x-casaos:
+      id: com.icestore.safebucket
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7526, or your own https address. Safebucket
+              only works at exactly this address.
+        - container: APP__ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the admin account. Set your own; you sign in with it.
+        - container: APP__ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Admin password. Leave it empty to get a random one, shown in
+              the app's logs in the box marked CREDENTIALS. Safebucket sets
+              the admin to this password on every start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Safebucket web page, API and file transfers, published on host
+              as 7526
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Safebucket keeps: the files (silo), the SQLite
+              database, activity logs (app) and the secrets made on first
+              start (state).
+
+x-casaos:
+  id: com.icestore.safebucket
+  architectures:
+    - amd64
+    - arm64
+  main: safebucket
+  author: HSinghHira
+  category: Productivity
+  developer: "Safebucket"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/safebucket/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/safebucket/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/safebucket/screenshot-1.png
+  title:
+    en_US: "Safebucket"
+  tagline:
+    en_US: "Share files with your team and with outside people, from storage on your own server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/safebucket/](https://icestore.hsinghhira.me/app/safebucket/)
+      for full details
+
+
+      Safebucket is file sharing for teams on your own hardware. Put files in buckets, invite people with roles, and share single files or folders with public links that can have a password, an expiry date and a download limit. This all-in-one image has Silo S3 storage and SQLite inside.
+
+
+      **Features**
+
+
+      - Buckets with members and roles (owner, contributor, viewer)
+
+
+      - Public share links with password, expiry, view and download limits
+
+
+      - Reverse shares: let someone upload files to you
+
+
+      - File versions, comments, trash with retention and activity logs
+
+
+      - Two-factor sign-in (TOTP) and an admin dashboard
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7526 with your ZimaOS IP before you install.
+
+
+      2. Open Safebucket and sign in with APP__ADMIN_EMAIL and the password from the CREDENTIALS box in the logs.
+
+
+      3. Create a bucket, upload files and invite people or share links.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set PUBLIC_URL first. It starts as http://[ZIMAOS-IP-ADDRESS]:7526; replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7526 (sign-in and uploads only work at that address).
+
+
+        2. Set APP__ADMIN_EMAIL to your email. Leave APP__ADMIN_PASSWORD empty to get a random password.
+
+
+        3. Start the installation. The first start takes about a minute.
+
+
+        4. Open the app's logs and find the box marked CREDENTIALS. It has the email and password.
+
+
+        5. Open http://[ZIMAOS-IP-ADDRESS]:7526 and sign in.
+
+
+        6. More settings are listed on the Safebucket page at https://icestore.hsinghhira.me/app/safebucket/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7526"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: safebucket 0.9.3 with Silo (pgsty/silo RELEASE.2026-12-16T00-00-00Z) S3 storage and SQLite in one container, port 7526
+      - Upstream's RustFS container is replaced by Silo; files upload and download through the same port
+  repo: "https://github.com/safebucket/safebucket"
+  support: "https://github.com/safebucket/safebucket/issues"
+  docs: "https://docs.safebucket.io"
