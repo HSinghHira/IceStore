@@ -1,0 +1,43 @@
+# Generated from Apps/windmill/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/windmill.yml.
+name: windmill
+services:
+  windmill:
+    image: ghcr.io/hsinghhira/windmill:latest
+    container_name: windmill
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    shm_size: 1g
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8000
+      published: '7519'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8000/api/version
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 512M

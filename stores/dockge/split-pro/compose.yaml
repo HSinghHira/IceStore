@@ -1,0 +1,49 @@
+# Generated from Apps/split-pro/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/split-pro.yml.
+name: split-pro
+services:
+  split-pro:
+    image: ghcr.io/hsinghhira/split-pro:latest
+    container_name: split-pro
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - NEXTAUTH_URL=http://${SERVER_IP}:7612
+    - FROM_EMAIL=
+    - EMAIL_SERVER_HOST=
+    - EMAIL_SERVER_PORT=
+    - EMAIL_SERVER_USER=
+    - EMAIL_SERVER_PASSWORD=
+    ports:
+    - target: 3000
+      published: '7612'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /app/uploads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:3000/api/healthz || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.00'
+          memory: 256M

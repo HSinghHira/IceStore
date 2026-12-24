@@ -1,0 +1,55 @@
+# Peergos from IceStore (https://icestore.hsinghhira.me/app/peergos/).
+# Generated from Apps/peergos/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "peergos"
+description = "Private, end-to-end encrypted file storage, sharing and social space on your own server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7566/"]
+file_contents = '''
+# Generated from Apps/peergos/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/peergos.yml.
+name: peergos
+services:
+  peergos:
+    image: ghcr.io/peergos/web-ui:v1.49.0
+    container_name: peergos
+    restart: unless-stopped
+    stop_grace_period: 60s
+    command:
+    - daemon
+    - -listen-host
+    - 0.0.0.0
+    - -generate-token
+    - 'true'
+    - -log-to-console
+    - 'true'
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8000
+      published: '7566'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /opt/peergos/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
