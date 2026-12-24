@@ -1,0 +1,169 @@
+name: neko
+
+services:
+  neko:
+    image: ghcr.io/hsinghhira/neko:latest
+    container_name: neko
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    shm_size: 2gb
+    environment:
+      - TZ=$TZ
+      - NEKO_WEBRTC_NAT1TO1=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 8080
+        published: "7508"
+        protocol: tcp
+      - target: 7509
+        published: "7509"
+        protocol: udp
+      - target: 7509
+        published: "7509"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/profile
+        target: /home/neko/.mozilla/firefox/profile.default
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neko/icon.png
+    x-casaos:
+      id: com.icestore.neko
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: NEKO_WEBRTC_NAT1TO1
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like 192.168.1.20. Browsers send the video to this address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Neko web page, published on host as 7508
+        - container: "7509"
+          description:
+            en_US: >-
+              WebRTC video and audio, published on host as 7509 (UDP and
+              TCP, the same number inside and out)
+      volumes:
+        - container: /home/neko/.mozilla/firefox/profile.default
+          description:
+            en_US: >-
+              The Firefox profile: bookmarks, history, sign-ins and
+              add-ons.
+        - container: /icestore
+          description:
+            en_US: >-
+              This install's admin and user passwords (secrets.env).
+
+x-casaos:
+  id: com.icestore.neko
+  architectures:
+    - amd64
+    - arm64
+  main: neko
+  author: HSinghHira
+  category: Others
+  developer: "m1k1o"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neko/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neko/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neko/screenshot-1.png
+  title:
+    en_US: "Neko"
+  tagline:
+    en_US: "A shared Firefox in a container that you and friends use from any browser."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/neko/](https://icestore.hsinghhira.me/app/neko/)
+      for full details
+
+
+      Neko runs Firefox on your server and streams it to your browser
+      over WebRTC, with sound. Several people can join, watch together
+      and pass the keyboard and mouse around, which makes it great for
+      watch parties, a private browser that stays on your server, or
+      showing someone a page.
+
+
+      **Features**
+
+
+      - Full Firefox with sound, streamed with low delay
+
+
+      - Many viewers at once, one person in control at a time
+
+
+      - Chat, emotes and hand-over of control
+
+
+      - Admin password for full control, user password for guests
+
+
+      - Bookmarks and add-ons kept in your own profile folder
+
+
+      **How to use?**
+
+
+      1. Open Neko from the Zima OS dashboard.
+
+
+      2. Type a display name and the admin password from the app's logs.
+
+
+      3. Click the keyboard icon to take control and browse.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set NEKO_WEBRTC_NAT1TO1. Replace [ZIMAOS-IP-ADDRESS]
+           with your ZimaOS IP, like 192.168.1.20 for example. Without it
+           the screen stays black.
+
+
+        2. Port 7509 must be free for UDP and TCP. Do not change it.
+
+
+        3. Start the installation. It is ready in about a minute.
+
+
+        4. Open the app's logs and find the box marked CREDENTIALS. It has
+           the admin and user passwords.
+
+
+        5. Open Neko from the dashboard, type any name and the admin
+           password.
+  index: /
+  port_map: "7508"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/m1k1o/neko/firefox 3.2.0 with per-install passwords, web page on 7508 and WebRTC on 7509 (UDP and TCP)
+  repo: "https://github.com/m1k1o/neko"
+  support: "https://github.com/m1k1o/neko/issues"
+  docs: "https://neko.m1k1o.net/docs/v3/"
