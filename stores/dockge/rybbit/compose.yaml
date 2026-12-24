@@ -1,0 +1,43 @@
+# Generated from Apps/rybbit/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/rybbit.yml.
+name: rybbit
+services:
+  rybbit:
+    image: ghcr.io/hsinghhira/rybbit:latest
+    container_name: rybbit
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7573
+    ports:
+    - target: 8080
+      published: '7573'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4096M
+        reservations:
+          cpus: '0.25'
+          memory: 1024M

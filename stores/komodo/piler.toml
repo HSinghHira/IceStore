@@ -1,0 +1,65 @@
+# Piler from IceStore (https://icestore.hsinghhira.me/app/piler/).
+# Generated from Apps/piler/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "piler"
+description = "Archive every email your company sends and receives, and search it in seconds."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7671/"]
+file_contents = '''
+# Generated from Apps/piler/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/piler.yml.
+name: piler
+services:
+  piler:
+    image: ghcr.io/hsinghhira/piler:latest
+    container_name: piler
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7671
+    ports:
+    - target: 8080
+      published: '7671'
+      protocol: tcp
+    - target: 25
+      published: '7672'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
