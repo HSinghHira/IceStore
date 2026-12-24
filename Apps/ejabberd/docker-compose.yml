@@ -1,0 +1,176 @@
+name: ejabberd
+
+services:
+  ejabberd:
+    image: ghcr.io/processone/ejabberd:26.12
+    container_name: ejabberd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - EJABBERD_MACRO_HOST=CHANGEME_LAN_IP
+      - REGISTER_ADMIN_PASSWORD=CHANGEME_PASSWORD
+    ports:
+      - target: 5280
+        published: "7730"
+        protocol: tcp
+      - target: 5222
+        published: "7731"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /opt/ejabberd/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/upload
+        target: /opt/ejabberd/upload
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/ejabberd/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "ejabberdctl"
+        - "status"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ejabberd/icon.png
+    x-casaos:
+      id: com.icestore.ejabberd
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: EJABBERD_MACRO_HOST
+          description:
+            en_US: >-
+              Required. The chat domain: your ZimaOS IP, like
+              192.168.1.20, or a domain that points to it. Accounts are
+              user@ this name.
+        - container: REGISTER_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password of the admin account, made on the first start.
+      ports:
+        - container: "5280"
+          description:
+            en_US: >-
+              ejabberd web admin page, published on host as 7730
+        - container: "5222"
+          description:
+            en_US: >-
+              XMPP chat apps connect here, published on host as 7731
+      volumes:
+        - container: /opt/ejabberd/database
+          description:
+            en_US: >-
+              ejabberd's database: accounts, contacts, rooms and offline
+              messages.
+        - container: /opt/ejabberd/upload
+          description:
+            en_US: >-
+              Files shared in chats.
+        - container: /opt/ejabberd/logs
+          description:
+            en_US: >-
+              ejabberd's logs.
+
+x-casaos:
+  id: com.icestore.ejabberd
+  architectures:
+    - amd64
+    - arm64
+  main: ejabberd
+  author: HSinghHira
+  category: Social
+  developer: "ProcessOne"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ejabberd/icon.png
+  title:
+    en_US: "ejabberd"
+  tagline:
+    en_US: "Robust XMPP chat server with a web admin page, for your family, team or devices."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ejabberd/](https://icestore.hsinghhira.me/app/ejabberd/) for full details
+
+
+      ejabberd is a mature XMPP server used by large chat services and small teams alike. Run your own chat server, then connect any XMPP app such as Conversations, Gajim, Monal or Dino for private chats, group rooms and file sharing.
+
+
+      **Features**
+
+
+      - One-to-one chats, group rooms and contact lists
+
+
+      - Works with any XMPP app on phone and desktop
+
+
+      - Web admin page to add users and rooms
+
+
+      - MQTT broker and REST API built in
+
+
+      - Stores everything in its own built-in database
+
+
+      **How to use?**
+
+
+      1. Open ejabberd from the Zima OS dashboard and sign in as admin@ followed by your ZimaOS IP, with the admin password from the app settings.
+
+
+      2. Add users under Virtual Hosts, your ZimaOS IP, Users.
+
+
+      3. In an XMPP app, sign in as user@your ZimaOS IP, with the server set to your ZimaOS IP and port 7731.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check EJABBERD_MACRO_HOST is your ZimaOS IP or a domain that points to it. Accounts are named after it and it cannot change later.
+
+
+        2. Start the installation.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7730/admin/ in your browser.
+
+
+        4. Sign in as admin@ followed by the host name, with REGISTER_ADMIN_PASSWORD from the app settings.
+
+
+        5. Add users, then connect XMPP apps to your ZimaOS IP on port 7731.
+  index: /admin/
+  port_map: "7730"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.12"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, ejabberd 26.12 with the web admin on port 7730 and XMPP on 7731
+  repo: "https://github.com/processone/ejabberd"
+  support: "https://github.com/processone/ejabberd/issues"
+  docs: "https://docs.ejabberd.im/CONTAINER/"

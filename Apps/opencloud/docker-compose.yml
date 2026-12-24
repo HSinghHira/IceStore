@@ -1,0 +1,155 @@
+name: opencloud
+
+services:
+  opencloud:
+    image: opencloudeu/opencloud-rolling:9.3.0
+    container_name: opencloud
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    entrypoint:
+      - "/bin/sh"
+      - "-c"
+    command:
+      - "opencloud init || true; exec opencloud server"
+    environment:
+      - TZ=$TZ
+      - OC_URL=https://CHANGEME_LAN_IP:7732
+      - OC_INSECURE=true
+    ports:
+      - target: 9200
+        published: "7732"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/opencloud
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/opencloud
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencloud/icon.png
+    x-casaos:
+      id: com.icestore.opencloud
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: OC_URL
+          description:
+            en_US: >-
+              Required. The address you open OpenCloud at: https:// then
+              your ZimaOS IP and :7732, or your domain.
+        - container: OC_INSECURE
+          description:
+            en_US: >-
+              Accept the self-signed certificate inside OpenCloud. Keep
+              true unless you use a real certificate.
+      ports:
+        - container: "9200"
+          description:
+            en_US: >-
+              OpenCloud web page, published on host as 7732
+      volumes:
+        - container: /etc/opencloud
+          description:
+            en_US: >-
+              OpenCloud's settings and keys, made on the first start.
+        - container: /var/lib/opencloud
+          description:
+            en_US: >-
+              Your files, spaces and search index.
+
+x-casaos:
+  id: com.icestore.opencloud
+  architectures:
+    - amd64
+    - arm64
+  main: opencloud
+  author: HSinghHira
+  category: Productivity
+  developer: "OpenCloud GmbH"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencloud/icon.png
+  title:
+    en_US: "OpenCloud"
+  tagline:
+    en_US: "File sync and sharing cloud, with spaces for teams and apps for desktop and phone."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/opencloud/](https://icestore.hsinghhira.me/app/opencloud/) for full details
+
+
+      OpenCloud keeps your files on your own server and syncs them to your computers and phones. Share files and folders with links or with other users, work together in project spaces, and find everything with search. It stores files on disk, with no database to run.
+
+
+      **Features**
+
+
+      - Sync clients for Windows, macOS, Linux, Android and iOS
+
+
+      - Project spaces for teams, with their own members
+
+
+      - Share links with passwords and expiry dates
+
+
+      - Versions and a trash bin for every file
+
+
+      - Full text search and previews
+
+
+      **How to use?**
+
+
+      1. Open OpenCloud from the Zima OS dashboard and accept the self-signed certificate.
+
+
+      2. Sign in as admin with the password printed in the app's logs on the first start.
+
+
+      3. Add users in the admin settings and install the desktop or phone app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check OC_URL has your ZimaOS IP. OpenCloud only works at that exact address.
+
+
+        2. Start the installation.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7732 in your browser and accept the self-signed certificate.
+
+
+        4. Sign in as admin. The password is printed in the app's logs on the first start, under generated OpenCloud Config.
+
+
+        5. More settings are listed on the OpenCloud page at https://icestore.hsinghhira.me/app/opencloud/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7732"
+  scheme: https
+  is_uncontrolled: false
+  version: "9.3.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, OpenCloud 9.3.0 (rolling), port 7732
+  repo: "https://github.com/opencloud-eu/opencloud"
+  support: "https://github.com/opencloud-eu/opencloud/issues"
+  docs: "https://docs.opencloud.eu"

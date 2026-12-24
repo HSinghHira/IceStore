@@ -1,0 +1,155 @@
+name: thingport
+
+services:
+  thingport:
+    image: ghcr.io/thingport/thingport:1.10.1
+    container_name: thingport
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=
+    ports:
+      - target: 8080
+        published: "7729"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /app/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "wget -q -O /dev/null http://127.0.0.1:8080/api/health || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/icon.png
+    x-casaos:
+      id: com.icestore.thingport
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Thingport at, like
+              https://models.example.com. Leave it empty to use the
+              address in your browser.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Thingport web page, published on host as 7729
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Thingport's own database and sign-in secret.
+        - container: /app/storage
+          description:
+            en_US: >-
+              Your model files and pictures.
+
+x-casaos:
+  id: com.icestore.thingport
+  architectures:
+    - amd64
+    - arm64
+  main: thingport
+  author: HSinghHira
+  category: Home
+  developer: "Thingport"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingport/screenshot-1.png
+  title:
+    en_US: "Thingport"
+  tagline:
+    en_US: "Library for your 3D print models, with imports from the big model sites and a CAD studio."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/thingport/](https://icestore.hsinghhira.me/app/thingport/) for full details
+
+
+      Thingport gathers your 3D print models in one library you own. Import from model sites, keep your collections in sync, organise everything with tags and folders, and check, fix or design parts in the built-in CAD studio. Its own database runs inside the app.
+
+
+      **Features**
+
+
+      - Imports models and collections from many model sites
+
+
+      - Tags, folders, search and 3D previews
+
+
+      - CAD studio with OpenSCAD support
+
+
+      - Print quality checks and optional AI descriptions
+
+
+      - Share the library with your household
+
+
+      **How to use?**
+
+
+      1. Open Thingport from the Zima OS dashboard.
+
+
+      2. Register. The first account becomes the admin.
+
+
+      3. Import models, or connect a model site under Providers.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start sets up the database and takes a few minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7729 in your browser.
+
+
+        3. Register an account straight away. The first account becomes the admin.
+
+
+        4. More settings are listed on the Thingport page at https://icestore.hsinghhira.me/app/thingport/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7729"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.10.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Thingport 1.10.1 with its own database inside, port 7729
+  repo: "https://github.com/Thingport/Thingport"
+  support: "https://github.com/Thingport/Thingport/issues"
+  docs: "https://thingport.net/docs/"
