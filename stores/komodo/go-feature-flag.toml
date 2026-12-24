@@ -1,0 +1,51 @@
+# GO Feature Flag from IceStore (https://icestore.hsinghhira.me/app/go-feature-flag/).
+# Generated from Apps/go-feature-flag/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "go-feature-flag"
+description = "Lightweight OpenFeature feature flag service: the GO Feature Flag relay proxy."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7654/swagger/"]
+file_contents = '''
+# Generated from Apps/go-feature-flag/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/go-feature-flag.yml.
+name: go-feature-flag
+services:
+  go-feature-flag:
+    image: gofeatureflag/go-feature-flag:v1.60.0
+    container_name: go-feature-flag
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RETRIEVERS_0_KIND=file
+    - RETRIEVERS_0_PATH=/goff/flags.yaml
+    - STARTWITHRETRIEVERERROR=true
+    - SWAGGER_ENABLED=true
+    ports:
+    - target: 1031
+      published: '7654'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/goff
+      target: /goff
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

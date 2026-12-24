@@ -1,0 +1,68 @@
+# Generated from Apps/handbrake-web/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/handbrake-web.yml.
+name: handbrake-web
+services:
+  handbrake-web:
+    image: ghcr.io/thenickoftime/handbrake-web-server:0.8.1
+    container_name: handbrake-web
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 9999
+      published: '7507'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /video
+      bind:
+        create_host_path: true
+    networks:
+    - handbrake
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  handbrake-web-worker:
+    image: ghcr.io/thenickoftime/handbrake-web-worker:0.8.1
+    container_name: handbrake-web-worker
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: 0:0
+    depends_on:
+    - handbrake-web
+    environment:
+    - TZ=$TZ
+    - WORKER_ID=zimaos-worker
+    - SERVER_URL=handbrake-web
+    - SERVER_PORT=9999
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /video
+      bind:
+        create_host_path: true
+    networks:
+    - handbrake
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+networks:
+  handbrake: {}
