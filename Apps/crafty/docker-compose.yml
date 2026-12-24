@@ -1,0 +1,210 @@
+name: crafty
+
+services:
+  crafty:
+    image: arcadiatechnology/crafty-4:4.9.0
+    container_name: crafty
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8443
+        published: "7955"
+        protocol: tcp
+      - target: 25565
+        published: "7956"
+        protocol: tcp
+      - target: 25566
+        published: "7957"
+        protocol: tcp
+      - target: 25567
+        published: "7958"
+        protocol: tcp
+      - target: 19132
+        published: "7959"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /crafty/app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/servers
+        target: /crafty/servers
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /crafty/backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /crafty/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/import
+        target: /crafty/import
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crafty/icon.png
+    x-casaos:
+      id: com.icestore.crafty
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "8443"
+          description:
+            en_US: >-
+              Crafty web panel (https), published on host as 7955
+        - container: "25565"
+          description:
+            en_US: >-
+              Game server 1: give a server port 25565 in Crafty; players
+              connect to your ZimaOS IP on 7956
+        - container: "25566"
+          description:
+            en_US: >-
+              Game server 2: port 25566 in Crafty; players use 7957
+        - container: "25567"
+          description:
+            en_US: >-
+              Game server 3: port 25567 in Crafty; players use 7958
+        - container: "19132"
+          description:
+            en_US: >-
+              Bedrock server: port 19132 in Crafty; players use UDP 7959
+      volumes:
+        - container: /crafty/app/config
+          description:
+            en_US: >-
+              Crafty settings, database and the first admin password
+              (default-creds.txt).
+        - container: /crafty/servers
+          description:
+            en_US: >-
+              Your Minecraft servers and worlds.
+        - container: /crafty/backups
+          description:
+            en_US: >-
+              Server backups.
+        - container: /crafty/logs
+          description:
+            en_US: >-
+              Crafty logs.
+        - container: /crafty/import
+          description:
+            en_US: >-
+              Put a server here to import it into Crafty.
+
+x-casaos:
+  id: com.icestore.crafty
+  architectures:
+    - amd64
+    - arm64
+  main: crafty
+  author: HSinghHira
+  category: Others
+  developer: "Arcadia Technology"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crafty/icon.png
+  title:
+    en_US: "Crafty Controller"
+  tagline:
+    en_US: "Web panel to run and manage Minecraft Java and Bedrock servers."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/crafty/](https://icestore.hsinghhira.me/app/crafty/)
+      for full details
+
+
+      Crafty Controller runs your Minecraft servers from a web page.
+      Make Java (Vanilla, Paper, Fabric, Forge and more) or Bedrock
+      servers in a few clicks, start and stop them, type in the live
+      console, edit files, schedule restarts and backups, and give
+      friends their own logins with only the rights you choose. Crafty
+      makes its own admin password on the first start.
+
+
+      **Features**
+
+
+      - Create Java and Bedrock servers from server jars in a few clicks
+
+
+      - Live console, player list and stats
+
+
+      - File manager and server.properties editor
+
+
+      - Scheduled tasks, restarts and backups
+
+
+      - Users and roles with per-server rights
+
+
+      - Import existing servers
+
+
+      - Webhooks for Discord and more
+
+
+      **How to use?**
+
+
+      1. Open Crafty at https://[ZIMAOS-IP-ADDRESS]:7955 and accept the
+         browser warning (Crafty makes its own certificate).
+
+
+      2. Sign in as admin with the password from default-creds.txt, then
+         change it.
+
+
+      3. Create a server and give it port 25565, 25566 or 25567.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the Files app and go to /DATA/AppData/crafty/config.
+           Open default-creds.txt. It has the admin password.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7955 and accept the browser
+           warning. Sign in as admin.
+
+
+        4. When you make a server, set its port to 25565 in Crafty, and
+           players connect to your ZimaOS IP on port 7956 to join.
+  index: /
+  port_map: "7955"
+  scheme: https
+  is_uncontrolled: false
+  version: "4.9.0"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: arcadiatechnology/crafty-4 4.9.0 on port 7955 (https)
+      - Game ports: Java 25565, 25566 and 25567 on 7956 to 7958, Bedrock UDP 19132 on 7959
+  repo: "https://gitlab.com/crafty-controller/crafty-4"
+  support: "https://gitlab.com/crafty-controller/crafty-4/issues"
+  docs: "https://docs.craftycontrol.com"
