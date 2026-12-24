@@ -1,0 +1,153 @@
+name: airbridge
+
+services:
+  airbridge:
+    image: ghcr.io/hsinghhira/airbridge:latest
+    container_name: airbridge
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7448/api/info"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/icon.png
+    x-casaos:
+      id: com.icestore.airbridge
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything AirBridge keeps: the shared files (uploads/), the
+              room settings, clipboard and chat history (config/) and its
+              self-signed HTTPS certificate (.airbridge_ssl/). Back up the
+              whole folder.
+
+x-casaos:
+  id: com.icestore.airbridge
+  architectures:
+    - amd64
+    - arm64
+  main: airbridge
+  author: HSinghHira
+  category: Productivity
+  developer: ursishant
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/airbridge/screenshot-1.png
+  title:
+    en_US: AirBridge
+  tagline:
+    en_US: Share files, folders and your clipboard between every device on your Wi-Fi, in the browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/airbridge/](https://icestore.hsinghhira.me/app/airbridge/) for full details
+
+
+      AirBridge is an open-source AirDrop alternative. It runs on your ZimaOS
+      box, and every phone, tablet and computer on the same network opens it
+      in the browser to send files and whole folders, sync the clipboard and
+      chat. No app to install on the other devices, and nothing leaves your
+      network. Built here from upstream's v1.1.0 release.
+
+
+      **Features**
+
+
+      - Send files and whole folders (10 GB and more) between Windows, macOS,
+        Linux, Android and iPhone, at your network's full speed
+
+      - Shared clipboard for text, links and images
+
+      - Room chat and private messages between devices
+
+      - Optional 4-digit room PIN, host approval and expiring share links
+
+      - Optional end-to-end encryption in the browser (over HTTPS)
+
+      - Previews for pictures, video, audio, PDFs and code; 8 languages
+
+
+      **How to use?**
+
+
+      1. Open AirBridge from the Zima OS dashboard, or go to
+         http://[ZIMAOS-IP-ADDRESS]:7448 on any device.
+
+
+      2. On a phone, scan the QR code or type the same address.
+
+
+      3. Drop files on the page. Every device in the room sees them.
+
+
+      4. For the clipboard on phones and end-to-end encryption, use
+         https://[ZIMAOS-IP-ADDRESS]:7449 and accept the self-signed
+         certificate once.
+  tips:
+    before_install:
+      en_US: >-
+        1. Nothing to set first. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7448 on any phone, tablet or
+           computer on the same network as your ZimaOS.
+
+
+        3. There is no login. Anyone on your network can open it, so set a
+           room PIN in the page if other people share your Wi-Fi.
+
+
+        4. Some phone features (reading the clipboard, end-to-end encryption,
+           installing it as an app) only work over HTTPS. Open
+           https://[ZIMAOS-IP-ADDRESS]:7449 and accept the certificate
+           warning once.
+
+
+        5. AirBridge uses your ZimaOS network directly (host network), on
+           ports 7448 and 7449, so don't open those ports to the internet.
+
+
+        6. The app's addresses are in the app's logs, in the box marked
+           CREDENTIALS. It is printed again on every start.
+  index: /
+  port_map: "7448"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.1.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore release: AirBridge v1.1.0, built from upstream's source (upstream publishes no image), on node 22.24.0-alpine3.25.
+      - Host networking on ports 7448 (http) and 7449 (https, self-signed), because AirBridge only accepts browsers that use one of the machine's own addresses.
+      - One data folder for shared files, settings and the certificate. mDNS and the self-updater are off.
+  repo: "https://github.com/ursishant/airbridge"
+  support: "https://github.com/ursishant/airbridge/issues"
+  docs: "https://github.com/ursishant/airbridge#readme"
