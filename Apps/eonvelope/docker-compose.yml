@@ -1,0 +1,176 @@
+name: eonvelope
+
+services:
+  eonvelope:
+    image: ghcr.io/hsinghhira/eonvelope:latest
+    container_name: eonvelope
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 443
+        published: "7961"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/archive
+        target: /mnt/archive
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log/eonvelope
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/icon.png
+    x-casaos:
+      id: com.icestore.eonvelope
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The admin password, used on the first start only. Leave
+              empty and one is made and shown in the app log.
+      ports:
+        - container: "443"
+          description:
+            en_US: >-
+              Eonvelope web page (https, its own certificate), published
+              on host as 7961
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database and this install's secrets.
+        - container: /mnt/archive
+          description:
+            en_US: >-
+              The archived emails and attachments.
+        - container: /var/log/eonvelope
+          description:
+            en_US: >-
+              Eonvelope logs.
+
+x-casaos:
+  id: com.icestore.eonvelope
+  architectures:
+    - amd64
+    - arm64
+  main: eonvelope
+  author: HSinghHira
+  category: Productivity
+  developer: "Dacid99"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/eonvelope/screenshot-1.png
+  title:
+    en_US: "Eonvelope"
+  tagline:
+    en_US: "Email archive that keeps fetching your mail over IMAP, POP, Exchange or JMAP and keeps it searchable."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/eonvelope/](https://icestore.hsinghhira.me/app/eonvelope/)
+      for full details
+
+
+      Eonvelope keeps a copy of your email for as long as you want. Add
+      your mail accounts and it fetches new messages on a schedule over
+      IMAP, POP, Exchange or JMAP, then lets you search and filter
+      emails, attachments and correspondents, see related emails
+      together, export them or put them back into a mail account. It can
+      pass attachments to Paperless-ngx and has a full API. MariaDB and
+      the task queue are built in, so it runs as one container.
+
+
+      **Features**
+
+
+      - Automatic, continuous fetching over IMAP, POP, Exchange and JMAP
+
+
+      - Search and filters for emails, attachments and correspondents
+
+
+      - Related emails grouped together
+
+
+      - Import and export in several formats
+
+
+      - Restore emails to a mail account
+
+
+      - Integrations with Paperless-ngx, SearXNG and Grafana
+
+
+      - Full API, two-factor sign-in and PWA
+
+
+      - MariaDB built in
+
+
+      **How to use?**
+
+
+      1. Open Eonvelope at https://[ZIMAOS-IP-ADDRESS]:7961 and accept
+         the browser warning.
+
+
+      2. Sign in as admin with the password from the app log.
+
+
+      3. Click Add account, then pick the mailboxes and how often to
+         fetch them.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two
+           minutes while the database is set up.
+
+
+        2. Open the app's log in ZimaOS. The CREDENTIALS box shows the
+           admin password.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7961 and accept the browser
+           warning, because Eonvelope makes its own certificate. Sign in
+           as admin.
+  index: /
+  port_map: "7961"
+  scheme: https
+  is_uncontrolled: false
+  version: "0.8.1"
+  update_at: "2026-12-23"
+  release_notes:
+    en_US: |-
+      - First IceStore version: dacid99/eonvelope 0.8.1 with MariaDB inside, on port 7961 (https)
+      - SECRET_KEY, the database password and the admin password are made on the first start
+  repo: "https://github.com/Dacid99/Eonvelope"
+  support: "https://github.com/Dacid99/Eonvelope/issues"
+  docs: "https://eonvelope.readthedocs.io"

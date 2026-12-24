@@ -1,0 +1,34 @@
+#!/command/with-contenv sh
+# MariaDB for Eonvelope, on 127.0.0.1:3306 only, data in /data/mysql.
+# --no-defaults: Alpine's my.cnf turns networking off (skip-networking).
+# --init-file runs on every start: it makes the database and the eonvelope
+# user and sets that user's password to the one in /data/secrets.env.
+set -e
+DATADIR=/data/mysql
+mkdir -p "$DATADIR" /run/mysqld
+chown -R mysql:mysql "$DATADIR" /run/mysqld
+
+if [ ! -d "$DATADIR/mysql" ]; then
+    echo "[icestore] first start: making the MariaDB database in /data/mysql"
+    mariadb-install-db --no-defaults --user=mysql --datadir="$DATADIR" \
+        --auth-root-authentication-method=socket --skip-test-db >/dev/null
+fi
+
+umask 077
+cat > /run/mysqld/icestore-init.sql <<SQL
+CREATE DATABASE IF NOT EXISTS \`${DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '${DATABASE_USER}'@'127.0.0.1' IDENTIFIED BY '${DATABASE_PASSWORD}';
+ALTER USER '${DATABASE_USER}'@'127.0.0.1' IDENTIFIED BY '${DATABASE_PASSWORD}';
+GRANT ALL PRIVILEGES ON \`${DATABASE}\`.* TO '${DATABASE_USER}'@'127.0.0.1';
+FLUSH PRIVILEGES;
+SQL
+chown mysql:mysql /run/mysqld/icestore-init.sql
+
+exec mariadbd --no-defaults --user=mysql \
+    --datadir="$DATADIR" \
+    --socket=/run/mysqld/mysqld.sock \
+    --bind-address=127.0.0.1 --port=3306 \
+    --skip-name-resolve \
+    --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
+    --innodb-buffer-pool-size=64M \
+    --init-file=/run/mysqld/icestore-init.sql

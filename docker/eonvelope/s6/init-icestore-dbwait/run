@@ -1,0 +1,15 @@
+#!/command/with-contenv sh
+# Waits for MariaDB (svc-mariadb) to take connections as the eonvelope user,
+# so Eonvelope's migrations only run once it is up. The first start makes
+# the database first, so it can be slow.
+i=0
+while [ "$i" -lt 180 ]; do
+    if mariadb -h 127.0.0.1 -P 3306 -u "${DATABASE_USER}" -p"${DATABASE_PASSWORD}" \
+        -e 'SELECT 1' "${DATABASE}" >/dev/null 2>&1; then
+        echo "[icestore] MariaDB is ready"
+        exit 0
+    fi
+    i=$((i + 1)); sleep 1
+done
+echo "[icestore] MariaDB did not start within 3 minutes; see the lines above"
+exit 1
