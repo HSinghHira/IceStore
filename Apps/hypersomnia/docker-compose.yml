@@ -1,0 +1,164 @@
+name: hypersomnia
+
+services:
+  hypersomnia:
+    image: ghcr.io/teamhypersomnia/hypersomnia-server:4.5.0
+    container_name: hypersomnia
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - HOME=/home/hypersomniac
+      - HYPERSOMNIA_SERVER_NAME=ZimaOS server
+      - HYPERSOMNIA_PORT=7668
+      - HYPERSOMNIA_WEB_PORT=7669
+    ports:
+      - target: 7668
+        published: "7668"
+        protocol: udp
+      - target: 7669
+        published: "7669"
+        protocol: udp
+      - target: 7668
+        published: "7668"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/user
+        target: /home/hypersomniac/.config/Hypersomnia/user
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hypersomnia/icon.png
+    x-casaos:
+      id: com.icestore.hypersomnia
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: HOME
+          description:
+            en_US: >-
+              Where the server keeps its files inside the container. Leave it
+              as it is.
+        - container: HYPERSOMNIA_SERVER_NAME
+          description:
+            en_US: The name of your server on the Hypersomnia server list.
+        - container: HYPERSOMNIA_PORT
+          description:
+            en_US: >-
+              Game port (UDP) for players of the Steam, Windows, Linux and
+              macOS game. Leave it at 7668: it must match the published port.
+        - container: HYPERSOMNIA_WEB_PORT
+          description:
+            en_US: >-
+              Port (UDP) for players in the browser. Leave it at 7669: it must
+              match the published port.
+      ports:
+        - container: "7668"
+          description:
+            en_US: >-
+              Game port, UDP 7668 for players, and TCP 7668 for a tournament's
+              live results page.
+        - container: "7669"
+          description:
+            en_US: Browser players (WebRTC, UDP), published on host as 7669.
+      volumes:
+        - container: /home/hypersomniac/.config/Hypersomnia/user
+          description:
+            en_US: >-
+              Server settings (conf.d/*.json), the server key, bans, logs and
+              custom maps (custom/maps). Back it up.
+
+x-casaos:
+  id: com.icestore.hypersomnia
+  architectures:
+    - amd64
+  main: hypersomnia
+  author: HSinghHira
+  category: Media
+  developer: TeamHypersomnia
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hypersomnia/icon.png
+  title:
+    en_US: Hypersomnia
+  tagline:
+    en_US: Your own server for Hypersomnia, the free and open-source multiplayer top-down shooter.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/hypersomnia/](https://icestore.hsinghhira.me/app/hypersomnia/) for full details
+
+
+      Hypersomnia is a free, open-source multiplayer top-down shooter,
+      written in C++ without a game engine. This app runs a dedicated
+      Hypersomnia server, so you and your friends can play duels, team
+      matches, bomb defusal and tournaments on your own box. Players join
+      from the game (Steam, Windows, Linux, macOS) or straight from the
+      browser at play.hypersomnia.io.
+
+
+      **Features**
+
+
+      - Dedicated server that shows up on the public server list
+
+      - Players join from the desktop game or the browser
+
+      - Map cycle with official and community maps, plus your own custom maps
+
+      - Bots with five difficulty levels
+
+      - Password, allowed accounts, admins and bans
+
+      - Tournaments with a live results page
+
+      - Updates itself every day
+
+
+      **How to use?**
+
+
+      1. Start the app and wait about a minute while it downloads maps.
+
+
+      2. Open the game or play.hypersomnia.io and find your server name on
+         the server list, or connect to your ZimaOS IP with port 7668.
+
+
+      3. To make yourself an admin, copy your account id in the game
+         (Settings, Account) and add HYPERSOMNIA_ADMINS from the Variables
+         tab. Press Esc on the server for the admin panel.
+  tips:
+    before_install:
+      en_US: >-
+        1. This is a game server with no web page. Opening the app does not show anything.
+
+
+        2. Players on your home network connect to your ZimaOS IP and port 7668 in the game.
+
+
+        3. For players outside your home, forward UDP ports 7668 and 7669 in your router to your ZimaOS box.
+
+
+        4. Change the server name now, or later in the app settings. More settings are in the Variables tab on https://icestore.hsinghhira.me/app/hypersomnia/ page.
+  index: /
+  port_map: "7668"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.5.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/teamhypersomnia/hypersomnia-server 4.5.0 on UDP 7668 (game) and 7669 (browser players)
+  repo: "https://github.com/TeamHypersomnia/Hypersomnia"
+  support: "https://github.com/TeamHypersomnia/Hypersomnia/issues"
+  docs: "https://github.com/TeamHypersomnia/Hypersomnia/blob/master/README_SERVER.md"
