@@ -1,0 +1,164 @@
+name: solidtime
+
+services:
+  solidtime:
+    image: ghcr.io/hsinghhira/solidtime:latest
+    container_name: solidtime
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7616
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8000
+        published: "7616"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solidtime/icon.png
+    x-casaos:
+      id: com.icestore.solidtime
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open solidtime on. Used for links in emails.
+              Change localhost to your ZimaOS IP, like
+              http://[ZIMAOS-IP-ADDRESS]:7616, or to your own https address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email for the first admin account, made on the first start.
+              Its password is shown in the app's log.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              solidtime web page, published on host as 7616
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (postgres), uploads and logs (storage),
+              the OAuth keys (passport) and this install's secrets and first
+              admin password (secrets.env). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.solidtime
+  architectures:
+    - amd64
+    - arm64
+  main: solidtime
+  author: HSinghHira
+  category: Productivity
+  developer: "solidtime"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solidtime/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solidtime/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solidtime/screenshot-1.png
+  title:
+    en_US: "solidtime"
+  tagline:
+    en_US: "Modern time tracking for freelancers and teams, with projects, clients, billable rates and reports."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/solidtime/](https://icestore.hsinghhira.me/app/solidtime/)
+      for full details
+
+
+      solidtime is an open-source time tracker for freelancers and agencies. Start a timer or add time by hand, sort it by project, task and client, set billable rates and see where the hours went in reports. PostgreSQL, the scheduler and the queue worker run inside this one container.
+
+
+      **Features**
+
+
+      - Timer and manual time entries with projects, tasks, clients and tags
+
+
+      - Billable rates per organization, project or member
+
+
+      - Reports and dashboards, with CSV export
+
+
+      - Several organizations and teams with roles
+
+
+      - Import from Toggl, Clockify and other trackers
+
+
+      - Browser extension and desktop app connect to your own server
+
+
+      **How to use?**
+
+
+      1. Open the app's log and find the box marked CREDENTIALS.
+
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7616 and sign in with the email and password from that box.
+
+
+      3. Change the password in your profile, then start a timer.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set ADMIN_EMAIL to your email. This is your sign-in name.
+
+
+        2. Change localhost in PUBLIC_URL to your ZimaOS IP, like
+           http://[ZIMAOS-IP-ADDRESS]:7616 (example:
+           http://192.168.1.20:7616). Links in emails use it.
+
+
+        3. Start the installation. The first start takes two or three
+           minutes while the database is set up.
+
+
+        4. Open the app's log. The box marked CREDENTIALS shows your email
+           and password.
+
+
+        5. Open http://[ZIMAOS-IP-ADDRESS]:7616 and sign in. Change the
+           password in your profile.
+
+
+        6. More settings (sign-up, email, PDF reports) are listed on the
+           solidtime page at https://icestore.hsinghhira.me/app/solidtime/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7616"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.25.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: solidtime/solidtime 0.25.0 with PostgreSQL 15, the scheduler and the queue worker in one container, port 7616
+      - APP_KEY, the Passport keys and the database password are made on the first start; the first admin (ADMIN_EMAIL) gets a random password shown in the log
+      - Gotenberg (PDF reports) is not bundled; set GOTENBERG_URL to use your own
+  repo: "https://github.com/solidtime-io/solidtime"
+  support: "https://github.com/solidtime-io/solidtime/issues"
+  docs: "https://docs.solidtime.io/self-hosting/intro"
