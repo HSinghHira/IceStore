@@ -1,0 +1,213 @@
+name: handbrake-web
+
+services:
+  handbrake-web:
+    image: ghcr.io/thenickoftime/handbrake-web-server:0.8.1
+    container_name: handbrake-web
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9999
+        published: "7507"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /video
+        bind:
+          create_host_path: true
+    networks:
+      - handbrake
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/icon.png
+    x-casaos:
+      id: com.icestore.handbrake-web
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "9999"
+          description:
+            en_US: >-
+              HandBrake Web page and the workers' connection, published on
+              host as 7507
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Presets, the job queue, watchers and settings.
+        - container: /video
+          description:
+            en_US: >-
+              Your videos. The worker below must see the same folder at
+              the same path.
+
+  handbrake-web-worker:
+    image: ghcr.io/thenickoftime/handbrake-web-worker:0.8.1
+    container_name: handbrake-web-worker
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    depends_on:
+      - handbrake-web
+    environment:
+      - TZ=$TZ
+      - WORKER_ID=zimaos-worker
+      - SERVER_URL=handbrake-web
+      - SERVER_PORT=9999
+    volumes:
+      - type: bind
+        source: /DATA/Media
+        target: /video
+        bind:
+          create_host_path: true
+    networks:
+      - handbrake
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/icon.png
+    x-casaos:
+      id: com.icestore.handbrake-web
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: WORKER_ID
+          description:
+            en_US: >-
+              The name this worker shows in HandBrake Web.
+        - container: SERVER_URL
+          description:
+            en_US: >-
+              Where the worker finds the server. Keep handbrake-web.
+        - container: SERVER_PORT
+          description:
+            en_US: >-
+              The server's port inside Docker. Keep 9999.
+      volumes:
+        - container: /video
+          description:
+            en_US: >-
+              The same videos folder as the server, at the same path.
+
+networks:
+  handbrake: {}
+
+x-casaos:
+  id: com.icestore.handbrake-web
+  architectures:
+    - amd64
+    - arm64
+  main: handbrake-web
+  author: HSinghHira
+  category: Media
+  developer: "TheNickOfTime"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/handbrake-web/screenshot-1.png
+  title:
+    en_US: "HandBrake Web"
+  tagline:
+    en_US: "Convert videos with HandBrake from your browser, with a job queue and folder watchers."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/handbrake-web/](https://icestore.hsinghhira.me/app/handbrake-web/)
+      for full details
+
+
+      HandBrake Web puts HandBrake's video converter behind a web page,
+      so a headless server can shrink and convert your videos. A server
+      keeps the queue and a worker does the encoding with HandBrakeCLI;
+      both are included. It is not made by the HandBrake team.
+
+
+      **Features**
+
+
+      - Job queue in the browser, with progress for each job
+
+
+      - Make many jobs at once for a folder of videos
+
+
+      - Upload, rename and delete HandBrake presets
+
+
+      - Watchers that add jobs when new videos show up
+
+
+      - Add more workers on other machines for more speed
+
+
+      **How to use?**
+
+
+      1. In the HandBrake desktop app, export a preset to a .json file.
+
+
+      2. Open HandBrake Web from the Zima OS dashboard and upload it
+         under Presets.
+
+
+      3. Under Queue, make a job: pick a video in /video, a preset and
+         where to save it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your videos are read from /DATA/Media, seen as /video in the
+           app. Change both folders in the settings if they are somewhere
+           else, and keep them the same.
+
+
+        2. Start the installation.
+
+
+        3. Open HandBrake Web from the dashboard. There is no sign-in, so
+           anyone on your network can use it.
+
+
+        4. Upload a preset you exported from the HandBrake desktop app,
+           then add a job under Queue.
+  index: /
+  port_map: "7507"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.8.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/thenickoftime/handbrake-web-server 0.8.1 and ghcr.io/thenickoftime/handbrake-web-worker 0.8.1 (one worker) on port 7507
+  repo: "https://github.com/TheNickOfTime/handbrake-web"
+  support: "https://github.com/TheNickOfTime/handbrake-web/issues"
+  docs: "https://github.com/TheNickOfTime/handbrake-web/wiki"
