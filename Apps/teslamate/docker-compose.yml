@@ -1,0 +1,151 @@
+name: teslamate
+
+services:
+  teslamate:
+    image: ghcr.io/hsinghhira/teslamate:latest
+    container_name: teslamate
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4000
+        published: "7517"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teslamate/icon.png
+    x-casaos:
+      id: com.icestore.teslamate
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "4000"
+          description:
+            en_US: >-
+              TeslaMate web page, published on host as 7517
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with every drive and charge, the
+              import folder for TeslaFi files, and this install's
+              ENCRYPTION_KEY and database password (secrets.env). Back it
+              up as a whole.
+
+x-casaos:
+  id: com.icestore.teslamate
+  architectures:
+    - amd64
+    - arm64
+  main: teslamate
+  author: HSinghHira
+  category: Home
+  developer: "TeslaMate"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teslamate/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teslamate/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teslamate/screenshot-1.png
+  title:
+    en_US: "TeslaMate"
+  tagline:
+    en_US: "Self-hosted data logger for your Tesla: drives, charging, battery and more."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/teslamate/](https://icestore.hsinghhira.me/app/teslamate/)
+      for full details
+
+
+      TeslaMate logs everything your Tesla does, on your own server:
+      every drive and charge, sleep and battery health, with maps and
+      the cost of charging. The data stays at home in PostgreSQL, which
+      runs inside this app. Upstream's Grafana dashboards are not
+      included: the app's page shows live car status, geo-fences and
+      settings, and the history is kept for Grafana you add later.
+
+
+      **Features**
+
+
+      - Logs drives, charging sessions and sleep with very little
+        battery drain
+
+
+      - Live car status, location and geofences
+
+
+      - Charging cost per location
+
+
+      - Optional MQTT for Home Assistant and other tools
+
+
+      - Import from TeslaFi
+
+
+      **How to use?**
+
+
+      1. Open TeslaMate from the Zima OS dashboard.
+
+
+      2. Paste your Tesla API access and refresh tokens to sign in.
+
+
+      3. Your car appears and TeslaMate starts logging.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two
+           minutes.
+
+
+        2. Open TeslaMate from the dashboard. It has no sign-in of its
+           own, so keep it on your home network.
+
+
+        3. Sign in with your Tesla API tokens. A token app from the
+           TeslaMate docs makes them.
+
+
+        4. More settings, like MQTT for Home Assistant, are listed on the
+           TeslaMate page at https://icestore.hsinghhira.me/app/teslamate/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7517"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.6.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: teslamate/teslamate 4.6.0 with PostgreSQL 19 inside and a per-install ENCRYPTION_KEY, on port 7517 (Grafana not bundled)
+  repo: "https://github.com/teslamate-org/teslamate"
+  support: "https://github.com/teslamate-org/teslamate/issues"
+  docs: "https://docs.teslamate.org"
