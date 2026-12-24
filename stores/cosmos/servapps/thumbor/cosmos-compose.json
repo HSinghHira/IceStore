@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Thumbor opens on port 7558 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/thumbor/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/thumbor/thumbor:7.8.0-py-3.14",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "FILE_STORAGE_ROOT_PATH=/data/storage"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thumbor/icon.png"
+      },
+      "ports": [
+        "7558:8888/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "command": "--port=8888 --use-environment --log-level=info",
+      "user": "0:0",
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/healthcheck')"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8888",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

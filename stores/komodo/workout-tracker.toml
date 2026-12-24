@@ -1,0 +1,55 @@
+# Workout Tracker from IceStore (https://icestore.hsinghhira.me/app/workout-tracker/).
+# Generated from Apps/workout-tracker/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "workout-tracker"
+description = "Keep your runs, rides and gym sessions with maps, stats, records and a heatmap."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7603/"]
+file_contents = '''
+# Generated from Apps/workout-tracker/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/workout-tracker.yml.
+name: workout-tracker
+services:
+  workout-tracker:
+    image: ghcr.io/hsinghhira/workout-tracker:latest
+    container_name: workout-tracker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7603'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -sSLf -o /dev/null http://127.0.0.1:8080/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
