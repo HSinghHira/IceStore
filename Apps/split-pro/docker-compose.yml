@@ -1,0 +1,193 @@
+name: split-pro
+
+services:
+  split-pro:
+    image: ghcr.io/hsinghhira/split-pro:latest
+    container_name: split-pro
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NEXTAUTH_URL=http://[ZIMAOS-IP-ADDRESS]:7612
+      - FROM_EMAIL=
+      - EMAIL_SERVER_HOST=
+      - EMAIL_SERVER_PORT=
+      - EMAIL_SERVER_USER=
+      - EMAIL_SERVER_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7612"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/split-pro/icon.png
+    x-casaos:
+      id: com.icestore.split-pro
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Recurring expenses are added at midnight in this zone.
+        - container: NEXTAUTH_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7612, or use your https domain. Sign-in
+              links and redirects use it. No slash at the end.
+        - container: FROM_EMAIL
+          description:
+            en_US: >-
+              The sender address for sign-in emails, like splitpro@example.com.
+        - container: EMAIL_SERVER_HOST
+          description:
+            en_US: >-
+              Your SMTP server, like smtp.gmail.com. Email sign-in only shows
+              up when this is set.
+        - container: EMAIL_SERVER_PORT
+          description:
+            en_US: The SMTP port, like 587 or 465.
+        - container: EMAIL_SERVER_USER
+          description:
+            en_US: The SMTP user name.
+        - container: EMAIL_SERVER_PASSWORD
+          description:
+            en_US: The SMTP password (an app password for Gmail).
+      ports:
+        - container: "3000"
+          description:
+            en_US: SplitPro web page, published on host as 7612
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (postgres) and this install's secrets
+              (secrets.env).
+        - container: /app/uploads
+          description:
+            en_US: Receipt pictures you attach to expenses.
+
+x-casaos:
+  id: com.icestore.split-pro
+  architectures:
+    - amd64
+    - arm64
+  main: split-pro
+  author: HSinghHira
+  category: Finance
+  developer: "oss-apps"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/split-pro/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/split-pro/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/split-pro/screenshot-1.png
+  title:
+    en_US: "SplitPro"
+  tagline:
+    en_US: "Split shared expenses with friends and groups, like Splitwise, on your own server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/split-pro/](https://icestore.hsinghhira.me/app/split-pro/)
+      for full details
+
+
+      SplitPro is a Splitwise alternative. Add expenses with friends or in
+      groups, split them equally, by share, percentage or exact amount,
+      see who owes whom in every currency and settle up. It works as an
+      app on phones (PWA) with push notifications, and keeps receipts,
+      recurring expenses and bank imports. PostgreSQL comes with the app.
+
+
+      **Features**
+
+
+      - Expenses with friends and groups, many ways to split
+
+
+      - Balances in many currencies, with currency conversion
+
+
+      - Recurring expenses and receipt pictures
+
+
+      - Simplified debts and settle up
+
+
+      - Installable phone app with push notifications
+
+
+      - Bank transaction import (GoCardless, Plaid) and an API
+
+
+      **How to use?**
+
+
+      1. Set NEXTAUTH_URL and your SMTP settings (or a sign-in provider)
+         before you install.
+
+
+      2. Open SplitPro from the Zima OS dashboard and sign in with your
+         email: you get a link and a code.
+
+
+      3. Add a friend or a group, then add an expense.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set NEXTAUTH_URL first, or sign-in will not work.
+           It starts as http://[ZIMAOS-IP-ADDRESS]:7612 and you replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7612 (no slash at the end).
+
+
+        2. You must also set a way to sign in. Fill in FROM_EMAIL and the
+           EMAIL_SERVER settings for sign-in by email, or add Google,
+           Authentik, Keycloak or OIDC settings from the Variables tab.
+
+
+        3. Start the installation. The first start takes about 3 minutes.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7612 and sign in with your email.
+
+
+        5. More settings are listed on the SplitPro page at
+           https://icestore.hsinghhira.me/app/split-pro/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7612"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.2.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ossapps/splitpro v2.2.0 on port 7612, with PostgreSQL 18 and pg_cron inside the same container
+  repo: "https://github.com/oss-apps/split-pro"
+  support: "https://github.com/oss-apps/split-pro/issues"
+  docs: "https://github.com/oss-apps/split-pro/tree/main/docs"
