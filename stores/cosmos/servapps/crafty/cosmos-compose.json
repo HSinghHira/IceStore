@@ -1,0 +1,71 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Crafty Controller opens on port 7955 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/crafty/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "arcadiatechnology/crafty-4:4.9.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crafty/icon.png"
+      },
+      "ports": [
+        "7955:8443/tcp",
+        "7956:25565/tcp",
+        "7957:25566/tcp",
+        "7958:25567/tcp",
+        "7959:19132/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/crafty/app/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/servers",
+          "Target": "/crafty/servers"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/backups",
+          "Target": "/crafty/backups"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/logs",
+          "Target": "/crafty/logs"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/import",
+          "Target": "/crafty/import"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "6G",
+      "cpus": 4.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "https://{ServiceName}:8443",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
