@@ -1,0 +1,55 @@
+# Generated from Apps/ejabberd/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/ejabberd.yml.
+name: ejabberd
+services:
+  ejabberd:
+    image: ghcr.io/processone/ejabberd:26.12
+    container_name: ejabberd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - EJABBERD_MACRO_HOST=CHANGEME_LAN_IP
+    - REGISTER_ADMIN_PASSWORD=CHANGEME_PASSWORD
+    ports:
+    - target: 5280
+      published: '7730'
+      protocol: tcp
+    - target: 5222
+      published: '7731'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /opt/ejabberd/database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/upload
+      target: /opt/ejabberd/upload
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /opt/ejabberd/logs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - ejabberdctl
+      - status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

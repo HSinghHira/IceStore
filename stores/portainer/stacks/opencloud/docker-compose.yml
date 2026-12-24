@@ -1,0 +1,43 @@
+# Generated from Apps/opencloud/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/opencloud.yml.
+name: opencloud
+services:
+  opencloud:
+    image: opencloudeu/opencloud-rolling:9.3.0
+    container_name: opencloud
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    entrypoint:
+    - /bin/sh
+    - -c
+    command:
+    - opencloud init || true; exec opencloud server
+    environment:
+    - TZ=$TZ
+    - OC_URL=https://CHANGEME_LAN_IP:7732
+    - OC_INSECURE=true
+    ports:
+    - target: 9200
+      published: '7732'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /etc/opencloud
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/opencloud
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
