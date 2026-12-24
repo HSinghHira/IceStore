@@ -1,0 +1,152 @@
+name: redash
+
+services:
+  redash:
+    image: ghcr.io/hsinghhira/redash:latest
+    container_name: redash
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "7520"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5000/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/icon.png
+    x-casaos:
+      id: com.icestore.redash
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              Redash web app and API, published on host as 7520
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your queries, dashboards and
+              users, the Redis queue, and this install's secrets
+              (secrets.env). Back it up as a whole.
+
+x-casaos:
+  id: com.icestore.redash
+  architectures:
+    - amd64
+    - arm64
+  main: redash
+  author: HSinghHira
+  category: Others
+  developer: "Redash"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/redash/screenshot-1.png
+  title:
+    en_US: "Redash"
+  tagline:
+    en_US: "Query your databases with SQL, make charts and share dashboards."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/redash/](https://icestore.hsinghhira.me/app/redash/)
+      for full details
+
+
+      Redash connects to your databases and APIs, lets you write queries
+      in their own language (SQL, MongoDB, Elasticsearch and dozens
+      more), turns the results into charts and puts them on dashboards
+      you can share. It is a self-hosted alternative to Metabase, Looker
+      or Tableau. PostgreSQL, Redis and the query workers run inside this
+      app.
+
+
+      **Features**
+
+
+      - Query editor with schema browser and auto-complete
+
+
+      - Charts, pivot tables, maps and more
+
+
+      - Dashboards you can share or embed
+
+
+      - Scheduled refreshes and alerts
+
+
+      - Dozens of data sources: PostgreSQL, MySQL, BigQuery, MongoDB,
+        Google Sheets and more
+
+
+      **How to use?**
+
+
+      1. Open Redash from the Zima OS dashboard.
+
+
+      2. Make your admin account on the setup page.
+
+
+      3. Add a data source, write a query and add a chart to a
+         dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about four
+           minutes.
+
+
+        2. Open Redash from the dashboard. The setup page asks for your
+           name, email, a password and your organization name.
+
+
+        3. Add a data source under Settings, then write your first
+           query.
+
+
+        4. More settings, like email, are listed on the Redash page at
+           https://icestore.hsinghhira.me/app/redash/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7520"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.9.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: redash/redash 26.9.0 with PostgreSQL 17, Redis, the scheduler and a worker inside, on port 7520
+  repo: "https://github.com/getredash/redash"
+  support: "https://github.com/getredash/redash/issues"
+  docs: "https://redash.io/help/"
