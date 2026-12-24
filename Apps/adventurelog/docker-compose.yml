@@ -1,0 +1,189 @@
+name: adventurelog
+
+services:
+  adventurelog:
+    image: ghcr.io/hsinghhira/adventurelog:latest
+    container_name: adventurelog
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SITE_URL=http://[ZIMAOS-IP-ADDRESS]:7572
+      - DJANGO_ADMIN_EMAIL=admin@example.com
+      - DJANGO_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7572"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /code/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "python3"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/icon.png
+    x-casaos:
+      id: com.icestore.adventurelog
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SITE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7572 for example. AdventureLog only lets you
+              sign in at this exact address. For a domain use
+              https://travel.example.com.
+        - container: DJANGO_ADMIN_EMAIL
+          description:
+            en_US: >-
+              The first admin's email.
+        - container: DJANGO_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The first admin's password. Leave it empty and one is made for
+              you: it is shown in the app's logs, in the box marked
+              CREDENTIALS. It is only used when the admin is made on the first
+              start.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              AdventureLog web page and API, published on host as 7572
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with every place, trip and user, and
+              secrets.env with this install's database password. Back it up.
+        - container: /code/media
+          description:
+            en_US: >-
+              Uploaded photos and files, and the app's secret key
+              (.secret_key). Back it up.
+
+x-casaos:
+  id: com.icestore.adventurelog
+  architectures:
+    - amd64
+    - arm64
+  main: adventurelog
+  author: HSinghHira
+  category: Productivity
+  developer: "Sean Morley"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adventurelog/screenshot-1.png
+  title:
+    en_US: "AdventureLog"
+  tagline:
+    en_US: "Travel tracker and trip planner: log places you visited and plan the next trip"
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/adventurelog/](https://icestore.hsinghhira.me/app/adventurelog/)
+      for full details
+
+
+      AdventureLog is a travel log and trip planner. Save the places you went and want to go, with photos, notes, ratings and dates, and see them on a world map. Plan trips with day-by-day itineraries, lodging and transport, share them with friends, and track which countries, regions and cities you have visited. PostgreSQL with PostGIS is built in, so it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Locations with photos, notes, ratings, links and visit dates
+
+
+      - A world map of everywhere you went and want to go
+
+
+      - Trips (collections) with itineraries, lodging, transport, notes and checklists
+
+
+      - Country, region and city tracking with a world travel map
+
+
+      - Share trips with friends or with a public link
+
+
+      - Import from Google Maps, Immich photos and Strava activities
+
+
+      - Several users, social sign-in and dark mode
+
+
+      **How to use?**
+
+
+      1. Set SITE_URL to your ZimaOS address before you install.
+
+
+      2. Wait for the first start: it downloads world data and takes several minutes.
+
+
+      3. Sign in with the admin user name and the password from the app's logs (the box marked CREDENTIALS).
+
+
+      4. Add your first location, then make a trip.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set SITE_URL first, or you can't sign in. It starts as http://[ZIMAOS-IP-ADDRESS]:7572 and you replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7572 for example.
+
+
+        2. More settings, like email, sign-up and map keys, are listed on the AdventureLog page at https://icestore.hsinghhira.me/app/adventurelog/ (Variables tab). You can add them now or later in the app settings.
+
+
+        3. Start the installation. The first start downloads country and city data and can take 5 to 10 minutes. It needs about 2 GB of free memory.
+
+
+        4. Open the app's logs. Find the box marked CREDENTIALS. It has the admin user name and password.
+
+
+        5. Open the address you put in SITE_URL and sign in.
+  index: /
+  port_map: "7572"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.14.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7572
+      - Built on ghcr.io/seanmorley15/adventurelog v0.14.0 (upstream's all-in-one image), with PostgreSQL 16 and PostGIS added inside the same container
+      - Each install makes its own database password and admin password on first start; the login is in the CREDENTIALS box in the logs
+  repo: "https://github.com/seanmorley15/AdventureLog"
+  support: "https://github.com/seanmorley15/AdventureLog/issues"
+  docs: "https://adventurelog.app/docs/intro/adventurelog_overview.html"
