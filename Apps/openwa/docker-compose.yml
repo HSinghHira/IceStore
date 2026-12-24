@@ -1,0 +1,141 @@
+name: openwa
+
+services:
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:0.41.5
+    container_name: openwa
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    shm_size: "512mb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2785
+        published: "7712"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:2785/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openwa/icon.png
+    x-casaos:
+      id: com.icestore.openwa
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "2785"
+          description:
+            en_US: >-
+              OpenWA web page, published on host as 7712
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Sessions, database, media and the admin API key.
+
+x-casaos:
+  id: com.icestore.openwa
+  architectures:
+    - amd64
+    - arm64
+  main: openwa
+  author: HSinghHira
+  category: Developer
+  developer: "rmyndharis"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openwa/icon.png
+  title:
+    en_US: "OpenWA"
+  tagline:
+    en_US: "WhatsApp API gateway with a dashboard, webhooks and API keys, on your own server."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/openwa/](https://icestore.hsinghhira.me/app/openwa/) for full details
+
+
+      OpenWA links a WhatsApp account to your server and gives you a REST API, webhooks and a dashboard to send and receive messages from your own apps, scripts and AI agents. It is unofficial and uses the same connection as WhatsApp Web.
+
+
+      **Features**
+
+
+      - Dashboard to link accounts by QR code and manage sessions
+
+
+      - REST API with Swagger docs and an MCP server
+
+
+      - Webhooks for incoming messages and events
+
+
+      - API keys scoped to chosen sessions and chats
+
+
+      - Several WhatsApp accounts at once
+
+
+      **How to use?**
+
+
+      1. Open OpenWA from the Zima OS dashboard.
+
+
+      2. Sign in with the admin API key from the app's logs.
+
+
+      3. Add a session and scan the QR code with WhatsApp on your phone (Linked devices).
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the app's logs and copy the admin API key. It is also in the Files app at /DATA/AppData/openwa/data/.api-key.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7712 and sign in with that key.
+
+
+        4. Add a session and scan the QR code with WhatsApp, under Linked devices.
+
+
+        5. More settings are listed on the OpenWA page at https://icestore.hsinghhira.me/app/openwa/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7712"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.41.5"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, OpenWA 0.41.5, port 7712
+  repo: "https://github.com/rmyndharis/OpenWA"
+  support: "https://github.com/rmyndharis/OpenWA/issues"
+  docs: "https://github.com/rmyndharis/OpenWA/tree/main/docs"

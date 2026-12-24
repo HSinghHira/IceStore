@@ -1,0 +1,206 @@
+name: azuracast
+
+services:
+  azuracast:
+    image: ghcr.io/azuracast/azuracast:0.24.3
+    container_name: azuracast
+    restart: unless-stopped
+    stop_grace_period: 120s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7716"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/stations
+        target: /var/azuracast/stations
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/lib/mysql
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /var/azuracast/backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/azuracast/storage/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/acme
+        target: /var/azuracast/storage/acme
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/geoip
+        target: /var/azuracast/storage/geoip
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/sftpgo
+        target: /var/azuracast/storage/sftpgo
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/shoutcast2
+        target: /var/azuracast/storage/shoutcast2
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/stereo_tool
+        target: /var/azuracast/storage/stereo_tool
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage/rsas
+        target: /var/azuracast/storage/rsas
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/azuracast/icon.png
+    x-casaos:
+      id: com.icestore.azuracast
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              AzuraCast web page, published on host as 7716
+      volumes:
+        - container: /var/azuracast/stations
+          description:
+            en_US: >-
+              Station music, playlists and recordings.
+        - container: /var/lib/mysql
+          description:
+            en_US: >-
+              The built-in MariaDB database.
+        - container: /var/azuracast/backups
+          description:
+            en_US: >-
+              AzuraCast backups.
+        - container: /var/azuracast/storage/uploads
+          description:
+            en_US: >-
+              Album art and other uploads.
+        - container: /var/azuracast/storage/acme
+          description:
+            en_US: >-
+              Certificates.
+        - container: /var/azuracast/storage/geoip
+          description:
+            en_US: >-
+              GeoIP database for listener stats.
+        - container: /var/azuracast/storage/sftpgo
+          description:
+            en_US: >-
+              SFTP settings.
+        - container: /var/azuracast/storage/shoutcast2
+          description:
+            en_US: >-
+              Shoutcast program, if you install it.
+        - container: /var/azuracast/storage/stereo_tool
+          description:
+            en_US: >-
+              Stereo Tool program, if you install it.
+        - container: /var/azuracast/storage/rsas
+          description:
+            en_US: >-
+              RSAS program, if you install it.
+
+x-casaos:
+  id: com.icestore.azuracast
+  architectures:
+    - amd64
+    - arm64
+  main: azuracast
+  author: HSinghHira
+  category: Media
+  developer: "AzuraCast"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/azuracast/icon.png
+  title:
+    en_US: "AzuraCast"
+  tagline:
+    en_US: "Run your own web radio station, with AutoDJ, live DJs, playlists and listener stats."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/azuracast/](https://icestore.hsinghhira.me/app/azuracast/) for full details
+
+
+      AzuraCast is a complete web radio suite. Upload your music, build playlists, let the AutoDJ play around the clock, take live DJs and share a public player page. This is AzuraCast's own all-in-one image, with its database, Icecast and Liquidsoap inside.
+
+
+      **Features**
+
+
+      - AutoDJ with playlists, schedules and requests
+
+
+      - Live DJ streaming and recording
+
+
+      - Icecast or Shoutcast for listeners, through the web port
+
+
+      - Public player pages and embeddable widgets
+
+
+      - Listener statistics and reports
+
+
+      **How to use?**
+
+
+      1. Open AzuraCast from the Zima OS dashboard.
+
+
+      2. Make the admin account and your first station in the setup steps.
+
+
+      3. Upload music, make a playlist and start the station.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about three minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7716 in your browser.
+
+
+        3. Make the admin account, then your first station.
+
+
+        4. In System Settings, turn on Use Web Proxy for Radio so listeners connect through port 7716.
+  index: /
+  port_map: "7716"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.24.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, AzuraCast 0.24.3 all-in-one image, port 7716
+  repo: "https://github.com/AzuraCast/AzuraCast"
+  support: "https://github.com/AzuraCast/AzuraCast/issues"
+  docs: "https://www.azuracast.com/docs/"

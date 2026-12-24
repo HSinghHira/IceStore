@@ -1,0 +1,150 @@
+name: gomodel
+
+services:
+  gomodel:
+    image: enterpilot/gomodel:0.2.15
+    container_name: gomodel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - GOMODEL_MASTER_KEY=CHANGEME_PASSWORD
+    ports:
+      - target: 8080
+        published: "7714"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/gomodel"
+        - "--health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gomodel/icon.png
+    x-casaos:
+      id: com.icestore.gomodel
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: GOMODEL_MASTER_KEY
+          description:
+            en_US: >-
+              Required. A long password of your own. Apps and the
+              dashboard sign in with it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              GoModel web page, published on host as 7714
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              GoModel's database, usage logs and settings.
+
+x-casaos:
+  id: com.icestore.gomodel
+  architectures:
+    - amd64
+    - arm64
+  main: gomodel
+  author: HSinghHira
+  category: AI
+  developer: "ENTERPILOT"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gomodel/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gomodel/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gomodel/screenshot-1.png
+  title:
+    en_US: "GoModel"
+  tagline:
+    en_US: "Fast AI gateway with one OpenAI-style API for many providers, with usage and cost tracking."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gomodel/](https://icestore.hsinghhira.me/app/gomodel/) for full details
+
+
+      GoModel is an AI gateway written in Go. Point your apps and coding agents at it and it forwards each request to OpenAI, Anthropic, Gemini, Groq, OpenRouter, Ollama and many more, with one API, one key and a dashboard of tokens and costs.
+
+
+      **Features**
+
+
+      - One OpenAI-compatible and Anthropic-compatible API
+
+
+      - Dashboard with usage, tokens and estimated costs
+
+
+      - Virtual models, fallbacks and per-user keys
+
+
+      - MCP gateway for your tools
+
+
+      - Works with Claude Code, Codex, Cursor, n8n and others
+
+
+      **How to use?**
+
+
+      1. Open GoModel from the Zima OS dashboard.
+
+
+      2. Sign in to the dashboard with your GOMODEL_MASTER_KEY.
+
+
+      3. Add a provider and its API key, then point your apps at http://[ZIMAOS-IP-ADDRESS]:7714/v1.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set GOMODEL_MASTER_KEY first. Replace CHANGEME_PASSWORD with a long password of your own, or anyone on your network can use your AI keys.
+
+
+        2. Start the installation.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7714/admin/dashboard and sign in with your master key.
+
+
+        4. Add a provider, like OpenAI, with its API key.
+
+
+        5. In your apps, use http://[ZIMAOS-IP-ADDRESS]:7714/v1 as the address and your master key as the API key.
+
+
+        6. More settings are listed on the GoModel page at https://icestore.hsinghhira.me/app/gomodel/ (Variables tab). You can add them now or later in the app settings.
+  index: /admin/dashboard
+  port_map: "7714"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.2.15"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, GoModel 0.2.15, port 7714
+  repo: "https://github.com/ENTERPILOT/GoModel"
+  support: "https://github.com/ENTERPILOT/GoModel/issues"
+  docs: "https://gomodel.enterpilot.io/docs"
