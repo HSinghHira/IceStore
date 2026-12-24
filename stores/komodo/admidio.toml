@@ -1,0 +1,72 @@
+# Admidio from IceStore (https://icestore.hsinghhira.me/app/admidio/).
+# Generated from Apps/admidio/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "admidio"
+description = "Member management for clubs and groups: members, roles, events, lists and documents."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7611/"]
+file_contents = '''
+# Generated from Apps/admidio/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/admidio.yml.
+name: admidio
+services:
+  admidio:
+    image: ghcr.io/hsinghhira/admidio:latest
+    container_name: admidio
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIDIO_ROOT_PATH=http://${SERVER_IP}:7611
+    ports:
+    - target: 8080
+      published: '7611'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/files
+      target: /opt/app-root/src/adm_my_files
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/plugins
+      target: /opt/app-root/src/plugins
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/themes
+      target: /opt/app-root/src/themes
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null --max-time 8 http://127.0.0.1:8080/system/health.php || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

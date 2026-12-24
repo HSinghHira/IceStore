@@ -1,0 +1,70 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Ganymede opens on port 7658 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/ganymede/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/ganymede:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "TWITCH_CLIENT_ID=CHANGEME",
+        "TWITCH_CLIENT_SECRET="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ganymede/icon.png"
+      },
+      "ports": [
+        "7658:4000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Ganymede",
+          "Target": "/data/videos"
+        }
+      ],
+      "stop_grace_period": 90,
+      "mem_limit": "4096M",
+      "cpus": 4.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:4000/health"
+        ],
+        "interval": 60,
+        "timeout": 10,
+        "start_period": 180,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

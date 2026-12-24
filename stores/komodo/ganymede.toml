@@ -1,0 +1,71 @@
+# Ganymede from IceStore (https://icestore.hsinghhira.me/app/ganymede/).
+# Generated from Apps/ganymede/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ganymede"
+description = "Twitch VOD and live stream archiver with a rendered, replayable chat."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7658/"]
+file_contents = '''
+# Generated from Apps/ganymede/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ganymede.yml.
+name: ganymede
+services:
+  ganymede:
+    image: ghcr.io/hsinghhira/ganymede:latest
+    container_name: ganymede
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - TWITCH_CLIENT_ID=CHANGEME
+    - TWITCH_CLIENT_SECRET=
+    ports:
+    - target: 4000
+      published: '7658'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Ganymede
+      target: /data/videos
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:4000/health
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4096M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
