@@ -1,0 +1,52 @@
+# OpenEMR from IceStore (https://icestore.hsinghhira.me/app/openemr/).
+# Generated from Apps/openemr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "openemr"
+description = "Electronic health records and practice management for clinics."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7792/"]
+file_contents = '''
+# Generated from Apps/openemr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/openemr.yml.
+name: openemr
+services:
+  openemr:
+    image: ghcr.io/hsinghhira/openemr:latest
+    container_name: openemr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7792'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/sites
+      target: /var/www/localhost/htdocs/openemr/sites
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
