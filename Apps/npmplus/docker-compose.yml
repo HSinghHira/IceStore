@@ -1,0 +1,179 @@
+name: npmplus
+
+services:
+  npmplus:
+    image: ghcr.io/hsinghhira/npmplus:latest
+    container_name: npmplus
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ACME_EMAIL=CHANGEME@example.com
+    ports:
+      - target: 81
+        published: "7659"
+        protocol: tcp
+      - target: 80
+        published: "7660"
+        protocol: tcp
+      - target: 443
+        published: "7661"
+        protocol: tcp
+      - target: 443
+        published: "7661"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/npmplus/icon.png
+    x-casaos:
+      id: com.icestore.npmplus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ACME_EMAIL
+          description:
+            en_US: >-
+              Your email address for Let's Encrypt certificates (expiry
+              warnings). Required for ZeroSSL and Google's CA.
+      ports:
+        - container: "81"
+          description:
+            en_US: >-
+              Admin web page (HTTPS, self-signed certificate), published
+              on host as 7659
+        - container: "80"
+          description:
+            en_US: >-
+              Public HTTP for your proxied sites and Let's Encrypt
+              checks, published on host as 7660. Forward port 80 in your
+              router to it.
+        - container: "443"
+          description:
+            en_US: >-
+              Public HTTPS (TCP, and UDP for HTTP/3) for your proxied
+              sites, published on host as 7661. Forward port 443 (TCP
+              and UDP) in your router to it.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything NPMplus keeps: the database with your hosts and
+              users, certificates, nginx config and logs, and the cookie
+              secret. Back this folder up.
+
+x-casaos:
+  id: com.icestore.npmplus
+  architectures:
+    - amd64
+    - arm64
+  main: npmplus
+  author: HSinghHira
+  category: Networking
+  developer: "ZoeyVid"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/npmplus/icon.png
+  title:
+    en_US: "NPMplus"
+  tagline:
+    en_US: "Fork of Nginx Proxy Manager with HTTP/3, CrowdSec, OIDC sign-in and more."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/npmplus/](https://icestore.hsinghhira.me/app/npmplus/)
+      for full details
+
+
+      NPMplus puts your self-hosted apps on your own domain names with
+      free HTTPS certificates, from a simple web page. It is a fork of
+      Nginx Proxy Manager with many extras: HTTP/3 (QUIC), stronger TLS
+      settings, OIDC sign-in for the admin page, CrowdSec and auth
+      helpers like Authelia or Authentik, GoAccess statistics and more.
+
+
+      **Features**
+
+
+      - Proxy hosts, redirections, streams and 404 hosts
+
+
+      - Free certificates from Let's Encrypt, ZeroSSL or Google, also
+        wildcard ones with DNS checks
+
+
+      - HTTP/3 and QUIC, ECH, modern TLS
+
+
+      - Access lists, OIDC sign-in, two-factor sign-in
+
+
+      - Works with Authelia, Authentik, tinyauth and oauth2-proxy
+
+
+      - GoAccess traffic statistics
+
+
+      **How to use?**
+
+
+      1. Open the admin page with https and accept the self-signed
+         certificate.
+
+
+      2. Make your admin account in the setup wizard.
+
+
+      3. Forward ports 80 and 443 in your router to 7660 and 7661, then
+         add a proxy host for each app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set ACME_EMAIL to your email address, for the certificates.
+
+
+        2. Start the installation.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7659 (with https). Your
+           browser warns about the certificate; accept it.
+
+
+        4. Make your admin account in the setup wizard.
+
+
+        5. In your router, forward port 80 to 7660 and port 443 (TCP and
+           UDP) to 7661 on your ZimaOS box. ZimaOS itself uses port 80,
+           so NPMplus can't take it directly.
+
+
+        6. More settings (OIDC sign-in, CrowdSec, logs, trusted proxies)
+           are listed on the NPMplus page at
+           https://icestore.hsinghhira.me/app/npmplus/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7659"
+  scheme: https
+  is_uncontrolled: false
+  version: "449"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: zoeyvid/npmplus 449 with a per-install cookie secret; admin on 7659, HTTP on 7660, HTTPS and HTTP/3 on 7661
+  repo: "https://github.com/ZoeyVid/NPMplus"
+  support: "https://github.com/ZoeyVid/NPMplus/issues"
+  docs: "https://github.com/ZoeyVid/NPMplus#readme"
