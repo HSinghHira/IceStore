@@ -1,0 +1,136 @@
+name: plausible
+
+services:
+  plausible:
+    image: ghcr.io/hsinghhira/plausible:latest
+    container_name: plausible
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7787
+    ports:
+      - target: 8000
+        published: "7787"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/plausible
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plausible/icon.png
+    x-casaos:
+      id: com.icestore.plausible
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: BASE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7787. Open Plausible at exactly this address. The websites you track must reach it too.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Plausible dashboard and tracking script, published on host as 7787
+      volumes:
+        - container: /var/lib/plausible
+          description:
+            en_US: >-
+              Everything Plausible keeps, the PostgreSQL and ClickHouse databases and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.plausible
+  architectures:
+    - amd64
+    - arm64
+  main: plausible
+  author: HSinghHira
+  category: Developer
+  developer: "Plausible Insights"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plausible/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plausible/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plausible/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plausible/screenshot-1.png
+  title:
+    en_US: "Plausible Analytics"
+  tagline:
+    en_US: "Simple, privacy-friendly website analytics without cookies."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/plausible/](https://icestore.hsinghhira.me/app/plausible/) for full details
+
+
+      Plausible is a light, open source alternative to Google Analytics. It counts visits without cookies and without collecting personal data, and shows everything on one clear page. PostgreSQL and ClickHouse run inside the app.
+
+
+      **Features**
+
+
+      - One simple dashboard for each website
+
+
+      - No cookies and no personal data, so no cookie banner
+
+
+      - Tracking script under 1 KB
+
+
+      - Goals, funnels, custom events and UTM campaigns
+
+
+      - Shared links, email reports and a stats API
+
+
+      **How to use?**
+
+
+      1. Set BASE_URL to your ZimaOS address before you install.
+
+
+      2. Open Plausible and make your account. The first account is the owner.
+
+
+      3. Add a website and paste the small script into its pages.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change BASE_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7787). You must do this, or the dashboard will not work.
+
+
+        2. Start the installation. The first start takes about two minutes.
+
+
+        3. Open the address you set and make your account. The first account becomes the owner.
+
+
+        4. Add your website. Plausible shows a small script to put in your web pages.
+
+
+        5. The websites you track must be able to reach this address. For public websites, put Plausible behind a domain with HTTPS and set BASE_URL to it.
+  index: /
+  port_map: "7787"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.2.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Plausible Community Edition v3.2.2 with PostgreSQL 16 and ClickHouse 24.12.6.70 inside, port 7787
+  repo: "https://github.com/plausible/analytics"
+  support: "https://github.com/plausible/analytics/issues"
+  docs: "https://plausible.io/docs/self-hosting"

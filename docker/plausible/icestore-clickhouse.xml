@@ -1,0 +1,39 @@
+<!-- IceStore: ClickHouse inside the Plausible container. Data in the app's
+     volume (/var/lib/clickhouse links there), only on 127.0.0.1, logs to the container log, and upstream
+     Community Edition's low-resource settings (clickhouse/*.xml there). -->
+<clickhouse>
+    <listen_host replace="1">127.0.0.1</listen_host>
+    <http_port>8123</http_port>
+    <tcp_port>9000</tcp_port>
+    <interserver_http_port remove="1"/>
+    <mysql_port remove="1"/>
+    <postgresql_port remove="1"/>
+
+    <logger replace="1">
+        <level>warning</level>
+        <console>true</console>
+    </logger>
+
+    <query_log replace="1">
+        <database>system</database>
+        <table>query_log</table>
+        <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        <engine>
+            ENGINE = MergeTree
+            PARTITION BY event_date
+            ORDER BY (event_time)
+            TTL event_date + interval 30 day
+            SETTINGS ttl_only_drop_parts=1
+        </engine>
+    </query_log>
+
+    <metric_log remove="remove" />
+    <asynchronous_metric_log remove="remove" />
+    <query_thread_log remove="remove" />
+    <text_log remove="remove" />
+    <trace_log remove="remove" />
+    <session_log remove="remove" />
+    <part_log remove="remove" />
+
+    <mark_cache_size>524288000</mark_cache_size>
+</clickhouse>

@@ -18,7 +18,7 @@ wait_db() {
 
 case $svc in
   postgres)
-    exec as_pg "$PGBIN/postgres" -D /data/postgres -c listen_addresses=127.0.0.1 -c port=5432 \
+    exec setpriv --reuid=postgres --regid=postgres --init-groups "$PGBIN/postgres" -D /data/postgres -c listen_addresses=127.0.0.1 -c port=5432 \
       -c unix_socket_directories=/run/postgresql
     ;;
   app)

@@ -18,7 +18,7 @@ wait_db() {
 
 case $svc in
   postgres)
-    exec as_pg "$PGBIN/postgres" -D /data/postgres -c listen_addresses=127.0.0.1 -c port=5432 \
+    exec setpriv --reuid=postgres --regid=postgres --init-groups "$PGBIN/postgres" -D /data/postgres -c listen_addresses=127.0.0.1 -c port=5432 \
       -c unix_socket_directories=/run/postgresql
     ;;
   app)
@@ -26,7 +26,6 @@ case $svc in
     exec /usr/local/bin/entrypoint.sh run_all
     ;;
   redis)
-    wait_db
     exec setpriv --reuid=redis --regid=redis --init-groups redis-server --bind 127.0.0.1 --port 6379 --dir /data/redis --appendonly yes
     ;;
   *) echo "unknown service $svc"; exit 1 ;;

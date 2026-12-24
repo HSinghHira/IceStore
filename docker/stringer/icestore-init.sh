@@ -23,6 +23,7 @@ DB_PASSWORD=$(secret DB_PASSWORD)
 export DB_PASSWORD
 
 # ---- app settings ----
+export ENFORCE_SSL=${ENFORCE_SSL:-false}
 export DATABASE_URL="postgres://stringer:${DB_PASSWORD}@127.0.0.1:5432/stringer" PORT=8080
 
 # ---- every other blank variable: upstream's default ----
@@ -37,6 +38,8 @@ chmod 600 "$DATA/stringer.env"
 ln -sfn "$DATA/stringer.env" /app/.env
 
 # ---- PostgreSQL ----
+mkdir -p "$DATA/postgres"
+PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socket
 pg_setup $(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1) "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"

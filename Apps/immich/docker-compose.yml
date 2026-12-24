@@ -1,0 +1,136 @@
+name: immich
+
+services:
+  immich:
+    image: ghcr.io/hsinghhira/immich:latest
+    container_name: immich
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2283
+        published: "7788"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/library
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/immich/icon.png
+    x-casaos:
+      id: com.icestore.immich
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "2283"
+          description:
+            en_US: >-
+              Immich web app and phone app server, published on host as 7788
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your photos and videos, thumbnails and Immich's database backups. Point it at a big disk if you like.
+        - container: /icestore
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis, the downloaded machine learning models and the database password. Keep it on a local disk, not a network share.
+
+x-casaos:
+  id: com.icestore.immich
+  architectures:
+    - amd64
+    - arm64
+  main: immich
+  author: HSinghHira
+  category: Media
+  developer: "Immich"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/immich/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/immich/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/immich/screenshot-1.png
+  title:
+    en_US: "Immich"
+  tagline:
+    en_US: "Your own Google Photos, with face search and phone backup."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/immich/](https://icestore.hsinghhira.me/app/immich/) for full details
+
+
+      Immich backs up the photos and videos on your phone to your own server and shows them in a fast timeline, like Google Photos. It finds faces, places and things in your pictures, and shares albums with family. PostgreSQL, Redis and the machine learning service run inside the app.
+
+
+      **Features**
+
+
+      - Automatic backup from the iPhone and Android apps
+
+
+      - Timeline, albums, map and memories
+
+
+      - Face recognition and search by what is in a photo
+
+
+      - Shared albums and partner sharing
+
+
+      - Many users, each with their own library
+
+
+      **How to use?**
+
+
+      1. Install the app and wait a few minutes.
+
+
+      2. Open Immich and make the admin account.
+
+
+      3. Install the Immich app on your phone and sign in with your ZimaOS address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a few minutes.
+
+
+        2. Open Immich from the ZimaOS dashboard and click Getting Started to make your admin account.
+
+
+        3. Install the Immich app on your phone. As the server address, type your ZimaOS IP with :7788 after it, for example http://192.168.1.20:7788/api
+
+
+        4. Turn on backup in the phone app. Face and object search start working after the machine learning models download.
+  index: /
+  port_map: "7788"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.7.5"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, immich-server and immich-machine-learning v2.7.5 with PostgreSQL 14 (VectorChord 0.4.3) and Redis inside, port 7788
+  repo: "https://github.com/immich-app/immich"
+  support: "https://github.com/immich-app/immich/issues"
+  docs: "https://docs.immich.app"
