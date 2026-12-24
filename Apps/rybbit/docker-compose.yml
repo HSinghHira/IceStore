@@ -1,0 +1,168 @@
+name: rybbit
+
+services:
+  rybbit:
+    image: ghcr.io/hsinghhira/rybbit:latest
+    container_name: rybbit
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7573
+    ports:
+      - target: 8080
+        published: "7573"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/icon.png
+    x-casaos:
+      id: com.icestore.rybbit
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Your Rybbit address. Replace [ZIMAOS-IP-ADDRESS] with your
+              ZimaOS IP, like http://192.168.1.20:7573, or use your https
+              address. Invitation and email links use it. The dashboard
+              itself opens at any address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Rybbit dashboard and tracking API (at /api), published on host as 7573
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL and ClickHouse databases with all your sites
+              and events, Redis, and this install's secret keys
+              (state/secrets.env). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.rybbit
+  architectures:
+    - amd64
+    - arm64
+  main: rybbit
+  author: HSinghHira
+  category: Developer
+  developer: Rybbit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rybbit/screenshot-1.png
+  title:
+    en_US: Rybbit
+  tagline:
+    en_US: Privacy-friendly web analytics, an alternative to Google Analytics
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/rybbit/](https://icestore.hsinghhira.me/app/rybbit/) for full details
+
+
+      Rybbit is web and product analytics you host yourself. It shows
+      visitors, pages, sources, countries and devices without cookies, plus
+      sessions, funnels, goals, journeys, retention, web vitals and session
+      replay. This is Rybbit in a single container, with PostgreSQL,
+      ClickHouse and Redis inside, one port and one data folder. Secret keys
+      are made for you on first start.
+
+
+      **Features**
+
+
+      - Real-time web analytics with no cookie banner needed
+
+      - Sessions, user profiles and user journeys
+
+      - Funnels, goals, retention and custom events
+
+      - Session replay, web vitals and error tracking
+
+      - Many sites and organizations, with roles and invitations
+
+      - Public dashboards, an API and a 2 KB tracking script
+
+
+      **How to use?**
+
+
+      1. Open Rybbit from the Zima OS dashboard.
+
+
+      2. Sign up. The first account becomes the admin.
+
+
+      3. Add a site, then put the tracking snippet it shows on your
+         website.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL if you like: replace [ZIMAOS-IP-ADDRESS] with your
+           ZimaOS IP. Invitation and email links use it.
+
+
+        2. More settings, like turning off sign-up, map tiles and AI
+           reports, are listed on the Rybbit page at
+           https://icestore.hsinghhira.me/app/rybbit/ (Variables tab). You
+           can add them now or later in the app settings.
+
+
+        3. Start the installation and wait about 5 minutes for the first
+           start.
+
+
+        4. Open Rybbit from the Zima OS dashboard and sign up. The first
+           account is the admin.
+
+
+        5. Set DISABLE_SIGNUP to true in the app settings so nobody else
+           can sign up. Invite others from your organization instead.
+
+
+        6. Add a site and copy the tracking snippet into your website.
+  index: /
+  port_map: "7573"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.10.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - Single-container Rybbit with one port (7573) and one data folder
+      - PostgreSQL 17, Redis and ClickHouse inside, as in upstream's docker-compose.yml
+      - Secret keys and database passwords are made on first start, so each install gets its own
+      - Works over plain http at any address: the sign-in cookie drops the Secure flag when PUBLIC_URL is http
+      - ghcr.io/rybbit-io/rybbit-backend v2.10.0
+      - ghcr.io/rybbit-io/rybbit-client v2.10.0
+      - clickhouse/clickhouse-server 26.3.62.3
+  repo: "https://github.com/rybbit-io/rybbit"
+  support: "https://github.com/rybbit-io/rybbit/issues"
+  docs: "https://rybbit.com/docs/self-hosting"
