@@ -1,0 +1,155 @@
+name: goploader
+
+services:
+  goploader:
+    image: ghcr.io/hsinghhira/goploader:latest
+    container_name: goploader
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7467
+    ports:
+      - target: 8080
+        published: "7467"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goploader/icon.png
+    x-casaos:
+      id: com.icestore.goploader
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people use to open Goploader. The links it hands
+              out start with it. Change localhost to your ZimaOS IP, like
+              http://192.168.1.20:7467, or use your domain.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Goploader web page and upload API, published on host as 7467
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The uploaded (encrypted) files in up, the goploader.db database
+              and conf.yml, which is written from the app settings on every
+              start.
+
+x-casaos:
+  id: com.icestore.goploader
+  architectures:
+    - amd64
+    - arm64
+  main: goploader
+  author: HSinghHira
+  category: Productivity
+  developer: "depado"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goploader/icon.png
+  title:
+    en_US: "Goploader"
+  tagline:
+    en_US: "Share files and text with short links, encrypted on the server, from the browser or curl."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/goploader/](https://icestore.hsinghhira.me/app/goploader/)
+      for full details
+
+
+      Goploader is a small file-sharing server. Upload a file or paste text and get a short link back. Every file is encrypted on the server with its own key, and the key only lives in the link, so the server can't read files on its own.
+
+
+      **Features**
+
+
+      - Upload from the web page, with curl or with the goploader command-line client
+
+
+      - Each file is encrypted with its own key, which is only in the link
+
+
+      - Links that expire after a time or after a number of downloads
+
+
+      - Size limit and total disk quota
+
+
+      - Optional upload token, so only people you trust can upload
+
+
+      **How to use?**
+
+
+      1. Open Goploader from the Zima OS dashboard.
+
+
+      2. Pick a file, choose how long it stays and upload it.
+
+
+      3. Copy the link and send it.
+
+
+      4. From a terminal, upload with: curl -F file=@photo.jpg http://[ZIMAOS-IP-ADDRESS]:7467/
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to the address you open Goploader on, like http://192.168.1.20:7467 with your ZimaOS IP. The links Goploader gives you start with it, so they only work from other devices once this is set.
+
+
+        2. Start the installation. It is ready in a few seconds.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7467 and upload a file.
+
+
+        4. Anyone who can open the page can upload. To stop that, add GOPLOADER_TOKEN in the app settings.
+
+
+        5. More settings are listed on the Goploader page at https://icestore.hsinghhira.me/app/goploader/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7467"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.0.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: built from github.com/depado/goploader v1.0.3 (upstream publishes no image) with golang 1.27.5-alpine3.25 on alpine 3.25.1, port 7467
+      - conf.yml is written from the app settings on every start, so upstream's one-time setup page is skipped
+  repo: "https://github.com/depado/goploader"
+  support: "https://github.com/depado/goploader/issues"
+  docs: "https://depado.github.io/goploader/"
