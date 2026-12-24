@@ -1,0 +1,169 @@
+name: go-feature-flag
+
+services:
+  go-feature-flag:
+    image: gofeatureflag/go-feature-flag:v1.60.0
+    container_name: go-feature-flag
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RETRIEVERS_0_KIND=file
+      - RETRIEVERS_0_PATH=/goff/flags.yaml
+      - STARTWITHRETRIEVERERROR=true
+      - SWAGGER_ENABLED=true
+    ports:
+      - target: 1031
+        published: "7654"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/goff
+        target: /goff
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/go-feature-flag/icon.png
+    x-casaos:
+      id: com.icestore.go-feature-flag
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: RETRIEVERS_0_KIND
+          description:
+            en_US: >-
+              Where the flags come from. file reads the file below; other
+              kinds are http, github, gitlab, s3, mongodb, redis ...
+        - container: RETRIEVERS_0_PATH
+          description:
+            en_US: >-
+              The flag file. /goff/flags.yaml is flags.yaml in the app's
+              goff folder.
+        - container: STARTWITHRETRIEVERERROR
+          description:
+            en_US: >-
+              true lets the relay proxy start while the flag file is
+              missing; it answers with default values until the file is
+              there.
+        - container: SWAGGER_ENABLED
+          description:
+            en_US: >-
+              true shows the API page at /swagger/.
+      ports:
+        - container: "1031"
+          description:
+            en_US: >-
+              Relay proxy API (OpenFeature, OFREP) and the Swagger page,
+              published on host as 7654
+      volumes:
+        - container: /goff
+          description:
+            en_US: >-
+              flags.yaml with your feature flags. A goff-proxy.yaml here
+              is read as the relay proxy's config file too.
+
+x-casaos:
+  id: com.icestore.go-feature-flag
+  architectures:
+    - amd64
+    - arm64
+  main: go-feature-flag
+  author: HSinghHira
+  category: Developer
+  developer: "thomaspoignant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/go-feature-flag/icon.png
+  title:
+    en_US: "GO Feature Flag"
+  tagline:
+    en_US: "Lightweight OpenFeature feature flag service: the GO Feature Flag relay proxy."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/go-feature-flag/](https://icestore.hsinghhira.me/app/go-feature-flag/)
+      for full details
+
+
+      GO Feature Flag turns features of your apps on and off without a
+      new release. You write your flags in one YAML file; the relay
+      proxy reads it and answers your apps through the OpenFeature SDKs
+      (Go, JavaScript, Java, Python, .NET, Swift, Kotlin, PHP, Ruby ...).
+      Roll out to a percentage of users, target by user attributes,
+      schedule changes and run A/B tests. There is no web UI: flags live
+      in a file you can keep in Git.
+
+
+      **Features**
+
+
+      - Feature flags in a YAML, JSON or TOML file
+
+
+      - Percentage rollouts, targeting rules, scheduled and progressive
+        rollouts, A/B tests
+
+
+      - OpenFeature and OFREP API for many languages
+
+
+      - Flags from a file, HTTP, GitHub, GitLab, S3, Redis, MongoDB and
+        more
+
+
+      - Exports evaluation data and sends change notifications (Slack,
+        webhooks)
+
+
+      **How to use?**
+
+
+      1. Put a flags.yaml in the app's goff folder.
+
+
+      2. Point your app's OpenFeature GO Feature Flag provider at
+         http://[ZIMAOS-IP-ADDRESS]:7654.
+
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:7654/swagger/ to try the API.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Put your flags in a file named flags.yaml in
+           /DATA/AppData/go-feature-flag/goff (the Files app works). Until
+           it is there, every flag answers its default value.
+
+
+        3. In your app, set the OpenFeature GO Feature Flag provider's
+           endpoint to http://[ZIMAOS-IP-ADDRESS]:7654.
+
+
+        4. More settings (API keys, polling, log level) are listed on the
+           GO Feature Flag page at
+           https://icestore.hsinghhira.me/app/go-feature-flag/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /swagger/
+  port_map: "7654"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.60.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: gofeatureflag/go-feature-flag v1.60.0 (relay proxy) on port 7654, configured with environment variables, flags in /goff/flags.yaml
+  repo: "https://github.com/thomaspoignant/go-feature-flag"
+  support: "https://github.com/thomaspoignant/go-feature-flag/issues"
+  docs: "https://gofeatureflag.org/docs/relay-proxy"
