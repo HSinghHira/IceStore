@@ -1,0 +1,169 @@
+name: librechat
+
+services:
+  librechat:
+    image: ghcr.io/hsinghhira/librechat:latest
+    container_name: librechat
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7470
+    ports:
+      - target: 3080
+        published: "7470"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3080/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librechat/icon.png
+    x-casaos:
+      id: com.icestore.librechat
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people use to open LibreChat. It is used for links
+              in emails and for sign-in with Google, GitHub or OpenID. Change
+              localhost to your ZimaOS IP, like http://192.168.1.20:7470, or
+              use your https domain.
+      ports:
+        - container: "3080"
+          description:
+            en_US: >-
+              LibreChat web app and API, published on host as 7470
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything LibreChat keeps: the MongoDB database (mongo), the
+              search index (meili), uploaded files and images, logs, an
+              optional librechat.yaml and secrets.env with the keys made for
+              this install. Back up the whole folder; without secrets.env saved
+              API keys can't be read.
+
+x-casaos:
+  id: com.icestore.librechat
+  architectures:
+    - amd64
+    - arm64
+  main: librechat
+  author: HSinghHira
+  category: AI
+  developer: "danny-avila"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librechat/icon.png
+  title:
+    en_US: "LibreChat"
+  tagline:
+    en_US: "One chat app for OpenAI, Claude, Gemini, Ollama and more, with agents, MCP and search."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/librechat/](https://icestore.hsinghhira.me/app/librechat/)
+      for full details
+
+
+      LibreChat is a ChatGPT-style chat app for many AI providers at once. Switch between OpenAI, Anthropic, Google, local models and any OpenAI-compatible service in the same conversation, and share it with your family or team with separate accounts. MongoDB and Meilisearch run inside the container, with keys made for this install.
+
+
+      **Features**
+
+
+      - OpenAI, Anthropic, Google, Azure, AWS Bedrock, OpenRouter, Ollama and other OpenAI-compatible endpoints
+
+
+      - Agents with tools, MCP servers, code interpreter and file uploads
+
+
+      - Search across all your conversations
+
+
+      - Presets, prompt library, conversation branching and sharing
+
+
+      - Accounts with sign-up, email login and optional Google, GitHub or OpenID sign-in
+
+
+      - Each person can add their own API keys in the chat window
+
+
+      **How to use?**
+
+
+      1. Open LibreChat from the Zima OS dashboard.
+
+
+      2. Click Sign up and make your account. The first account becomes the admin.
+
+
+      3. Pick a provider at the top, then click the key icon and paste your API key.
+
+
+      4. Start chatting.
+  tips:
+    before_install:
+      en_US: >-
+        1. Optional: change localhost in PUBLIC_URL to your ZimaOS IP, like http://192.168.1.20:7470, so links in emails and sign-in with Google or GitHub work.
+
+
+        2. Optional: add an API key for everyone, like OPENAI_API_KEY or ANTHROPIC_API_KEY. If you skip it, each person types their own key in the chat window.
+
+
+        3. Start the installation. The first start takes about two minutes.
+
+
+        4. Open LibreChat and click Sign up. The first account becomes the admin.
+
+
+        5. To stop other people signing up, set ALLOW_REGISTRATION to false in the app settings afterwards.
+
+
+        6. On Intel and AMD, MongoDB 8 inside needs a CPU with AVX. Most PCs from 2011 on have it; the ZimaBoard 1 does not.
+
+
+        7. More settings are listed on the LibreChat page at https://icestore.hsinghhira.me/app/librechat/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7470"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.8.7"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/danny-avila/librechat v0.8.7 with mongo 8.0.40 and getmeili/meilisearch v1.60.2 in one container, port 7470
+      - CREDS_KEY, CREDS_IV, the JWT secrets and the Meilisearch key are made on the first start and kept in /data/secrets.env
+      - The RAG API (chat with files through embeddings) and the admin panel are not included
+  repo: "https://github.com/LibreChat-AI/LibreChat"
+  support: "https://github.com/danny-avila/LibreChat/issues"
+  docs: "https://www.librechat.ai/docs"
