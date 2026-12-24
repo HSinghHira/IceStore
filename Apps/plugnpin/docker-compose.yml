@@ -1,0 +1,172 @@
+name: plugnpin
+
+services:
+  plugnpin:
+    image: ghcr.io/deepspace2/plugnpin:1.1.0
+    container_name: plugnpin
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NGINX_PROXY_MANAGER_HOST=CHANGEME
+      - NGINX_PROXY_MANAGER_USERNAME=CHANGEME
+      - NGINX_PROXY_MANAGER_PASSWORD=CHANGEME
+      - PIHOLE_HOST=CHANGEME
+      - PIHOLE_PASSWORD=CHANGEME
+      - METRICS=true
+    ports:
+      - target: 9100
+        published: "7665"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plugnpin/icon.png
+    x-casaos:
+      id: com.icestore.plugnpin
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: NGINX_PROXY_MANAGER_HOST
+          description:
+            en_US: >-
+              Required. The address of your Nginx Proxy Manager admin page,
+              like http://192.168.1.10:81 (your ZimaOS IP address and the
+              Nginx Proxy Manager admin port).
+        - container: NGINX_PROXY_MANAGER_USERNAME
+          description:
+            en_US: >-
+              The email of a Nginx Proxy Manager user. Best is a new user that
+              may only manage proxy hosts.
+        - container: NGINX_PROXY_MANAGER_PASSWORD
+          description:
+            en_US: The password of that Nginx Proxy Manager user.
+        - container: PIHOLE_HOST
+          description:
+            en_US: >-
+              The address of your Pi-hole, like http://192.168.1.10:8080.
+              Set PIHOLE_DISABLED=true in the Variables tab if you have no
+              Pi-hole.
+        - container: PIHOLE_PASSWORD
+          description:
+            en_US: >-
+              A Pi-hole app password (Pi-hole Settings, Web interface / API,
+              Configure app password). Your admin password works too.
+        - container: METRICS
+          description:
+            en_US: >-
+              Turns on the status page with Prometheus metrics on port 7665.
+              Leave it on.
+      ports:
+        - container: "9100"
+          description:
+            en_US: Prometheus metrics page (/metrics), published on host as 7665.
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              Read-only access to Docker, used to find containers with
+              plugNPiN labels.
+
+x-casaos:
+  id: com.icestore.plugnpin
+  architectures:
+    - amd64
+    - arm64
+  main: plugnpin
+  author: HSinghHira
+  category: Networking
+  developer: DeepSpace2
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plugnpin/icon.png
+  title:
+    en_US: PlugNPiN
+  tagline:
+    en_US: Label a container, and PlugNPiN adds its Pi-hole or AdGuard Home DNS record and Nginx Proxy Manager host.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/plugnpin/](https://icestore.hsinghhira.me/app/plugnpin/) for full details
+
+
+      PlugNPiN watches your Docker containers. When a container with the
+      plugNPiN.ip and plugNPiN.url labels starts, it adds a local DNS record
+      in Pi-hole (or a DNS rewrite in AdGuard Home) and a matching proxy host
+      in Nginx Proxy Manager. When the container stops, it removes them again.
+      It has no web page of its own; port 7665 shows its Prometheus metrics.
+
+
+      **Features**
+
+
+      - Finds containers by their plugNPiN labels, right when they start or stop
+
+      - Local DNS or CNAME records in Pi-hole
+
+      - DNS rewrites in AdGuard Home
+
+      - Proxy hosts in Nginx Proxy Manager, with SSL, HSTS, websockets,
+        access lists and custom nginx settings set by labels
+
+      - A full check every hour fixes anything that was missed
+
+      - Watch more than one Docker host
+
+      - Prometheus metrics
+
+
+      **How to use?**
+
+
+      1. Fill in your Nginx Proxy Manager and Pi-hole addresses and logins
+         before you install.
+
+
+      2. Add two labels to a container you want a name for, like
+         plugNPiN.ip=192.168.1.10:8080 and plugNPiN.url=myapp.home, and
+         recreate it.
+
+
+      3. PlugNPiN adds myapp.home to Pi-hole and Nginx Proxy Manager. Check
+         the PlugNPiN logs to see what it did.
+  tips:
+    before_install:
+      en_US: >-
+        1. PlugNPiN needs Nginx Proxy Manager, and Pi-hole or AdGuard Home, already running.
+
+
+        2. Fill in NGINX_PROXY_MANAGER_HOST and PIHOLE_HOST with the addresses of those apps, like http://192.168.1.10:81 for Nginx Proxy Manager.
+
+
+        3. Fill in the other CHANGEME values with your Nginx Proxy Manager email and password and your Pi-hole app password.
+
+
+        4. Using AdGuard Home instead of Pi-hole? Add PIHOLE_DISABLED=true, ADGUARD_HOME_DISABLED=false and the ADGUARD_HOME_* settings from the Variables tab on https://icestore.hsinghhira.me/app/plugnpin/ page.
+
+
+        5. PlugNPiN has no web page. Opening it shows its metrics, and its logs show what it does.
+  index: /metrics
+  port_map: "7665"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/deepspace2/plugnpin 1.1.0 on port 7665 (metrics page)
+  repo: "https://github.com/DeepSpace2/PlugNPiN"
+  support: "https://github.com/DeepSpace2/PlugNPiN/issues"
+  docs: "https://deepspace2.github.io/PlugNPiN"
