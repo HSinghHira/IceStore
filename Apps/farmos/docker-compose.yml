@@ -1,0 +1,145 @@
+name: farmos
+
+services:
+  farmos:
+    image: ghcr.io/hsinghhira/farmos:latest
+    container_name: farmos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7774"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /opt/drupal/web/sites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/keys
+        target: /opt/drupal/keys
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/farmos/icon.png
+    x-casaos:
+      id: com.icestore.farmos
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              farmOS web page, published on host as 7774
+      volumes:
+        - container: /opt/drupal/web/sites
+          description:
+            en_US: >-
+              farmOS settings and uploaded files.
+        - container: /opt/drupal/keys
+          description:
+            en_US: >-
+              The keys farmOS uses to sign API tokens.
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and its password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.farmos
+  architectures:
+    - amd64
+    - arm64
+  main: farmos
+  author: HSinghHira
+  category: Others
+  developer: "farmOS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/farmos/icon.png
+  title:
+    en_US: "farmOS"
+  tagline:
+    en_US: "Farm records for fields, animals, plantings, harvests and everyday farm work."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/farmos/](https://icestore.hsinghhira.me/app/farmos/) for full details
+
+
+      farmOS is a farm management and record keeping app. Draw your fields and beds on a map, track plantings, animals, equipment and harvests, and log the work you do every day. It is built on Drupal, and PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - Map of your land, fields, beds and buildings
+
+
+      - Logs for seeding, harvests, inputs, observations and activities
+
+
+      - Animals, plantings, equipment and other assets
+
+
+      - Quantities and reports from your records
+
+
+      - REST API and field kit for phones
+
+
+      **How to use?**
+
+
+      1. Open farmOS from the Zima OS dashboard.
+
+
+      2. In the installer, pick PostgreSQL and enter the database details from the app's logs.
+
+
+      3. Create the admin account, then add your land and start logging.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app's logs and find the box marked CREDENTIALS. It has the database details.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7774 in your browser to start the installer.
+
+
+        4. Pick PostgreSQL, enter database farmos, user farmos and the password from the logs. Under Advanced options set the host to 127.0.0.1.
+
+
+        5. Name your farm, create the admin account and choose the modules you need.
+  index: /
+  port_map: "7774"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.1.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, farmos 4.1.1 with PostgreSQL inside, port 7774
+  repo: "https://github.com/farmOS/farmOS"
+  support: "https://github.com/farmOS/farmOS/issues"
+  docs: "https://farmos.org/guide/"

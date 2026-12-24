@@ -1,0 +1,164 @@
+name: retrom
+
+services:
+  retrom:
+    image: ghcr.io/jmberesford/retrom-service:v0.8.4
+    container_name: retrom
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 5101
+        published: "7768"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/psql
+        target: /app/psql
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/library
+        target: /app/library
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retrom/icon.png
+    x-casaos:
+      id: com.icestore.retrom
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns Retrom's files. Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns Retrom's files. Filled in by ZimaOS.
+      ports:
+        - container: "5101"
+          description:
+            en_US: >-
+              Retrom web client and server for the desktop apps, published on host as 7768
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              Retrom's settings (config.json).
+        - container: /app/data
+          description:
+            en_US: >-
+              Retrom's built-in database, game media and saves.
+        - container: /app/psql
+          description:
+            en_US: >-
+              The PostgreSQL program Retrom downloads and runs for its built-in database.
+        - container: /app/library
+          description:
+            en_US: >-
+              Your game library. Put one folder per platform here, with the games inside.
+
+x-casaos:
+  id: com.icestore.retrom
+  architectures:
+    - amd64
+    - arm64
+  main: retrom
+  author: HSinghHira
+  category: Media
+  developer: "JMBeresford"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retrom/icon.png
+  title:
+    en_US: "Retrom"
+  tagline:
+    en_US: "Game library for your emulation collection, played from any device."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/retrom/](https://icestore.hsinghhira.me/app/retrom/) for full details
+
+
+      Retrom is a game library for your emulation collection. Point it at your game files and it sorts them by platform, downloads covers and details from IGDB, and lets you play from the web client or the desktop apps on every computer in the house. Its database runs inside the app.
+
+
+      **Features**
+
+
+      - Library sorted by platform, with covers and game details
+
+
+      - Play many systems in the browser with built-in emulators
+
+
+      - Desktop apps for Windows, macOS and Linux that install and launch games
+
+
+      - Cloud saves and emulator settings shared between devices
+
+
+      - Metadata from IGDB and Steam
+
+
+      **How to use?**
+
+
+      1. Copy your games into the app's library folder, one folder per platform.
+
+
+      2. Open Retrom from the Zima OS dashboard and follow the first setup.
+
+
+      3. Add /app/library as a library, then let Retrom scan it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start downloads the database and takes a few minutes.
+
+
+        2. Put your games in /DATA/AppData/retrom/library, one folder per platform, like library/snes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7768 in your browser and follow the first setup.
+
+
+        4. Add /app/library as a library and scan it. For covers and details, add an IGDB client id and secret in the settings.
+
+
+        5. The desktop apps connect to the same address and port.
+  index: /
+  port_map: "7768"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.8.4"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, retrom-service v0.8.4 with its built-in database, port 7768
+  repo: "https://github.com/JMBeresford/retrom"
+  support: "https://github.com/JMBeresford/retrom/issues"
+  docs: "https://github.com/JMBeresford/retrom/wiki"
