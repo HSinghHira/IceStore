@@ -78,7 +78,10 @@ function goTo(target, immediate) {
   if (lenis) lenis.scrollTo(y, { immediate: !!immediate, duration: 1.1 });
   else scrollTo({ top: y, behavior: immediate || RM.matches ? 'auto' : 'smooth' });
 }
-const blob = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return URL.createObjectURL(await r.blob()); };
+/* a data file or icon sheet at its build version (apps.json lists them), so a cached copy from an
+   older build is never mixed with this one */
+const at = f => D && D.v && D.v[f] ? `${f}?v=${D.v[f]}` : f;
+const blob = async url => { const r = await fetch(at(url)); if (!r.ok) throw new Error(url); return URL.createObjectURL(await r.blob()); };
 
 /* ---------- saved choices: one cookie, written only after the visitor accepts ---------- */
 const CK_AGE = 180 * 86400;
@@ -633,7 +636,7 @@ function bundlePanel(b, n) {
 const chunk = a => IDX[a.s] % 16;
 async function details(a) {
   const k = chunk(a);
-  if (!DET[k]) DET[k] = fetch(`data/details-${k}.json`).then(r => r.json());
+  if (!DET[k]) DET[k] = fetch(at(`data/details-${k}.json`)).then(r => r.json());
   return (await DET[k])[a.s];
 }
 function yhl(src) {
@@ -837,8 +840,8 @@ let roadP = null, roadAll = null;
 async function roadmap() {
   view.innerHTML = loader('Loading the roadmap');
   if (!roadP) {
-    roadP = fetch('data/roadmap-0.json').then(r => r.json()).catch(e => { roadP = null; throw e; });
-    roadAll = roadP.then(h => h.more ? fetch('data/roadmap-1.json').then(r => r.json()).then(rest => h.a.concat(rest)) : h.a).catch(() => null);
+    roadP = fetch(at('data/roadmap-0.json')).then(r => r.json()).catch(e => { roadP = null; throw e; });
+    roadAll = roadP.then(h => h.more ? fetch(at('data/roadmap-1.json')).then(r => r.json()).then(rest => h.a.concat(rest)) : h.a).catch(() => null);
     blob('img/plan-0.webp').then(u => { document.documentElement.style.setProperty('--pl0', `url("${u}")`); return blob('img/plan-1.webp'); })
       .then(u => document.documentElement.style.setProperty('--pl1', `url("${u}")`)).catch(() => {});
   }
@@ -1620,7 +1623,7 @@ function fillLogos() { $$('img[data-os]').forEach(i => { if (OSI[i.dataset.os]) 
 
 /* ---------- boot ---------- */
 async function boot() {
-  const dataP = fetch('data/apps.json').then(r => r.json());
+  const dataP = fetch('data/apps.json', { cache: 'no-cache' }).then(r => r.json());
   D = await dataP;
   APPS = D.apps;
   APPS.forEach((a, k) => { BY[a.s] = a; IDX[a.s] = k; });

@@ -864,10 +864,6 @@ def write_data(apps, bundles, out, have_pil):
             "md": a["intro_md"], "yml": a["compose"], "req": req,
             "pl": [p for p in ("portainer", "cosmos", "dockge", "komodo", "yacht") if a["slug"] in on.get(p, ())],
             "shots": [s + [captions[k] if k < len(captions) else ""] for k, s in enumerate(shots.get(a["slug"], []))]}
-    put("apps.json", {"apps": rows, "cats": categories(apps), "syn": synonyms(),
-                      "bundles": [{"id": b["id"], "n": b["name"], "t": b.get("tagline", ""), "a": [x["slug"] for x in b["apps"]]}
-                                  for b in bundles],
-                      "oses": [[i, n, logo] for i, n, logo in OSES]})
     # an app page fetches one of 16 files (the app's place in A-Z order, mod 16)
     for k in range(16):
         put(f"details-{k}.json", {a["slug"]: details[a["slug"]] for j, a in enumerate(apps) if j % 16 == k})
@@ -881,6 +877,18 @@ def write_data(apps, bundles, out, have_pil):
              "t": since.get(r["url"], 0), "i": icons.get(n)} for n, r in enumerate(planned)]
     put("roadmap-0.json", {"n": len(plan), "more": len(plan) > 60, "a": plan[:60]})
     put("roadmap-1.json", plan[60:])
+
+    # apps.json goes last: it carries a version for every file the page loads after it (icon
+    # sheets, details, roadmap), so the page asks for name?v=<hash>. Without it a browser could
+    # keep an older icon sheet next to a newer apps.json, and once an app is added every icon
+    # after it in A-Z order would show its neighbour's.
+    files = sorted([*data.glob("details-*.json"), *data.glob("roadmap-*.json"),
+                    *(out / "img").glob("icons-*.webp"), *(out / "img").glob("plan-*.webp")])
+    put("apps.json", {"apps": rows, "cats": categories(apps), "syn": synonyms(),
+                      "bundles": [{"id": b["id"], "n": b["name"], "t": b.get("tagline", ""), "a": [x["slug"] for x in b["apps"]]}
+                                  for b in bundles],
+                      "oses": [[i, n, logo] for i, n, logo in OSES],
+                      "v": {f.relative_to(out).as_posix(): asset_version(f) for f in files}})
 
 
 # ---------------------------------------------------------------- the website's pages
