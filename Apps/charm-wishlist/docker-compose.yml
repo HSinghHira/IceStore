@@ -1,0 +1,137 @@
+name: charm-wishlist
+
+services:
+  charm-wishlist:
+    image: ghcr.io/hsinghhira/charm-wishlist:latest
+    container_name: charm-wishlist
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2222
+        published: "7610"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/charm-wishlist/icon.png
+    x-casaos:
+      id: com.icestore.charm-wishlist
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "2222"
+          description:
+            en_US: >-
+              Wishlist SSH server (not a web page), published on host as
+              7610. Connect with ssh -p 7610.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              .wishlist/config.yaml (your list of servers), the server's host
+              key and Wishlist's own client key.
+
+x-casaos:
+  id: com.icestore.charm-wishlist
+  architectures:
+    - amd64
+    - arm64
+  main: charm-wishlist
+  author: HSinghHira
+  category: Networking
+  developer: "Charm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/charm-wishlist/icon.png
+  title:
+    en_US: "Charm Wishlist"
+  tagline:
+    en_US: "One SSH address that lists all your servers: pick one and you are connected."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/charm-wishlist/](https://icestore.hsinghhira.me/app/charm-wishlist/)
+      for full details
+
+
+      Wishlist, from Charm, is an SSH directory. You SSH into it once and
+      get a list of your servers in a terminal menu; pick one and Wishlist
+      connects you to it. It has no web page: you use it from any SSH
+      client. The list comes from a YAML file in the app folder.
+
+
+      **Features**
+
+
+      - One SSH entry point for all your servers
+
+
+      - Terminal menu with names, descriptions and links
+
+
+      - Jump straight in with ssh -t <name>
+
+
+      - Forwards your SSH agent so your own keys work
+
+
+      - Optional discovery with Zeroconf, SRV records or Tailscale
+
+
+      **How to use?**
+
+
+      1. Run ssh -p 7610 [ZIMAOS-IP-ADDRESS] -A from a computer that has
+         your SSH key loaded.
+
+
+      2. Pick a server from the list and press Enter.
+
+
+      3. Add your own servers to .wishlist/config.yaml in the app folder,
+         then restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open a terminal and type ssh -p 7610 -A followed by your ZimaOS
+           IP, like ssh -p 7610 -A 192.168.1.20 (there is no web page).
+
+
+        3. Pick a server and press Enter. Wishlist signs in with your SSH
+           key (it can not use passwords).
+
+
+        4. To add servers, open the app folder with the Files app, edit
+           data/.wishlist/config.yaml and restart the app.
+  index: /
+  port_map: "7610"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.15.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: wishlist v0.15.2 on port 7610 (SSH), with a starter config in the data folder
+  repo: "https://github.com/charmbracelet/wishlist"
+  support: "https://github.com/charmbracelet/wishlist/issues"
+  docs: "https://github.com/charmbracelet/wishlist#readme"
