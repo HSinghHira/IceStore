@@ -1,0 +1,175 @@
+name: fess
+
+services:
+  fess:
+    image: ghcr.io/hsinghhira/fess:latest
+    container_name: fess
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7465
+      - OPENSEARCH_HEAP=1g
+      - FESS_HEAP=512m
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+      - target: 8080
+        published: "7465"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fess/icon.png
+    x-casaos:
+      id: com.icestore.fess
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address of Fess, shown in the start log. Put your
+              ZimaOS IP in place of [ZIMAOS-IP-ADDRESS], like
+              http://192.168.1.20:7465.
+        - container: OPENSEARCH_HEAP
+          description:
+            en_US: >-
+              Memory for the built-in OpenSearch search engine, like 1g
+              or 2g. Raise it for big indexes.
+        - container: FESS_HEAP
+          description:
+            en_US: >-
+              Memory for Fess itself (the web app and the crawler), like
+              512m or 1g.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Fess search page and admin console, published on host as 7465
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The search index, the dictionaries and this install's
+              first admin password.
+
+x-casaos:
+  id: com.icestore.fess
+  architectures:
+    - amd64
+    - arm64
+  main: fess
+  author: HSinghHira
+  category: Others
+  developer: "CodeLibs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fess/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fess/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fess/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fess/screenshot-1.png
+  title:
+    en_US: "Fess"
+  tagline:
+    en_US: "Your own search engine for websites, files and databases."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/fess/](https://icestore.hsinghhira.me/app/fess/)
+      for full details
+
+
+      Fess is an enterprise search server. It crawls websites, file
+      shares and databases, indexes what it finds and gives you a
+      Google-like search page for all of it. OpenSearch is built in, so
+      it runs as one container.
+
+
+      **Features**
+
+
+      - Crawls websites, file systems (SMB, FTP, local) and databases
+
+
+      - Reads Office files, PDFs and more than 100 other formats
+
+
+      - Search page with filters, suggestions and thumbnails
+
+
+      - Web admin console for crawlers, schedules, users and roles
+
+
+      - Dictionaries and analyzers for many languages
+
+
+      - Search API (JSON) for your own apps
+
+
+      - OpenSearch built in
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7465/admin/ and sign in as
+         admin with the password from the CREDENTIALS banner in the
+         app's log. Set a new password when asked.
+
+
+      2. Add a crawler under Crawler > Web or Crawler > File System.
+
+
+      3. Start the Default Crawler under System > Scheduler, then
+         search at http://[ZIMAOS-IP-ADDRESS]:7465.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your ZimaOS IP in PUBLIC_URL.
+
+
+        2. Start the installation. The first start takes two to four
+           minutes while OpenSearch and Fess come up. It needs about
+           2 GB of free memory.
+
+
+        3. Open the app's log and find the CREDENTIALS banner. It has
+           the admin password made for this install.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7465/admin/, sign in as
+           admin and set a new password.
+
+
+        5. More settings are listed on the Fess page at
+           https://icestore.hsinghhira.me/app/fess/ (Variables tab).
+  index: /
+  port_map: "7465"
+  scheme: http
+  is_uncontrolled: false
+  version: "15.10.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Fess 15.10.0 with fess-opensearch 3.10.1 inside, on port 7465
+      - The first admin password and the cipher key are made for this install
+  repo: "https://github.com/codelibs/fess"
+  support: "https://github.com/codelibs/fess/issues"
+  docs: "https://fess.codelibs.org/15.10/install/index.html"
