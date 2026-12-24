@@ -1,0 +1,164 @@
+name: litellm
+
+services:
+  litellm:
+    image: ghcr.io/hsinghhira/litellm:latest
+    container_name: litellm
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7568"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/health/liveliness"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/litellm/icon.png
+    x-casaos:
+      id: com.icestore.litellm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password for the admin UI (user admin). Leave it empty to get a
+              random one, shown in the app's logs in the box marked
+              CREDENTIALS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              LiteLLM API (/v1), admin UI (/ui) and API docs, published on
+              host as 7568
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              PostgreSQL (models, virtual keys, teams, spend logs), an
+              optional litellm/config.yaml, and state/secrets.env with the
+              master key and salt key. Back up this folder.
+
+x-casaos:
+  id: com.icestore.litellm
+  architectures:
+    - amd64
+    - arm64
+  main: litellm
+  author: HSinghHira
+  category: AI
+  developer: "BerriAI"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/litellm/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/litellm/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/litellm/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/litellm/screenshot-1.png
+  title:
+    en_US: "LiteLLM"
+  tagline:
+    en_US: "One OpenAI-style API for 100+ AI models, with keys, budgets and usage tracking."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/litellm/](https://icestore.hsinghhira.me/app/litellm/)
+      for full details
+
+
+      LiteLLM is an AI gateway. Your apps talk to one OpenAI-style API, and LiteLLM passes each call on to OpenAI, Anthropic, Gemini, Azure, Bedrock, Ollama or any of 100+ providers. Give each app or person its own virtual key with a budget and rate limit, and see every request and its cost in the admin UI. PostgreSQL is inside the container.
+
+
+      **Features**
+
+
+      - One OpenAI-compatible API for 100+ model providers, local models included
+
+
+      - Add models and provider keys in the admin UI
+
+
+      - Virtual keys per app, person or team, with budgets and rate limits
+
+
+      - Spend and usage tracking, request logs and an audit log
+
+
+      - Fallbacks, retries and load balancing between models
+
+
+      - PostgreSQL built in; keys are encrypted with this install's salt key
+
+
+      **How to use?**
+
+
+      1. Open LiteLLM from the Zima OS dashboard and go to /ui.
+
+
+      2. Sign in as admin with the password from the app's logs, in the box marked CREDENTIALS.
+
+
+      3. Add a model with its provider key under Models, then make a virtual key under Virtual Keys.
+
+
+      4. Point your apps at http://[ZIMAOS-IP-ADDRESS]:7568 with that key, like any OpenAI API.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Leave ADMIN_PASSWORD empty to get a random one.
+
+
+        2. Wait about 3 minutes on the first start while the database is set up.
+
+
+        3. Open the app's logs. The admin password and the master key are in the box marked CREDENTIALS.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7568/ui and sign in as admin. Add your models and provider keys there.
+
+
+        5. More settings, like provider API keys and email, are listed on the LiteLLM page at https://icestore.hsinghhira.me/app/litellm/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7568"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.115.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: all-in-one image with litellm v1.115.0 and PostgreSQL 16 (upstream's postgres:16), port 7568
+      - Master key, salt key, database password and admin password are made on first start
+      - Prometheus and the separate gateway/backend/ui components are left out; the single proxy process serves everything
+  repo: "https://github.com/BerriAI/litellm"
+  support: "https://github.com/BerriAI/litellm/issues"
+  docs: "https://docs.litellm.ai/docs/simple_proxy"
