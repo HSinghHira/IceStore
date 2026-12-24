@@ -1,0 +1,140 @@
+name: receipt-wrangler
+
+services:
+  receipt-wrangler:
+    image: ghcr.io/hsinghhira/receipt-wrangler:latest
+    container_name: receipt-wrangler
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7766"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/receipts
+        target: /app/receipt-wrangler-api/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/receipt-wrangler/icon.png
+    x-casaos:
+      id: com.icestore.receipt-wrangler
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Receipt Wrangler web page, published on host as 7766
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL and Redis data, and this install's secrets.env with the encryption key. Back this folder up.
+        - container: /app/receipt-wrangler-api/data
+          description:
+            en_US: >-
+              Receipt images and uploaded files.
+
+x-casaos:
+  id: com.icestore.receipt-wrangler
+  architectures:
+    - amd64
+    - arm64
+  main: receipt-wrangler
+  author: HSinghHira
+  category: Finance
+  developer: "Receipt-Wrangler"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/receipt-wrangler/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/receipt-wrangler/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/receipt-wrangler/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/receipt-wrangler/screenshot-1.png
+  title:
+    en_US: "Receipt Wrangler"
+  tagline:
+    en_US: "Keep, scan and split your receipts with family or friends."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/receipt-wrangler/](https://icestore.hsinghhira.me/app/receipt-wrangler/) for full details
+
+
+      Receipt Wrangler keeps all your receipts in one place. Snap or upload a receipt, let AI or OCR read the store, total and items, and split costs between people in a group, so everyone sees who owes what. PostgreSQL and Redis run inside the app.
+
+
+      **Features**
+
+
+      - Upload or photograph receipts, with images kept for each one
+
+
+      - Read receipts with OCR or an AI provider (OpenAI, Gemini or a local model)
+
+
+      - Groups to share and split costs, with who owes whom
+
+
+      - Categories, tags, search and filters
+
+
+      - Import receipts from an email inbox
+
+
+      - Mobile app for Android and iPhone
+
+
+      **How to use?**
+
+
+      1. Open Receipt Wrangler from the Zima OS dashboard.
+
+
+      2. Sign up. The first account you make becomes the admin.
+
+
+      3. Add a receipt, or set up an AI provider in the system settings to read receipts for you.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7766 in your browser.
+
+
+        3. Sign up. The first account becomes the admin, so make it straight away.
+
+
+        4. To read receipts for you, add an AI provider (OpenAI, Gemini or Ollama) in the system settings.
+  index: /
+  port_map: "7766"
+  scheme: http
+  is_uncontrolled: false
+  version: "v7.4.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, receipt-wrangler v7.4.1 with PostgreSQL and Redis inside and per-install encryption and secret keys, port 7766
+  repo: "https://github.com/Receipt-Wrangler/receipt-wrangler"
+  support: "https://github.com/Receipt-Wrangler/receipt-wrangler/issues"
+  docs: "https://receiptwrangler.io/docs/"

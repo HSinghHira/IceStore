@@ -1,0 +1,134 @@
+name: thingsboard
+
+services:
+  thingsboard:
+    image: ghcr.io/hsinghhira/thingsboard:latest
+    container_name: thingsboard
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9090
+        published: "7770"
+        protocol: tcp
+      - target: 1883
+        published: "7771"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingsboard/icon.png
+    x-casaos:
+      id: com.icestore.thingsboard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "9090"
+          description:
+            en_US: >-
+              ThingsBoard web page and HTTP device API, published on host as 7770
+        - container: "1883"
+          description:
+            en_US: >-
+              MQTT, for devices that send data, published on host as 7771
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              ThingsBoard's PostgreSQL database and files. Back this folder up.
+
+x-casaos:
+  id: com.icestore.thingsboard
+  architectures:
+    - amd64
+    - arm64
+  main: thingsboard
+  author: HSinghHira
+  category: Home
+  developer: "ThingsBoard"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thingsboard/icon.png
+  title:
+    en_US: "ThingsBoard"
+  tagline:
+    en_US: "IoT platform to connect devices, collect their data and build live dashboards."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/thingsboard/](https://icestore.hsinghhira.me/app/thingsboard/) for full details
+
+
+      ThingsBoard is an IoT platform. Connect sensors and devices over MQTT, HTTP or CoAP, store their readings, and build live dashboards, alarms and rules that react to the data. PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - Device management with MQTT, HTTP and CoAP
+
+
+      - Live dashboards with charts, maps, gauges and tables
+
+
+      - Rule engine for alarms, notifications and data processing
+
+
+      - Customers, tenants and user roles
+
+
+      - REST API and many ready-made widgets
+
+
+      **How to use?**
+
+
+      1. Open ThingsBoard from the Zima OS dashboard.
+
+
+      2. Sign in as tenant@thingsboard.org with the password tenant, and change the password.
+
+
+      3. Add a device, send it data over MQTT or HTTP, and add it to a dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start sets up the database and takes about 3 minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7770 in your browser.
+
+
+        3. Sign in as tenant@thingsboard.org with the password tenant to build devices and dashboards.
+
+
+        4. The system admin is sysadmin@thingsboard.org with the password sysadmin. Change both passwords straight away in your profile.
+
+
+        5. Devices send data over MQTT to your ZimaOS address on port 7771, or over HTTP on port 7770.
+  index: /
+  port_map: "7770"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.2.1.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, thingsboard/tb-postgres 4.2.1.1 with the data folder owner fixed on start, web on 7770 and MQTT on 7771
+  repo: "https://github.com/thingsboard/thingsboard"
+  support: "https://github.com/thingsboard/thingsboard/issues"
+  docs: "https://thingsboard.io/docs/"
