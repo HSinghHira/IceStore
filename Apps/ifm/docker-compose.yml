@@ -1,0 +1,162 @@
+name: ifm
+
+services:
+  ifm:
+    image: ghcr.io/hsinghhira/ifm:latest
+    container_name: ifm
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7453"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /var/www
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ifm/icon.png
+    x-casaos:
+      id: com.icestore.ifm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ADMIN_USER
+          description:
+            en_US: >-
+              The name you sign in with.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The sign-in password. Leave empty and one is made on the
+              first start and shown in the app log, in the box marked
+              CREDENTIALS.
+      ports:
+        - container: "80"
+          description:
+            en_US: IFM web page, published on host as 7453
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The password made on the first start (secrets.env).
+        - container: /var/www
+          description:
+            en_US: >-
+              The files IFM shows: your whole /DATA folder. Change the
+              host folder to show less.
+
+x-casaos:
+  id: com.icestore.ifm
+  architectures:
+    - amd64
+    - arm64
+  main: ifm
+  author: HSinghHira
+  category: Others
+  developer: "misterunknown"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ifm/icon.png
+  title:
+    en_US: "IFM"
+  tagline:
+    en_US: "Improved File Manager: a small, fast file manager in your browser."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/ifm/](https://icestore.hsinghhira.me/app/ifm/)
+      for full details
+
+
+      IFM (Improved File Manager) is a light file manager for the web.
+      Browse, upload, edit, move and zip the files on your ZimaOS from
+      any browser. It is one PHP file with no database. Here it shows
+      your /DATA folder and asks for a password made for this install.
+
+
+      **Features**
+
+
+      - Upload with drag and drop, and upload from a web address
+
+
+      - Copy, move, rename, delete and change permissions
+
+
+      - Edit text files in the browser
+
+
+      - Make and unpack zip, tar and tar.gz archives
+
+
+      - Download folders as zip
+
+
+      - Search, image preview and many languages
+
+
+      **How to use?**
+
+
+      1. Open IFM and sign in as admin with the password from the app
+         log.
+
+
+      2. Click a folder to open it, or drop files on the page to upload.
+
+
+      3. Right-click a file for more actions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. IFM starts in a few seconds.
+
+
+        2. Open the app's log in ZimaOS. The box marked CREDENTIALS
+           shows the user and password.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7453 and sign in.
+
+
+        4. IFM can change every file in /DATA. To show less, change the
+           host folder of /var/www in the app settings.
+
+
+        5. More settings (read-only mode, hidden files, language) are
+           listed on the IFM page at https://icestore.hsinghhira.me/app/ifm/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7453"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.2.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: IFM v4.2.1 built from the release, on php 8.6.1-cli-alpine, port 7453
+      - Sign-in is on with a password made for this install (upstream's example uses admin/admin)
+  repo: "https://github.com/misterunknown/ifm"
+  support: "https://github.com/misterunknown/ifm/issues"
+  docs: "https://github.com/misterunknown/ifm/wiki"
