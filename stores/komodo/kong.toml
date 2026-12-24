@@ -1,0 +1,54 @@
+# Kong Gateway from IceStore (https://icestore.hsinghhira.me/app/kong/).
+# Generated from Apps/kong/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kong"
+description = "API gateway with routing, auth, rate limits and plugins, managed from a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7761/"]
+file_contents = '''
+# Generated from Apps/kong/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kong.yml.
+name: kong
+services:
+  kong:
+    image: ghcr.io/hsinghhira/kong:latest
+    container_name: kong
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - KONG_ADMIN_GUI_API_URL=http://CHANGEME_LAN_IP:7762
+    ports:
+    - target: 8002
+      published: '7761'
+      protocol: tcp
+    - target: 8001
+      published: '7762'
+      protocol: tcp
+    - target: 8000
+      published: '7763'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
