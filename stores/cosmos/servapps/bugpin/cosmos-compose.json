@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "BugPin opens on port 7514 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/bugpin/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "registry.arantic.cloud/bugpin/bugpin:1.3.2",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "ADMIN_EMAIL=CHANGEME@example.com",
+        "TRUST_PROXY=false"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/icon.png"
+      },
+      "ports": [
+        "7514:7300/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 20,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:7300/health"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "start_period": 20,
+        "retries": 3
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:7300",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

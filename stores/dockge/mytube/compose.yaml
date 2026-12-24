@@ -1,0 +1,48 @@
+# Generated from Apps/mytube/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/mytube.yml.
+name: mytube
+services:
+  mytube:
+    image: ghcr.io/franklioxygen/mytube:v1.11.33
+    container_name: mytube
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - MYTUBE_ADMIN_TRUST_LEVEL=container
+    ports:
+    - target: 5551
+      published: '7565'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /app/uploads
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:5551/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M

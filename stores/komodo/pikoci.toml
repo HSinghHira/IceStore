@@ -1,0 +1,63 @@
+# PikoCI from IceStore (https://icestore.hsinghhira.me/app/pikoci/).
+# Generated from Apps/pikoci/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "pikoci"
+description = "Small CI/CD server in one program: pipelines in HCL, a web UI and a built-in worker."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7564/"]
+file_contents = '''
+# Generated from Apps/pikoci/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/pikoci.yml.
+name: pikoci
+services:
+  pikoci:
+    image: ghcr.io/hsinghhira/pikoci:latest
+    container_name: pikoci
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_PASSWORD=
+    ports:
+    - target: 8080
+      published: '7564'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

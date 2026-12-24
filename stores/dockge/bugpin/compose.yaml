@@ -1,0 +1,45 @@
+# Generated from Apps/bugpin/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/bugpin.yml.
+name: bugpin
+services:
+  bugpin:
+    image: registry.arantic.cloud/bugpin/bugpin:1.3.2
+    container_name: bugpin
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - ADMIN_EMAIL=CHANGEME@example.com
+    - TRUST_PROXY=false
+    ports:
+    - target: 7300
+      published: '7514'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:7300/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

@@ -1,0 +1,81 @@
+# Generated from Apps/cryptpad/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/cryptpad.yml.
+name: cryptpad
+services:
+  cryptpad:
+    image: ghcr.io/hsinghhira/cryptpad:latest
+    container_name: cryptpad
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - CPAD_MAIN_DOMAIN=http://${SERVER_IP}:7607
+    ports:
+    - target: 3000
+      published: '7607'
+      protocol: tcp
+    - target: 3001
+      published: '7608'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/blob
+      target: /cryptpad/blob
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/block
+      target: /cryptpad/block
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /cryptpad/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/datastore
+      target: /cryptpad/datastore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /cryptpad/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/customize
+      target: /cryptpad/customize
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/onlyoffice-dist
+      target: /cryptpad/www/common/onlyoffice/dist
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/onlyoffice-conf
+      target: /cryptpad/onlyoffice-conf
+      bind:
+        create_host_path: true
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M

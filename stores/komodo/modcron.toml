@@ -1,0 +1,80 @@
+# Modcron from IceStore (https://icestore.hsinghhira.me/app/modcron/).
+# Generated from Apps/modcron/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "modcron"
+description = "Automation server where flows of nodes react to schedules, HTTP calls and events."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7512/"]
+file_contents = '''
+# Generated from Apps/modcron/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/modcron.yml.
+name: modcron
+services:
+  modcron-init:
+    image: busybox:1.38.0
+    container_name: modcron-init
+    restart: 'no'
+    user: 0:0
+    network_mode: none
+    command:
+    - chown
+    - -R
+    - 10001:10001
+    - /data
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 32M
+        reservations:
+          cpus: '0.00'
+          memory: 8M
+  modcron:
+    image: ghcr.io/modcron/modcron:0.3.247
+    container_name: modcron
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    depends_on:
+      modcron-init:
+        condition: service_completed_successfully
+    environment:
+    - TZ=$TZ
+    - MODCRON_PUBLIC_URL=http://${SERVER_IP}:7512
+    ports:
+    - target: 8080
+      published: '7512'
+      protocol: tcp
+    - target: 8081
+      published: '7513'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
