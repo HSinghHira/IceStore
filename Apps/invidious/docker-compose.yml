@@ -1,0 +1,165 @@
+name: invidious
+
+services:
+  invidious:
+    image: ghcr.io/hsinghhira/invidious:latest
+    container_name: invidious
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7471
+    ports:
+      - target: 3000
+        published: "7471"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/api/v1/stats"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/icon.png
+    x-casaos:
+      id: com.icestore.invidious
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people use to open Invidious. It is used for links
+              Invidious builds (feeds, embeds, sharing). Change localhost to
+              your ZimaOS IP, like http://192.168.1.20:7471, or use your https
+              domain.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Invidious web page and API, published on host as 7471
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (accounts, subscriptions, playlists,
+              watch history) in postgres and secrets.env with the database
+              password and keys made for this install.
+
+x-casaos:
+  id: com.icestore.invidious
+  architectures:
+    - amd64
+  main: invidious
+  author: HSinghHira
+  category: Media
+  developer: "iv-org"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invidious/screenshot-1.png
+  title:
+    en_US: "Invidious"
+  tagline:
+    en_US: "Watch YouTube without ads or tracking, with subscriptions and playlists that stay on your server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/invidious/](https://icestore.hsinghhira.me/app/invidious/)
+      for full details
+
+
+      Invidious is a private front-end for YouTube. Search and watch videos without ads, without a Google account and without being tracked. Subscriptions, playlists and watch history are kept in your own database. PostgreSQL and Invidious companion (which fetches the videos) run inside the container.
+
+
+      **Features**
+
+
+      - No ads and no tracking; nothing ties you to a Google account
+
+
+      - Subscriptions with a feed of new videos, without a Google account
+
+
+      - Playlists, watch history and many player settings
+
+
+      - Import subscriptions from YouTube, NewPipe or FreeTube
+
+
+      - Audio-only mode, dark mode and many languages
+
+
+      - An API that apps like FreeTube, Clipious and Yattee can use
+
+
+      **How to use?**
+
+
+      1. Open Invidious from the Zima OS dashboard.
+
+
+      2. Search for a video and press play. No account is needed.
+
+
+      3. To keep subscriptions, click Log in, then Register.
+
+
+      4. Import your YouTube subscriptions under Settings, then Import/export data.
+  tips:
+    before_install:
+      en_US: >-
+        1. Optional: change localhost in PUBLIC_URL to your ZimaOS IP, like http://192.168.1.20:7471, so links Invidious makes point to your server.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open Invidious and search for a video. No account is needed.
+
+
+        4. To save subscriptions, click Log in and register. Turn off sign-ups later with INVIDIOUS_REGISTRATION_ENABLED set to false.
+
+
+        5. More settings are listed on the Invidious page at https://icestore.hsinghhira.me/app/invidious/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7471"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.20261114.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: quay.io/invidious/invidious 2.20261114.0 with Invidious companion (built from commit 2476628) and postgres 17.12-trixie in one container, port 7471
+      - The database password, HMAC key and companion key are made on the first start and kept in /data/secrets.env
+      - amd64 only: upstream's release image for arm64 has its own tag
+  repo: "https://github.com/iv-org/invidious"
+  support: "https://github.com/iv-org/invidious/issues"
+  docs: "https://docs.invidious.io"
