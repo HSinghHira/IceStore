@@ -1,0 +1,54 @@
+# audioserve from IceStore (https://icestore.hsinghhira.me/app/audioserve/).
+# Generated from Apps/audioserve/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "audioserve"
+description = "Listen to your audiobooks from folders in a light web player that remembers where you stopped."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7615/"]
+file_contents = '''
+# Generated from Apps/audioserve/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/audioserve.yml.
+name: audioserve
+services:
+  audioserve:
+    image: ghcr.io/hsinghhira/audioserve:latest
+    container_name: audioserve
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7615'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Audiobooks
+      target: /audiobooks
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

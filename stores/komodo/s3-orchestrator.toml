@@ -1,0 +1,47 @@
+# S3 Orchestrator from IceStore (https://icestore.hsinghhira.me/app/s3-orchestrator/).
+# Generated from Apps/s3-orchestrator/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "s3-orchestrator"
+description = "One S3 endpoint in front of many storage providers, with quotas, replication and a web dashboard."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7614/ui/"]
+file_contents = '''
+# Generated from Apps/s3-orchestrator/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/s3-orchestrator.yml.
+name: s3-orchestrator
+services:
+  s3-orchestrator:
+    image: ghcr.io/hsinghhira/s3-orchestrator:latest
+    container_name: s3-orchestrator
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 9000
+      published: '7614'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

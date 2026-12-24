@@ -1,0 +1,54 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Hypersomnia opens on port 7668 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/hypersomnia/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/teamhypersomnia/hypersomnia-server:4.5.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "HOME=/home/hypersomniac",
+        "HYPERSOMNIA_SERVER_NAME=ZimaOS server",
+        "HYPERSOMNIA_PORT=7668",
+        "HYPERSOMNIA_WEB_PORT=7669"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hypersomnia/icon.png"
+      },
+      "ports": [
+        "7668:7668/udp",
+        "7669:7669/udp",
+        "7668:7668/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/user",
+          "Target": "/home/hypersomniac/.config/Hypersomnia/user"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 30,
+      "mem_limit": "1G",
+      "cpus": 2.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:7668",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
