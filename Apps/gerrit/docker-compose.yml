@@ -1,0 +1,215 @@
+name: gerrit
+
+services:
+  gerrit:
+    image: ghcr.io/hsinghhira/gerrit:latest
+    container_name: gerrit
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CANONICAL_WEB_URL=http://[ZIMAOS-IP-ADDRESS]:7662/
+    ports:
+      - target: 8080
+        published: "7662"
+        protocol: tcp
+      - target: 29418
+        published: "7663"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/git
+        target: /var/gerrit/git
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/etc
+        target: /var/gerrit/etc
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/gerrit/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/index
+        target: /var/gerrit/index
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /var/gerrit/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/gerrit/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerrit/icon.png
+    x-casaos:
+      id: com.icestore.gerrit
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: CANONICAL_WEB_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like http://192.168.1.20:7662/. Gerrit sends browsers to
+              this address after sign-in and shows it in links.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Gerrit web page and Git over HTTP, published on host as 7662
+        - container: "29418"
+          description:
+            en_US: >-
+              Gerrit SSH (git push, git clone and the ssh commands),
+              published on host as 7663
+      volumes:
+        - container: /var/gerrit/git
+          description:
+            en_US: >-
+              Your Git repositories, plus All-Projects and All-Users
+              (users, groups and settings live here too).
+        - container: /var/gerrit/etc
+          description:
+            en_US: >-
+              gerrit.config, secure.config and the SSH host keys.
+        - container: /var/gerrit/db
+          description:
+            en_US: >-
+              Gerrit's small H2 databases.
+        - container: /var/gerrit/index
+          description:
+            en_US: >-
+              The search index (it can be rebuilt).
+        - container: /var/gerrit/cache
+          description:
+            en_US: >-
+              Caches (safe to delete while stopped).
+        - container: /var/gerrit/data
+          description:
+            en_US: >-
+              Plugin data.
+
+x-casaos:
+  id: com.icestore.gerrit
+  architectures:
+    - amd64
+    - arm64
+  main: gerrit
+  author: HSinghHira
+  category: Developer
+  developer: "GerritCodeReview"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerrit/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerrit/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerrit/screenshot-1.png
+  title:
+    en_US: "Gerrit"
+  tagline:
+    en_US: "Code review and Git hosting, used by Android, Chromium and many more."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/gerrit/](https://icestore.hsinghhira.me/app/gerrit/)
+      for full details
+
+
+      Gerrit is a web-based code review tool built on Git. Every commit
+      you push becomes a change that others review line by line, vote
+      on and only then submit to the branch. It hosts your repositories,
+      with fine-grained access rights, over SSH and HTTP. This is
+      upstream's official image with its out-of-the-box setup, made for
+      trying Gerrit, small teams and staging.
+
+
+      **Features**
+
+
+      - Line-by-line code review with votes (Code-Review, Verified)
+
+
+      - Git hosting over SSH and HTTP
+
+
+      - Fine-grained access rights per project and branch
+
+
+      - Plugins (download commands, replication, webhooks, CI hooks)
+
+
+      - Works with Jenkins, Zuul and other CI
+
+
+      **How to use?**
+
+
+      1. Set CANONICAL_WEB_URL to your ZimaOS IP before installing.
+
+
+      2. Open Gerrit, click Sign in and make the first account (it
+         becomes the admin).
+
+
+      3. Add your SSH key under Settings, create a project and push a
+         change to refs/for/main.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set CANONICAL_WEB_URL. You must do this, or sign-in sends you
+           to localhost. It starts as http://[ZIMAOS-IP-ADDRESS]:7662/
+           and you replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7662/ for example.
+
+
+        2. Start the installation and wait about 5 minutes on the first
+           start.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7662 and click Sign in. Make
+           the first account: it becomes the admin.
+
+
+        4. The out-of-the-box setup lets anyone who can open the page
+           sign in as any account. Keep it on your home network, or
+           switch auth.type in gerrit.config (the app's etc folder) to
+           LDAP or another sign-in method.
+
+
+        5. Git over SSH uses port 7663, like ssh://admin@[ZIMAOS-IP-ADDRESS]:7663/project.
+  index: /
+  port_map: "7662"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.15.0-ubuntu26"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: gerritcodereview/gerrit 3.15.0-ubuntu26 on ports 7662 (web) and 7663 (SSH)
+  repo: "https://github.com/GerritCodeReview/gerrit"
+  support: "https://issues.gerritcodereview.com/"
+  docs: "https://gerrit-review.googlesource.com/Documentation/"
