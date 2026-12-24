@@ -1,0 +1,165 @@
+name: bugpin
+
+services:
+  bugpin:
+    image: registry.arantic.cloud/bugpin/bugpin:1.3.2
+    container_name: bugpin
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=CHANGEME@example.com
+      - TRUST_PROXY=false
+    ports:
+      - target: 7300
+        published: "7514"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7300/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/icon.png
+    x-casaos:
+      id: com.icestore.bugpin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The admin's email, used to sign in. Only read on the first
+              start, before any user exists.
+        - container: TRUST_PROXY
+          description:
+            en_US: >-
+              false when people reach BugPin on its port directly. Set auto
+              behind a reverse proxy on your network, or true behind a
+              public one.
+      ports:
+        - container: "7300"
+          description:
+            en_US: >-
+              BugPin Admin Console, widget script and API, published on
+              host as 7514
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, uploaded screenshots and recordings, and
+              branding.
+
+x-casaos:
+  id: com.icestore.bugpin
+  architectures:
+    - amd64
+  main: bugpin
+  author: HSinghHira
+  category: Developer
+  developer: "Arantic Digital"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugpin/screenshot-1.png
+  title:
+    en_US: "BugPin"
+  tagline:
+    en_US: "Visual bug reporting: a widget for your sites that captures screenshots, recordings and notes."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/bugpin/](https://icestore.hsinghhira.me/app/bugpin/)
+      for full details
+
+
+      BugPin is a self-hosted visual bug reporting tool. Add one script
+      tag to your web app and visitors can send a bug with a screenshot
+      or a screen recording, drawn-on notes and browser details. You
+      triage the reports in the Admin Console, like Marker.io, BugHerd or
+      Usersnap.
+
+
+      **Features**
+
+
+      - Widget with one script tag, for React, Vue, Angular, Svelte or
+        plain pages
+
+
+      - Screenshots with pen, shapes, arrows, text and privacy blur
+
+
+      - Screen recordings, with optional microphone
+
+
+      - Failed network calls, console errors and device details added
+        by itself
+
+
+      - Several projects, GitHub Issues forwarding, light and dark mode
+
+
+      **How to use?**
+
+
+      1. Open BugPin from the Zima OS dashboard and sign in with your
+         ADMIN_EMAIL and the first password changeme123.
+
+
+      2. Pick a new password when asked.
+
+
+      3. Make a project, copy its widget script tag and paste it into
+         your web app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set ADMIN_EMAIL to your email.
+
+
+        2. Start the installation.
+
+
+        3. Open BugPin from the dashboard right away and sign in with your
+           email and the first password changeme123.
+
+
+        4. BugPin asks for a new password. Pick a strong one.
+
+
+        5. Make a project and add its widget script tag to your site.
+  index: /
+  port_map: "7514"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.3.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: registry.arantic.cloud/bugpin/bugpin 1.3.2 (amd64) on port 7514
+  repo: "https://github.com/aranticlabs/bugpin"
+  support: "https://github.com/aranticlabs/bugpin/issues"
+  docs: "https://github.com/aranticlabs/bugpin#readme"
