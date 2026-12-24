@@ -1,0 +1,179 @@
+name: admidio
+
+services:
+  admidio:
+    image: ghcr.io/hsinghhira/admidio:latest
+    container_name: admidio
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIDIO_ROOT_PATH=http://[ZIMAOS-IP-ADDRESS]:7611
+    ports:
+      - target: 8080
+        published: "7611"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /opt/app-root/src/adm_my_files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /opt/app-root/src/plugins
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/themes
+        target: /opt/app-root/src/themes
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null --max-time 8 http://127.0.0.1:8080/system/health.php || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/admidio/icon.png
+    x-casaos:
+      id: com.icestore.admidio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Admidio keeps the one it had at the first start.
+        - container: ADMIDIO_ROOT_PATH
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7611, or use your https domain. Every link
+              and email Admidio makes starts with it. No slash at the end.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Admidio web page, published on host as 7611
+      volumes:
+        - container: /data
+          description:
+            en_US: The MariaDB database (mysql) and its password (secrets.env).
+        - container: /opt/app-root/src/adm_my_files
+          description:
+            en_US: config.php, uploaded documents, photos and backups.
+        - container: /opt/app-root/src/plugins
+          description:
+            en_US: Admidio plugins.
+        - container: /opt/app-root/src/themes
+          description:
+            en_US: Admidio themes.
+
+x-casaos:
+  id: com.icestore.admidio
+  architectures:
+    - amd64
+    - arm64
+  main: admidio
+  author: HSinghHira
+  category: Productivity
+  developer: "Admidio"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/admidio/icon.png
+  title:
+    en_US: "Admidio"
+  tagline:
+    en_US: "Member management for clubs and groups: members, roles, events, lists and documents."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/admidio/](https://icestore.hsinghhira.me/app/admidio/)
+      for full details
+
+
+      Admidio is a member management system for clubs, associations and
+      other organisations. Keep a member list with your own profile
+      fields, give people roles and rights, plan events with sign-ups,
+      share documents and photo albums, send group emails and make
+      lists. Members sign in and keep their own details up to date.
+      MariaDB comes with the app.
+
+
+      **Features**
+
+
+      - Member profiles with your own fields, roles and groups
+
+
+      - Events with sign-ups, a calendar and iCal feeds
+
+
+      - Lists, CSV import and export, birthdays
+
+
+      - Group emails, announcements and a forum-like guestbook
+
+
+      - Documents, files and photo albums
+
+
+      - Several organisations in one install, two-factor sign-in
+
+
+      **How to use?**
+
+
+      1. Set ADMIDIO_ROOT_PATH to http://[ZIMAOS-IP-ADDRESS]:7611 with your
+         ZimaOS IP before you install.
+
+
+      2. Open Admidio from the Zima OS dashboard and follow the installer:
+         name your organisation and make the admin account.
+
+
+      3. Sign in and add your members.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set ADMIDIO_ROOT_PATH first, or links will not work.
+           It starts as http://[ZIMAOS-IP-ADDRESS]:7611 and you replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7611 (no slash at the end).
+
+
+        2. Start the installation. Wait about 2 minutes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7611 and follow the installer.
+           The database is already set up; you only name your organisation
+           and make the admin account.
+
+
+        4. More settings are listed on the Admidio page at
+           https://icestore.hsinghhira.me/app/admidio/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7611"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.0.20"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: admidio 5.0.20 on port 7611, with MariaDB inside the same container
+  repo: "https://github.com/Admidio/admidio"
+  support: "https://github.com/Admidio/admidio/issues"
+  docs: "https://www.admidio.org/dokuwiki/doku.php?id=en:2.0:index"
