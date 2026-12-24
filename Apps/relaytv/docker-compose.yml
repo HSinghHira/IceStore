@@ -1,0 +1,176 @@
+name: relaytv
+
+services:
+  relaytv:
+    image: ghcr.io/mcgeezy/relaytv:v0.15.0
+    container_name: relaytv
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    privileged: true
+    init: true
+    shm_size: 512m
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      - TZ=$TZ
+      - RELAYTV_PORT=7525
+      - RELAYTV_MODE=drm-qt
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "http://127.0.0.1:7525/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/icon.png
+    x-casaos:
+      id: com.icestore.relaytv
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: RELAYTV_PORT
+          description:
+            en_US: >-
+              Port of the web remote. RelayTV uses the host network, so it
+              listens on this port directly. Leave it at 7525.
+        - container: RELAYTV_MODE
+          description:
+            en_US: >-
+              How RelayTV shows video. drm-qt plays full screen on the TV or
+              monitor plugged into this box (HDMI). Set headless when no
+              screen is connected.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              RelayTV settings, linked Plex, Jellyfin, Emby and Seerr
+              accounts, IPTV sources, the queue and uploads.
+        - container: /run/udev
+          description:
+            en_US: >-
+              The host's device list, read only, so the player finds the
+              screen, sound card and TV remote (CEC).
+
+x-casaos:
+  id: com.icestore.relaytv
+  architectures:
+    - amd64
+    - arm64
+  main: relaytv
+  author: HSinghHira
+  category: Media
+  developer: "mcgeezy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/relaytv/screenshot-1.png
+  title:
+    en_US: "RelayTV"
+  tagline:
+    en_US: "Turn the box under your TV into a media player you control from your phone."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/relaytv/](https://icestore.hsinghhira.me/app/relaytv/)
+      for full details
+
+
+      RelayTV plays video full screen on the TV plugged into your server and gives everyone a remote in their phone's browser. Browse Plex, Jellyfin and Emby, send web videos, watch live IPTV channels and build a shared queue. Guests scan the QR code on the TV to join.
+
+
+      **Features**
+
+
+      - Plays on the TV connected to this box over HDMI, with sound
+
+
+      - Phone and desktop web remote, no account or app needed
+
+
+      - Plex, Jellyfin, Emby, Seerr requests and IPTV channels in one place
+
+
+      - Send links from YouTube and other sites, or upload a video
+
+
+      - Shared queue, idle screen with clock and weather, CEC TV control
+
+
+      - Home Assistant integration and an HTTP API
+
+
+      **How to use?**
+
+
+      1. Connect a TV or monitor to this box with HDMI before you install.
+
+
+      2. Open RelayTV (port 7525) on your phone or scan the QR code on the TV.
+
+
+      3. Link your libraries in Settings, then pick something to play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Connect a TV or monitor to this box with HDMI. RelayTV takes over that screen.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7525/ui on your phone, or scan the QR code on the TV.
+
+
+        4. No screen connected? Set RELAYTV_MODE to headless.
+
+
+        5. Anyone on your network can control the player. Set RELAYTV_API_TOKEN to ask for a token.
+
+
+        6. More settings are listed on the RelayTV page at https://icestore.hsinghhira.me/app/relaytv/ (Variables tab). You can add them now or later in the app settings.
+  index: /ui
+  port_map: "7525"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.15.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/mcgeezy/relaytv v0.15.0, host network on port 7525
+      - Privileged, so the player can use the box's screen (DRM/KMS), GPU and sound card
+  repo: "https://github.com/mcgeezy/relaytv"
+  support: "https://github.com/mcgeezy/relaytv/issues"
+  docs: "https://relaytv.app/docs/"
