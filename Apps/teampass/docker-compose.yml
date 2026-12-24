@@ -1,0 +1,188 @@
+name: teampass
+
+services:
+  teampass:
+    image: ghcr.io/hsinghhira/teampass:latest
+    container_name: teampass
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TEAMPASS_URL=http://[ZIMAOS-IP-ADDRESS]:7570
+    ports:
+      - target: 80
+        published: "7570"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/secrets
+        target: /var/www/html/secrets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "--no-verbose"
+        - "--tries=1"
+        - "--spider"
+        - "http://127.0.0.1/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teampass/icon.png
+    x-casaos:
+      id: com.icestore.teampass
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: TEAMPASS_URL
+          description:
+            en_US: >-
+              The address you open TeamPass at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP, like http://192.168.1.20:7570 for example.
+              It is shown in the logs with the installer link.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              TeamPass web page and API, published on host as 7570
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with every password, folder and user, and
+              secrets.env with this install's database password. Back it up.
+        - container: /var/www/html/storage
+          description:
+            en_US: >-
+              TeamPass settings (settings.php), attachments, uploads, backups
+              and logs. Back it up.
+        - container: /var/www/html/secrets
+          description:
+            en_US: >-
+              The master encryption key TeamPass makes during install. Without
+              it the passwords can't be read: back it up and keep it safe.
+
+x-casaos:
+  id: com.icestore.teampass
+  architectures:
+    - amd64
+    - arm64
+  main: teampass
+  author: HSinghHira
+  category: Others
+  developer: "Nils Laumaillé"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teampass/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teampass/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teampass/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teampass/screenshot-1.png
+  title:
+    en_US: "TeamPass"
+  tagline:
+    en_US: "Shared password manager for teams, with folders, roles and fine-grained access"
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/teampass/](https://icestore.hsinghhira.me/app/teampass/)
+      for full details
+
+
+      TeamPass is a password manager for teams. Passwords are kept in folders, and roles decide who can see, change or share each folder. Everything is encrypted, every change is logged, and people can sign in with local accounts, LDAP or two-factor codes. MariaDB is built in, so it is one container with nothing else to set up.
+
+
+      **Features**
+
+
+      - Folders and sub-folders of passwords, notes and files
+
+
+      - Roles and per-folder rights for reading, writing and deleting
+
+
+      - Encrypted items, personal folders and one-time share links
+
+
+      - Two-factor sign-in with Google Authenticator, Duo or Yubico
+
+
+      - LDAP and Active Directory sign-in
+
+
+      - History and logs of who saw or changed what
+
+
+      - Import from KeePass and CSV, a browser extension and an API
+
+
+      **How to use?**
+
+
+      1. Install TeamPass and open the app's logs.
+
+
+      2. Find the box marked CREDENTIALS. It has the installer link and the database details.
+
+
+      3. Open the installer link and type the database details into it. Make the admin password there.
+
+
+      4. Restart the app once when the installer is done, then sign in as admin.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set TEAMPASS_URL now if you like: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP.
+
+
+        2. Start the installation and wait a minute.
+
+
+        3. Open the app's logs. Find the box marked CREDENTIALS. It has the installer link and the database host, name, user and password.
+
+
+        4. Open the installer link and go through the steps. Type in the database details from the box, and pick the admin password.
+
+
+        5. When the installer says it is done, restart the app once. Then sign in as admin with that password.
+
+
+        6. Back up the three app folders. The secrets folder holds the key that unlocks every password.
+  index: /
+  port_map: "7570"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.5.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on port 7570
+      - Built on teampass/teampass 3.2.5.1, with MariaDB added inside the same container
+      - Each install makes its own database password on first start; the installer details are in the CREDENTIALS box in the logs
+  repo: "https://github.com/nilsteampassnet/TeamPass"
+  support: "https://github.com/nilsteampassnet/TeamPass/issues"
+  docs: "https://documentation.teampass.net/"
