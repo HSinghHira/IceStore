@@ -17,25 +17,14 @@
 
 ARG HELPDESK_REF=v0.2.0-beta.1
 
-FROM node:26.15.1-bookworm-slim
-ARG HELPDESK_REF
-
-# PostgreSQL's major version is pinned (18), so a newer Debian never changes
-# the data format.
-RUN set -eux; \
-    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
-    mkdir -p /etc/postgresql-common; echo 'create_main_cluster = false' > /etc/postgresql-common/createcluster.conf; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
-    . /etc/os-release; \
-    install -d /usr/share/keyrings; \
-    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg; \
-    echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends postgresql-18 nginx supervisor openssl util-linux procps tzdata; \
-    rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
-
 # ---- upstream's apps/api and apps/web Dockerfiles, from the release tarball ----
+# Built once on the runner's own platform and copied into each image: the
+# output is plain JavaScript (no native modules), and Node 26 under QEMU
+# crashes with "Illegal instruction" when the arm64 image builds it.
+FROM --platform=$BUILDPLATFORM node:26.15.1-bookworm-slim AS img-node-build
+
+FROM img-node-build AS build
+ARG HELPDESK_REF
 ADD https://github.com/trevordotson07/HelpDesk/archive/refs/tags/${HELPDESK_REF}.tar.gz /tmp/helpdesk.tar.gz
 RUN set -eux; \
     mkdir -p /tmp/src; \
@@ -57,6 +46,26 @@ RUN set -eux; \
     test -f /app/web/index.html; \
     rm -rf /tmp/src /tmp/helpdesk.tar.gz /root/.cache /root/.local/share/pnpm; \
     chmod -R a+rX /app
+
+FROM node:26.15.1-bookworm-slim
+ARG HELPDESK_REF
+
+# PostgreSQL's major version is pinned (18), so a newer Debian never changes
+# the data format.
+RUN set -eux; \
+    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod +x /usr/sbin/policy-rc.d; \
+    mkdir -p /etc/postgresql-common; echo 'create_main_cluster = false' > /etc/postgresql-common/createcluster.conf; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
+    . /etc/os-release; \
+    install -d /usr/share/keyrings; \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg; \
+    echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends postgresql-18 nginx supervisor openssl util-linux procps tzdata; \
+    rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default
+
+COPY --from=build /app /app
 
 COPY nginx.conf /etc/nginx/conf.d/helpdesk.conf
 COPY icestore-init.sh /usr/local/bin/icestore-init
