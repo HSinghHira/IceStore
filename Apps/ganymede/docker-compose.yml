@@ -1,0 +1,191 @@
+name: ganymede
+
+services:
+  ganymede:
+    image: ghcr.io/hsinghhira/ganymede:latest
+    container_name: ganymede
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TWITCH_CLIENT_ID=CHANGEME
+      - TWITCH_CLIENT_SECRET=
+    ports:
+      - target: 4000
+        published: "7658"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Ganymede
+        target: /data/videos
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ganymede/icon.png
+    x-casaos:
+      id: com.icestore.ganymede
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              User ID that owns the archived files. Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              Group ID that owns the archived files. Filled in by ZimaOS.
+        - container: TWITCH_CLIENT_ID
+          description:
+            en_US: >-
+              Required. Client ID of your Twitch application (make one
+              at https://dev.twitch.tv/console/apps).
+        - container: TWITCH_CLIENT_SECRET
+          description:
+            en_US: >-
+              Required. Client secret of your Twitch application.
+      ports:
+        - container: "4000"
+          description:
+            en_US: >-
+              Ganymede web page and API, published on host as 7658
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The built-in PostgreSQL database, config, logs, temporary
+              downloads and secrets.env with the database password.
+        - container: /data/videos
+          description:
+            en_US: >-
+              Your archived VODs, live streams, chat and thumbnails, in
+              /DATA/Media/Ganymede. This folder can get very big.
+
+x-casaos:
+  id: com.icestore.ganymede
+  architectures:
+    - amd64
+    - arm64
+  main: ganymede
+  author: HSinghHira
+  category: Media
+  developer: "Zibbp"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ganymede/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ganymede/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ganymede/screenshot-1.png
+  title:
+    en_US: "Ganymede"
+  tagline:
+    en_US: "Twitch VOD and live stream archiver with a rendered, replayable chat."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/ganymede/](https://icestore.hsinghhira.me/app/ganymede/)
+      for full details
+
+
+      Ganymede archives Twitch videos and live streams to your server,
+      together with their chat. You watch them later in its web page with
+      the chat replayed beside the video, and every archive also gets a
+      rendered chat video so the files work without Ganymede. Watch
+      channels and new VODs or live streams are saved by themselves.
+      PostgreSQL runs inside the same container.
+
+
+      **Features**
+
+
+      - Archive Twitch VODs, highlights, clips and live streams
+
+
+      - Chat replay beside the video, plus a rendered chat video
+
+
+      - Watch channels: save new VODs and go live automatically
+
+
+      - Quality, chapters, muted segments and sprite thumbnails
+
+
+      - Several users, playlists, progress tracking
+
+
+      - Plain files and folders you can use without Ganymede
+
+
+      **How to use?**
+
+
+      1. Set TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET before installing.
+
+
+      2. Open Ganymede and sign in with admin / ganymede, then change the
+         password.
+
+
+      3. Add a channel or paste a VOD link under Archive.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make a Twitch application at https://dev.twitch.tv/console/apps
+           (any name, redirect address http://localhost).
+
+
+        2. Put its client ID in TWITCH_CLIENT_ID and its client secret in
+           TWITCH_CLIENT_SECRET. You must do this, or Ganymede can't
+           archive anything.
+
+
+        3. Start the installation and wait about 3 minutes.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7658 and sign in with user
+           name admin and password ganymede.
+
+
+        5. Change the password right away under your profile.
+
+
+        6. Archived videos are saved in /DATA/Media/Ganymede. More
+           settings (sign-in rules, OAuth, download limits) are listed on
+           the Ganymede page at https://icestore.hsinghhira.me/app/ganymede/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7658"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.1.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/zibbp/ganymede 5.1.1 with PostgreSQL 14 inside, on port 7658
+  repo: "https://github.com/Zibbp/ganymede"
+  support: "https://github.com/Zibbp/ganymede/issues"
+  docs: "https://github.com/Zibbp/ganymede/wiki"
