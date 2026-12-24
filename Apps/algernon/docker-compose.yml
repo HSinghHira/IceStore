@@ -1,0 +1,158 @@
+name: algernon
+
+services:
+  algernon:
+    image: ghcr.io/hsinghhira/algernon:latest
+    container_name: algernon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7551"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/www
+        target: /srv/algernon
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/lib/algernon
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/algernon/icon.png
+    x-casaos:
+      id: com.icestore.algernon
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Algernon web server, published on host as 7551
+      volumes:
+        - container: /srv/algernon
+          description:
+            en_US: >-
+              The files Algernon serves: Markdown, HTML, Lua and templates.
+              Put your site here.
+        - container: /var/lib/algernon
+          description:
+            en_US: >-
+              Algernon's own database (users, permissions and Lua key/value
+              data).
+
+x-casaos:
+  id: com.icestore.algernon
+  architectures:
+    - amd64
+    - arm64
+  main: algernon
+  author: HSinghHira
+  category: Developer
+  developer: "Alexander F. Rødseth"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/algernon/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/algernon/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/algernon/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/algernon/screenshot-1.png
+  title:
+    en_US: "Algernon"
+  tagline:
+    en_US: "Small web server for Markdown, Lua, HTML and JSX pages, with live reload."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/algernon/](https://icestore.hsinghhira.me/app/algernon/)
+      for full details
+
+
+      Algernon is a small, self-contained web server. Drop Markdown, HTML, Lua, Pongo2, Amber or JSX files in a folder and it serves them as web pages, with server-side Lua for small apps and APIs and a built-in key/value database.
+
+
+      **Features**
+
+
+      - Markdown pages with built-in themes
+
+
+      - Server-side Lua for pages, forms and JSON APIs
+
+
+      - Pongo2, Amber, HTML and JSX templates
+
+
+      - Built-in database, users and permissions
+
+
+      - Dev mode that shows changes and errors at once, or a cached production mode
+
+
+      - A welcome page on first start so you can see it works
+
+
+      **How to use?**
+
+
+      1. Open Algernon from the Zima OS dashboard to see the welcome page.
+
+
+      2. Open /DATA/AppData/algernon/www with the Files app and replace index.md with your own files.
+
+
+      3. Reload the page in your browser to see your changes.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7551 in your browser to see the welcome page.
+
+
+        3. Put your own files in /DATA/AppData/algernon/www with the Files app.
+
+
+        4. More settings are listed on the Algernon page at https://icestore.hsinghhira.me/app/algernon/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7551"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.19.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Algernon v1.19.3, built from upstream source on port 7551 (upstream's Docker Hub image is amd64 only and untagged)
+      - Runs in plain HTTP mode; put a reverse proxy in front for HTTPS
+  repo: "https://github.com/xyproto/algernon"
+  support: "https://github.com/xyproto/algernon/issues"
+  docs: "https://github.com/xyproto/algernon#readme"
