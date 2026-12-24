@@ -1,0 +1,156 @@
+name: honeywire
+
+services:
+  honeywire:
+    image: ghcr.io/andreicscs/honeywire-hub:v2.1.0
+    container_name: honeywire
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - HW_ENV=development
+      - HW_PORT=8080
+      - HW_DB_PATH=/data/honeywire.db
+    ports:
+      - target: 8080
+        published: "7457"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/honeywire/icon.png
+    x-casaos:
+      id: com.icestore.honeywire
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: HW_ENV
+          description:
+            en_US: >-
+              development lets you sign in over plain http. Change it to
+              production only when the Hub is behind an https reverse
+              proxy.
+        - container: HW_PORT
+          description:
+            en_US: >-
+              The Hub's port inside the container. Keep 8080.
+        - container: HW_DB_PATH
+          description:
+            en_US: >-
+              Where the SQLite database is kept. Leave it as it is.
+      ports:
+        - container: "8080"
+          description:
+            en_US: HoneyWire Hub dashboard and sensor API, published on host as 7457
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database with events, nodes, sensors and
+              settings.
+
+x-casaos:
+  id: com.icestore.honeywire
+  architectures:
+    - amd64
+  main: honeywire
+  author: HSinghHira
+  category: Networking
+  developer: "andreicscs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/honeywire/icon.png
+  title:
+    en_US: "HoneyWire"
+  tagline:
+    en_US: "Honeypot tripwires that warn you the moment an intruder pokes around."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/honeywire/](https://icestore.hsinghhira.me/app/honeywire/)
+      for full details
+
+
+      HoneyWire is an early-warning system for your home or office
+      network. You place small decoy sensors (fake services, canary
+      files, scan detectors) where nobody should ever look. When one is
+      touched, the Hub shows the event with its details and sends you an
+      alert. This app is the Hub with its dashboard.
+
+
+      **Features**
+
+
+      - Dashboard with live events and forensic details
+
+
+      - Manage nodes and sensors from the browser
+
+
+      - Official sensors: TCP tarpit, router decoy, file canary, ICMP
+        canary, network scan detector
+
+
+      - Alerts to Discord, Slack, ntfy and Gotify
+
+
+      - Syslog forwarding to Splunk, Elastic, Wazuh and others
+
+
+      - Write your own sensors with a simple JSON event format
+
+
+      **How to use?**
+
+
+      1. Open HoneyWire and create your master password.
+
+
+      2. Check the Hub address, then click Initialize Hub.
+
+
+      3. Add a node and run the command it shows on that machine to
+         install the setup wizard and sensors.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The Hub starts in a few seconds.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7457 and create your master
+           password.
+
+
+        3. Set the Hub address to http://[ZIMAOS-IP-ADDRESS]:7457 with
+           your ZimaOS IP, so sensors on other machines can reach it.
+
+
+        4. Sensors run on other machines. Add a node in the Hub and run
+           the command it shows there.
+  index: /
+  port_map: "7457"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.1.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/andreicscs/honeywire-hub v2.1.0 on port 7457 (amd64 only, as upstream)
+  repo: "https://github.com/andreicscs/HoneyWire"
+  support: "https://github.com/andreicscs/HoneyWire/issues"
+  docs: "https://github.com/andreicscs/HoneyWire/tree/main/Docs"
