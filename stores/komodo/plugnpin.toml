@@ -1,0 +1,53 @@
+# PlugNPiN from IceStore (https://icestore.hsinghhira.me/app/plugnpin/).
+# Generated from Apps/plugnpin/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "plugnpin"
+description = "Label a container, and PlugNPiN adds its Pi-hole or AdGuard Home DNS record and Nginx Proxy Manager host."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7665/metrics"]
+file_contents = '''
+# Generated from Apps/plugnpin/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/plugnpin.yml.
+name: plugnpin
+services:
+  plugnpin:
+    image: ghcr.io/deepspace2/plugnpin:1.1.0
+    container_name: plugnpin
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - NGINX_PROXY_MANAGER_HOST=CHANGEME
+    - NGINX_PROXY_MANAGER_USERNAME=CHANGEME
+    - NGINX_PROXY_MANAGER_PASSWORD=CHANGEME
+    - PIHOLE_HOST=CHANGEME
+    - PIHOLE_PASSWORD=CHANGEME
+    - METRICS=true
+    ports:
+    - target: 9100
+      published: '7665'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      bind:
+        create_host_path: false
+      read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+'''

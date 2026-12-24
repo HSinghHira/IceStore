@@ -1,0 +1,54 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "PlugNPiN opens on port 7665 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/plugnpin/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/deepspace2/plugnpin:1.1.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "NGINX_PROXY_MANAGER_HOST=CHANGEME",
+        "NGINX_PROXY_MANAGER_USERNAME=CHANGEME",
+        "NGINX_PROXY_MANAGER_PASSWORD=CHANGEME",
+        "PIHOLE_HOST=CHANGEME",
+        "PIHOLE_PASSWORD=CHANGEME",
+        "METRICS=true"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plugnpin/icon.png"
+      },
+      "ports": [
+        "7665:9100/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock",
+          "ReadOnly": true
+        }
+      ],
+      "stop_grace_period": 20,
+      "mem_limit": "128M",
+      "cpus": 0.5,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:9100",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
