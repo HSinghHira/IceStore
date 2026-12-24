@@ -1,0 +1,170 @@
+name: filebrowser
+
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.63.23
+    container_name: filebrowser
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7521"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA
+        target: /srv
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1:80/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/icon.png
+    x-casaos:
+      id: com.icestore.filebrowser
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              File Browser web page, published on host as 7521
+      volumes:
+        - container: /srv
+          description:
+            en_US: >-
+              The files you browse. It is your whole /DATA folder, so you can
+              reach every share on the box.
+        - container: /database
+          description:
+            en_US: >-
+              filebrowser.db with users, shares and settings.
+        - container: /config
+          description:
+            en_US: >-
+              settings.json, made on first start.
+
+x-casaos:
+  id: com.icestore.filebrowser
+  architectures:
+    - amd64
+    - arm64
+  main: filebrowser
+  author: HSinghHira
+  category: Productivity
+  developer: "File Browser"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filebrowser/screenshot-1.png
+  title:
+    en_US: "File Browser"
+  tagline:
+    en_US: "Browse, upload, edit and share the files on your server from a web page."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/filebrowser/](https://icestore.hsinghhira.me/app/filebrowser/)
+      for full details
+
+
+      File Browser is a file manager in your web browser. Upload, download, move, rename, preview and edit the files on your server, and share them with a link. It opens on your /DATA folder.
+
+
+      **Features**
+
+
+      - Upload, download, copy, move, rename and delete files and folders
+
+
+      - Preview photos, videos, music and PDFs, and edit text files
+
+
+      - Share links with an expiry date and an optional password
+
+
+      - Several users, each with their own folder and rights
+
+
+      - Search, archive downloads (zip, tar.gz) and light or dark theme
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the line "User 'admin' initialized with randomly generated password".
+
+
+      2. Open File Browser and sign in as admin with that password.
+
+
+      3. Change the password under Settings, then browse your files.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. The first start takes a few seconds.
+
+
+        3. Open the app's logs. Find the line "User 'admin' initialized with randomly generated password" and copy the password. It is shown only once.
+
+
+        4. Open File Browser and sign in as admin with that password. Change it under Settings.
+
+
+        5. File Browser shows your whole /DATA folder and can change any file in it. Give other users their own folder in Settings > User Management.
+
+
+        6. More settings are listed on the File Browser page at https://icestore.hsinghhira.me/app/filebrowser/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7521"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.63.23"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: filebrowser/filebrowser v2.63.23 on port 7521
+      - Opens on /DATA and runs as root so it can read and write every share
+  repo: "https://github.com/filebrowser/filebrowser"
+  support: "https://github.com/filebrowser/filebrowser/issues"
+  docs: "https://filebrowser.org"
