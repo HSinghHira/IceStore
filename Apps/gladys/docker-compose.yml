@@ -1,0 +1,182 @@
+name: gladys
+
+services:
+  gladys:
+    image: gladysassistant/gladys:v5.3.8
+    container_name: gladys
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: host
+    cgroup: host
+    environment:
+      - TZ=$TZ
+      - NODE_ENV=production
+      - SERVER_PORT=7452
+      - SQLITE_FILE_PATH=/var/lib/gladysassistant/gladys-production.db
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/gladysassistant
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /dev
+        target: /dev
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gladys/icon.png
+    x-casaos:
+      id: com.icestore.gladys
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: NODE_ENV
+          description:
+            en_US: >-
+              Leave it at production.
+        - container: SERVER_PORT
+          description:
+            en_US: >-
+              The port of the web page on your ZimaOS (Gladys uses the
+              host network). Keep 7452.
+        - container: SQLITE_FILE_PATH
+          description:
+            en_US: >-
+              Where the database is kept. Leave it as it is.
+      ports:
+        - container: "7452"
+          description:
+            en_US: Gladys web page on the host network, published on host as 7452
+      volumes:
+        - container: /var/lib/gladysassistant
+          description:
+            en_US: >-
+              The database, backups and the data of the add-ons Gladys
+              starts (Zigbee2MQTT, MQTT broker, Matter).
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Gladys can start its add-ons
+              (Zigbee2MQTT, MQTT broker) as their own containers.
+        - container: /dev
+          description:
+            en_US: >-
+              The host's devices, for USB sticks (Zigbee, Z-Wave) and
+              Bluetooth.
+        - container: /run/udev
+          description:
+            en_US: >-
+              Device names from the host, read only, so USB sticks are
+              found by name.
+
+x-casaos:
+  id: com.icestore.gladys
+  architectures:
+    - amd64
+    - arm64
+  main: gladys
+  author: HSinghHira
+  category: Home
+  developer: "Gladys Assistant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gladys/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gladys/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gladys/screenshot-1.png
+  title:
+    en_US: "Gladys Assistant"
+  tagline:
+    en_US: "Privacy-first home automation for your lights, sensors and cameras."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/gladys/](https://icestore.hsinghhira.me/app/gladys/)
+      for full details
+
+
+      Gladys Assistant is a home assistant that keeps your data at home.
+      Connect lights, plugs, sensors and cameras, see them on dashboards
+      and make scenes that run on a schedule or when something happens.
+      It runs on the host network so it can find devices on your home
+      network.
+
+
+      **Features**
+
+
+      - Zigbee (Zigbee2MQTT), Z-Wave, Matter, MQTT, Philips Hue, Tasmota,
+        Sonos, Xiaomi, Tuya and more
+
+
+      - Dashboards for phones and computers
+
+
+      - Scenes with triggers, conditions and actions
+
+
+      - Cameras, energy monitoring and charts
+
+
+      - Telegram and calendar integrations
+
+
+      - Starts its own add-ons (Zigbee2MQTT, MQTT broker) in Docker
+
+
+      **How to use?**
+
+
+      1. Open Gladys and create your account.
+
+
+      2. Pick your house and rooms.
+
+
+      3. Go to Integrations and add your devices.
+
+
+      4. Make a dashboard and your first scene.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Gladys starts in about a minute.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7452 in your browser.
+
+
+        3. Create your account on the first page. The first account is
+           the admin.
+
+
+        4. Plug in USB sticks (Zigbee, Z-Wave) before you add those
+           integrations.
+  index: /
+  port_map: "7452"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.3.8"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: gladysassistant/gladys v5.3.8 on the host network, port 7452
+  repo: "https://github.com/GladysAssistant/Gladys"
+  support: "https://github.com/GladysAssistant/Gladys/issues"
+  docs: "https://gladysassistant.com/docs/"
