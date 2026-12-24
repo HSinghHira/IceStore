@@ -1,0 +1,49 @@
+# Generated from Apps/nginx-proxy-manager/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/nginx-proxy-manager.yml.
+name: nginx-proxy-manager
+services:
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:2.17.1
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 81
+      published: '7552'
+      protocol: tcp
+    - target: 80
+      published: '7553'
+      protocol: tcp
+    - target: 443
+      published: '7554'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/letsencrypt
+      target: /etc/letsencrypt
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /usr/bin/check-health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 128M

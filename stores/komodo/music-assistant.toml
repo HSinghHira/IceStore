@@ -1,0 +1,55 @@
+# Music Assistant from IceStore (https://icestore.hsinghhira.me/app/music-assistant/).
+# Generated from Apps/music-assistant/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "music-assistant"
+description = "Music library manager that streams local and online music to your speakers."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7652/"]
+file_contents = '''
+# Generated from Apps/music-assistant/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/music-assistant.yml.
+name: music-assistant
+services:
+  music-assistant:
+    image: ghcr.io/hsinghhira/music-assistant:latest
+    container_name: music-assistant
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: host
+    cap_add:
+    - SYS_ADMIN
+    - DAC_READ_SEARCH
+    security_opt:
+    - apparmor:unconfined
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

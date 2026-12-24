@@ -1,0 +1,85 @@
+# Traefik from IceStore (https://icestore.hsinghhira.me/app/traefik/).
+# Generated from Apps/traefik/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "traefik"
+description = "Reverse proxy that finds your Docker apps by itself and gets SSL certificates for them."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7555/dashboard/"]
+file_contents = '''
+# Generated from Apps/traefik/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/traefik.yml.
+name: traefik
+services:
+  traefik:
+    image: traefik:v3.8.3
+    container_name: traefik
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command:
+    - --api.dashboard=true
+    - --api.insecure=true
+    - --ping=true
+    - --log.level=INFO
+    - --entrypoints.web.address=:80
+    - --entrypoints.websecure.address=:443
+    - --providers.docker=true
+    - --providers.docker.exposedbydefault=false
+    - --providers.file.directory=/etc/traefik/dynamic
+    - --providers.file.watch=true
+    - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+    - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+    - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7555'
+      protocol: tcp
+    - target: 80
+      published: '7556'
+      protocol: tcp
+    - target: 443
+      published: '7557'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: ${APPDATA}/dynamic
+      target: /etc/traefik/dynamic
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/letsencrypt
+      target: /letsencrypt
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - traefik
+      - healthcheck
+      - --ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
