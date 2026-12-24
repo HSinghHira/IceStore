@@ -1,0 +1,60 @@
+# Goploader from IceStore (https://icestore.hsinghhira.me/app/goploader/).
+# Generated from Apps/goploader/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "goploader"
+description = "Share files and text with short links, encrypted on the server, from the browser or curl."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7467/"]
+file_contents = '''
+# Generated from Apps/goploader/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/goploader.yml.
+name: goploader
+services:
+  goploader:
+    image: ghcr.io/hsinghhira/goploader:latest
+    container_name: goploader
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:7467
+    ports:
+    - target: 8080
+      published: '7467'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

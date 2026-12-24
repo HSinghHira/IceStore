@@ -1,0 +1,53 @@
+# Generated from Apps/teampass/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/teampass.yml.
+name: teampass
+services:
+  teampass:
+    image: ghcr.io/hsinghhira/teampass:latest
+    container_name: teampass
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - TEAMPASS_URL=http://${SERVER_IP}:7570
+    ports:
+    - target: 80
+      published: '7570'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /var/www/html/storage
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/secrets
+      target: /var/www/html/secrets
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --no-verbose
+      - --tries=1
+      - --spider
+      - http://127.0.0.1/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
