@@ -1,0 +1,164 @@
+name: gitlab
+
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    container_name: gitlab
+    restart: unless-stopped
+    stop_grace_period: 120s
+    network_mode: bridge
+    shm_size: "256m"
+    environment:
+      - TZ=$TZ
+      - GITLAB_OMNIBUS_CONFIG=external_url 'http://CHANGEME_LAN_IP:7744'; nginx['listen_port'] = 80; gitlab_rails['gitlab_shell_ssh_port'] = 7745
+    ports:
+      - target: 80
+        published: "7744"
+        protocol: tcp
+      - target: 22
+        published: "7745"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/gitlab
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log/gitlab
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/opt/gitlab
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6144M
+        reservations:
+          cpus: "0.00"
+          memory: 2048M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitlab/icon.png
+    x-casaos:
+      id: com.icestore.gitlab
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: GITLAB_OMNIBUS_CONFIG
+          description:
+            en_US: >-
+              Required. GitLab settings, one per semicolon. Put your
+              ZimaOS IP or domain in external_url and keep the listen port
+              at 80.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              GitLab web page, published on host as 7744
+        - container: "22"
+          description:
+            en_US: >-
+              Git over SSH, published on host as 7745
+      volumes:
+        - container: /etc/gitlab
+          description:
+            en_US: >-
+              GitLab's settings, keys and the first root password.
+        - container: /var/log/gitlab
+          description:
+            en_US: >-
+              GitLab's logs.
+        - container: /var/opt/gitlab
+          description:
+            en_US: >-
+              Repositories, database, uploads and registry.
+
+x-casaos:
+  id: com.icestore.gitlab
+  architectures:
+    - amd64
+    - arm64
+  main: gitlab
+  author: HSinghHira
+  category: Developer
+  developer: "GitLab Inc"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gitlab/icon.png
+  title:
+    en_US: "GitLab CE"
+  tagline:
+    en_US: "Complete DevOps platform with Git hosting, merge requests, issues, CI/CD and a registry."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gitlab/](https://icestore.hsinghhira.me/app/gitlab/) for full details
+
+
+      GitLab Community Edition is a complete DevOps platform in one container. Host Git repositories, review code in merge requests, plan with issues and boards, and build, test and deploy with GitLab CI/CD. It bundles its own PostgreSQL, Redis and web server.
+
+
+      **Features**
+
+
+      - Git repositories with merge requests and code review
+
+
+      - Issues, boards, milestones and wikis
+
+
+      - Built-in CI/CD pipelines (add a GitLab Runner)
+
+
+      - Container and package registries
+
+
+      - Users, groups and fine-grained permissions
+
+
+      **How to use?**
+
+
+      1. Open GitLab CE from the Zima OS dashboard. The first start takes several minutes.
+
+
+      2. Sign in as root with the password in the file initial_root_password in the app's config folder.
+
+
+      3. Change the root password, then create your user, groups and projects.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check GITLAB_OMNIBUS_CONFIG has your ZimaOS IP in external_url. Clone links and redirects use it.
+
+
+        2. Start the installation. GitLab needs about 4 GB of memory and the first start takes 5 to 10 minutes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7744 in your browser.
+
+
+        4. Sign in as root. The password is in /DATA/AppData/gitlab/config/initial_root_password, which GitLab deletes after 24 hours.
+
+
+        5. Change the root password under your avatar, Edit profile, Password.
+
+
+        6. More settings are listed on the GitLab CE page at https://icestore.hsinghhira.me/app/gitlab/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7744"
+  scheme: http
+  is_uncontrolled: false
+  version: "19.7.0-ce.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, GitLab CE 19.7.0 with the web page on port 7744 and SSH on 7745
+  repo: "https://gitlab.com/gitlab-org/gitlab"
+  support: "https://gitlab.com/gitlab-org/gitlab/issues"
+  docs: "https://docs.gitlab.com/install/docker/"
