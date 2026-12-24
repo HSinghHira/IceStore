@@ -1,0 +1,164 @@
+name: imagor
+
+services:
+  imagor:
+    image: shumc/imagor:1.10.8
+    container_name: imagor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - IMAGOR_UNSAFE=1
+      - FILE_LOADER_BASE_DIR=/data/images
+      - FILE_RESULT_STORAGE_BASE_DIR=/data/cache
+    ports:
+      - target: 8000
+        published: "7450"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/imagor/icon.png
+    x-casaos:
+      id: com.icestore.imagor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: IMAGOR_UNSAFE
+          description:
+            en_US: >-
+              1 lets anyone who can reach the port use /unsafe/ links
+              without a signature (fine on a home network). Set it to 0
+              and set IMAGOR_SECRET to accept signed links only.
+        - container: FILE_LOADER_BASE_DIR
+          description:
+            en_US: >-
+              Folder that imagor reads local images from. Put your
+              pictures in the images folder of the app data.
+        - container: FILE_RESULT_STORAGE_BASE_DIR
+          description:
+            en_US: >-
+              Folder where finished images are kept, so the same link is
+              served fast the next time. Leave it empty to turn this off.
+      ports:
+        - container: "8000"
+          description:
+            en_US: imagor image links and API, published on host as 7450
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              images (pictures imagor can load by name) and cache
+              (finished images).
+
+x-casaos:
+  id: com.icestore.imagor
+  architectures:
+    - amd64
+    - arm64
+  main: imagor
+  author: HSinghHira
+  category: Media
+  developer: "Adrian Shum"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/imagor/icon.png
+  title:
+    en_US: "imagor"
+  tagline:
+    en_US: "Fast image resize, crop and convert server built on libvips."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/imagor/](https://icestore.hsinghhira.me/app/imagor/)
+      for full details
+
+
+      imagor is a fast image processing server. You ask for a picture
+      with a link that says how to change it (size, crop, filters,
+      format) and imagor sends the finished image back. It uses the
+      same link style as thumbor, so it can replace it. It has no web
+      page of its own: it is a service for your websites and apps.
+
+
+      **Features**
+
+
+      - Resize, crop, smart crop, rotate and flip
+
+
+      - Filters: blur, watermark, fill, hue, quality, format and more
+
+
+      - WebP, AVIF, JPEG XL, PNG, GIF and animated images
+
+
+      - Loads pictures from the web or from its own images folder
+
+
+      - Keeps finished images in a cache folder
+
+
+      - thumbor compatible links, optional signed links
+
+
+      **How to use?**
+
+
+      1. In the Files app, make a folder named images in
+         AppData/imagor/data and put a picture in it, like photo.jpg.
+
+
+      2. Open
+         http://[ZIMAOS-IP-ADDRESS]:7450/unsafe/fit-in/300x300/photo.jpg
+         to get it at 300 by 300.
+
+
+      3. Use any picture on the web the same way:
+         http://[ZIMAOS-IP-ADDRESS]:7450/unsafe/200x200/smart/https://example.com/image.png
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. imagor starts in a few seconds.
+
+
+        2. imagor has no web page. Opening
+           http://[ZIMAOS-IP-ADDRESS]:7450 only shows its version.
+
+
+        3. In the Files app, make a folder named images in
+           AppData/imagor/data and put pictures in it. Then open http://[ZIMAOS-IP-ADDRESS]:7450/unsafe/fit-in/300x300/photo.jpg
+           with your picture's name.
+
+
+        4. More settings (signed links, cache time, auto WebP) are
+           listed on the imagor page at
+           https://icestore.hsinghhira.me/app/imagor/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7450"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.10.8"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: shumc/imagor 1.10.8 on port 7450
+  repo: "https://github.com/cshum/imagor"
+  support: "https://github.com/cshum/imagor/issues"
+  docs: "https://docs.imagor.net"
