@@ -1,0 +1,154 @@
+name: workout-tracker
+
+services:
+  workout-tracker:
+    image: ghcr.io/hsinghhira/workout-tracker:latest
+    container_name: workout-tracker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7603"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sSLf -o /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/icon.png
+    x-casaos:
+      id: com.icestore.workout-tracker
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Workout Tracker web page, published on host as 7603
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database (database.db), uploaded workout files and this
+              install's sign-in key (.jwt_encryption_key). Back up the whole
+              folder.
+
+x-casaos:
+  id: com.icestore.workout-tracker
+  architectures:
+    - amd64
+    - arm64
+  main: workout-tracker
+  author: HSinghHira
+  category: Productivity
+  developer: "jovandeginste"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/workout-tracker/screenshot-1.png
+  title:
+    en_US: "Workout Tracker"
+  tagline:
+    en_US: "Keep your runs, rides and gym sessions with maps, stats, records and a heatmap."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/workout-tracker/](https://icestore.hsinghhira.me/app/workout-tracker/)
+      for full details
+
+
+      Workout Tracker keeps your workouts on your own server. Upload GPX,
+      TCX or FIT files (by hand or from apps like FitoTrack), add manual
+      workouts like weight lifting or swimming, track daily stats such as
+      weight and steps, and see your progress in statistics, records,
+      route segments and a heatmap of everywhere you have been. It works
+      for you, your family and friends, each with their own account.
+
+
+      **Features**
+
+
+      - Upload GPX, TCX and FIT files, by hand or through the API
+
+
+      - Manual workouts with repetitions, weight or duration
+
+
+      - Daily measurements (weight, steps and more)
+
+
+      - Route segments that are matched to your workouts
+
+
+      - Statistics, records, equipment and a heatmap
+
+
+      - Several users, LDAP or OpenID Connect sign-in
+
+
+      **How to use?**
+
+
+      1. Open Workout Tracker from the Zima OS dashboard.
+
+
+      2. Sign in as admin with password admin, then change the password
+         under Profile.
+
+
+      3. Click Add workout and upload a GPX, TCX or FIT file.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7603 in your browser.
+
+
+        3. Sign in as admin with password admin. This is also shown in the
+           app's logs, in the box marked CREDENTIALS.
+
+
+        4. Change the admin password under Profile right away.
+
+
+        5. More settings are listed on the Workout Tracker page at
+           https://icestore.hsinghhira.me/app/workout-tracker/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7603"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.1.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: workout-tracker 3.1.0 on port 7603, with a per-install JWT encryption key so sign-ins survive restarts
+  repo: "https://github.com/jovandeginste/workout-tracker"
+  support: "https://github.com/jovandeginste/workout-tracker/issues"
+  docs: "https://github.com/jovandeginste/workout-tracker/tree/master/docs"
