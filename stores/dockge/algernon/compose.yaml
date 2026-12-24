@@ -1,0 +1,47 @@
+# Generated from Apps/algernon/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/algernon.yml.
+name: algernon
+services:
+  algernon:
+    image: ghcr.io/hsinghhira/algernon:latest
+    container_name: algernon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7551'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/www
+      target: /srv/algernon
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/db
+      target: /var/lib/algernon
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3000/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M

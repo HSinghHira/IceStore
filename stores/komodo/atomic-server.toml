@@ -1,0 +1,50 @@
+# Atomic Server from IceStore (https://icestore.hsinghhira.me/app/atomic-server/).
+# Generated from Apps/atomic-server/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "atomic-server"
+description = "Headless CMS, real-time database and shared documents in one small server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7451/"]
+file_contents = '''
+# Generated from Apps/atomic-server/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/atomic-server.yml.
+name: atomic-server
+services:
+  atomic-server:
+    image: ghcr.io/ontola/atomic-server:v0.42.2
+    container_name: atomic-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ATOMIC_SERVER_URL=http://${SERVER_IP}:7451
+    - ATOMIC_IP=0.0.0.0
+    ports:
+    - target: 80
+      published: '7451'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /atomic-storage
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

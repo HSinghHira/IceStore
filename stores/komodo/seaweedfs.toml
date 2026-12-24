@@ -1,0 +1,62 @@
+# SeaweedFS from IceStore (https://icestore.hsinghhira.me/app/seaweedfs/).
+# Generated from Apps/seaweedfs/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "seaweedfs"
+description = "Fast file and S3 object storage for your own server, with an Admin UI."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7500/"]
+file_contents = '''
+# Generated from Apps/seaweedfs/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/seaweedfs.yml.
+name: seaweedfs
+services:
+  seaweedfs:
+    image: ghcr.io/hsinghhira/seaweedfs:latest
+    container_name: seaweedfs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 12535
+      published: '7500'
+      protocol: tcp
+    - target: 8333
+      published: '7501'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:9333/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

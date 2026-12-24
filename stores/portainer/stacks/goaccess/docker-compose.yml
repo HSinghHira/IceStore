@@ -1,0 +1,56 @@
+# Generated from Apps/goaccess/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/goaccess.yml.
+name: goaccess
+services:
+  goaccess:
+    image: ghcr.io/hsinghhira/goaccess:latest
+    container_name: goaccess
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - LOG_FILE=/logs/access.log
+    - LOG_FORMAT=COMBINED
+    ports:
+    - target: 8080
+      published: '7503'
+      protocol: tcp
+    - target: 7504
+      published: '7504'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /zimaos-data
+      read_only: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
