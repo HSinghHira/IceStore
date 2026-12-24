@@ -1,0 +1,187 @@
+name: opentrashmail
+
+services:
+  opentrashmail:
+    image: hascheksolutions/opentrashmail:2.0.0
+    container_name: opentrashmail
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - URL=http://[ZIMAOS-IP-ADDRESS]:7605
+      - DOMAINS=localhost
+    ports:
+      - target: 80
+        published: "7605"
+        protocol: tcp
+      - target: 25
+        published: "7606"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/opentrashmail/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/www/opentrashmail/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opentrashmail/icon.png
+    x-casaos:
+      id: com.icestore.opentrashmail
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user id that owns the saved mail. Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group id that owns the saved mail. Filled in by ZimaOS.
+        - container: URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7605, or use your https domain. Every link
+              in the web page is built from it. No slash at the end.
+        - container: DOMAINS
+          description:
+            en_US: >-
+              The mail domains this server takes mail for, separated by
+              commas, like trash.example.com. Random addresses in the web
+              page use them. localhost is fine for tests on your network.
+      ports:
+        - container: "80"
+          description:
+            en_US: OpenTrashmail web page, published on host as 7605
+        - container: "25"
+          description:
+            en_US: >-
+              SMTP mail server that receives the mail, published on host as
+              7606. Forward port 25 on your router to 7606 to get mail from
+              the internet.
+      volumes:
+        - container: /var/www/opentrashmail/data
+          description:
+            en_US: Every mail received, with its attachments.
+        - container: /var/www/opentrashmail/logs
+          description:
+            en_US: Mail server and web server logs.
+
+x-casaos:
+  id: com.icestore.opentrashmail
+  architectures:
+    - amd64
+    - arm64
+  main: opentrashmail
+  author: HSinghHira
+  category: Networking
+  developer: "HaschekSolutions"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opentrashmail/icon.png
+  title:
+    en_US: "OpenTrashmail"
+  tagline:
+    en_US: "Your own throwaway email service, with its own mail server, web inbox, API and RSS."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/opentrashmail/](https://icestore.hsinghhira.me/app/opentrashmail/)
+      for full details
+
+
+      OpenTrashmail is a disposable email service you run yourself. Its
+      own SMTP server takes mail for any address on your domains, with
+      no accounts: open an address in the web page and read what arrived,
+      with attachments, or read it through the JSON API, an RSS feed or
+      a webhook. Good for sign-ups, tests and keeping spam out of your
+      real inbox.
+
+
+      **Features**
+
+
+      - Built-in mail server for any address on your domains
+
+
+      - Web inbox with HTML mail, inline images and attachments
+
+
+      - JSON API, RSS feed per address and webhooks
+
+
+      - Random address generator
+
+
+      - Optional password, IP allow list and admin catch-all view
+
+
+      - Auto-delete of old mail
+
+
+      **How to use?**
+
+
+      1. Set URL to http://[ZIMAOS-IP-ADDRESS]:7605 with your ZimaOS IP.
+
+
+      2. Open OpenTrashmail from the Zima OS dashboard and click Generate
+         random email.
+
+
+      3. Send mail to that address through your ZimaOS IP on port 7606, or
+         point your domain's MX record at the box.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set URL first, or the links in the page will not work.
+           It starts as http://[ZIMAOS-IP-ADDRESS]:7605. Replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7605 (no slash at the end).
+
+
+        2. To get mail from the internet, set DOMAINS to your domain, point
+           its MX record at your home address and forward port 25 on your
+           router to port 7606 of the box.
+
+
+        3. Start the installation.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7605 and click Generate random
+           email.
+
+
+        5. More settings are listed on the OpenTrashmail page at
+           https://icestore.hsinghhira.me/app/opentrashmail/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7605"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: hascheksolutions/opentrashmail 2.0.0 on port 7605 (web) and 7606 (SMTP)
+  repo: "https://github.com/HaschekSolutions/opentrashmail"
+  support: "https://github.com/HaschekSolutions/opentrashmail/issues"
+  docs: "https://github.com/HaschekSolutions/opentrashmail#readme"
