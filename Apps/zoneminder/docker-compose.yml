@@ -1,0 +1,155 @@
+name: zoneminder
+
+services:
+  zoneminder:
+    image: ghcr.io/hsinghhira/zoneminder:latest
+    container_name: zoneminder
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7673"
+        protocol: tcp
+      - target: 7674
+        published: "7674"
+        protocol: tcp
+      - target: 7674
+        published: "7674"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/events
+        target: /var/cache/zoneminder
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/icon.png
+    x-casaos:
+      id: com.icestore.zoneminder
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you. Recordings use it.
+      ports:
+        - container: "80"
+          description:
+            en_US: ZoneMinder web page (/zm/), published on host as 7673.
+        - container: "7674"
+          description:
+            en_US: >-
+              WebRTC live view (go2rtc), TCP and UDP. It must stay 7674 inside
+              and outside.
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The MariaDB database (mysql), go2rtc.yaml and the database
+              password (icestore). Back it up.
+        - container: /var/cache/zoneminder
+          description:
+            en_US: >-
+              Recorded events and images. This grows fast; ZoneMinder's
+              filters delete old events when the disk fills up.
+
+x-casaos:
+  id: com.icestore.zoneminder
+  architectures:
+    - amd64
+    - arm64
+  main: zoneminder
+  author: HSinghHira
+  category: Media
+  developer: ZoneMinder
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zoneminder/screenshot-1.png
+  title:
+    en_US: ZoneMinder
+  tagline:
+    en_US: Watch, record and get alerts from your IP and USB security cameras.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/zoneminder/](https://icestore.hsinghhira.me/app/zoneminder/) for full details
+
+
+      ZoneMinder is a full video surveillance (CCTV) system. It records your
+      IP, USB and analog cameras, detects motion in zones you draw, and lets
+      you watch live and recorded video from the browser or the zmNinja app.
+      This is ZoneMinder's official image with MariaDB inside the same
+      container.
+
+
+      **Features**
+
+
+      - Record any number of IP (RTSP, ONVIF), USB and analog cameras
+
+      - Motion detection with zones you draw on the picture
+
+      - Live view in the browser with WebRTC (go2rtc)
+
+      - Timeline, events and montage views
+
+      - Filters that alert, upload or delete events on their own
+
+      - Users and permissions, an API, and the zmNinja phone app
+
+      - Hardware video decoding with /dev/dri
+
+
+      **How to use?**
+
+
+      1. Wait about two minutes on the first start, then open ZoneMinder.
+
+
+      2. Click Add to add a camera with its RTSP address.
+
+
+      3. Turn on logins under Options, System, OPT_USE_AUTH, and change the admin password (admin) right away.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes while the database is made.
+
+
+        2. ZoneMinder starts without a login. Turn logins on under Options, System, then sign in as admin with the password admin and change it.
+
+
+        3. Recordings fill the disk fast. Set up the PurgeWhenFull filter so old events are deleted.
+
+
+        4. More settings are listed on https://icestore.hsinghhira.me/app/zoneminder/ page (Variables tab).
+  index: /zm/
+  port_map: "7673"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.38.6"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: zoneminderhq/zoneminder 1.38.6 with MariaDB inside, web on port 7673 and WebRTC live view on 7674 (TCP and UDP)
+  repo: "https://github.com/ZoneMinder/zoneminder"
+  support: "https://github.com/ZoneMinder/zoneminder/issues"
+  docs: "https://zoneminder.readthedocs.io/"
