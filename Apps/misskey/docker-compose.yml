@@ -1,0 +1,141 @@
+name: misskey
+
+services:
+  misskey:
+    image: ghcr.io/hsinghhira/misskey:latest
+    container_name: misskey
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7793
+    ports:
+      - target: 3000
+        published: "7793"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /misskey/files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misskey/icon.png
+    x-casaos:
+      id: com.icestore.misskey
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7793. Misskey only works at exactly this address. To join the Fediverse, use your own https domain here instead.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Misskey web app, published on host as 7793
+      volumes:
+        - container: /misskey/files
+          description:
+            en_US: >-
+              Pictures and files people upload.
+        - container: /icestore
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis and the database password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.misskey
+  architectures:
+    - amd64
+    - arm64
+  main: misskey
+  author: HSinghHira
+  category: Social
+  developer: "syuilo and the Misskey project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misskey/icon.png
+  title:
+    en_US: "Misskey"
+  tagline:
+    en_US: "Your own social network server that talks to the Fediverse."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/misskey/](https://icestore.hsinghhira.me/app/misskey/) for full details
+
+
+      Misskey is a social network you run yourself. Post notes with pictures, polls and custom emoji, react to posts, follow people in timelines and chat. It can join the Fediverse to follow people on Mastodon and other servers. PostgreSQL and Redis run inside the app.
+
+
+      **Features**
+
+
+      - Notes with pictures, polls, content warnings and custom emoji
+
+
+      - Emoji reactions, timelines, lists and antennas
+
+
+      - Drive for your uploaded files
+
+
+      - Pages, channels, clips and chat
+
+
+      - Talks to Mastodon and the rest of the Fediverse
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open Misskey right away and make the first account, which becomes the admin.
+
+
+      3. Open the control panel to name your server and choose who can sign up.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7793). You must do this, or Misskey will not load.
+
+
+        2. Start the installation. The first start takes about two minutes.
+
+
+        3. Open the address you set right away and make your account. The first account becomes the admin.
+
+
+        4. Open the control panel to name your server and turn sign-ups on or off.
+
+
+        5. To follow people on other servers, Misskey needs your own domain with HTTPS. Put it behind a reverse proxy and set PUBLIC_URL to that address. The address cannot change later.
+  index: /
+  port_map: "7793"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Misskey 2026.12.0 with PostgreSQL and Redis inside, port 7793
+  repo: "https://github.com/misskey-dev/misskey"
+  support: "https://github.com/misskey-dev/misskey/issues"
+  docs: "https://misskey-hub.net/en/docs/for-admin/install/guides/docker/"

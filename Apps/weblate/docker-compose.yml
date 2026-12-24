@@ -1,0 +1,138 @@
+name: weblate
+
+services:
+  weblate:
+    image: ghcr.io/hsinghhira/weblate:latest
+    container_name: weblate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WEBLATE_ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7791"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/weblate/icon.png
+    x-casaos:
+      id: com.icestore.weblate
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: WEBLATE_ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address of the admin account Weblate makes on the first start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Weblate web page, published on host as 7791
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Your translation projects, their Git copies and uploaded files.
+        - container: /icestore
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis, the secret keys and the admin password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.weblate
+  architectures:
+    - amd64
+    - arm64
+  main: weblate
+  author: HSinghHira
+  category: Developer
+  developer: "Weblate"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/weblate/icon.png
+  title:
+    en_US: "Weblate"
+  tagline:
+    en_US: "Translate your apps and documents together on the web."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/weblate/](https://icestore.hsinghhira.me/app/weblate/) for full details
+
+
+      Weblate is a web tool for translating software. It connects to your Git repositories, shows translators each string with its context, checks their work and commits the translations back. PostgreSQL and Redis run inside the app.
+
+
+      **Features**
+
+
+      - Works with Git and many file formats (gettext, JSON, Android, iOS, Office and more)
+
+
+      - Translation memory, glossaries and machine translation
+
+
+      - Quality checks for every string
+
+
+      - Reviews, suggestions and comments
+
+
+      - Commits and pushes translations back to your repository
+
+
+      **How to use?**
+
+
+      1. Install the app and wait about three minutes.
+
+
+      2. Open the app log and find the CREDENTIALS box with the admin password.
+
+
+      3. Sign in as admin and add your first project.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about three minutes.
+
+
+        2. Open the app log in the ZimaOS dashboard. Look for the box called CREDENTIALS.
+
+
+        3. Sign in as admin with the password from that box, then change it in your profile.
+
+
+        4. Add a project and point it at your Git repository.
+  index: /
+  port_map: "7791"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Weblate 2026.12 with PostgreSQL and Redis inside, port 7791
+  repo: "https://github.com/WeblateOrg/weblate"
+  support: "https://github.com/WeblateOrg/weblate/issues"
+  docs: "https://docs.weblate.org/en/latest/admin/install/docker.html"
