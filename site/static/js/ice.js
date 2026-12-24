@@ -1088,6 +1088,18 @@ function hang(root) {
   });
 }
 new MutationObserver(() => hang(view)).observe(view, { childList: true, subtree: true });
+/* links that leave the site (GitHub, project pages, the app's own address) open in a new tab */
+const extLinks = root => {
+  if (root.nodeType !== 1) return;
+  for (const a of root.matches('a[href]') ? [root] : root.querySelectorAll('a[href]')) {
+    if (!/^https?:$/.test(a.protocol) || a.host === location.host) continue;
+    a.target = '_blank';
+    if (!/\bnoopener\b/.test(a.rel)) a.rel = (a.rel + ' noopener').trim();
+  }
+};
+extLinks(document.body);
+new MutationObserver(ms => ms.forEach(m => m.type === 'attributes' ? extLinks(m.target) : m.addedNodes.forEach(extLinks)))
+  .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
 let ticking = false;
 function onScroll() {
   if (ticking) return;
