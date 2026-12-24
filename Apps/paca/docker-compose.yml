@@ -1,0 +1,178 @@
+name: paca
+
+services:
+  paca:
+    image: ghcr.io/hsinghhira/paca:latest
+    container_name: paca
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7472
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7472"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8000/api/healthz"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paca/icon.png
+    x-casaos:
+      id: com.icestore.paca
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people use to open Paca, used for links to Paca
+              in webhooks and plugins. Change localhost to your ZimaOS IP, like
+              http://192.168.1.20:7472, or use your https domain.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              User name of the first admin account. It is made on the first
+              start.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password of the first admin account, at least 8 characters.
+              Leave it empty to get a random one, shown in the app's logs in
+              the box marked CREDENTIALS.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Paca web app, API and realtime updates, published on host as 7472
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Paca keeps: the PostgreSQL database, Valkey, uploaded
+              files (rustfs), installed plugins and secrets.env with the keys
+              made for this install. Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.paca
+  architectures:
+    - amd64
+    - arm64
+  main: paca
+  author: HSinghHira
+  category: Productivity
+  developer: "Paca-AI"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paca/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paca/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/paca/screenshot-1.png
+  title:
+    en_US: "Paca"
+  tagline:
+    en_US: "Project management with boards, sprints, docs and automations, an alternative to Jira and Trello."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/paca/](https://icestore.hsinghhira.me/app/paca/)
+      for full details
+
+
+      Paca is a project management app for teams. Plan work on boards and backlogs, run sprints, write docs next to the tasks and automate the busywork. PostgreSQL, Valkey, file storage, the realtime hub and the web app all run inside this one container, with keys made for this install.
+
+
+      **Features**
+
+
+      - Projects with boards, backlogs, lists and sprints
+
+
+      - Tasks with custom fields, statuses, labels and comments
+
+
+      - Docs edited together in real time
+
+
+      - Automations and webhooks
+
+
+      - Roles and permissions for teams
+
+
+      - Plugins from Paca's plugin catalog
+
+
+      **How to use?**
+
+
+      1. Open Paca from the Zima OS dashboard.
+
+
+      2. Sign in with the admin user name and password from the app's logs, in the box marked CREDENTIALS.
+
+
+      3. Change the password, then create your first project.
+
+
+      4. Invite your team from the settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Optional: set ADMIN_PASSWORD (at least 8 characters). Leave it empty to get a random one.
+
+
+        2. Optional: change localhost in PUBLIC_URL to your ZimaOS IP, like http://192.168.1.20:7472.
+
+
+        3. Start the installation. The first start takes two or three minutes.
+
+
+        4. Open the app's logs and find the box marked CREDENTIALS. It shows the user name and password.
+
+
+        5. Open Paca and sign in. Change the password, then create a project.
+
+
+        6. More settings are listed on the Paca page at https://icestore.hsinghhira.me/app/paca/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7472"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.24.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: pacaai/paca-api 0.24.0, pacaai/paca-web 0.24.0, pacaai/paca-realtime 0.24.0 and rustfs/rustfs 1.0.7 with PostgreSQL 16 and Valkey in one container, port 7472
+      - Every secret and the first admin password are made on the first start and kept in /data/secrets.env
+      - Not included: the AI agent runner (it needs the Docker socket) and the remote MCP server
+  repo: "https://github.com/Paca-AI/paca"
+  support: "https://github.com/Paca-AI/paca/issues"
+  docs: "https://github.com/Paca-AI/paca/tree/master/docs"

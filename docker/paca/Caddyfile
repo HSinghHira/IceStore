@@ -1,0 +1,73 @@
+# Paca gateway for IceStore: upstream's deploy/caddy/Caddyfile routes with
+# every service on 127.0.0.1, plugins kept on the local disk (/data/plugins)
+# and the web app served from its built files.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8000 {
+	encode gzip
+	header {
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-XSS-Protection "0"
+		-Server
+	}
+
+	@notStorage not path /storage/*
+	request_body @notStorage {
+		max_size 10MB
+	}
+
+	handle_path /storage/* {
+		reverse_proxy 127.0.0.1:9000 {
+			header_up Host 127.0.0.1:9000
+		}
+	}
+	handle_path /ws/* {
+		reverse_proxy 127.0.0.1:3001
+	}
+	handle_path /plugins/* {
+		root * /data/plugins/frontend
+		@wasm path *.wasm
+		header @wasm Content-Type "application/wasm"
+		@remote_entry path */remoteEntry.js
+		@fingerprinted not path */remoteEntry.js
+		header @fingerprinted Cache-Control "public, max-age=900, immutable"
+		header @remote_entry Cache-Control "no-cache"
+		file_server
+	}
+	handle_path /plugins-mcp/* {
+		root * /data/plugins/mcp
+		file_server
+	}
+	handle_path /plugins-skills/* {
+		root * /data/plugins/skills
+		file_server
+	}
+	handle /oauth/consent {
+		root * /opt/paca-web
+		rewrite * /index.html
+		file_server
+	}
+	handle /oauth/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /.well-known/oauth-* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		root * /opt/paca-web
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}
