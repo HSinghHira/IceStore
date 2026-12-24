@@ -1,0 +1,178 @@
+name: nginx-proxy-manager
+
+services:
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:2.17.1
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 81
+        published: "7552"
+        protocol: tcp
+      - target: 80
+        published: "7553"
+        protocol: tcp
+      - target: 443
+        published: "7554"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/letsencrypt
+        target: /etc/letsencrypt
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/usr/bin/check-health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/icon.png
+    x-casaos:
+      id: com.icestore.nginx-proxy-manager
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "81"
+          description:
+            en_US: >-
+              Admin web page, published on host as 7552
+        - container: "80"
+          description:
+            en_US: >-
+              Public HTTP for your proxied sites, published on host as 7553.
+              Forward port 80 in your router to it.
+        - container: "443"
+          description:
+            en_US: >-
+              Public HTTPS for your proxied sites, published on host as 7554.
+              Forward port 443 in your router to it.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Settings database, proxy host configs, logs and custom nginx
+              files.
+        - container: /etc/letsencrypt
+          description:
+            en_US: >-
+              Your SSL certificates from Let's Encrypt. Back up this folder.
+
+x-casaos:
+  id: com.icestore.nginx-proxy-manager
+  architectures:
+    - amd64
+    - arm64
+  main: nginx-proxy-manager
+  author: HSinghHira
+  category: Networking
+  developer: "jc21"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nginx-proxy-manager/screenshot-1.png
+  title:
+    en_US: "Nginx Proxy Manager"
+  tagline:
+    en_US: "Point your domains at your apps, with free SSL certificates, from a simple web page."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/nginx-proxy-manager/](https://icestore.hsinghhira.me/app/nginx-proxy-manager/)
+      for full details
+
+
+      Nginx Proxy Manager puts your apps behind your own domain names. Pick a domain, pick the app it should reach, and it sets up Nginx and a free Let's Encrypt SSL certificate for you, all from a web page.
+
+
+      **Features**
+
+
+      - Proxy hosts, redirects, 404 hosts and TCP/UDP streams
+
+
+      - Free SSL certificates from Let's Encrypt, also wildcard certificates with DNS challenges
+
+
+      - Access lists with passwords and IP rules
+
+
+      - Several users with their own permissions and an audit log
+
+
+      - Custom Nginx settings per host
+
+
+      - A setup page to make the first admin user
+
+
+      **How to use?**
+
+
+      1. Open Nginx Proxy Manager from the Zima OS dashboard.
+
+
+      2. Make your admin account on the setup page.
+
+
+      3. On your router, forward port 80 to 7553 and port 443 to 7554 on your ZimaOS.
+
+
+      4. Add a proxy host: your domain, the ZimaOS IP and the app's port, then ask for an SSL certificate.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute or two.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7552 and make your admin account.
+
+
+        3. ZimaOS itself uses ports 80 and 443, so Nginx Proxy Manager listens on 7553 and 7554 instead. On your router, forward port 80 to 7553 and port 443 to 7554 on your ZimaOS.
+
+
+        4. Point your domain's DNS at your home IP address. Then add a proxy host and an SSL certificate in the app.
+
+
+        5. More settings are listed on the Nginx Proxy Manager page at https://icestore.hsinghhira.me/app/nginx-proxy-manager/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7552"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.17.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: jc21/nginx-proxy-manager 2.17.1
+      - Ports: admin 81 on 7552, HTTP 80 on 7553, HTTPS 443 on 7554 (ZimaOS uses 80 and 443 itself; forward them in your router)
+      - Uses the built-in SQLite database; no separate database container
+  repo: "https://github.com/NginxProxyManager/nginx-proxy-manager"
+  support: "https://github.com/NginxProxyManager/nginx-proxy-manager/issues"
+  docs: "https://nginxproxymanager.com/guide/"
