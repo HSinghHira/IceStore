@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM miniflux/miniflux:2.3.6
+FROM miniflux/miniflux:2.3.7
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client supervisor setpriv openssl curl

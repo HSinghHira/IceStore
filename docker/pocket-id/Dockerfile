@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/pocket-id/pocket-id:v3.3.0
+FROM ghcr.io/pocket-id/pocket-id:v3.4.0
 
 # Pocket ID 3's image is distroless (no shell) and runs as 65532, so a static
 # busybox is added for the start script, which runs as root to fix the data

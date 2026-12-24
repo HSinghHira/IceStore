@@ -19,7 +19,7 @@
 
 FROM lobehub/lobehub:2.3.11 AS img-lobehub
 # auto-update: keep-major (the first number is the PostgreSQL major version)
-FROM paradedb/paradedb:17-v0.28.3 AS img-postgres
+FROM paradedb/paradedb:17-v0.28.4 AS img-postgres
 FROM rustfs/rustfs:1.1.0 AS img-rustfs
 
 FROM debian:trixie-slim

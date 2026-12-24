@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM projectsend/projectsend:2.9.0
+FROM projectsend/projectsend:2.10.0
 
 RUN apk add --no-cache mariadb mariadb-client openssl bash curl \
  && rm -rf /var/lib/mysql/*

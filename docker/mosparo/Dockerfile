@@ -1,4 +1,4 @@
-FROM mosparo/mosparo:v1.5.9
+FROM mosparo/mosparo:v1.5.17
 
 LABEL org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 LABEL org.opencontainers.image.description="mosparo for IceStore: keeps the port in links and works without IPv6"

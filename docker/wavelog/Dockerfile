@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/wavelog/wavelog:3.2.6
+FROM ghcr.io/wavelog/wavelog:3.2.7
 
 RUN set -eux; \
     apt-get update; \

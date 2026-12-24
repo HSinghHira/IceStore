@@ -18,7 +18,7 @@
 
 # auto-update: keep-minor (upstream's compose uses mongo:7)
 FROM mongo:7.0.50 AS img-mongo
-FROM typesense/typesense:28.0 AS img-typesense
+FROM typesense/typesense:30.2 AS img-typesense
 FROM ghcr.io/managemeals/manage-meals-scraper:latest AS img-scraper
 FROM ghcr.io/managemeals/manage-meals-search-sync:latest AS img-search
 FROM ghcr.io/managemeals/manage-meals-api:latest AS img-api

@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM hasura/graphql-engine:v2.51.10
+FROM hasura/graphql-engine:v2.51.11
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends postgresql-16 supervisor openssl curl && \

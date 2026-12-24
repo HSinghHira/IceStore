@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/busnes-app/kyyard:0.6.1.6
+FROM ghcr.io/busnes-app/kyyard:0.6.1.7
 
 USER 0:0
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox

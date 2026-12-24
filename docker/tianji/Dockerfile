@@ -11,7 +11,7 @@
 #                        install's password instead of "admin")
 #   gateway    built-in (nginx on 8080)
 
-FROM moonrailgun/tianji:2.2.6 AS img-tianji
+FROM moonrailgun/tianji:2.2.7 AS img-tianji
 
 FROM debian:trixie-slim
 

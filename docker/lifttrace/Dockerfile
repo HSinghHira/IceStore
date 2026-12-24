@@ -19,7 +19,7 @@ ARG LIFTTRACE_VERSION
 ADD https://github.com/TraceApps/lifttrace/archive/refs/tags/${LIFTTRACE_VERSION}.tar.gz /tmp/src.tar.gz
 RUN mkdir /src && tar -xzf /tmp/src.tar.gz -C /src --strip-components=1
 
-FROM --platform=$BUILDPLATFORM node:20.20.2-alpine AS img-node-build
+FROM --platform=$BUILDPLATFORM node:26.15.1-alpine AS img-node-build
 
 FROM img-node-build AS build
 WORKDIR /app

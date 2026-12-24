@@ -12,7 +12,7 @@
 #   docker buildx build --build-context common=docker/_common docker/piler
 
 FROM sutoj/piler:1.4.9 AS img-piler
-FROM manticoresearch/manticore:29.9.0 AS img-manticore
+FROM manticoresearch/manticore:32.1.3 AS img-manticore
 
 FROM debian:trixie-slim
 

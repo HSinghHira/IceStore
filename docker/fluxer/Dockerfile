@@ -34,17 +34,17 @@
 # Every Fluxer image is versioned on its own (year.monthday.build). The
 # release's compose file pins them by digest; these are the same images.
 
-FROM ghcr.io/fluxerapp/fluxer-api:2026.1222.192130 AS img-api
+FROM ghcr.io/fluxerapp/fluxer-api:2026.1223.230404 AS img-api
 FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1221.172219 AS img-realtime
-FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1220.151447 AS img-media
+FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1223.185128 AS img-media
 FROM ghcr.io/fluxerapp/fluxer-push:2026.1221.10907 AS img-push
 FROM ghcr.io/fluxerapp/fluxer-app-proxy-self-hosted:2026.1124.195247 AS img-app
-FROM ghcr.io/fluxerapp/fluxer-admin:2026.1221.220042 AS img-admin
+FROM ghcr.io/fluxerapp/fluxer-admin:2026.1223.170520 AS img-admin
 FROM ghcr.io/fluxerapp/fluxer-snowflakes:2026.1208.100522 AS img-snowflakes
 FROM ghcr.io/fluxerapp/fluxer-users:2026.1208.100444 AS img-users
 FROM ghcr.io/fluxerapp/fluxer-gifs:2026.1220.151528 AS img-gifs
 FROM ghcr.io/fluxerapp/fluxer-messages:2026.1213.45714 AS img-messages
-FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1220.151505 AS img-unfurl
+FROM ghcr.io/fluxerapp/fluxer-unfurl:2026.1223.175324 AS img-unfurl
 FROM livekit/livekit-server:v1.14.1 AS img-livekit
 FROM getmeili/meilisearch:v1.60 AS img-meilisearch
 FROM chrislusf/seaweedfs:4.59 AS img-seaweedfs

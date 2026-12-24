@@ -21,7 +21,7 @@
 ARG COMPANION_REF=2476628b772d7a91322fe0a903ce577ba830e289
 
 FROM quay.io/invidious/invidious:2.20261114.0 AS img-invidious
-FROM denoland/deno:2.9.8 AS img-deno
+FROM denoland/deno:2.9.10 AS img-deno
 
 FROM img-deno AS companion-build
 ARG COMPANION_REF

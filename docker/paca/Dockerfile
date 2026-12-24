@@ -20,7 +20,7 @@
 
 FROM pacaai/paca-web:0.24.0 AS img-web
 FROM pacaai/paca-realtime:0.24.0 AS img-realtime
-FROM rustfs/rustfs:1.0.7 AS img-rustfs
+FROM rustfs/rustfs:1.1.0 AS img-rustfs
 
 FROM pacaai/paca-api:0.24.0
 
