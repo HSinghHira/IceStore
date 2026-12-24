@@ -1,0 +1,146 @@
+name: request-inbox
+
+services:
+  request-inbox:
+    image: ghcr.io/hsinghhira/request-inbox:latest
+    container_name: request-inbox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7562"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1/api/v1/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/request-inbox/icon.png
+    x-casaos:
+      id: com.icestore.request-inbox
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Request Inbox web page and API, published on host as 7562
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The inbox database (Badger) and .icestore-secrets with this
+              install's sign-in keys. Back up this folder.
+
+x-casaos:
+  id: com.icestore.request-inbox
+  architectures:
+    - amd64
+    - arm64
+  main: request-inbox
+  author: HSinghHira
+  category: Developer
+  developer: "jesusnoseq"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/request-inbox/icon.png
+  title:
+    en_US: "Request Inbox"
+  tagline:
+    en_US: "Catch and inspect webhooks and HTTP requests, with custom replies and callbacks."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/request-inbox/](https://icestore.hsinghhira.me/app/request-inbox/)
+      for full details
+
+
+      Request Inbox gives you URLs that catch HTTP requests, so you can see exactly what a webhook, API client or device sends: method, headers, query and body, live as they arrive. Each inbox can send back the reply you choose and forward requests to other URLs.
+
+
+      **Features**
+
+
+      - Make an inbox and get a URL that catches any HTTP request
+
+
+      - See method, headers, query and body of every request, live
+
+
+      - Choose the status, headers and body each inbox answers with
+
+
+      - Forward requests to up to three callback URLs
+
+
+      - Copy a request as a curl command
+
+
+      - REST API with OpenAPI docs at /docs
+
+
+      **How to use?**
+
+
+      1. Open Request Inbox from the Zima OS dashboard.
+
+
+      2. Click to make a new inbox and copy its URL.
+
+
+      3. Send requests to that URL from your app or webhook and watch them arrive.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7562 in your browser and make an inbox.
+
+
+        3. Send your webhooks to the inbox URL it shows, with your ZimaOS IP address in it.
+
+
+        4. Inboxes are public: anyone who can reach the port can see them. Keep the port inside your home network.
+
+
+        5. More settings are listed on the Request Inbox page at https://icestore.hsinghhira.me/app/request-inbox/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7562"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.2.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/jesusnoseq/request-inbox 1.2.0 with a start script, port 7562
+      - The start script makes this install's own JWT_SECRET and USER_JTI_SALT (upstream ships fixed defaults) and sets upstream's self-hosted settings (Badger database in /app/data)
+  repo: "https://github.com/jesusnoseq/request-inbox"
+  support: "https://github.com/jesusnoseq/request-inbox/issues"
+  docs: "https://github.com/jesusnoseq/request-inbox#readme"
