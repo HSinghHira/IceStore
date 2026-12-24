@@ -1,0 +1,59 @@
+# Warpgate from IceStore (https://icestore.hsinghhira.me/app/warpgate/).
+# Generated from Apps/warpgate/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "warpgate"
+description = "Bastion host for SSH, HTTPS, MySQL and PostgreSQL, with sign-in, 2FA and session recording."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7719/@warpgate"]
+file_contents = '''
+# Generated from Apps/warpgate/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/warpgate.yml.
+name: warpgate
+services:
+  warpgate:
+    image: ghcr.io/hsinghhira/warpgate:latest
+    container_name: warpgate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 7719
+      published: '7719'
+      protocol: tcp
+    - target: 7720
+      published: '7720'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/bin/warpgate
+      - healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

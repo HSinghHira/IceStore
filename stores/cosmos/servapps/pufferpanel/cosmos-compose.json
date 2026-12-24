@@ -1,0 +1,59 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "PufferPanel opens on port 7721 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/pufferpanel/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/pufferpanel:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUFFERPANEL_ADMIN_EMAIL=CHANGEME@example.com",
+        "PUFFERPANEL_ADMIN_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pufferpanel/icon.png"
+      },
+      "ports": [
+        "7721:8080/tcp",
+        "7722:5657/tcp",
+        "7723:7723/tcp",
+        "7724:7724/tcp",
+        "7725:7725/tcp",
+        "7726:7726/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/var/lib/pufferpanel"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/logs",
+          "Target": "/var/log/pufferpanel"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "4096M",
+      "cpus": 4.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
