@@ -1,0 +1,61 @@
+# LibreChat from IceStore (https://icestore.hsinghhira.me/app/librechat/).
+# Generated from Apps/librechat/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "librechat"
+description = "One chat app for OpenAI, Claude, Gemini, Ollama and more, with agents, MCP and search."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7470/"]
+file_contents = '''
+# Generated from Apps/librechat/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/librechat.yml.
+name: librechat
+services:
+  librechat:
+    image: ghcr.io/hsinghhira/librechat:latest
+    container_name: librechat
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:7470
+    ports:
+    - target: 3080
+      published: '7470'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3080/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3072M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
