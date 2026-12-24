@@ -1,0 +1,149 @@
+name: warpgate
+
+services:
+  warpgate:
+    image: ghcr.io/hsinghhira/warpgate:latest
+    container_name: warpgate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7719
+        published: "7719"
+        protocol: tcp
+      - target: 7720
+        published: "7720"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/usr/local/bin/warpgate"
+        - "healthcheck"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/warpgate/icon.png
+    x-casaos:
+      id: com.icestore.warpgate
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "7719"
+          description:
+            en_US: >-
+              Warpgate web page and HTTPS targets, published on host as
+              7719
+        - container: "7720"
+          description:
+            en_US: >-
+              SSH bastion, for ssh user:target@server -p 7720, published
+              on host as 7720
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Config, database, keys and recorded sessions.
+
+x-casaos:
+  id: com.icestore.warpgate
+  architectures:
+    - amd64
+    - arm64
+  main: warpgate
+  author: HSinghHira
+  category: Networking
+  developer: "Warp Tech"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/warpgate/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/warpgate/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/warpgate/screenshot-1.png
+  title:
+    en_US: "Warpgate"
+  tagline:
+    en_US: "Bastion host for SSH, HTTPS, MySQL and PostgreSQL, with sign-in, 2FA and session recording."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/warpgate/](https://icestore.hsinghhira.me/app/warpgate/) for full details
+
+
+      Warpgate sits between people and your servers. Everyone signs in to Warpgate, with two-factor or SSO if you like, and Warpgate opens the connection to the SSH server, web app or database they are allowed to reach, and records the session.
+
+
+      **Features**
+
+
+      - SSH, HTTPS, MySQL and PostgreSQL targets
+
+
+      - Works with normal clients, nothing to install
+
+
+      - Users, roles, two-factor and OpenID Connect sign-in
+
+
+      - Session recording and replay in the browser
+
+
+      - Web admin page
+
+
+      **How to use?**
+
+
+      1. Open Warpgate from the Zima OS dashboard and accept the certificate warning.
+
+
+      2. Sign in as admin with the password from the app's logs.
+
+
+      3. Add targets and users, then connect with ssh admin:target@[ZIMAOS-IP-ADDRESS] -p 7720.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app's logs and find the box marked CREDENTIALS. It has the admin password.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7719/@warpgate and accept the browser warning about the certificate.
+
+
+        4. Sign in as admin, then add your servers as targets.
+
+
+        5. More settings are listed on the Warpgate page at https://icestore.hsinghhira.me/app/warpgate/ (Variables tab). You can add them now or later in the app settings.
+  index: /@warpgate
+  port_map: "7719"
+  scheme: https
+  is_uncontrolled: false
+  version: "v0.32.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, warp-tech/warpgate v0.32.0 set up on first start with a per-install admin password, web on 7719 and SSH on 7720
+  repo: "https://github.com/warp-tech/warpgate"
+  support: "https://github.com/warp-tech/warpgate/issues"
+  docs: "https://warpgate.null.page/"
