@@ -1,0 +1,224 @@
+name: cryptpad
+
+services:
+  cryptpad:
+    image: ghcr.io/hsinghhira/cryptpad:latest
+    container_name: cryptpad
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CPAD_MAIN_DOMAIN=http://[ZIMAOS-IP-ADDRESS]:7607
+    ports:
+      - target: 3000
+        published: "7607"
+        protocol: tcp
+      - target: 3001
+        published: "7608"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/blob
+        target: /cryptpad/blob
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/block
+        target: /cryptpad/block
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /cryptpad/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/datastore
+        target: /cryptpad/datastore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /cryptpad/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/customize
+        target: /cryptpad/customize
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/onlyoffice-dist
+        target: /cryptpad/www/common/onlyoffice/dist
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/onlyoffice-conf
+        target: /cryptpad/onlyoffice-conf
+        bind:
+          create_host_path: true
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cryptpad/icon.png
+    x-casaos:
+      id: com.icestore.cryptpad
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: CPAD_MAIN_DOMAIN
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:7607. This is the address you open CryptPad
+              at (or your https domain). The editors load from the same address
+              on port 7608, which is worked out for you.
+      ports:
+        - container: "3000"
+          description:
+            en_US: CryptPad web page, published on host as 7607
+        - container: "3001"
+          description:
+            en_US: CryptPad sandbox for the editors, published on host as 7608
+      volumes:
+        - container: /cryptpad/blob
+          description:
+            en_US: Uploaded files (encrypted).
+        - container: /cryptpad/block
+          description:
+            en_US: Encrypted account login blocks.
+        - container: /cryptpad/data
+          description:
+            en_US: Server data (pins, tasks, logs and archives).
+        - container: /cryptpad/datastore
+          description:
+            en_US: Your encrypted documents.
+        - container: /cryptpad/config
+          description:
+            en_US: config.js and infra.js, made on the first start. Edit them to add admins or change limits.
+        - container: /cryptpad/customize
+          description:
+            en_US: Your own logo, texts and styles (optional).
+        - container: /cryptpad/www/common/onlyoffice/dist
+          description:
+            en_US: The office editors, when CPAD_INSTALL_OFFICE is yes.
+        - container: /cryptpad/onlyoffice-conf
+          description:
+            en_US: Settings of the office editors download.
+
+x-casaos:
+  id: com.icestore.cryptpad
+  architectures:
+    - amd64
+    - arm64
+  main: cryptpad
+  author: HSinghHira
+  category: Productivity
+  developer: "XWiki CryptPad Team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cryptpad/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cryptpad/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cryptpad/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cryptpad/screenshot-1.png
+  title:
+    en_US: "CryptPad"
+  tagline:
+    en_US: "An end-to-end encrypted office suite: documents, sheets, kanban, forms and a drive."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/cryptpad/](https://icestore.hsinghhira.me/app/cryptpad/)
+      for full details
+
+
+      CryptPad is a collaboration suite where everything is encrypted in
+      your browser before it reaches the server. Write rich text and
+      code, plan with kanban boards, draw on whiteboards, collect answers
+      with forms, share files in CryptDrive and work on the same document
+      together in real time. The server never sees your content.
+
+
+      **Features**
+
+
+      - Rich text, code and Markdown, slides, kanban, whiteboard and forms
+
+
+      - Spreadsheets, documents and presentations (optional office add-on)
+
+
+      - CryptDrive for files and folders, teams and shared folders
+
+
+      - Real-time editing with others, comments and history
+
+
+      - End-to-end encryption, guests can work without an account
+
+
+      **How to use?**
+
+
+      1. Set CPAD_MAIN_DOMAIN to http://[ZIMAOS-IP-ADDRESS]:7607 with your
+         ZimaOS IP before you install.
+
+
+      2. Open the link from the app's logs to make the first admin account.
+
+
+      3. Open CryptPad from the Zima OS dashboard and click New to start a
+         document.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set CPAD_MAIN_DOMAIN first, or CryptPad will not load.
+           It starts as http://[ZIMAOS-IP-ADDRESS]:7607 and you replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7607 (no slash at the end).
+
+
+        2. Start the installation. The first start takes about 3 minutes.
+
+
+        3. Open the app's logs. Find the link with /install/ in it and open
+           it to make your admin account.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7607 and sign in.
+
+
+        5. More settings are listed on the CryptPad page at
+           https://icestore.hsinghhira.me/app/cryptpad/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7607"
+  scheme: http
+  is_uncontrolled: false
+  version: "version-2026.10.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: cryptpad/cryptpad version-2026.10.2 on ports 7607 (main) and 7608 (sandbox), with the sandbox address worked out from CPAD_MAIN_DOMAIN
+  repo: "https://github.com/cryptpad/cryptpad"
+  support: "https://github.com/cryptpad/cryptpad/issues"
+  docs: "https://docs.cryptpad.org/"
