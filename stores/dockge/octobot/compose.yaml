@@ -1,0 +1,57 @@
+# Generated from Apps/octobot/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/octobot.yml.
+name: octobot
+services:
+  octobot:
+    image: drakkarsoftware/octobot:3.0.0
+    container_name: octobot
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5001
+      published: '7706'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/user
+      target: /octobot/user
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/tentacles
+      target: /octobot/tentacles
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /octobot/logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backtesting
+      target: /octobot/backtesting
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:5001
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M

@@ -1,0 +1,71 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "AliasVault opens on port 7709 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/aliasvault/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/aliasvault/aliasvault:0.33.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aliasvault/icon.png"
+      },
+      "ports": [
+        "7709:443/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/database",
+          "Target": "/database"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/secrets",
+          "Target": "/secrets"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/logs",
+          "Target": "/logs"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "2048M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsk",
+          "-o",
+          "/dev/null",
+          "https://127.0.0.1/api"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 180,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "https://{ServiceName}:443",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

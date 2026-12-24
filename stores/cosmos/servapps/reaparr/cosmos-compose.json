@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Reaparr opens on port 7703 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/reaparr/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "reaparr/reaparr:1.0.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/reaparr/icon.png"
+      },
+      "ports": [
+        "7703:7000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/Config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/downloads",
+          "Target": "/Downloads"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Movies",
+          "Target": "/Movies"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/TV Shows",
+          "Target": "/TvShows"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1024M",
+      "cpus": 2.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:7000",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

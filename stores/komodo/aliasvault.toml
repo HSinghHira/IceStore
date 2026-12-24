@@ -1,0 +1,69 @@
+# AliasVault from IceStore (https://icestore.hsinghhira.me/app/aliasvault/).
+# Generated from Apps/aliasvault/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "aliasvault"
+description = "End-to-end encrypted password manager with an email alias for every account."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7709/"]
+file_contents = '''
+# Generated from Apps/aliasvault/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/aliasvault.yml.
+name: aliasvault
+services:
+  aliasvault:
+    image: ghcr.io/aliasvault/aliasvault:0.33.0
+    container_name: aliasvault
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 443
+      published: '7709'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/secrets
+      target: /secrets
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /logs
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsk
+      - -o
+      - /dev/null
+      - https://127.0.0.1/api
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
