@@ -1,0 +1,161 @@
+name: librebooking
+
+services:
+  librebooking:
+    image: ghcr.io/hsinghhira/librebooking:latest
+    container_name: librebooking
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LB_SCRIPT_URL=http://CHANGEME_LAN_IP:7755/Web
+    ports:
+      - target: 8080
+        published: "7755"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads/images
+        target: /var/www/html/Web/uploads/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads/reservation
+        target: /var/www/html/Web/uploads/reservation
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librebooking/icon.png
+    x-casaos:
+      id: com.icestore.librebooking
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: LB_SCRIPT_URL
+          description:
+            en_US: >-
+              Required. The address of LibreBooking: http:// then your
+              ZimaOS IP and :7755/Web, or your domain and /Web.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              LibreBooking web page, published on host as 7755
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database and the install password.
+        - container: /config
+          description:
+            en_US: >-
+              LibreBooking's config.php and the job schedule.
+        - container: /var/www/html/Web/uploads/images
+          description:
+            en_US: >-
+              Resource images.
+        - container: /var/www/html/Web/uploads/reservation
+          description:
+            en_US: >-
+              Booking attachments.
+
+x-casaos:
+  id: com.icestore.librebooking
+  architectures:
+    - amd64
+    - arm64
+  main: librebooking
+  author: HSinghHira
+  category: Productivity
+  developer: "LibreBooking"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librebooking/icon.png
+  title:
+    en_US: "LibreBooking"
+  tagline:
+    en_US: "Book rooms, desks, equipment and other shared resources from one calendar."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/librebooking/](https://icestore.hsinghhira.me/app/librebooking/) for full details
+
+
+      LibreBooking is a resource scheduling system. People book rooms, desks, vehicles or equipment in a shared calendar, with quotas, approval rules, reminders and reports for the admins. MariaDB runs inside the app.
+
+
+      **Features**
+
+
+      - Calendar booking for rooms, desks, equipment and more
+
+
+      - Approval rules, quotas and blackout times
+
+
+      - Recurring bookings, reminders and waiting lists
+
+
+      - Groups, roles and per-resource permissions
+
+
+      - Reports and calendar feeds
+
+
+      **How to use?**
+
+
+      1. Open the install page, enter the install password from the app's log and press Run.
+
+
+      2. Register the first account. It becomes the admin.
+
+
+      3. Add your resources and schedules under Application Management.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check LB_SCRIPT_URL has your ZimaOS IP. Links in emails use it.
+
+
+        2. Start the installation.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7755/Web/install in your browser and enter the install password from the CREDENTIALS box in the app's log.
+
+
+        4. Press Run to make the tables, then register. The first account is the admin.
+
+
+        5. More settings are listed on the LibreBooking page at https://icestore.hsinghhira.me/app/librebooking/ (Variables tab). You can add them now or later in the app settings.
+  index: /Web/
+  port_map: "7755"
+  scheme: http
+  is_uncontrolled: false
+  version: "8.0.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, LibreBooking 8.0.0 with MariaDB inside, port 7755
+  repo: "https://github.com/LibreBooking/librebooking"
+  support: "https://github.com/LibreBooking/librebooking/issues"
+  docs: "https://librebooking.readthedocs.io"
