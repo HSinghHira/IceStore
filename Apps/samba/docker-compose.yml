@@ -1,0 +1,175 @@
+name: samba
+
+services:
+  samba:
+    image: ghcr.io/hsinghhira/samba:latest
+    container_name: samba
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NAME=Shared
+      - USER=samba
+      - PASS=
+    ports:
+      - target: 445
+        published: "7455"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/shared
+        target: /shared
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/samba/icon.png
+    x-casaos:
+      id: com.icestore.samba
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: NAME
+          description:
+            en_US: >-
+              The share name other computers see, like Shared.
+        - container: USER
+          description:
+            en_US: >-
+              The user name to connect with.
+        - container: PASS
+          description:
+            en_US: >-
+              The password to connect with. Leave empty and one is made
+              on the first start and shown in the app log, in the box
+              marked CREDENTIALS.
+      ports:
+        - container: "445"
+          description:
+            en_US: >-
+              SMB file sharing, published on host as 7455 (445 is used
+              by ZimaOS's own file sharing)
+      volumes:
+        - container: /shared
+          description:
+            en_US: >-
+              The folder that is shared. Point it at any folder on your
+              ZimaOS.
+        - container: /config
+          description:
+            en_US: >-
+              The password made on the first start (secrets.env).
+
+x-casaos:
+  id: com.icestore.samba
+  architectures:
+    - amd64
+    - arm64
+  main: samba
+  author: HSinghHira
+  category: Networking
+  developer: "dockur"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/samba/icon.png
+  title:
+    en_US: "Samba"
+  tagline:
+    en_US: "An extra SMB file share with its own user, password and folder."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/samba/](https://icestore.hsinghhira.me/app/samba/)
+      for full details
+
+
+      Samba shares one folder over SMB, the file sharing that Windows,
+      macOS and Linux all speak. Use it to share a folder with its own
+      user and password, apart from ZimaOS's own sharing. It listens on
+      port 7455, because ZimaOS already uses 445.
+
+
+      **Features**
+
+
+      - One SMB share with its own name, user and password
+
+
+      - Read-write or read-only
+
+
+      - Several users with a users.conf file
+
+
+      - Works with Windows, macOS and Linux
+
+
+      - Small Alpine image
+
+
+      **How to use?**
+
+
+      1. Find the password in the app log, in the box marked
+         CREDENTIALS.
+
+
+      2. On a Mac, press Command-K in Finder and type
+         smb://[ZIMAOS-IP-ADDRESS]:7455/Shared
+
+
+      3. On Linux, open smb://[ZIMAOS-IP-ADDRESS]:7455/Shared in the
+         file manager.
+
+
+      4. On Windows 11, run net use S: \\[ZIMAOS-IP-ADDRESS]\Shared
+         /TCPPORT:7455 in a terminal.
+  tips:
+    before_install:
+      en_US: >-
+        1. Pick the folder to share: change the host folder of /shared
+           in the app settings. It starts as an empty folder in AppData.
+
+
+        2. Start the installation. Samba starts in a few seconds.
+
+
+        3. Open the app's log. The box marked CREDENTIALS shows the
+           user and password.
+
+
+        4. Connect to smb://[ZIMAOS-IP-ADDRESS]:7455/Shared from your
+           computer. Windows needs the /TCPPORT:7455 option of net use.
+
+
+        5. More settings (read-only, file owner) are listed on the
+           Samba page at https://icestore.hsinghhira.me/app/samba/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7455"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.23.10"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: dockurr/samba 4.23.10 on port 7455
+      - The shared default password (secret) is replaced with one made for this install
+  repo: "https://github.com/dockur/samba"
+  support: "https://github.com/dockur/samba/issues"
+  docs: "https://github.com/dockur/samba#readme"
