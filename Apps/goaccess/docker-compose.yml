@@ -1,0 +1,185 @@
+name: goaccess
+
+services:
+  goaccess:
+    image: ghcr.io/hsinghhira/goaccess:latest
+    container_name: goaccess
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LOG_FILE=/logs/access.log
+      - LOG_FORMAT=COMBINED
+    ports:
+      - target: 8080
+        published: "7503"
+        protocol: tcp
+      - target: 7504
+        published: "7504"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /zimaos-data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goaccess/icon.png
+    x-casaos:
+      id: com.icestore.goaccess
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: LOG_FILE
+          description:
+            en_US: >-
+              The access log to read. /logs is the app's logs folder; your
+              whole ZimaOS /DATA folder is readable under /zimaos-data, like
+              /zimaos-data/AppData/nginx/logs/access.log. Wildcards work
+              (/logs/*.log).
+        - container: LOG_FORMAT
+          description:
+            en_US: >-
+              The log format: COMBINED (nginx and Apache default),
+              VCOMBINED, COMMON, CADDY, CLOUDFRONT, AWSELB, SQUID, W3C or
+              your own GoAccess format string.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The live HTML report, published on host as 7503
+        - container: "7504"
+          description:
+            en_US: >-
+              WebSocket that keeps the report live, published on host as
+              7504 (the same number inside and out)
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The report page and GoAccess's saved statistics (db).
+        - container: /logs
+          description:
+            en_US: >-
+              A folder for the access logs you want to read.
+        - container: /zimaos-data
+          description:
+            en_US: >-
+              Your ZimaOS data folder, read only, so LOG_FILE can point at
+              another app's logs.
+
+x-casaos:
+  id: com.icestore.goaccess
+  architectures:
+    - amd64
+    - arm64
+  main: goaccess
+  author: HSinghHira
+  category: Networking
+  developer: "Gerardo Orellana"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goaccess/icon.png
+  title:
+    en_US: "GoAccess"
+  tagline:
+    en_US: "Real-time web log analyzer with a live HTML report."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/goaccess/](https://icestore.hsinghhira.me/app/goaccess/)
+      for full details
+
+
+      GoAccess reads your web server's access logs and turns them into
+      a live dashboard: visitors, pages, 404s, browsers, systems,
+      referrers, status codes and more, updated as new lines arrive. No
+      tracking script on your sites, only the logs you already have.
+
+
+      **Features**
+
+
+      - Live HTML report that updates by itself
+
+
+      - nginx, Apache, Caddy, CloudFront, Squid, W3C and custom log
+        formats
+
+
+      - Unique visitors, top pages, 404s, referrers and status codes
+
+
+      - Browsers, operating systems, bots and time of day
+
+
+      - Statistics are kept across restarts
+
+
+      **How to use?**
+
+
+      1. Copy or write an access log into the app's logs folder, or set
+         LOG_FILE to a log under /zimaos-data (your /DATA folder).
+
+
+      2. Open GoAccess from the Zima OS dashboard and watch the report
+         fill in.
+  tips:
+    before_install:
+      en_US: >-
+        1. Pick the log to read. Put it in
+           /DATA/AppData/goaccess/logs as access.log, or change LOG_FILE to
+           another app's log under /zimaos-data (your /DATA folder).
+
+
+        2. If the log is not nginx or Apache style, change LOG_FORMAT, for
+           example to CADDY.
+
+
+        3. Start the installation.
+
+
+        4. Open GoAccess from the dashboard. It shows a waiting page until
+           the log file is there.
+
+
+        5. Port 7504 must stay free too. The report uses it to update
+           live.
+  index: /
+  port_map: "7503"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.13.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: allinurl/goaccess 1.13.1 with a built-in web server for the live report, report on 7503 and WebSocket on 7504
+  repo: "https://github.com/allinurl/goaccess"
+  support: "https://github.com/allinurl/goaccess/issues"
+  docs: "https://goaccess.io/man"
