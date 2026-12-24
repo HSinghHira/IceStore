@@ -26,6 +26,7 @@ export DB_PASSWORD
 # ---- app settings ----
 export CONNECTION_PROVIDER=POSTGRES CONNECTION_SERVER=127.0.0.1 CONNECTION_PORT=5432
 export CONNECTION_DATABASE=openbudgeteer CONNECTION_USER=openbudgeteer CONNECTION_PASSWORD="$DB_PASSWORD"
+export CONNECTION_REDIS_SERVER=127.0.0.1 CONNECTION_REDIS_PORT=6379
 export APPSETTINGS_AUTH_ENABLED=${APPSETTINGS_AUTH_ENABLED:-true}
 export APPSETTINGS_AUTH_USERNAME=${APPSETTINGS_AUTH_USERNAME:-admin}
 [ -n "${APPSETTINGS_AUTH_PASSWORD:-}" ] || APPSETTINGS_AUTH_PASSWORD=$(secret ADMIN_PASSWORD_MADE)
@@ -37,7 +38,12 @@ for v in $(compgen -e); do
 done
 umask 022
 
+mkdir -p "$DATA/redis"
+chown redis:redis "$DATA/redis"
+
 # ---- PostgreSQL ----
+mkdir -p "$DATA/postgres"
+PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socket
 pg_setup $(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1) "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"

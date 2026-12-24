@@ -38,6 +38,8 @@ mkdir -p "$DATA/redis"
 chown redis:redis "$DATA/redis"
 
 # ---- PostgreSQL ----
+mkdir -p "$DATA/postgres"
+PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socket
 pg_setup $(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1) "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"

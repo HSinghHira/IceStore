@@ -31,6 +31,8 @@ for v in $(compgen -e); do
 done
 umask 022
 
+mkdir -p "$DATA/postgres"
+PG_PASSWORD=$(openssl rand -hex 24)   # superuser; only reachable over the socket
 pg_setup $(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1) "$DATA/postgres"
 if pg_is_new; then
   log "first start: creating the database"
@@ -50,4 +52,9 @@ cred_add "DATABASE ADMIN PASSWORD" "$DBADMIN_PASSWORD"
 cred_note "Sign in to setup.pl with these, create your company and your first user, then sign in at /login.pl."
 
 /usr/local/lib/icestore/credentials.sh http://127.0.0.1:80/login.pl &
+# Hosts without IPv6: nginx stops on its "listen [::]:80" lines, so drop them.
+if [ ! -e /proc/net/if_inet6 ]; then
+  sed -i '/listen \[::\]/d' /etc/nginx/nginx.conf /etc/nginx/sites-available/default 2>/dev/null || true
+fi
+
 exec /init

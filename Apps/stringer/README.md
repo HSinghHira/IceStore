@@ -4,6 +4,12 @@ screenshots: [Stories, Feeds, Keyboard shortcuts]
 keywords: [rss, feed reader, news, atom, opml, Google Reader, Feedly]
 services:
   - { name: Web page, path: /, icon: globe }
+variables:
+  - name: ENFORCE_SSL
+    group: Server
+    default: "false"
+    description: >-
+      Set to true when Stringer sits behind a reverse proxy with HTTPS, so it only answers on https.
 ---
 
 # Stringer

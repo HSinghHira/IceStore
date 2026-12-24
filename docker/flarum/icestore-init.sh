@@ -71,4 +71,9 @@ cred_add "PASSWORD" "flarum"
 cred_note "This is Flarum's first admin login. Change the password straight away."
 
 /usr/local/lib/icestore/credentials.sh http://127.0.0.1:8000/ &
+# Hosts without IPv6: nginx stops on its "listen [::]:8000" line, so drop it.
+if [ ! -e /proc/net/if_inet6 ]; then
+  sed -i '/listen \[::\]/d' /tpls/etc/nginx/nginx.conf 2>/dev/null || true
+fi
+
 exec /init

@@ -13,7 +13,7 @@ FROM crazymax/flarum:2.0.2
 USER root
 RUN apk add --no-cache bash setpriv openssl curl ca-certificates tzdata mariadb mariadb-client
 COPY s6/ /etc/s6-overlay/s6-rc.d/
-RUN chmod +x /etc/s6-overlay/s6-rc.d/icestore-mariadb/run && touch /etc/s6-overlay/s6-rc.d/user/contents.d/icestore-mariadb
+RUN chmod +x /etc/s6-overlay/s6-rc.d/icestore-mariadb/run && mkdir -p /etc/s6-overlay/s6-rc.d/user/contents.d && touch /etc/s6-overlay/s6-rc.d/user/contents.d/icestore-mariadb
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/
