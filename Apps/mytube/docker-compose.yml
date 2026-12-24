@@ -1,0 +1,171 @@
+name: mytube
+
+services:
+  mytube:
+    image: ghcr.io/franklioxygen/mytube:v1.11.33
+    container_name: mytube
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - MYTUBE_ADMIN_TRUST_LEVEL=container
+    ports:
+      - target: 5551
+        published: "7565"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "node"
+        - "-e"
+        - "fetch('http://127.0.0.1:5551/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mytube/icon.png
+    x-casaos:
+      id: com.icestore.mytube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              User id that owns the downloaded videos. It is filled in from
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              Group id that owns the downloaded videos. It is filled in from
+              ZimaOS.
+        - container: MYTUBE_ADMIN_TRUST_LEVEL
+          description:
+            en_US: >-
+              How much the admin may change from the web page: application,
+              container (default) or host. Leave it as container.
+      ports:
+        - container: "5551"
+          description:
+            en_US: >-
+              MyTube web page and API, published on host as 7565
+      volumes:
+        - container: /app/uploads
+          description:
+            en_US: >-
+              Your downloaded videos, covers and subtitles.
+        - container: /app/data
+          description:
+            en_US: >-
+              The MyTube database, settings and yt-dlp files. Back up this
+              folder.
+
+x-casaos:
+  id: com.icestore.mytube
+  architectures:
+    - amd64
+    - arm64
+  main: mytube
+  author: HSinghHira
+  category: Media
+  developer: "franklioxygen"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mytube/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mytube/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mytube/screenshot-1.png
+  title:
+    en_US: "MyTube"
+  tagline:
+    en_US: "Download videos from YouTube, Bilibili and more, and watch them in your own video library."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/mytube/](https://icestore.hsinghhira.me/app/mytube/)
+      for full details
+
+
+      MyTube downloads videos from YouTube, Bilibili and many other sites (through yt-dlp) and keeps them in your own video library. Watch them in the browser, sort them into collections, follow channels so new videos download by themselves, and keep everything on your server.
+
+
+      **Features**
+
+
+      - Download videos and playlists from YouTube, Bilibili and hundreds of other sites
+
+
+      - Subscribe to channels and download new videos by themselves
+
+
+      - Collections, tags, authors, history and favorites
+
+
+      - Player with subtitles and audio-only mode
+
+
+      - Optional login with a password or passkey, and read-only visitor accounts
+
+
+      - RSS feeds and a browser extension
+
+
+      **How to use?**
+
+
+      1. Open MyTube from the Zima OS dashboard.
+
+
+      2. Paste a video link in the box at the top and start the download.
+
+
+      3. Open Settings to turn on login protection and set an admin password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7565 in your browser.
+
+
+        3. There is no password at first. Open Settings, turn on login protection and set an admin password, especially if others can reach it.
+
+
+        4. Your videos are saved in /DATA/AppData/mytube/uploads.
+  index: /
+  port_map: "7565"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.11.33"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/franklioxygen/mytube v1.11.33 (upstream's single-container image, frontend and backend together) on port 7565
+  repo: "https://github.com/franklioxygen/MyTube"
+  support: "https://github.com/franklioxygen/MyTube/issues"
+  docs: "https://github.com/franklioxygen/MyTube/tree/master/documents/en"
