@@ -1,0 +1,52 @@
+# Receipt Wrangler from IceStore (https://icestore.hsinghhira.me/app/receipt-wrangler/).
+# Generated from Apps/receipt-wrangler/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "receipt-wrangler"
+description = "Keep, scan and split your receipts with family or friends."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7766/"]
+file_contents = '''
+# Generated from Apps/receipt-wrangler/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/receipt-wrangler.yml.
+name: receipt-wrangler
+services:
+  receipt-wrangler:
+    image: ghcr.io/hsinghhira/receipt-wrangler:latest
+    container_name: receipt-wrangler
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7766'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/receipts
+      target: /app/receipt-wrangler-api/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
