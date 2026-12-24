@@ -1,0 +1,55 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "sish opens on port 7510 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/sish/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "antoniomika/sish:v4.2.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "SISH_DOMAIN=CHANGEME"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sish/icon.png"
+      },
+      "ports": [
+        "7510:80/tcp",
+        "7511:2222/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/pubkeys",
+          "Target": "/pubkeys"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/keys",
+          "Target": "/keys"
+        }
+      ],
+      "command": "--ssh-address=:2222 --http-address=:80 --http-port-override=7510 --https=false --authentication=true --authentication-keys-directory=/pubkeys --private-keys-directory=/keys --bind-random-subdomains=false --redirect-root=false",
+      "stop_grace_period": 20,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

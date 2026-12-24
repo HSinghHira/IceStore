@@ -1,0 +1,43 @@
+# Generated from Apps/zeroclaw/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/zeroclaw.yml.
+name: zeroclaw
+services:
+  zeroclaw:
+    image: ghcr.io/zeroclaw-labs/zeroclaw:v0.9.1
+    container_name: zeroclaw
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - ZEROCLAW_gateway__host=0.0.0.0
+    - ZEROCLAW_gateway__allow_public_bind=true
+    ports:
+    - target: 42617
+      published: '7460'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /zeroclaw-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - zeroclaw
+      - status
+      - --format=exit-code
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
