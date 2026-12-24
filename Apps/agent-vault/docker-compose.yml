@@ -1,0 +1,157 @@
+name: agent-vault
+
+services:
+  agent-vault:
+    image: ghcr.io/hsinghhira/agent-vault:latest
+    container_name: agent-vault
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 14321
+        published: "7522"
+        protocol: tcp
+      - target: 14322
+        published: "7523"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1:14321/health"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/icon.png
+    x-casaos:
+      id: com.icestore.agent-vault
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "14321"
+          description:
+            en_US: >-
+              Web page and API, published on host as 7522
+        - container: "14322"
+          description:
+            en_US: >-
+              Proxy your AI agents send their requests through, published on
+              host as 7523
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database with your vaults, encrypted credentials,
+              users, agents and request logs, the proxy's CA certificate, and
+              .master_password, made on first start. Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.agent-vault
+  architectures:
+    - amd64
+    - arm64
+  main: agent-vault
+  author: HSinghHira
+  category: AI
+  developer: "Infisical"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/agent-vault/screenshot-1.png
+  title:
+    en_US: "Agent Vault"
+  tagline:
+    en_US: "Keep API keys away from your AI agents: a vault and proxy that adds them on the way out."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/agent-vault/](https://icestore.hsinghhira.me/app/agent-vault/)
+      for full details
+
+
+      Agent Vault stores your API keys and tokens and lets AI agents use them without ever seeing them. Agents send their requests through Agent Vault's proxy with a dummy value, and Agent Vault swaps in the real key on the way out. Upstream now recommends Infisical's hosted Agent Vault for new setups; this is the original open-source server.
+
+
+      **Features**
+
+
+      - Encrypted store for API keys, tokens and passwords, grouped in vaults
+
+
+      - HTTPS proxy that puts the real key into each request
+
+
+      - Service rules: which hosts and paths each agent may reach
+
+
+      - Agents with their own tokens, users with roles, and request logs
+
+
+      - Works with Claude Code, Codex, OpenCode, Hermes and other agents
+
+
+      **How to use?**
+
+
+      1. Open Agent Vault and create the first account. It becomes the owner.
+
+
+      2. Create a vault, add your credentials and add a service for each API.
+
+
+      3. Create an agent, copy its token and point the agent at the proxy on port 7523.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. A master password that locks the stored credentials is made on the first start and kept in the data folder.
+
+
+        2. Open Agent Vault and create the first account. It becomes the owner.
+
+
+        3. Agents reach the web page at http://[ZIMAOS-IP-ADDRESS]:7522 and the proxy at http://[ZIMAOS-IP-ADDRESS]:7523.
+
+
+        4. Keep Agent Vault inside your network. Do not open it to the internet without HTTPS and a login in front.
+
+
+        5. More settings are listed on the Agent Vault page at https://icestore.hsinghhira.me/app/agent-vault/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7522"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.40.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: infisical/agent-vault 0.40.2, web page on 7522 and proxy on 7523
+      - IceStore start script makes a master password on first start (no terminal prompt) and keeps it in /data
+  repo: "https://github.com/Infisical/agent-vault"
+  support: "https://github.com/Infisical/agent-vault/issues"
+  docs: "https://docs.agent-vault.dev"
