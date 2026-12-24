@@ -1,0 +1,150 @@
+name: audioserve
+
+services:
+  audioserve:
+    image: ghcr.io/hsinghhira/audioserve:latest
+    container_name: audioserve
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7615"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Audiobooks
+        target: /audiobooks
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audioserve/icon.png
+    x-casaos:
+      id: com.icestore.audioserve
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              audioserve web player, published on host as 7615
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The shared secret made on the first start (secrets.env), the
+              token key (audioserve.secret), listening positions and caches.
+        - container: /audiobooks
+          description:
+            en_US: >-
+              Your audiobooks, one folder per book. audioserve only reads
+              this folder.
+
+x-casaos:
+  id: com.icestore.audioserve
+  architectures:
+    - amd64
+  main: audioserve
+  author: HSinghHira
+  category: Media
+  developer: "Ivan Zderadicka"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audioserve/icon.png
+  title:
+    en_US: "audioserve"
+  tagline:
+    en_US: "Listen to your audiobooks from folders in a light web player that remembers where you stopped."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/audioserve/](https://icestore.hsinghhira.me/app/audioserve/)
+      for full details
+
+
+      audioserve serves audiobooks straight from your folders. There is no library to import: each folder is a book, and the web player shows the cover, the chapters and the text files next to them. It remembers where you stopped on every device, can shrink audio on the fly for slow connections, and splits big .m4b files into their chapters. It is made for one person or a family, with one shared secret instead of user accounts.
+
+
+      **Features**
+
+
+      - Folders are books; covers, descriptions and chapters are picked up by themselves
+
+
+      - Remembers your position and syncs it between devices
+
+
+      - Transcodes to Opus, MP3 or AAC on the fly to save data
+
+
+      - .m4b and other single-file books are split into chapters
+
+
+      - Search, recently listened and playback speed in the web player
+
+
+      - Works with the audioserve Android app
+
+
+      **How to use?**
+
+
+      1. Put your audiobooks in /DATA/Media/Audiobooks, one folder per book.
+
+
+      2. Open the app's log and copy the SHARED SECRET from the box marked CREDENTIALS.
+
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:7615 and type the shared secret.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your audiobooks in /DATA/Media/Audiobooks with the Files app.
+           Use one folder for each book.
+
+
+        2. Start the installation.
+
+
+        3. Open the app's log. The box marked CREDENTIALS shows the shared
+           secret. This is the password for the player.
+
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7615 and type the shared secret.
+
+
+        5. More settings (your own shared secret, transcoding limits,
+           login length) are listed on the audioserve page at
+           https://icestore.hsinghhira.me/app/audioserve/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7615"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.30.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: izderadicka/audioserve latest (v0.30.1), plus a start script that makes this install's shared secret on first start and keeps it in the data folder, port 7615
+      - Audiobooks are read from /DATA/Media/Audiobooks (read only); tags are scanned and cached
+  repo: "https://github.com/izderadicka/audioserve"
+  support: "https://github.com/izderadicka/audioserve/issues"
+  docs: "https://github.com/izderadicka/audioserve#readme"
