@@ -1,0 +1,151 @@
+name: databunker
+
+services:
+  databunker:
+    image: ghcr.io/hsinghhira/databunker:latest
+    container_name: databunker
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7609"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /databunker/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget --tries=1 --spider -q http://127.0.0.1:3000/status || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/databunker/icon.png
+    x-casaos:
+      id: com.icestore.databunker
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: Databunker API and web page, published on host as 7609
+      volumes:
+        - container: /databunker/data
+          description:
+            en_US: >-
+              The encrypted database (databunker.db), the master key
+              (.masterkey) and the root token (.roottoken). Back them up
+              together: the data cannot be read without the master key.
+
+x-casaos:
+  id: com.icestore.databunker
+  architectures:
+    - amd64
+    - arm64
+  main: databunker
+  author: HSinghHira
+  category: Developer
+  developer: "securitybunker"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/databunker/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/databunker/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/databunker/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/databunker/screenshot-1.png
+  title:
+    en_US: "Databunker"
+  tagline:
+    en_US: "An encrypted vault and API for personal data (PII), with consent and GDPR tools."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/databunker/](https://icestore.hsinghhira.me/app/databunker/)
+      for full details
+
+
+      Databunker is a vault for the personal data your apps keep about
+      people: names, emails, phone numbers, addresses. Your apps store
+      and read records through its REST API by token, and every record
+      is encrypted. It keeps an audit log of every access, manages
+      consents and legal bases, and gives people a page to see, change,
+      download or delete their own data, which helps with GDPR.
+
+
+      **Features**
+
+
+      - Encrypted personal records, looked up by token, email, phone or login
+
+
+      - REST API and client libraries for Node.js and more
+
+
+      - Audit log of every access and change
+
+
+      - Consent and legal basis management
+
+
+      - Self-service page where people see, edit or delete their data
+
+
+      - Expiring shared records and sessions
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the ROOT TOKEN from the box marked
+         CREDENTIALS.
+
+
+      2. Call the API at http://[ZIMAOS-IP-ADDRESS]:7609/v1/ with the header
+         X-Bunker-Token set to that token.
+
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:7609 for the web page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app's logs. Find the box marked CREDENTIALS and copy the
+           ROOT TOKEN. Keep it somewhere safe.
+
+
+        3. Back up the app folder now and then. It holds the master key; the
+           data cannot be opened without it.
+
+
+        4. Use http://[ZIMAOS-IP-ADDRESS]:7609 from your own apps, with the
+           root token in the X-Bunker-Token header.
+  index: /
+  port_map: "7609"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.8.45"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: securitybunker/databunker 0.8.45 on port 7609, keeping its master key and root token in the data folder between restarts
+  repo: "https://github.com/securitybunker/databunker"
+  support: "https://github.com/securitybunker/databunker/issues"
+  docs: "https://databunker.org/doc/"
