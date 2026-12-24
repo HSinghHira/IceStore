@@ -1,0 +1,161 @@
+name: aliasvault
+
+services:
+  aliasvault:
+    image: ghcr.io/aliasvault/aliasvault:0.33.0
+    container_name: aliasvault
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 443
+        published: "7709"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/secrets
+        target: /secrets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsk"
+        - "-o"
+        - "/dev/null"
+        - "https://127.0.0.1/api"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aliasvault/icon.png
+    x-casaos:
+      id: com.icestore.aliasvault
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "443"
+          description:
+            en_US: >-
+              AliasVault web page, published on host as 7709
+      volumes:
+        - container: /database
+          description:
+            en_US: >-
+              AliasVault's encrypted database.
+        - container: /secrets
+          description:
+            en_US: >-
+              Keys made on the first start.
+        - container: /logs
+          description:
+            en_US: >-
+              Log files.
+
+x-casaos:
+  id: com.icestore.aliasvault
+  architectures:
+    - amd64
+    - arm64
+  main: aliasvault
+  author: HSinghHira
+  category: Others
+  developer: "AliasVault"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aliasvault/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aliasvault/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aliasvault/screenshot-1.png
+  title:
+    en_US: "AliasVault"
+  tagline:
+    en_US: "End-to-end encrypted password manager with an email alias for every account."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/aliasvault/](https://icestore.hsinghhira.me/app/aliasvault/) for full details
+
+
+      AliasVault keeps your passwords end-to-end encrypted and gives every account its own made-up identity and email alias, so websites never see your real address. This is AliasVault's own all-in-one image, with its database and web vault inside.
+
+
+      **Features**
+
+
+      - End-to-end encrypted password vault
+
+
+      - Made-up identities and email aliases per site
+
+
+      - Two-factor codes (TOTP) and passkeys
+
+
+      - Browser extensions and phone apps
+
+
+      - Import from Bitwarden, 1Password, KeePass and others
+
+
+      **How to use?**
+
+
+      1. Open AliasVault from the Zima OS dashboard and accept the certificate warning.
+
+
+      2. Create your account and pick a strong master password.
+
+
+      3. Install the browser extension or phone app and point it at your server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7709 and accept the browser warning about the certificate.
+
+
+        3. Create your account. Write down your master password; nobody can reset it.
+
+
+        4. In the browser extension or phone app, choose Self-hosted and type https://[ZIMAOS-IP-ADDRESS]:7709.
+
+
+        5. More settings are listed on the AliasVault page at https://icestore.hsinghhira.me/app/aliasvault/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7709"
+  scheme: https
+  is_uncontrolled: false
+  version: "0.33.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, AliasVault 0.33.0 all-in-one image on https port 7709
+  repo: "https://github.com/aliasvault/aliasvault"
+  support: "https://github.com/aliasvault/aliasvault/issues"
+  docs: "https://docs.aliasvault.net"

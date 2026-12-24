@@ -1,0 +1,161 @@
+name: meshcentral
+
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:1.3.3
+    container_name: meshcentral
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HOSTNAME=CHANGEME_LAN_IP
+      - PORT=7708
+    ports:
+      - target: 7708
+        published: "7708"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/meshcentral/meshcentral-data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /opt/meshcentral/meshcentral-files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /opt/meshcentral/meshcentral-backups
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meshcentral/icon.png
+    x-casaos:
+      id: com.icestore.meshcentral
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: HOSTNAME
+          description:
+            en_US: >-
+              Required. Your ZimaOS IP or a domain, like 192.168.1.20.
+              Agents connect to it and the certificate is made for it.
+        - container: PORT
+          description:
+            en_US: >-
+              Port MeshCentral listens on. Keep it the same as the
+              published port, 7708.
+      ports:
+        - container: "7708"
+          description:
+            en_US: >-
+              MeshCentral web page, published on host as 7708
+      volumes:
+        - container: /opt/meshcentral/meshcentral-data
+          description:
+            en_US: >-
+              Settings, certificates and the device database.
+        - container: /opt/meshcentral/meshcentral-files
+          description:
+            en_US: >-
+              Files uploaded to MeshCentral.
+        - container: /opt/meshcentral/meshcentral-backups
+          description:
+            en_US: >-
+              Automatic backups.
+
+x-casaos:
+  id: com.icestore.meshcentral
+  architectures:
+    - amd64
+    - arm64
+  main: meshcentral
+  author: HSinghHira
+  category: Networking
+  developer: "Ylian Saint-Hilaire"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meshcentral/icon.png
+  title:
+    en_US: "MeshCentral"
+  tagline:
+    en_US: "Remote desktop, terminal and file access to all your computers from a web page."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/meshcentral/](https://icestore.hsinghhira.me/app/meshcentral/) for full details
+
+
+      MeshCentral lets you manage your computers from a browser. Install its small agent on Windows, Linux or macOS machines and you get remote desktop, a terminal, file transfer and power control, all through your own server.
+
+
+      **Features**
+
+
+      - Remote desktop in the browser
+
+
+      - Terminal and file manager on each device
+
+
+      - Device groups, users and permissions
+
+
+      - Wake-on-LAN, power control and Intel AMT
+
+
+      - Session recording and two-factor sign-in
+
+
+      **How to use?**
+
+
+      1. Open MeshCentral from the Zima OS dashboard and accept the certificate warning.
+
+
+      2. Create the first account; it becomes the administrator.
+
+
+      3. Add a device group, then download and install the agent on your computers.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set HOSTNAME first. Replace CHANGEME_LAN_IP with your ZimaOS IP, like 192.168.1.20, or the agents cannot reach the server.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open https://[ZIMAOS-IP-ADDRESS]:7708 and accept the browser warning about the certificate.
+
+
+        4. Create the first account. It becomes the administrator.
+
+
+        5. Add a device group and install the agent on each computer.
+
+
+        6. More settings are listed on the MeshCentral page at https://icestore.hsinghhira.me/app/meshcentral/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7708"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.3.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, MeshCentral 1.3.3 on https port 7708
+  repo: "https://github.com/Ylianst/MeshCentral"
+  support: "https://github.com/Ylianst/MeshCentral/issues"
+  docs: "https://github.com/Ylianst/MeshCentral/blob/master/docker/README.md"

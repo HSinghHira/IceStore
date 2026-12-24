@@ -1,0 +1,167 @@
+name: octobot
+
+services:
+  octobot:
+    image: drakkarsoftware/octobot:3.0.0
+    container_name: octobot
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5001
+        published: "7706"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/user
+        target: /octobot/user
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/tentacles
+        target: /octobot/tentacles
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /octobot/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backtesting
+        target: /octobot/backtesting
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:5001"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/octobot/icon.png
+    x-casaos:
+      id: com.icestore.octobot
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "5001"
+          description:
+            en_US: >-
+              OctoBot web page, published on host as 7706
+      volumes:
+        - container: /octobot/user
+          description:
+            en_US: >-
+              Your profiles, exchange settings and trades.
+        - container: /octobot/tentacles
+          description:
+            en_US: >-
+              Installed strategies and evaluators (tentacles).
+        - container: /octobot/logs
+          description:
+            en_US: >-
+              OctoBot log files.
+        - container: /octobot/backtesting
+          description:
+            en_US: >-
+              Market data for backtesting.
+
+x-casaos:
+  id: com.icestore.octobot
+  architectures:
+    - amd64
+    - arm64
+  main: octobot
+  author: HSinghHira
+  category: Finance
+  developer: "Drakkar Software"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/octobot/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/octobot/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/octobot/screenshot-1.png
+  title:
+    en_US: "OctoBot"
+  tagline:
+    en_US: "Crypto trading bot with a web interface, strategies and paper trading."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/octobot/](https://icestore.hsinghhira.me/app/octobot/) for full details
+
+
+      OctoBot is a crypto trading bot you run on your own server. Pick a ready strategy or build your own, try it with paper trading and backtesting first, then connect it to your exchange account when you are ready.
+
+
+      **Features**
+
+
+      - Ready strategies like grid, DCA and signal following
+
+
+      - Paper trading with no real money
+
+
+      - Backtesting on past market data
+
+
+      - Works with Binance, Coinbase, Kraken, OKX and many more exchanges
+
+
+      - Telegram notifications and a web dashboard
+
+
+      **How to use?**
+
+
+      1. Open OctoBot from the Zima OS dashboard.
+
+
+      2. Follow the welcome steps and choose a strategy.
+
+
+      3. Start with paper trading, then add your exchange keys if you want real trades.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7706 in your browser.
+
+
+        3. Follow the welcome steps. Start with paper trading.
+
+
+        4. Set a password for the web page in OctoBot's settings, so others on your network cannot use it.
+  index: /
+  port_map: "7706"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.0.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, OctoBot 3.0.0, port 7706
+  repo: "https://github.com/Drakkar-Software/OctoBot"
+  support: "https://github.com/Drakkar-Software/OctoBot/issues"
+  docs: "https://www.octobot.cloud/en/guides"

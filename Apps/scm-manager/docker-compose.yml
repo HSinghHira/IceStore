@@ -1,0 +1,137 @@
+name: scm-manager
+
+services:
+  scm-manager:
+    image: scmmanager/scm-manager:3.12.6
+    container_name: scm-manager
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7702"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/scm
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/opt/scm-server/bin/healthcheck"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scm-manager/icon.png
+    x-casaos:
+      id: com.icestore.scm-manager
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              SCM-Manager web page, published on host as 7702
+      volumes:
+        - container: /var/lib/scm
+          description:
+            en_US: >-
+              Repositories, users, settings and plugins.
+
+x-casaos:
+  id: com.icestore.scm-manager
+  architectures:
+    - amd64
+    - arm64
+  main: scm-manager
+  author: HSinghHira
+  category: Developer
+  developer: "Cloudogu"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scm-manager/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scm-manager/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scm-manager/screenshot-1.png
+  title:
+    en_US: "SCM-Manager"
+  tagline:
+    en_US: "Host Git, Mercurial and Subversion repositories with a clean web interface."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/scm-manager/](https://icestore.hsinghhira.me/app/scm-manager/) for full details
+
+
+      SCM-Manager hosts your code repositories on your own server. It speaks Git, Mercurial and Subversion, and adds users, groups, permissions, pull requests and a plugin center through one web page.
+
+
+      **Features**
+
+
+      - Git, Mercurial and Subversion in one place
+
+
+      - Users, groups and fine-grained permissions
+
+
+      - Pull requests with reviews
+
+
+      - Source browser, history and diffs
+
+
+      - Plugin center for more features
+
+
+      **How to use?**
+
+
+      1. Open SCM-Manager from the Zima OS dashboard.
+
+
+      2. Type the start-up token from the app's logs and create the admin account.
+
+
+      3. Create a repository and push your code to it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open the app's logs and find the line with the initialization token.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7702/scm/ in your browser.
+
+
+        4. Type the token, then make your admin account.
+  index: /scm/
+  port_map: "7702"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.12.6"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, SCM-Manager 3.12.6, port 7702
+  repo: "https://github.com/scm-manager/scm-manager"
+  support: "https://github.com/scm-manager/scm-manager/issues"
+  docs: "https://scm-manager.org/docs/"
