@@ -28,7 +28,7 @@ RUN set -eux; \
     tar -xzf /tmp/src.tar.gz -C /tmp/src --strip-components=1; \
     cd /tmp/src; \
     npm ci --no-audit --no-fund --ignore-scripts; \
-    npx vite build; \
+    npm run build; \
     test -f dist/index.html; \
     rm -rf /usr/share/nginx/html/*; \
     cp -a dist/. /usr/share/nginx/html/; \
