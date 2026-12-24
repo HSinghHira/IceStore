@@ -5,7 +5,7 @@ services:
   - { name: SSH (ssh -p 7610), path: /, icon: server }
 ---
 
-# Wishlist
+# Charm Wishlist
 
 Wishlist, from Charm, is an SSH directory. You SSH into it once and get a list of your servers in a terminal menu; pick one and Wishlist connects you to it. It has no web page: you use it from any SSH client. The list comes from a YAML file in the app folder.
 
