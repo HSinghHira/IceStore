@@ -1,0 +1,47 @@
+# Generated from Apps/yopass/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/yopass.yml.
+name: yopass
+services:
+  yopass:
+    image: jhaals/yopass:17.1.0
+    container_name: yopass
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+    - yopass-memcached
+    environment:
+    - TZ=$TZ
+    - MEMCACHED=yopass-memcached:11211
+    ports:
+    - target: 1337
+      published: '7601'
+      protocol: tcp
+    networks:
+    - yopass_network
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+  yopass-memcached:
+    image: memcached:1.6.47-alpine
+    container_name: yopass-memcached
+    restart: unless-stopped
+    stop_grace_period: 10s
+    command: memcached -m 64
+    networks:
+    - yopass_network
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+networks:
+  yopass_network:
+    driver: bridge
