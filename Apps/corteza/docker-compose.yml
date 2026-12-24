@@ -1,0 +1,153 @@
+name: corteza
+
+services:
+  corteza:
+    image: cortezaproject/corteza:2026.9.1
+    container_name: corteza
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DOMAIN=CHANGEME_LAN_IP:7738
+      - DB_DSN=sqlite3://file:/data/corteza.db?cache=shared&mode=rwc
+      - AUTH_SESSION_COOKIE_SECURE=false
+    ports:
+      - target: 80
+        published: "7738"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "curl -fsS -o /dev/null http://127.0.0.1:80/healthcheck || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/corteza/icon.png
+    x-casaos:
+      id: com.icestore.corteza
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DOMAIN
+          description:
+            en_US: >-
+              Required. The address you open Corteza at: your ZimaOS IP
+              and :7738, like 192.168.1.20:7738, or your domain.
+        - container: DB_DSN
+          description:
+            en_US: >-
+              Where Corteza keeps its data. The default is a SQLite file
+              in the app's data folder.
+        - container: AUTH_SESSION_COOKIE_SECURE
+          description:
+            en_US: >-
+              Send the sign-in cookie over https only. Keep false when you
+              open Corteza over plain http.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Corteza web page, published on host as 7738
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Corteza's database and uploaded files.
+
+x-casaos:
+  id: com.icestore.corteza
+  architectures:
+    - amd64
+  main: corteza
+  author: HSinghHira
+  category: Productivity
+  developer: "Corteza Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/corteza/icon.png
+  title:
+    en_US: "Corteza"
+  tagline:
+    en_US: "Low-code platform to build business apps, CRMs and workflows without writing code."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/corteza/](https://icestore.hsinghhira.me/app/corteza/) for full details
+
+
+      Corteza is a low-code platform for building record-based business apps. Design data modules, pages and charts in the browser, automate them with visual workflows, and give people roles and permissions. A ready CRM and case management app can be imported to start from.
+
+
+      **Features**
+
+
+      - Build apps from modules, record lists, forms and charts
+
+
+      - Visual workflow editor with triggers and schedules
+
+
+      - Roles, permissions and single sign-on
+
+
+      - REST API for every app you build
+
+
+      - Federation to share records between Corteza servers
+
+
+      **How to use?**
+
+
+      1. Open Corteza from the Zima OS dashboard.
+
+
+      2. Sign up. The first account becomes the administrator.
+
+
+      3. Open Low Code to create a namespace and your first module, or import a ready app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check DOMAIN has your ZimaOS IP followed by :7738, as Corteza only works at that address.
+
+
+        2. Start the installation.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7738 in your browser.
+
+
+        4. Sign up straight away. The first account becomes the administrator.
+
+
+        5. More settings are listed on the Corteza page at https://icestore.hsinghhira.me/app/corteza/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7738"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.9.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Corteza 2026.9.1 with SQLite, port 7738
+  repo: "https://github.com/cortezaproject/corteza"
+  support: "https://github.com/cortezaproject/corteza/issues"
+  docs: "https://docs.cortezaproject.org"
