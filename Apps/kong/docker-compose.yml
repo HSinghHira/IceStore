@@ -1,0 +1,145 @@
+name: kong
+
+services:
+  kong:
+    image: ghcr.io/hsinghhira/kong:latest
+    container_name: kong
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KONG_ADMIN_GUI_API_URL=http://CHANGEME_LAN_IP:7762
+    ports:
+      - target: 8002
+        published: "7761"
+        protocol: tcp
+      - target: 8001
+        published: "7762"
+        protocol: tcp
+      - target: 8000
+        published: "7763"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kong/icon.png
+    x-casaos:
+      id: com.icestore.kong
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: KONG_ADMIN_GUI_API_URL
+          description:
+            en_US: >-
+              Required. The Admin API address for Kong Manager: http://
+              then your ZimaOS IP and :7762.
+      ports:
+        - container: "8002"
+          description:
+            en_US: >-
+              Kong Manager web page, published on host as 7761
+        - container: "8001"
+          description:
+            en_US: >-
+              Kong Admin API, published on host as 7762
+        - container: "8000"
+          description:
+            en_US: >-
+              Kong proxy for your routes, published on host as 7763
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Kong's database.
+
+x-casaos:
+  id: com.icestore.kong
+  architectures:
+    - amd64
+    - arm64
+  main: kong
+  author: HSinghHira
+  category: Networking
+  developer: "Kong Inc"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kong/icon.png
+  title:
+    en_US: "Kong Gateway"
+  tagline:
+    en_US: "API gateway with routing, auth, rate limits and plugins, managed from a web page."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kong/](https://icestore.hsinghhira.me/app/kong/) for full details
+
+
+      Kong Gateway sits in front of your APIs and services. Add a service and a route, then put plugins on it for keys, rate limits, CORS, logging and more. Kong Manager is the web page to set it all up, and the Admin API does the same for scripts. PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - Services, routes and upstreams with load balancing
+
+
+      - Plugins for auth, rate limiting, CORS, logging and transforms
+
+
+      - Kong Manager web page and Admin API
+
+
+      - Consumers with API keys, JWT or basic auth
+
+
+      - Health checks for your upstream servers
+
+
+      **How to use?**
+
+
+      1. Open Kong Manager from the Zima OS dashboard.
+
+
+      2. Add a gateway service that points at one of your apps, then a route for it.
+
+
+      3. Send requests to the proxy on port 7763 and add plugins as you need.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, check KONG_ADMIN_GUI_API_URL has your ZimaOS IP. Kong Manager calls the Admin API there.
+
+
+        2. Start the installation.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7761 in your browser for Kong Manager.
+
+
+        4. Your routes answer on the proxy port 7763; the Admin API is on 7762.
+  index: /
+  port_map: "7761"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.9.5"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Kong Gateway 3.9.5 with PostgreSQL inside, Kong Manager on port 7761
+  repo: "https://github.com/Kong/kong"
+  support: "https://github.com/Kong/kong/issues"
+  docs: "https://developer.konghq.com/gateway/"
