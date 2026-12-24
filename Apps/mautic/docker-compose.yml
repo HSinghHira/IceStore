@@ -1,0 +1,181 @@
+name: mautic
+
+services:
+  mautic:
+    image: ghcr.io/hsinghhira/mautic:latest
+    container_name: mautic
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7790
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7790"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/html/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /var/www/html/docroot/media/files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /var/www/html/docroot/media/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/www/html/var/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mautic/icon.png
+    x-casaos:
+      id: com.icestore.mautic
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7790. Mautic puts this address in emails, forms and tracking links. Set it before the first start.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address of the first admin account. Used only on the first start.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password for the first admin account (user name admin). Leave it empty and a strong one is made for you and shown in the app log.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Mautic web app, forms and tracking, published on host as 7790
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database and the secret keys. Back this folder up.
+        - container: /var/www/html/config
+          description:
+            en_US: >-
+              Mautic's settings file.
+        - container: /var/www/html/docroot/media/files
+          description:
+            en_US: >-
+              Files you upload to Mautic, like downloads for your contacts.
+        - container: /var/www/html/docroot/media/images
+          description:
+            en_US: >-
+              Images used in emails and landing pages.
+        - container: /var/www/html/var/logs
+          description:
+            en_US: >-
+              Mautic's log files.
+
+x-casaos:
+  id: com.icestore.mautic
+  architectures:
+    - amd64
+    - arm64
+  main: mautic
+  author: HSinghHira
+  category: Productivity
+  developer: "Mautic Community"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mautic/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mautic/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mautic/screenshot-1.png
+  title:
+    en_US: "Mautic"
+  tagline:
+    en_US: "Open source marketing automation for email campaigns, forms and contacts."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mautic/](https://icestore.hsinghhira.me/app/mautic/) for full details
+
+
+      Mautic is open source marketing automation, like HubSpot or Mailchimp. Keep your contacts in one place, build email campaigns and landing pages, add forms to your website and follow up automatically. MariaDB and the background workers run inside the app.
+
+
+      **Features**
+
+
+      - Email campaigns with a drag and drop builder
+
+
+      - Contacts, companies, segments and lead scoring
+
+
+      - Forms and landing pages with tracking
+
+
+      - Campaign builder that reacts to what contacts do
+
+
+      - Reports, webhooks, a REST API and many plugins
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open Mautic and sign in as admin with the password from the app log.
+
+
+      3. Add your email sending settings under Settings, Configuration, Email Settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7790). Mautic puts this address in every email and form.
+
+
+        2. You can also set ADMIN_EMAIL and ADMIN_PASSWORD. If you leave the password empty, Mautic makes one for you.
+
+
+        3. Start the installation. The first start takes about three minutes while Mautic sets itself up.
+
+
+        4. Open the app log and look for the CREDENTIALS box. It shows the user name (admin) and the password.
+
+
+        5. Sign in, then open Settings, Configuration, Email Settings to connect your email service.
+  index: /
+  port_map: "7790"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.2.4-apache"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Mautic 7.2.4 (web, cron and worker) with MariaDB inside, port 7790
+  repo: "https://github.com/mautic/mautic"
+  support: "https://github.com/mautic/mautic/issues"
+  docs: "https://docs.mautic.org/"
