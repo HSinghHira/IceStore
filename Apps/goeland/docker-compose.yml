@@ -1,0 +1,153 @@
+name: goeland
+
+services:
+  goeland:
+    image: ghcr.io/hsinghhira/goeland:latest
+    container_name: goeland
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7468"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goeland/icon.png
+    x-casaos:
+      id: com.icestore.goeland
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, used for the pipe schedules. It is filled in
+              from your ZimaOS time zone.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Status page (digests written as HTML files and the log),
+              published on host as 7468
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              config.toml (your feeds, pipes and email server), the goeland.db
+              database of entries already seen, goeland.log and the digests
+              folder.
+
+x-casaos:
+  id: com.icestore.goeland
+  architectures:
+    - amd64
+    - arm64
+  main: goeland
+  author: HSinghHira
+  category: Productivity
+  developer: "slurdge"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goeland/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goeland/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goeland/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/goeland/screenshot-1.png
+  title:
+    en_US: "Goeland"
+  tagline:
+    en_US: "Turn RSS and Atom feeds into email digests or HTML pages, on a schedule."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/goeland/](https://icestore.hsinghhira.me/app/goeland/)
+      for full details
+
+
+      Goeland reads RSS, Atom and JSON feeds, filters them and sends them to you as tidy email digests, or writes them as HTML files. It runs in the background on the schedule you pick. Goeland has no settings page: you set it up in one config.toml file, and IceStore adds a small status page that lists the digests and shows the log.
+
+
+      **Features**
+
+
+      - Clean HTML emails that read well on phones and in webmail
+
+
+      - Over 20 filters: only new entries, only today, full article text, digest, table of contents, language and more
+
+
+      - A schedule per pipe (every morning, every 6 hours, every Monday)
+
+
+      - Feeds, Imgur tags, Miniflux and merged sources
+
+
+      - Starts with a Hacker News digest written as an HTML file, so you see it work before setting up email
+
+
+      **How to use?**
+
+
+      1. Open Goeland from the Zima OS dashboard. The status page lists the digests and shows the log.
+
+
+      2. In the Files app, open AppData/goeland/data/config.toml.
+
+
+      3. Add your feeds under [sources] and a pipe for each digest under [pipes].
+
+
+      4. For email, fill in the [email] section and use destination = "email" in a pipe.
+
+
+      5. Restart the app so Goeland reads the new config.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. Nothing needs to be set first.
+
+
+        2. Open Goeland from the Zima OS dashboard. In a minute a first Hacker News digest shows on the page.
+
+
+        3. To add your own feeds or get digests by email, edit config.toml in the Files app under AppData/goeland/data, then restart the app.
+
+
+        4. The Goeland page at https://icestore.hsinghhira.me/app/goeland/ has an example config.
+  index: /
+  port_map: "7468"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.31.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/slurdge/goeland v0.31.0 plus a status page (BusyBox httpd) on port 7468
+      - A starter config.toml (Hacker News to HTML files every 6 hours) is written on the first start
+  repo: "https://github.com/slurdge/goeland"
+  support: "https://github.com/slurdge/goeland/issues"
+  docs: "https://github.com/slurdge/goeland#usage"
