@@ -1,0 +1,143 @@
+name: send
+
+services:
+  send:
+    image: ghcr.io/hsinghhira/send:latest
+    container_name: send
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 1443
+        published: "7567"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1:1443/__heartbeat__"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/send/icon.png
+    x-casaos:
+      id: com.icestore.send
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "1443"
+          description:
+            en_US: >-
+              Send web page, published on host as 7567
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Uploaded (encrypted) files in uploads and the Redis metadata in
+              redis.
+
+x-casaos:
+  id: com.icestore.send
+  architectures:
+    - amd64
+    - arm64
+  main: send
+  author: HSinghHira
+  category: Productivity
+  developer: "timvisee"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/send/icon.png
+  title:
+    en_US: "Send"
+  tagline:
+    en_US: "Share files with end-to-end encrypted links that expire after a set time or number of downloads."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/send/](https://icestore.hsinghhira.me/app/send/)
+      for full details
+
+
+      Send is a simple, private way to share files. Files are encrypted in your browser before they are uploaded, and the link you share holds the key. Each link expires after the time or number of downloads you pick, and you can add a password. This is the community fork of Firefox Send, with Redis inside the container.
+
+
+      **Features**
+
+
+      - End-to-end encryption in the browser; the server never sees your files
+
+
+      - Links expire after a time or a number of downloads
+
+
+      - Optional password on a link
+
+
+      - Several files at once, sent as one archive
+
+
+      - Change the limits, colors and footer with settings
+
+
+      - Redis built in; files are kept in the data folder
+
+
+      **How to use?**
+
+
+      1. Open Send on a secure address (see Before you install).
+
+
+      2. Drop files on the page, pick when the link expires and add a password if you like.
+
+
+      3. Copy the link and send it. It stops working after the time or downloads you picked.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Send encrypts files in your browser, and browsers only allow that on HTTPS pages or on localhost. You must open it over HTTPS (with a reverse proxy and your domain), or uploads will not work from other devices.
+
+
+        3. Put a reverse proxy like Nginx Proxy Manager in front of port 7567 with your domain and an SSL certificate, then open https://your-domain.
+
+
+        4. More settings are listed on the Send page at https://icestore.hsinghhira.me/app/send/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7567"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.5.2"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: registry.gitlab.com/timvisee/send v3.5.2 with Redis (Alpine) and supervisord in one container, port 7567
+      - DETECT_BASE_URL is on, so share links use the address in your browser
+  repo: "https://github.com/timvisee/send"
+  support: "https://github.com/timvisee/send/issues"
+  docs: "https://github.com/timvisee/send/blob/master/docs/docker.md"
