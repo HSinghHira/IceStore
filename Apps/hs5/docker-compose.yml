@@ -1,0 +1,164 @@
+name: hs5
+
+services:
+  hs5:
+    image: ghcr.io/hsinghhira/hs5:latest
+    container_name: hs5
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HS5_INIT_CREATE_BUCKET=
+    ports:
+      - target: 80
+        published: "7456"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/metadata
+        target: /metadata
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hs5/icon.png
+    x-casaos:
+      id: com.icestore.hs5
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: HS5_INIT_CREATE_BUCKET
+          description:
+            en_US: >-
+              Buckets to make on the first start, separated by commas,
+              like backups,photos. Leave empty to make them later on the
+              web page.
+      ports:
+        - container: "80"
+          description:
+            en_US: HS5 S3 API and web page, published on host as 7456
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The stored objects (one large data file).
+        - container: /metadata
+          description:
+            en_US: >-
+              The index of every object, users and keys, and the root
+              password made on the first start.
+
+x-casaos:
+  id: com.icestore.hs5
+  architectures:
+    - amd64
+    - arm64
+  main: hs5
+  author: HSinghHira
+  category: Developer
+  developer: "Martin Raiber"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hs5/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hs5/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hs5/screenshot-1.png
+  title:
+    en_US: "HS5"
+  tagline:
+    en_US: "Fast, small S3-compatible object storage for one server."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/hs5/](https://icestore.hsinghhira.me/app/hs5/)
+      for full details
+
+
+      HS5 is S3-compatible object storage for a single server. Backup
+      tools, photo apps and anything else that speaks S3 can keep their
+      files in it. It is quick, uses little memory, writes every object
+      safely to disk, and has a web page for buckets, users and keys.
+
+
+      **Features**
+
+
+      - S3 API with versioning and object locks
+
+
+      - Web page for buckets, users, roles and policies
+
+
+      - Browse and upload files in the browser
+
+
+      - Every write is on disk before it is confirmed
+
+
+      - Low memory use, quick start with millions of objects
+
+
+      - Optional Redis and RabbitMQ (AMQP) access to buckets
+
+
+      **How to use?**
+
+
+      1. Open HS5 and sign in as root with the password from the app
+         log.
+
+
+      2. Click Add Bucket and make a bucket.
+
+
+      3. In your S3 app, use http://[ZIMAOS-IP-ADDRESS]:7456 as the
+         endpoint, root as the access key and the password as the
+         secret key.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. HS5 starts in a few seconds.
+
+
+        2. Open the app's log. The box marked CREDENTIALS shows the root
+           password and the S3 keys.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7456 and sign in as root.
+
+
+        4. Use http://[ZIMAOS-IP-ADDRESS]:7456 as the S3 endpoint in
+           your apps, with path-style addresses.
+
+
+        5. More settings (Redis and AMQP access, write tuning) are
+           listed on the HS5 page at https://icestore.hsinghhira.me/app/hs5/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7456"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.8.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: HS5 1.8.0 release binary on alpine 3.25.1, port 7456
+      - The root password (also the root S3 secret key) is made for this install and shown in the log
+  repo: "https://github.com/uroni/hs5"
+  support: "https://github.com/uroni/hs5/issues"
+  docs: "https://hs5.eu"
