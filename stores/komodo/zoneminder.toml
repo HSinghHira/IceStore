@@ -1,0 +1,59 @@
+# ZoneMinder from IceStore (https://icestore.hsinghhira.me/app/zoneminder/).
+# Generated from Apps/zoneminder/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "zoneminder"
+description = "Watch, record and get alerts from your IP and USB security cameras."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7673/zm/"]
+file_contents = '''
+# Generated from Apps/zoneminder/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/zoneminder.yml.
+name: zoneminder
+services:
+  zoneminder:
+    image: ghcr.io/hsinghhira/zoneminder:latest
+    container_name: zoneminder
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: 1gb
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7673'
+      protocol: tcp
+    - target: 7674
+      published: '7674'
+      protocol: tcp
+    - target: 7674
+      published: '7674'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/events
+      target: /var/cache/zoneminder
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4096M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
