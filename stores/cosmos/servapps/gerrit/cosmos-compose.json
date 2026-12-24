@@ -1,0 +1,86 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Gerrit opens on port 7662 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/gerrit/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/gerrit:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "CANONICAL_WEB_URL=http://YOUR-SERVER-IP:7662/"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gerrit/icon.png"
+      },
+      "ports": [
+        "7662:8080/tcp",
+        "7663:29418/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/git",
+          "Target": "/var/gerrit/git"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/etc",
+          "Target": "/var/gerrit/etc"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/db",
+          "Target": "/var/gerrit/db"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/index",
+          "Target": "/var/gerrit/index"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/var/gerrit/cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/var/gerrit/data"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "2048M",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "-c",
+          "</dev/tcp/127.0.0.1/8080"
+        ],
+        "interval": 60,
+        "timeout": 10,
+        "start_period": 300,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

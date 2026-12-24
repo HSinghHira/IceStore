@@ -1,0 +1,69 @@
+# Generated from Apps/gerrit/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/gerrit.yml.
+name: gerrit
+services:
+  gerrit:
+    image: ghcr.io/hsinghhira/gerrit:latest
+    container_name: gerrit
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - CANONICAL_WEB_URL=http://${SERVER_IP}:7662/
+    ports:
+    - target: 8080
+      published: '7662'
+      protocol: tcp
+    - target: 29418
+      published: '7663'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/git
+      target: /var/gerrit/git
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/etc
+      target: /var/gerrit/etc
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/db
+      target: /var/gerrit/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/index
+      target: /var/gerrit/index
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /var/gerrit/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/gerrit/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - bash
+      - -c
+      - </dev/tcp/127.0.0.1/8080
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 512M
