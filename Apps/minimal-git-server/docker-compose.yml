@@ -1,0 +1,187 @@
+name: minimal-git-server
+
+services:
+  minimal-git-server:
+    image: ghcr.io/hsinghhira/minimal-git-server:latest
+    container_name: minimal-git-server
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GIT_USER=git
+      - SSH_PUBLIC_KEYS=CHANGEME
+      - GIT_HOSTNAME=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 8080
+        published: "7505"
+        protocol: tcp
+      - target: 22
+        published: "7506"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/git
+        target: /srv/git
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/ssh
+        target: /srv/ssh
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /srv/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minimal-git-server/icon.png
+    x-casaos:
+      id: com.icestore.minimal-git-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: GIT_USER
+          description:
+            en_US: >-
+              The SSH account name you sign in and clone with.
+        - container: SSH_PUBLIC_KEYS
+          description:
+            en_US: >-
+              Required. Your SSH public key (the one line in
+              ~/.ssh/id_ed25519.pub). Put several keys one per line or
+              with ; between them.
+        - container: GIT_HOSTNAME
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP or host name.
+              It is only used to show the right clone addresses.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Help page with the clone address and host key fingerprints,
+              published on host as 7505
+        - container: "22"
+          description:
+            en_US: >-
+              Git over SSH, published on host as 7506
+      volumes:
+        - container: /srv/git
+          description:
+            en_US: >-
+              Your repositories, one folder per account.
+        - container: /srv/ssh
+          description:
+            en_US: >-
+              The server's SSH host keys. Keep them, or clients warn that
+              the host changed.
+        - container: /srv/data
+          description:
+            en_US: >-
+              Optional: put your own config.yml here (upstream's format) to
+              manage several accounts yourself.
+
+x-casaos:
+  id: com.icestore.minimal-git-server
+  architectures:
+    - amd64
+    - arm64
+  main: minimal-git-server
+  author: HSinghHira
+  category: Developer
+  developer: "mcarbonne"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minimal-git-server/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minimal-git-server/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minimal-git-server/screenshot-1.png
+  title:
+    en_US: "Minimal Git Server"
+  tagline:
+    en_US: "A tiny private Git server over SSH, with a simple command menu for repositories."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/minimal-git-server/](https://icestore.hsinghhira.me/app/minimal-git-server/)
+      for full details
+
+
+      Minimal Git Server keeps your Git repositories on your own server
+      and serves them over SSH, with nothing else to run. Sign in with
+      ssh to get a small menu to list, create, rename and remove
+      repositories, then clone and push as usual. A light choice when
+      Gitea or GitLab is more than you need.
+
+
+      **Features**
+
+
+      - Git over SSH with your own public keys
+
+
+      - Command menu: list, create, rename, remove and show repositories
+
+
+      - Easy to script: ssh git@host -p 7506 create my_repo
+
+
+      - Several isolated accounts with your own config.yml
+
+
+      - Help page with clone addresses and host key fingerprints
+
+
+      **How to use?**
+
+
+      1. Open Minimal Git Server from the Zima OS dashboard to see your
+         clone address.
+
+
+      2. On your computer run ssh git@[ZIMAOS-IP-ADDRESS] -p 7506 create
+         my_repo
+
+
+      3. Clone it with git clone
+         ssh://git@[ZIMAOS-IP-ADDRESS]:7506/srv/git/git/my_repo
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set SSH_PUBLIC_KEYS. Paste your SSH public key, the
+           one line in ~/.ssh/id_ed25519.pub on your computer. Without
+           it nobody can sign in.
+
+
+        2. Set GIT_HOSTNAME: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS
+           IP, like 192.168.1.20 for example.
+
+
+        3. Start the installation.
+
+
+        4. Open the app from the dashboard. The page shows the commands
+           to make and clone a repository on port 7506 over SSH.
+  index: /
+  port_map: "7505"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.1.20"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/mcarbonne/minimal-git-server 2.1.20, set up from the app settings, help page on 7505 and SSH on 7506
+  repo: "https://github.com/mcarbonne/minimal-git-server"
+  support: "https://github.com/mcarbonne/minimal-git-server/issues"
+  docs: "https://github.com/mcarbonne/minimal-git-server#readme"
