@@ -1,0 +1,195 @@
+name: traefik
+
+services:
+  traefik:
+    image: traefik:v3.8.3
+    container_name: traefik
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command:
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --ping=true
+      - --log.level=INFO
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7555"
+        protocol: tcp
+      - target: 80
+        published: "7556"
+        protocol: tcp
+      - target: 443
+        published: "7557"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/dynamic
+        target: /etc/traefik/dynamic
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/letsencrypt
+        target: /letsencrypt
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "traefik"
+        - "healthcheck"
+        - "--ping"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traefik/icon.png
+    x-casaos:
+      id: com.icestore.traefik
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Traefik dashboard and API, published on host as 7555
+        - container: "80"
+          description:
+            en_US: >-
+              Public HTTP entry point (web), published on host as 7556.
+              Forward port 80 in your router to it.
+        - container: "443"
+          description:
+            en_US: >-
+              Public HTTPS entry point (websecure), published on host as 7557.
+              Forward port 443 in your router to it.
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              Docker socket, so Traefik can find containers that have traefik
+              labels.
+        - container: /etc/traefik/dynamic
+          description:
+            en_US: >-
+              Your own routes as YAML or TOML files (file provider). Changes
+              are picked up at once.
+        - container: /letsencrypt
+          description:
+            en_US: >-
+              acme.json with your Let's Encrypt certificates. Back up this
+              folder.
+
+x-casaos:
+  id: com.icestore.traefik
+  architectures:
+    - amd64
+    - arm64
+  main: traefik
+  author: HSinghHira
+  category: Networking
+  developer: "Traefik Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traefik/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traefik/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traefik/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/traefik/screenshot-1.png
+  title:
+    en_US: "Traefik"
+  tagline:
+    en_US: "Reverse proxy that finds your Docker apps by itself and gets SSL certificates for them."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/traefik/](https://icestore.hsinghhira.me/app/traefik/)
+      for full details
+
+
+      Traefik is a modern reverse proxy and load balancer. It watches Docker and sends traffic for each domain to the right container as soon as the container has traefik labels, and it gets free Let's Encrypt certificates on its own. Routes for anything else go in small files in its config folder.
+
+
+      **Features**
+
+
+      - Finds Docker containers by their traefik labels
+
+
+      - Routes files for apps outside Docker, reloaded on save
+
+
+      - Free SSL certificates from Let's Encrypt (resolver letsencrypt)
+
+
+      - Dashboard with every router, service and middleware
+
+
+      - Middlewares for basic auth, redirects, headers and rate limits
+
+
+      - HTTP, TCP and UDP routing
+
+
+      **How to use?**
+
+
+      1. Open Traefik from the Zima OS dashboard to see its dashboard.
+
+
+      2. On your router, forward port 80 to 7556 and port 443 to 7557 on your ZimaOS.
+
+
+      3. Add a routes file in /DATA/AppData/traefik/dynamic, or traefik labels to a container, and use certresolver letsencrypt for HTTPS.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7555 to see the dashboard. It has no password, so do not forward this port in your router.
+
+
+        3. ZimaOS itself uses ports 80 and 443, so Traefik listens on 7556 and 7557 instead. On your router, forward port 80 to 7556 and port 443 to 7557 on your ZimaOS.
+
+
+        4. Put your routes in /DATA/AppData/traefik/dynamic with the Files app, or add traefik labels to other containers.
+  index: /dashboard/
+  port_map: "7555"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.8.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: traefik v3.8.3
+      - Ports: dashboard 8080 on 7555, web 80 on 7556, websecure 443 on 7557 (ZimaOS uses 80 and 443 itself; forward them in your router)
+      - Docker provider (only containers with traefik.enable=true), file provider in /etc/traefik/dynamic, ACME resolver letsencrypt with the HTTP challenge
+  repo: "https://github.com/traefik/traefik"
+  support: "https://github.com/traefik/traefik/issues"
+  docs: "https://doc.traefik.io/traefik/"
