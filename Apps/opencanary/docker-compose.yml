@@ -1,0 +1,179 @@
+name: opencanary
+
+services:
+  opencanary:
+    image: ghcr.io/hsinghhira/opencanary:latest
+    container_name: opencanary
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENCANARY_NODE_ID=zimaos-canary
+      - OPENCANARY_WEBHOOK_URL=
+    ports:
+      - target: 80
+        published: "7473"
+        protocol: tcp
+      - target: 21
+        published: "7474"
+        protocol: tcp
+      - target: 22
+        published: "7475"
+        protocol: tcp
+      - target: 23
+        published: "7476"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 48M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencanary/icon.png
+    x-casaos:
+      id: com.icestore.opencanary
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: OPENCANARY_NODE_ID
+          description:
+            en_US: >-
+              A name for this canary. It is in every event, so you can
+              tell several canaries apart.
+        - container: OPENCANARY_WEBHOOK_URL
+          description:
+            en_US: >-
+              Optional. A web address that gets every event as a JSON
+              POST, for alerts in Home Assistant, n8n, Gotify and
+              others. Leave it blank to only log events.
+      ports:
+        - container: "80"
+          description:
+            en_US: Fake NAS login page (HTTP decoy), published on host as 7473
+        - container: "21"
+          description:
+            en_US: Fake FTP server, published on host as 7474
+        - container: "22"
+          description:
+            en_US: Fake SSH server, published on host as 7475
+        - container: "23"
+          description:
+            en_US: Fake Telnet server, published on host as 7476
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              opencanary.conf (which decoys are on, their banners and
+              alert settings) and opencanary.log, the list of every
+              event.
+
+x-casaos:
+  id: com.icestore.opencanary
+  architectures:
+    - amd64
+    - arm64
+  main: opencanary
+  author: HSinghHira
+  category: Networking
+  developer: "Thinkst"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencanary/icon.png
+  title:
+    en_US: "OpenCanary"
+  tagline:
+    en_US: "A honeypot that pretends to be a NAS and tells you when someone pokes at it."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/opencanary/](https://icestore.hsinghhira.me/app/opencanary/)
+      for full details
+
+
+      OpenCanary is a network honeypot by Thinkst. It runs fake
+      services, like a NAS login page and FTP, SSH and Telnet servers,
+      that nobody on your network has a reason to use. When anyone
+      connects or tries to log in, OpenCanary writes down who it was
+      and what they tried, and can send you an alert. It is an early
+      warning that someone, or some malware, is looking around inside
+      your network.
+
+
+      **Features**
+
+
+      - Fake NAS login page, FTP, SSH and Telnet servers out of the box
+
+
+      - More decoys in the config file: MySQL, MSSQL, Redis, RDP, VNC,
+        SIP, SNMP, TFTP, NTP, Git, HTTP proxy, HTTPS and custom TCP
+        banners
+
+
+      - Records the source address, user names and passwords tried
+
+
+      - Alerts to any webhook, Slack or Microsoft Teams, or by email
+        and syslog from the config file
+
+
+      - No web interface to attack and very light on resources
+
+
+      **How to use?**
+
+
+      1. Install the app. The decoys start at once.
+
+
+      2. Open the fake NAS login page and type any name and password.
+
+
+      3. Look in the app's log, or opencanary.log in the data folder,
+         to see the attempt.
+
+
+      4. Set a webhook in the app settings to get alerts.
+  tips:
+    before_install:
+      en_US: >-
+        1. OpenCanary has no settings page. The page it opens is a fake
+           NAS login, the bait for intruders.
+
+
+        2. Anything you type there is recorded as an attack, so try it
+           once to see it work.
+
+
+        3. Events show in the app's log and in opencanary.log in the
+           data folder.
+
+
+        4. For alerts, set OPENCANARY_WEBHOOK_URL in the app settings.
+
+
+        5. To change which fake services run, edit opencanary.conf in
+           the data folder with the Files app, then restart the app.
+  index: /
+  port_map: "7473"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.10"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: thinkst/opencanary 0.9.10 with a ready-made config, on ports 7473 (fake NAS login), 7474 (FTP), 7475 (SSH) and 7476 (Telnet)
+  repo: "https://github.com/thinkst/opencanary"
+  support: "https://github.com/thinkst/opencanary/issues"
+  docs: "https://opencanary.readthedocs.io/"
