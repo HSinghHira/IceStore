@@ -1,0 +1,183 @@
+name: fider
+
+services:
+  fider:
+    image: ghcr.io/hsinghhira/fider:latest
+    container_name: fider
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7656
+      - EMAIL_NOREPLY=noreply@example.com
+    ports:
+      - target: 3000
+        published: "7656"
+        protocol: tcp
+      - target: 8025
+        published: "7657"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/_health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fider/icon.png
+    x-casaos:
+      id: com.icestore.fider
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: BASE_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like http://192.168.1.20:7656. Fider puts this address in
+              its sign-in emails.
+        - container: EMAIL_NOREPLY
+          description:
+            en_US: >-
+              The sender address of Fider's emails. Use an address your
+              mail server may send from.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Fider feedback portal, published on host as 7656
+        - container: "8025"
+          description:
+            en_US: >-
+              Built-in mail inbox (Mailpit) with Fider's emails until you
+              set your own SMTP server, published on host as 7657
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (posts, votes, users, uploaded
+              files), the built-in mail inbox and secrets.env with the
+              JWT secret and database password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.fider
+  architectures:
+    - amd64
+    - arm64
+  main: fider
+  author: HSinghHira
+  category: Productivity
+  developer: "getfider"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fider/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fider/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fider/screenshot-1.png
+  title:
+    en_US: "Fider"
+  tagline:
+    en_US: "Feedback portal: collect and prioritise feature requests from your users."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/fider/](https://icestore.hsinghhira.me/app/fider/)
+      for full details
+
+
+      Fider gives your customers or team one place to post ideas and
+      feature requests, vote on them and discuss them, so you see what
+      matters most. You answer each post with a status like planned,
+      started or completed, and voters get an email when it changes.
+      PostgreSQL and a small mail inbox (Mailpit) run inside the same
+      container.
+
+
+      **Features**
+
+
+      - Posts, votes and comments
+
+
+      - Statuses and responses, with email notifications
+
+
+      - Tags, search and duplicate merging
+
+
+      - Sign-in with email links, Google, GitHub, Facebook or your own
+        OAuth provider
+
+
+      - Private sites, custom CSS and your own logo
+
+
+      - Webhooks and a REST API
+
+
+      **How to use?**
+
+
+      1. Set BASE_URL to your ZimaOS IP before installing.
+
+
+      2. Open Fider and fill in your name, email and site name.
+
+
+      3. Click the confirmation link in the mail inbox on port 7657 (or
+         in your own email once SMTP is set).
+  tips:
+    before_install:
+      en_US: >-
+        1. Set BASE_URL. You must do this, or the sign-in links in
+           Fider's emails won't work. It starts as
+           http://[ZIMAOS-IP-ADDRESS]:7656 and you replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7656 for example.
+
+
+        2. Start the installation and wait about 2 minutes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7656 and fill in your name,
+           email and site name.
+
+
+        4. Fider signs you in with an email link. Until you set your own
+           mail server, open the mail inbox at
+           http://[ZIMAOS-IP-ADDRESS]:7657 and click the link there.
+
+
+        5. To send real emails, add EMAIL_SMTP_HOST, EMAIL_SMTP_PORT,
+           EMAIL_SMTP_USERNAME and EMAIL_SMTP_PASSWORD. These and more
+           settings are listed on the Fider page at
+           https://icestore.hsinghhira.me/app/fider/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7656"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.42.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: getfider/fider v0.42.0 with PostgreSQL 17 and axllent/mailpit v1.35.1 inside, web on port 7656, mail inbox on 7657
+  repo: "https://github.com/getfider/fider"
+  support: "https://github.com/getfider/fider/issues"
+  docs: "https://docs.fider.io/self-hosted/"
