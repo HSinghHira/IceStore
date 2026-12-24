@@ -1,0 +1,156 @@
+name: thumbor
+
+services:
+  thumbor:
+    image: ghcr.io/thumbor/thumbor:7.8.0-py-3.14
+    container_name: thumbor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: "0:0"
+    command:
+      - --port=8888
+      - --use-environment
+      - --log-level=info
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FILE_STORAGE_ROOT_PATH=/data/storage
+    ports:
+      - target: 8888
+        published: "7558"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/healthcheck')"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thumbor/icon.png
+    x-casaos:
+      id: com.icestore.thumbor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: FILE_STORAGE_ROOT_PATH
+          description:
+            en_US: >-
+              Where Thumbor keeps the original images it has fetched. Leave it
+              as /data/storage so they are kept in the data folder.
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              Thumbor image service, published on host as 7558
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Original images Thumbor has fetched (its file storage cache).
+
+x-casaos:
+  id: com.icestore.thumbor
+  architectures:
+    - amd64
+    - arm64
+  main: thumbor
+  author: HSinghHira
+  category: Media
+  developer: "thumbor"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/thumbor/icon.png
+  title:
+    en_US: "Thumbor"
+  tagline:
+    en_US: "Image service that crops, resizes and filters pictures on the fly from a URL."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/thumbor/](https://icestore.hsinghhira.me/app/thumbor/)
+      for full details
+
+
+      Thumbor is an image service. Put the address of a picture in a Thumbor URL with the size you want, and it fetches the picture, crops and resizes it, applies filters and sends back the result. Smart cropping finds faces and other important parts so they stay in the picture.
+
+
+      **Features**
+
+
+      - Resize and crop images from the URL, like /unsafe/300x200/smart/<image address>
+
+
+      - Smart cropping with face and feature detection
+
+
+      - Filters: blur, brightness, contrast, round corners, watermarks, format and quality
+
+
+      - WebP and AVIF output
+
+
+      - Signed URLs with your own SECURITY_KEY
+
+
+      - Fetched originals are kept, so the same picture is not downloaded again
+
+
+      **How to use?**
+
+
+      1. Open Thumbor from the Zima OS dashboard. The page says WORKING when it is up.
+
+
+      2. In your browser, open http://[ZIMAOS-IP-ADDRESS]:7558/unsafe/300x200/smart/ followed by the address of any picture.
+
+
+      3. Use those URLs in your own websites and apps.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7558/healthcheck. It shows WORKING when Thumbor is ready.
+
+
+        3. Try a picture: open http://[ZIMAOS-IP-ADDRESS]:7558/unsafe/300x200/smart/ followed by the address of a picture on the web.
+
+
+        4. Unsigned (unsafe) URLs are on, so anyone who can reach the port can use it. To allow only signed URLs, set ALLOW_UNSAFE_URL to False and SECURITY_KEY to your own secret.
+
+
+        5. More settings are listed on the Thumbor page at https://icestore.hsinghhira.me/app/thumbor/ (Variables tab). You can add them now or later in the app settings.
+  index: /healthcheck
+  port_map: "7558"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.8.0-py-3.14"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/thumbor/thumbor 7.8.0-py-3.14 on port 7558
+      - Settings are read from environment variables (--use-environment); fetched originals are kept in /data/storage
+      - Runs as root (user 0:0) so it can write the data folder ZimaOS makes
+  repo: "https://github.com/thumbor/thumbor"
+  support: "https://github.com/thumbor/thumbor/issues"
+  docs: "https://thumbor.readthedocs.io/"
