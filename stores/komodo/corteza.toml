@@ -1,0 +1,58 @@
+# Corteza from IceStore (https://icestore.hsinghhira.me/app/corteza/).
+# Generated from Apps/corteza/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "corteza"
+description = "Low-code platform to build business apps, CRMs and workflows without writing code."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7738/"]
+file_contents = '''
+# Generated from Apps/corteza/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/corteza.yml.
+name: corteza
+services:
+  corteza:
+    image: cortezaproject/corteza:2026.9.1
+    container_name: corteza
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DOMAIN=CHANGEME_LAN_IP:7738
+    - DB_DSN=sqlite3://file:/data/corteza.db?cache=shared&mode=rwc
+    - AUTH_SESSION_COOKIE_SECURE=false
+    ports:
+    - target: 80
+      published: '7738'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://127.0.0.1:80/healthcheck || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
