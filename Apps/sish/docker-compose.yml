@@ -1,0 +1,178 @@
+name: sish
+
+services:
+  sish:
+    image: antoniomika/sish:v4.2.1
+    container_name: sish
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command:
+      - --ssh-address=:2222
+      - --http-address=:80
+      - --http-port-override=7510
+      - --https=false
+      - --authentication=true
+      - --authentication-keys-directory=/pubkeys
+      - --private-keys-directory=/keys
+      - --bind-random-subdomains=false
+      - --redirect-root=false
+    environment:
+      - TZ=$TZ
+      - SISH_DOMAIN=CHANGEME
+    ports:
+      - target: 80
+        published: "7510"
+        protocol: tcp
+      - target: 2222
+        published: "7511"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/pubkeys
+        target: /pubkeys
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/keys
+        target: /keys
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sish/icon.png
+    x-casaos:
+      id: com.icestore.sish
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: SISH_DOMAIN
+          description:
+            en_US: >-
+              Required. The domain your tunnels get names under. Use your
+              own domain with a wildcard DNS record, or your ZimaOS IP with
+              nip.io, like 192.168.1.20.nip.io.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              HTTP tunnels (myapp.your-domain), published on host as 7510
+        - container: "2222"
+          description:
+            en_US: >-
+              SSH that tunnel clients connect to, published on host as
+              7511
+      volumes:
+        - container: /pubkeys
+          description:
+            en_US: >-
+              Public keys (.pub files) of the people allowed to make
+              tunnels. Files added here work right away.
+        - container: /keys
+          description:
+            en_US: >-
+              The server's SSH host keys, made on the first start.
+
+x-casaos:
+  id: com.icestore.sish
+  architectures:
+    - amd64
+    - arm64
+  main: sish
+  author: HSinghHira
+  category: Networking
+  developer: "Antonio Mika"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sish/icon.png
+  title:
+    en_US: "sish"
+  tagline:
+    en_US: "HTTP and TCP tunnels to localhost over plain SSH, like your own ngrok."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/sish/](https://icestore.hsinghhira.me/app/sish/)
+      for full details
+
+
+      sish is an open source tunnel server, like ngrok or Serveo, that
+      needs nothing but SSH on the client. Run one ssh command on any
+      computer and the web app on that computer gets a name on your
+      domain, served through your ZimaOS.
+
+
+      **Features**
+
+
+      - HTTP tunnels with a name you pick (myapp.your-domain)
+
+
+      - No client to install, only ssh -R
+
+
+      - Only people whose public key you add can make tunnels
+
+
+      - New keys work as soon as the file is saved
+
+
+      - WebSockets and long requests pass through
+
+
+      **How to use?**
+
+
+      1. Put your SSH public key (a .pub file) in
+         /DATA/AppData/sish/pubkeys with the Files app.
+
+
+      2. On the computer with the web app, run ssh -p 7511 -R
+         myapp:80:localhost:8080 [ZIMAOS-IP-ADDRESS]
+
+
+      3. Open the address sish prints, like
+         http://myapp.192.168.1.20.nip.io:7510
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set SISH_DOMAIN. Use your own domain with a wildcard
+           DNS record, or your ZimaOS IP with nip.io, like
+           192.168.1.20.nip.io for example.
+
+
+        2. Start the installation.
+
+
+        3. Copy your SSH public key file, like id_ed25519.pub, into
+           /DATA/AppData/sish/pubkeys with the Files app.
+
+
+        4. On your computer run ssh -p 7511 -R myapp:80:localhost:8080
+           followed by your ZimaOS IP. It prints the address of your
+           tunnel.
+
+
+        5. More settings are listed on the sish page at
+           https://icestore.hsinghhira.me/app/sish/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7510"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.2.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: antoniomika/sish v4.2.1, HTTP tunnels on 7510 and SSH on 7511, public key sign-in
+  repo: "https://github.com/antoniomika/sish"
+  support: "https://github.com/antoniomika/sish/issues"
+  docs: "https://docs.ssi.sh"
