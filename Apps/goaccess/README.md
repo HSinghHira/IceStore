@@ -33,9 +33,9 @@ GoAccess reads your web server's access logs and turns them into a live dashboar
 
 ## How to use
 
-1. Copy or write an access log into the app's logs folder, or set `LOG_FILE` to a log under `/DATA`.
+1. Copy or write an access log into the app's logs folder, or set `LOG_FILE` to a log under `/zimaos-data` (your `/DATA` folder).
 2. Open GoAccess from your dashboard and watch the report fill in.
 
 ## Before you install
 
-Pick the log to read. By default it is `/logs/access.log`, which is `/DATA/AppData/goaccess/logs/access.log` on your server. Your whole `/DATA` folder is mounted read only, so `LOG_FILE` can also point straight at another app's log, like `/DATA/AppData/nginx/logs/access.log`; wildcards work. Change `LOG_FORMAT` when the log is not nginx or Apache style (`CADDY`, `VCOMBINED`, `COMMON`, ...). The report is on `http://[ZIMAOS-IP-ADDRESS]:7503` and needs port 7504 as well for the live updates. Until the log file exists, the page says it is waiting. There is no sign-in, so anyone on your network can see the report.
+Pick the log to read. By default it is `/logs/access.log`, which is `/DATA/AppData/goaccess/logs/access.log` on your server. Your whole `/DATA` folder is mounted read only at `/zimaos-data`, so `LOG_FILE` can also point straight at another app's log, like `/zimaos-data/AppData/nginx/logs/access.log`; wildcards work. Change `LOG_FORMAT` when the log is not nginx or Apache style (`CADDY`, `VCOMBINED`, `COMMON`, ...). The report is on `http://[ZIMAOS-IP-ADDRESS]:7503` and needs port 7504 as well for the live updates. Until the log file exists, the page says it is waiting. There is no sign-in, so anyone on your network can see the report.

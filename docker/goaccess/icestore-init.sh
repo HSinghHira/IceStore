@@ -26,7 +26,7 @@ mkdir -p "$REPORT" /data/db /logs
 <h1>GoAccess is waiting for a log file</h1>
 <p>Put your web server's access log at <code>$LOG_FILE</code> (the app's
 <code>logs</code> folder), or set <code>LOG_FILE</code> in the app settings
-to a log under <code>/DATA</code>. This page reloads by itself.</p>
+to a log under <code>/zimaos-data</code> (your /DATA folder). This page reloads by itself.</p>
 HTML
 
 httpd -f -p 8080 -h "$REPORT" &
