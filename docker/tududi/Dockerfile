@@ -13,7 +13,10 @@
 FROM chrisvel/tududi:2.1.8
 
 USER root
-RUN apk add --no-cache postgresql16 postgresql16-contrib postgresql16-client supervisor setpriv openssl tzdata
+# Alpine 3.25 dropped postgresql16; installs keep PostgreSQL 16 data, so it
+# comes from Alpine 3.24's community repository (it runs on 3.25's libraries).
+RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/v3.24/community \
+      postgresql16 postgresql16-contrib postgresql16-client supervisor setpriv openssl tzdata
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY svc.sh /usr/local/bin/tududi-svc

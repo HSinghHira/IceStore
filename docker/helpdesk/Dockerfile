@@ -41,7 +41,10 @@ RUN set -eux; \
     mkdir -p /tmp/src; \
     tar -xzf /tmp/helpdesk.tar.gz -C /tmp/src --strip-components=1; \
     cd /tmp/src; \
-    corepack enable; \
+    # Node 25+ ships without corepack: install the pnpm upstream's
+    # package.json names (packageManager) with npm instead.
+    npm install -g --no-audit --no-fund "$(node -p 'require("./package.json").packageManager.split("+")[0]')"; \
+    pnpm --version; \
     export CI=true; \
     pnpm install --frozen-lockfile --ignore-scripts --filter @helpdesk/api... --filter @helpdesk/web...; \
     pnpm --filter @helpdesk/api build; \
