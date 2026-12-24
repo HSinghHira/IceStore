@@ -1,0 +1,168 @@
+name: discount-bandit
+
+services:
+  discount-bandit:
+    image: ghcr.io/hsinghhira/discount-bandit:latest
+    container_name: discount-bandit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7664
+    ports:
+      - target: 80
+        published: "7664"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /app/database/sqlite
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/icon.png
+    x-casaos:
+      id: com.icestore.discount-bandit
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone, also used for the price checks. It is filled
+              in from your ZimaOS time zone.
+        - container: APP_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like http://192.168.1.20:7664. The pages load their files
+              from this address.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Discount Bandit web page, published on host as 7664
+      volumes:
+        - container: /app/database/sqlite
+          description:
+            en_US: >-
+              The SQLite database (products, prices, users, settings) and
+              .icestore-app-key with this install's APP_KEY. Back this
+              folder up.
+        - container: /logs
+          description:
+            en_US: >-
+              Logs of the price checks.
+
+x-casaos:
+  id: com.icestore.discount-bandit
+  architectures:
+    - amd64
+    - arm64
+  main: discount-bandit
+  author: HSinghHira
+  category: Others
+  developer: "Cybrarist"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discount-bandit/screenshot-1.png
+  title:
+    en_US: "Discount Bandit"
+  tagline:
+    en_US: "Price tracker for Amazon, eBay, Walmart and other stores, with alerts."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/discount-bandit/](https://icestore.hsinghhira.me/app/discount-bandit/)
+      for full details
+
+
+      Discount Bandit watches the prices of products you want on Amazon,
+      eBay, Walmart, Argos, Noon and many more stores. It checks them on
+      a schedule, keeps a price history and tells you when the price
+      drops below your target, through ntfy, Gotify, Telegram, Discord,
+      Pushover, Apprise and others. It runs with a built-in SQLite
+      database.
+
+
+      **Features**
+
+
+      - Track one product across several stores and countries
+
+
+      - Price history charts
+
+
+      - Alerts when a price drops, hits a target or a product is back in
+        stock
+
+
+      - Notifications through ntfy, Gotify, Telegram, Discord, Pushover,
+        Apprise and more
+
+
+      - Several users, groups of products, currency conversion
+
+
+      **How to use?**
+
+
+      1. Set APP_URL to your ZimaOS IP before installing.
+
+
+      2. Open Discount Bandit and register: the first account is the
+         admin.
+
+
+      3. Add a product with its store links and your target price.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set APP_URL. You must do this, or the pages look broken on
+           other devices. It starts as http://[ZIMAOS-IP-ADDRESS]:7664
+           and you replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:7664 for example.
+
+
+        2. Start the installation and wait about 2 minutes.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7664 and click Register. The
+           first account becomes the admin; after that sign-up closes.
+
+
+        4. Add a product and paste its store links.
+
+
+        5. More settings (check schedule, currency rates, theme colour)
+           are listed on the Discount Bandit page at
+           https://icestore.hsinghhira.me/app/discount-bandit/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7664"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.0.5"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: cybrarist/discount-bandit v4.0.5 with SQLite and a per-install APP_KEY, on port 7664
+  repo: "https://github.com/Cybrarist/Discount-Bandit"
+  support: "https://github.com/Cybrarist/Discount-Bandit/issues"
+  docs: "https://discount-bandit.cybrarist.com"
