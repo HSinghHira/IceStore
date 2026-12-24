@@ -1,0 +1,63 @@
+# GitLab CE from IceStore (https://icestore.hsinghhira.me/app/gitlab/).
+# Generated from Apps/gitlab/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "gitlab"
+description = "Complete DevOps platform with Git hosting, merge requests, issues, CI/CD and a registry."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7744/"]
+file_contents = '''
+# Generated from Apps/gitlab/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/gitlab.yml.
+name: gitlab
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    container_name: gitlab
+    restart: unless-stopped
+    stop_grace_period: 120s
+    network_mode: bridge
+    shm_size: 256m
+    environment:
+    - TZ=$TZ
+    - GITLAB_OMNIBUS_CONFIG=external_url 'http://CHANGEME_LAN_IP:7744'; nginx['listen_port'] = 80; gitlab_rails['gitlab_shell_ssh_port']
+      = 7745
+    ports:
+    - target: 80
+      published: '7744'
+      protocol: tcp
+    - target: 22
+      published: '7745'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /etc/gitlab
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /var/log/gitlab
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/opt/gitlab
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 6144M
+        reservations:
+          cpus: '0.00'
+          memory: 2048M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
