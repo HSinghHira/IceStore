@@ -1,0 +1,178 @@
+name: isso
+
+services:
+  isso:
+    image: ghcr.io/hsinghhira/isso:latest
+    container_name: isso
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ISSO_HOST=CHANGEME
+    ports:
+      - target: 8080
+        published: "7653"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/isso/icon.png
+    x-casaos:
+      id: com.icestore.isso
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: ISSO_HOST
+          description:
+            en_US: >-
+              Required. The address of the website that shows the
+              comments, like https://blog.example.com. Several sites:
+              separate them with commas. Browsers refuse the comments
+              on any other site.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Isso comment server, embed script and admin page, published
+              on host as 7653
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              isso.cfg (written from the app settings on every start)
+              and .icestore-secrets with the admin password.
+        - container: /db
+          description:
+            en_US: >-
+              comments.db, the SQLite database with every comment.
+
+x-casaos:
+  id: com.icestore.isso
+  architectures:
+    - amd64
+    - arm64
+  main: isso
+  author: HSinghHira
+  category: Social
+  developer: "isso-comments"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/isso/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/isso/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/isso/screenshot-1.png
+  title:
+    en_US: "Isso"
+  tagline:
+    en_US: "Lightweight comment server for your website, an alternative to Disqus."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/isso/](https://icestore.hsinghhira.me/app/isso/)
+      for full details
+
+
+      Isso adds comments to your blog or website without Disqus or any
+      other outside service. You add one script tag to your pages and
+      visitors can write comments, reply and vote, with Markdown. The
+      comments stay on your server in a small SQLite database, and an
+      admin page lets you approve, edit and delete them.
+
+
+      **Features**
+
+
+      - Comments with Markdown, replies and votes
+
+
+      - Visitors can edit or delete their own comment for a while
+
+
+      - Optional moderation, with email notifications
+
+
+      - Admin page to approve, edit and delete comments
+
+
+      - Import from Disqus and WordPress
+
+
+      - Small: one SQLite file, no visitor tracking
+
+
+      **How to use?**
+
+
+      1. Set ISSO_HOST to your site's address.
+
+
+      2. Add Isso's script tag and a section with id isso-thread to your
+         pages.
+
+
+      3. Manage comments on the admin page with the password from the
+         app's logs.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set ISSO_HOST to the address of your website, like
+           https://blog.example.com. You must do this, or the comments
+           won't load.
+
+
+        2. Start the installation.
+
+
+        3. Add this to your pages where the comments go: a script tag
+           with data-isso set to http://[ZIMAOS-IP-ADDRESS]:7653/ and src
+           set to http://[ZIMAOS-IP-ADDRESS]:7653/js/embed.min.js, and
+           below it a section with id isso-thread.
+
+
+        4. The admin password is in the app's logs, in the box marked
+           CREDENTIALS. The admin page is
+           http://[ZIMAOS-IP-ADDRESS]:7653/admin/ and the password is also
+           kept in the .icestore-secrets file in the app's config folder.
+
+
+        5. More settings (moderation, email, spam guard) are listed on
+           the Isso page at https://icestore.hsinghhira.me/app/isso/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /admin/
+  port_map: "7653"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.14.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/isso-comments/isso 0.14.0 on port 7653, with isso.cfg written from the app settings and a per-install admin password
+  repo: "https://github.com/isso-comments/isso"
+  support: "https://github.com/isso-comments/isso/issues"
+  docs: "https://isso-comments.de/docs/"
