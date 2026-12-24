@@ -1,0 +1,151 @@
+name: sist2
+
+services:
+  sist2:
+    image: sist2app/sist2:4.2.3
+    container_name: sist2
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    entrypoint:
+      - "node"
+    command:
+      - "/root/sist2-admin/server/main.js"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7727"
+        protocol: tcp
+      - target: 4090
+        published: "7728"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /sist2-admin
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /host
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sist2/icon.png
+    x-casaos:
+      id: com.icestore.sist2
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              sist2 admin page, published on host as 7727
+        - container: "4090"
+          description:
+            en_US: >-
+              Search page of the first frontend you start, published on
+              host as 7728
+      volumes:
+        - container: /sist2-admin
+          description:
+            en_US: >-
+              sist2's jobs, frontends and search indexes.
+        - container: /host
+          description:
+            en_US: >-
+              Your ZimaOS files, for sist2 to scan. Point jobs at a folder
+              under /host.
+
+x-casaos:
+  id: com.icestore.sist2
+  architectures:
+    - amd64
+    - arm64
+  main: sist2
+  author: HSinghHira
+  category: Productivity
+  developer: "sist2app"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sist2/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sist2/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sist2/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sist2/screenshot-1.png
+  title:
+    en_US: "sist2"
+  tagline:
+    en_US: "Fast full-text search across your files, documents, ebooks, images and media."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/sist2/](https://icestore.hsinghhira.me/app/sist2/) for full details
+
+
+      sist2 (simple incremental search tool) scans your folders and builds a search index of everything in them: the text inside documents, PDFs, ebooks and archives, the tags of music and video, and text found in images. Then search it all from a fast web page with previews and filters.
+
+
+      **Features**
+
+
+      - Reads the text inside PDF, Office files, ebooks, archives and more
+
+
+      - Thumbnails and previews for images, video and documents
+
+
+      - OCR for text in scanned documents and pictures
+
+
+      - Incremental scans, so a rescan only reads what changed
+
+
+      - Admin page to schedule scans and run search pages
+
+
+      **How to use?**
+
+
+      1. Open sist2 from the Zima OS dashboard. This is the admin page.
+
+
+      2. Add a job, set its path to /host and a folder under it, like /host/Documents, then run it.
+
+
+      3. Add a search frontend with that job's index and start it, then open the search page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7727 in your browser to reach the admin page.
+
+
+        3. Create a job and set the scan path. Your ZimaOS /DATA folder is at /host, so /host/Documents is your Documents folder.
+
+
+        4. Run the job, then create a frontend for its index and start it. The search page opens at http://[ZIMAOS-IP-ADDRESS]:7728 in your browser.
+  index: /
+  port_map: "7727"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.2.3"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, sist2 4.2.3 with the admin page on port 7727 and search on 7728
+  repo: "https://github.com/sist2app/sist2"
+  support: "https://github.com/sist2app/sist2/issues"
+  docs: "https://github.com/sist2app/sist2/blob/master/docs/USAGE.md"
