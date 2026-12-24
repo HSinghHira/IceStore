@@ -1,0 +1,158 @@
+name: snapotter
+
+services:
+  snapotter:
+    image: snapotter/snapotter:2.4.0
+    container_name: snapotter
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: 2gb
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 1349
+        published: "7651"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "--max-time", "5", "http://127.0.0.1:1349/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/icon.png
+    x-casaos:
+      id: com.icestore.snapotter
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+      ports:
+        - container: "1349"
+          description:
+            en_US: >-
+              SnapOtter web page and REST API, published on host as 7651
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything SnapOtter keeps: its built-in PostgreSQL and
+              Redis data, your file library, AI models and logs.
+
+x-casaos:
+  id: com.icestore.snapotter
+  architectures:
+    - amd64
+    - arm64
+  main: snapotter
+  author: HSinghHira
+  category: Others
+  developer: "snapotter-hq"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapotter/screenshot-1.png
+  title:
+    en_US: "SnapOtter"
+  tagline:
+    en_US: "File toolkit with 200+ tools for images, video, audio, PDFs and data files."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/snapotter/](https://icestore.hsinghhira.me/app/snapotter/)
+      for full details
+
+
+      SnapOtter is a file toolkit that runs on your own server, so your
+      files never leave it. It has more than 200 tools: resize, crop and
+      convert pictures, turn a screen recording into a GIF, merge PDFs,
+      transcribe a voice memo, convert a spreadsheet to CSV and much
+      more. Tools can be chained into pipelines, run on many files at
+      once, or called from the REST API. PostgreSQL and Redis run inside
+      the same container.
+
+
+      **Features**
+
+
+      - 200+ tools for images, video, audio, PDFs and data files
+
+
+      - Image editor with layers
+
+
+      - Local AI tools (background removal, upscaling, OCR,
+        transcription), downloaded when you turn them on
+
+
+      - Batch processing and pipelines
+
+
+      - REST API, users and roles, OIDC sign-in
+
+
+      - Files stay on your server
+
+
+      **How to use?**
+
+
+      1. Open SnapOtter and sign in with admin / admin.
+
+
+      2. Pick a new password when it asks.
+
+
+      3. Pick a tool, drop your files in and download the result.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Wait about 3 minutes on the first start while the built-in
+           database is set up.
+
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7651 and sign in with user
+           name admin and password admin.
+
+
+        4. Pick a new password when SnapOtter asks.
+
+
+        5. More settings (upload limits, sign-up limits, OIDC sign-in,
+           AI tools) are listed on the SnapOtter page at
+           https://icestore.hsinghhira.me/app/snapotter/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7651"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: snapotter/snapotter 2.4.0 on port 7651, in upstream's embedded mode (PostgreSQL 17 and Redis 8 inside the container)
+  repo: "https://github.com/snapotter-hq/SnapOtter"
+  support: "https://github.com/snapotter-hq/SnapOtter/issues"
+  docs: "https://docs.snapotter.com/guide/getting-started"
