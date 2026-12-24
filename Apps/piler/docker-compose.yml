@@ -1,0 +1,161 @@
+name: piler
+
+services:
+  piler:
+    image: ghcr.io/hsinghhira/piler:latest
+    container_name: piler
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7671
+    ports:
+      - target: 8080
+        published: "7671"
+        protocol: tcp
+      - target: 25
+        published: "7672"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piler/icon.png
+    x-casaos:
+      id: com.icestore.piler
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+              address, like http://192.168.1.10:7671. Piler sends your browser
+              to this address after you sign in.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Piler web page, published on host as 7671.
+        - container: "25"
+          description:
+            en_US: >-
+              SMTP, where your mail server sends a copy of every email to
+              archive. Published on host as 7672.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The archived emails (store), the MariaDB database, the search
+              indexes and piler's settings (etc, with piler.key, the key that
+              encrypts the archive). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.piler
+  architectures:
+    - amd64
+    - arm64
+  main: piler
+  author: HSinghHira
+  category: Productivity
+  developer: jsuto
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piler/icon.png
+  title:
+    en_US: Piler
+  tagline:
+    en_US: Archive every email your company sends and receives, and search it in seconds.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/piler/](https://icestore.hsinghhira.me/app/piler/) for full details
+
+
+      Piler (mailpiler) is an open-source email archive. Your mail server
+      sends it a copy of every message over SMTP, and piler keeps them
+      compressed, encrypted and deduplicated, with full-text search, retention
+      rules and legal hold. MariaDB, Manticore Search and memcached run inside
+      this one container.
+
+
+      **Features**
+
+
+      - Built-in SMTP server that receives a copy of every email
+
+      - Archival and retention rules, and legal hold
+
+      - Deduplication, compression and encryption of messages and attachments
+
+      - Digital fingerprints to prove nothing was changed
+
+      - Fast full-text search, saved searches and tags
+
+      - View, export and restore emails; import EML, Maildir and mbox
+
+      - LDAP, Active Directory, IMAP and single sign-on logins
+
+      - Audit logs and 2-factor sign-in
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7671 with your ZimaOS IP before you install.
+
+
+      2. Open Piler and sign in as admin@local with the password from the CREDENTIALS box in the app logs.
+
+
+      3. Tell your mail server to send a copy (journal or BCC) of every email to your ZimaOS IP on port 7672.
+
+
+      4. Search your archive from the web page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_URL with your ZimaOS IP address.
+
+
+        2. The first start takes a few minutes. Then open the app logs and find the CREDENTIALS box with the admin@local password.
+
+
+        3. Point your mail server at your ZimaOS IP with port 7672 to send it a copy of every email.
+
+
+        4. Back up the app folder. The file etc/piler.key in it is needed to read the archive.
+  index: /
+  port_map: "7671"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.9"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: sutoj/piler 1.4.9 with manticoresearch/manticore 29.9.0, MariaDB and memcached in one container, web on port 7671 and SMTP on 7672
+  repo: "https://github.com/jsuto/piler"
+  support: "https://github.com/jsuto/piler/issues"
+  docs: "https://docs.mailpiler.com/"
