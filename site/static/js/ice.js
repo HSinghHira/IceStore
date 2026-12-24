@@ -201,7 +201,10 @@ const stem = w => {
   if (w.endsWith('e') && ok(w.slice(0, -1))) w = w.slice(0, -1);
   return w;
 };
-const SYN = {}, BOOST = { n: 2, kw: 2, d: 1, c: 1 }, SBOOST = { n: 1, kw: 1, d: .5, c: .5 };
+/* words that say nothing about what an app does: left out of the index and of queries, so
+   "app for photos" searches for photos and "the" does not match half the store */
+const STOP = new Set('a an the and or of for to in on at by with from into your my our you me it its this that is are be can app apps application applications software tool tools program self hosted selfhosted host'.split(' '));
+const CUT = .15, SYN = {}, BOOST = { n: 3, kw: 2, d: 1, c: .5 }, SBOOST = { n: .8, kw: .6, d: .3, c: .2 };
 let mini = null;
 function searchSetup() {
   for (const g of D.syn || []) {
@@ -214,16 +217,16 @@ function searchSetup() {
   mini = new MiniSearch({
     idField: 's', fields: ['n', 'kw', 'd', 'c'],
     extractField: (a, f) => f === 'kw' ? (a.kw || []).join(' ') : a[f],
-    processTerm: t => { t = stem(t); return t.length > 1 ? t : null; }
+    processTerm: t => { if (STOP.has(t.toLowerCase())) return null; t = stem(t); return t.length > 1 ? t : null; }
   });
   mini.addAll(APPS);
 }
 function miniFind(q, filter, combineWith) {
-  const words = MiniSearch.getDefault('tokenize')(q).map(stem).filter(t => t.length > 1);
+  const words = MiniSearch.getDefault('tokenize')(q).filter(t => !STOP.has(t.toLowerCase())).map(stem).filter(t => t.length > 1);
   if (!words.length) return [];
   const typing = !/\s$/.test(q), same = t => t;
   const queries = words.map((t, i) => {
-    const pre = typing && i === words.length - 1;
+    const pre = typing && i === words.length - 1 && t.length > 2; /* "ai" is not a prefix of airdrop */
     const own = { queries: [t], processTerm: same, boost: BOOST, prefix: pre, fuzzy: t.length > 4 ? .2 : false };
     const syn = (SYN[t] || []).filter(x => x !== t);
     return syn.length ? { combineWith: 'OR', queries: [own, { queries: syn, processTerm: same, boost: SBOOST, prefix: false, fuzzy: false }] } : own;
@@ -235,10 +238,10 @@ function miniFind(q, filter, combineWith) {
        featured apps rank a little higher */
     boostDocument: id => {
       const a = BY[id];
-      return (words.length > 1 && a.kp.some(p => p === phrase || (typing && p.startsWith(phrase))) ? 2 : 1)
+      return (words.length > 1 && a.kp.some(p => p === phrase || (typing && p.startsWith(phrase))) ? 3 : 1)
         * (1 + Math.log10(1 + (a.st || 0)) / 8) * (a.f ? 1.15 : 1);
     }
-  }).map(r => BY[r.id]);
+  }).map(r => (r.exact = words.every(t => t in r.match), r));
 }
 function find(q, list = APPS, n = 8) {
   q = q.replace(/^\s+/, '');
@@ -247,7 +250,12 @@ function find(q, list = APPS, n = 8) {
   const only = list === APPS ? null : new Set(list.map(a => a.s)), filter = only ? r => only.has(r.id) : undefined;
   let r = mini ? miniFind(q, filter, 'AND') : [];
   if (mini && !r.length) r = miniFind(q, filter, 'OR');
-  if (!r.length) {
+  /* weak hits that only match through a synonym, a typo or a prefix are dropped once there are
+     strong ones; an app that has every query word itself always stays */
+  if (r.length) { const top = r[0].score; r = r.filter(x => x.exact || x.score >= top * CUT).map(x => BY[x.id]); }
+  const real = q.toLowerCase().split(/[^a-z0-9]+/).some(w => w.length > 1 && !STOP.has(w));
+  if (!r.length && !real) r = list.filter(a => (' ' + a.n.toLowerCase()).includes(' ' + ql)); /* only words like "the" or "app": names that start a word with it */
+  else if (!r.length) {
     const f = list === APPS ? fuse : new Fuse(list, fuse.options);
     r = f.search(ql, { limit: Math.max(n, 40) }).map(x => x.item);
   }
@@ -263,14 +271,15 @@ function emptyHTML(q) {
   <span>No app matches “${esc(q)}”.</span>
   <a class="more" href="${REPO}/issues/new?template=app-request.yml&amp;title=%5BApp+request%5D+">Ask for it on GitHub ${ic('arrow-up-right')}</a></li>`;
 }
-function finder(input, ul, { limit = 6, base, label, onDone, more } = {}) {
+function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {}) {
   let list = [], cur = -1;
   const draw = () => {
     const q = input.value;
-    const r = find(q, APPS, limit), x = more && r ? findExtra(q, 3) : [];
+    const all = find(q, APPS, APPS.length), r = all && all.slice(0, limit), x = more && r ? findExtra(q, 3) : [];
     list = r ? [...r, ...x] : base();
     cur = r && list.length ? 0 : -1;
-    if (label) label.textContent = r ? (r.length ? `${r.length === limit ? 'Top ' : ''}${r.length} match${r.length === 1 ? '' : 'es'}` : 'No matches') : 'Picked by the maintainer';
+    if (label) label.textContent = r ? (r.length ? (all.length > r.length ? `Top ${r.length} of ${all.length} matches` : `${r.length} match${r.length === 1 ? '' : 'es'}`) : 'No matches') : 'Picked by the maintainer';
+    onCount && onCount(q.trim(), all ? all.length : APPS.length);
     ul.innerHTML = r && !list.length ? emptyHTML(q) : (r || list).map((a, k) => frow(a, k, cur)).join('')
       + (x.length ? `<li class="xh" aria-hidden="true">${r.length ? 'Pages and answers' : `No app matches “${esc(q.trim())}”. These might help:`}</li>${x.map((it, j) => xrow(it, r.length + j, cur)).join('')}` : '');
   };
@@ -459,7 +468,7 @@ function home() {
     <div class="fin">${ic('search')}<input id="hq" type="search" placeholder="Search ${APPS.length} apps" autocomplete="off" spellcheck="false" aria-label="Search apps" aria-controls="hl"><kbd class="hk">/</kbd></div>
     <div class="fhead"><span class="meta" id="hfm">Picked by the maintainer</span></div>
     <ul class="flist" id="hl" role="listbox" aria-label="Apps"></ul>
-    <div class="ffoot"><span class="meta">Spelling can be rough: try “jelyfin”</span><a href="#apps">All apps ${ic('arrow-right')}</a></div>
+    <div class="ffoot"><span class="meta">Spelling can be rough: try “jelyfin”</span><a href="#apps" id="hva">View apps ${ic('arrow-right')}</a></div>
   </div>
 </div>${marquee()}<div class="reel" id="reel" aria-hidden="true">${D.oses.map(([id], i) => `<span style="--d:${i}"><img data-os="${id}" alt=""></span>`).join('')}</div></section>
 
@@ -492,7 +501,11 @@ function home() {
 </div></section>
 ${addHTML()}`;
   const hq = $('#hq');
-  finder(hq, $('#hl'), { limit: 6, base: () => APPS.filter(a => a.f).slice(0, 6), label: $('#hfm') });
+  /* View apps opens All apps filtered by what was typed, so every match is one click away */
+  const hva = $('#hva');
+  finder(hq, $('#hl'), { limit: 6, base: () => APPS.filter(a => a.f).slice(0, 6), label: $('#hfm'),
+    onCount: (q, n) => hva.setAttribute('aria-label', q ? `View all ${n} apps that match “${q}”` : `View all ${n} apps`) });
+  hva.addEventListener('click', () => { list.startQ = hq.value.trim(); });
   $('.hk').addEventListener('click', () => hq.focus());
   const ball = $('#ball');
   if (ball) ball.addEventListener('click', () => {
@@ -509,9 +522,12 @@ ${addHTML()}`;
 
 /* list (all apps, or one category) */
 const SORTS = [['n', 'A to Z', 'arrow-down-a-z'], ['st', 'Most stars', 'star'], ['fk', 'Most forks', 'git-fork'], ['ad', 'Newest', 'plus'], ['ud', 'Updated', 'refresh-cw'], ['m', 'Least memory', 'memory-stick']];
-const SAY = { st: ', most GitHub stars first', fk: ', most GitHub forks first', ad: ', newest first', ud: ', most recently updated first', m: ', lowest memory limit first' };
+/* with words in the filter box the list starts in Best match order (LS.qs); the saved sort comes back when the box is empty */
+const BEST = ['r', 'Best match', 'sparkle'];
+const SAY = { r: ', best match first', st: ', most GitHub stars first', fk: ', most GitHub forks first', ad: ', newest first', ud: ', most recently updated first', m: ', lowest memory limit first' };
 const FLT = [['s10', '10k+ stars', 'star', a => a.st >= 1e4], ['arm', 'Runs on ARM', 'cpu', a => a.x], ['bun', 'In a bundle', 'layers', a => a.b.length]];
-const LS = { q: '', sort: SORTS.some(x => x[0] === P.sort) ? P.sort : 'n', f: new Set(Array.isArray(P.flt) ? P.flt.filter(k => FLT.some(x => x[0] === k)) : []), shown: 60, temp: false, mem: 0 };
+const LS = { q: '', sort: SORTS.some(x => x[0] === P.sort) ? P.sort : 'n', f: new Set(Array.isArray(P.flt) ? P.flt.filter(k => FLT.some(x => x[0] === k)) : []), shown: 60, temp: false, mem: 0, qs: 'r' };
+const lsort = () => LS.q.trim() ? LS.qs : LS.sort;
 /* memory filter: the most memory an app's compose file lets it use. An old saved "512 MB or less" chip becomes 512 MB */
 const MEM = [[0, 'Any'], [536870912, '512 MB'], [1073741824, '1 GB'], [2147483648, '2 GB'], [4294967296, '4 GB']];
 LS.mem = MEM.some(x => x[0] === P.mem) ? P.mem : Array.isArray(P.flt) && P.flt.includes('ram') ? 536870912 : 0;
@@ -519,7 +535,7 @@ function list(cat) {
   const title = cat ? cat[0] : 'All apps';
   const pool = cat ? APPS.filter(a => a.c === cat[0]) : APPS;
   if (list.key !== (cat ? cat[0] : '')) { LS.q = ''; LS.shown = 60; list.key = cat ? cat[0] : ''; }
-  if (list.startQ) { LS.q = list.startQ; list.startQ = ''; }
+  if (list.startQ) { LS.q = list.startQ; LS.qs = 'r'; LS.shown = 60; list.startQ = ''; }
   if (list.sortNext) { if (!LS.temp) LS.keep = [LS.sort, [...LS.f], LS.mem]; LS.sort = list.sortNext; LS.f = new Set(); LS.mem = 0; LS.temp = true; list.sortNext = null; } /* a "See all" link never overwrites the saved filter */
   else if (LS.temp && !route.back) { LS.sort = LS.keep[0]; LS.f = new Set(LS.keep[1]); LS.mem = LS.keep[2] || 0; LS.temp = false; }
   view.innerHTML = `<div class="page"><div class="wrap">
@@ -528,7 +544,7 @@ function list(cat) {
   <nav class="tapes" aria-label="Categories"><a href="#apps" ${!cat ? 'aria-current="page"' : ''}>All <span>${APPS.length}</span></a>${CATS.map(([c, n]) => `<a href="#c-${slugC(c)}" ${cat && cat[0] === c ? 'aria-current="page"' : ''}>${cic(c)}${esc(c)} <span>${n}</span></a>`).join('')}</nav>
   <div class="tools">
     <label class="lsearch">${ic('search')}<span class="sr">Filter ${esc(title)}</span><input id="lq" type="search" placeholder="Filter ${cat ? esc(cat[0]).toLowerCase() : 'apps'}" autocomplete="off" spellcheck="false" value="${esc(LS.q)}"></label>
-    <div class="sort" role="group" aria-label="Sort">${SORTS.map(([k, l, i]) => `<button type="button" data-s="${k}" aria-pressed="${LS.sort === k}">${ic(i)}${l}</button>`).join('')}</div>
+    <div class="sort" role="group" aria-label="Sort">${[BEST, ...SORTS].map(([k, l, i]) => `<button type="button" data-s="${k}" aria-pressed="${lsort() === k}"${k === 'r' && !LS.q.trim() ? ' hidden' : ''}>${ic(i)}${l}</button>`).join('')}</div>
   </div>
   <div class="flt" role="group" aria-label="Filters">${FLT.map(([k, l, i, f]) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${LS.f.has(k)}">${ic(i)}${l} <span>${pool.filter(f).length}</span></button>`).join('')}<div class="memf" role="group" aria-labelledby="meml"><span class="ml" id="meml">${ic('memory-stick')}Memory up to</span><div class="sort">${MEM.map(([v, l]) => `<button type="button" data-mem="${v}" aria-pressed="${LS.mem === v}"${v ? ` aria-label="${l} or less, ${pool.filter(a => a.m <= v).length} apps"` : ` aria-label="Any memory limit"`}>${l}${v ? ` <span aria-hidden="true">${pool.filter(a => a.m <= v).length}</span>` : ''}</button>`).join('')}</div></div><span class="saved" id="saved" aria-live="polite"></span></div>
   <p class="count" id="cnt" aria-live="polite"></p>
@@ -538,33 +554,42 @@ function list(cat) {
   const ul = $('#rows'), cnt = $('#cnt'), pg = $('#pg');
   const draw = flip => {
     const on = FLT.filter(x => LS.f.has(x[0]));
-    let r = (LS.q.trim() ? find(LS.q, pool, 400) : [...pool]).filter(a => on.every(x => x[3](a)) && (!LS.mem || a.m <= LS.mem));
-    if (!LS.q.trim() || LS.sort !== 'n') {
-      if (LS.sort === 'ad') r.sort((a, b) => b.ad - a.ad);
-      else if (LS.sort === 'ud') r.sort((a, b) => b.ud - a.ud);
-      else if (LS.sort === 'st' || LS.sort === 'fk') r.sort((a, b) => (b[LS.sort] ?? -1) - (a[LS.sort] ?? -1));
-      else if (LS.sort === 'm') r.sort((a, b) => (a.m || 1e15) - (b.m || 1e15) || a.n.localeCompare(b.n));
-      else if (!LS.q.trim()) r.sort((a, b) => a.n.localeCompare(b.n, 'en', { sensitivity: 'base' }));
-    }
+    const so = lsort();
+    let r = (LS.q.trim() ? find(LS.q, pool, pool.length) : [...pool]).filter(a => on.every(x => x[3](a)) && (!LS.mem || a.m <= LS.mem));
+    if (so === 'ad') r.sort((a, b) => b.ad - a.ad);
+    else if (so === 'ud') r.sort((a, b) => b.ud - a.ud);
+    else if (so === 'st' || so === 'fk') r.sort((a, b) => (b[so] ?? -1) - (a[so] ?? -1));
+    else if (so === 'm') r.sort((a, b) => (a.m || 1e15) - (b.m || 1e15) || a.n.localeCompare(b.n));
+    else if (so === 'n') r.sort((a, b) => a.n.localeCompare(b.n, 'en', { sensitivity: 'base' }));
     const show = r.slice(0, LS.shown);
     const st = flip && motion() && FL && ul.children.length && ul.children.length <= 120 && show.length <= 120 ? FL.getState('#rows li') : null;
-    cnt.textContent = LS.q.trim() ? `${r.length} ${r.length === 1 ? 'match' : 'matches'} for “${LS.q.trim()}”` : `${r.length} ${r.length === 1 ? 'app' : 'apps'}${SAY[LS.sort] || ''}`;
+    cnt.textContent = LS.q.trim() ? `${r.length} ${r.length === 1 ? 'match' : 'matches'} for “${LS.q.trim()}”${so === 'r' ? '' : SAY[so] || ''}` : `${r.length} ${r.length === 1 ? 'app' : 'apps'}${SAY[so] || ''}`;
     savedNote();
-    ul.innerHTML = r.length ? show.map(a => `<li data-flip-id="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b>${!cat ? `<span class="in">${esc(a.c)}</span>` : ""}<small>${esc(a.d)}</small></span><span class="r">${LS.sort === 'ad' || LS.sort === 'ud' ? `<span class="meta">${when(a[LS.sort])}</span>` : LS.sort === 'm' ? (a.m ? `<span class="st">${ic('memory-stick')}${bytes(a.m)}</span>` : '') : LS.sort === 'fk' ? forks(a) : stars(a)}${!cat ? `<span class="tape cat">${esc(a.c)}</span>` : ''}${port(a)}</span></a></li>`).join('')
+    ul.innerHTML = r.length ? show.map(a => `<li data-flip-id="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b>${!cat ? `<span class="in">${esc(a.c)}</span>` : ""}<small>${esc(a.d)}</small></span><span class="r">${so === 'ad' || so === 'ud' ? `<span class="meta">${when(a[so])}</span>` : so === 'm' ? (a.m ? `<span class="st">${ic('memory-stick')}${bytes(a.m)}</span>` : '') : so === 'fk' ? forks(a) : stars(a)}${!cat ? `<span class="tape cat">${esc(a.c)}</span>` : ''}${port(a)}</span></a></li>`).join('')
       : LS.f.size || LS.mem ? `<li class="empty" style="border:0"><span>No app matches with these filters on.</span><button class="btn sm sec" type="button" data-reset>Reset filters</button></li>` : `<li class="empty" style="border:0">${emptyHTML(LS.q).replace(/^<li class="empty">|<\/li>$/g, '')}</li>`;
     pg.innerHTML = r.length > LS.shown ? `<button class="btn sec" type="button" id="moreb">Show ${Math.min(60, r.length - LS.shown)} more</button>` : '';
     if (st) FL.from(st, { targets: '#rows li', duration: .45, ease: 'power3.out', simple: true, onEnter: els => G.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }) });
   };
-  $('#lq').addEventListener('input', e => { LS.q = e.target.value; LS.shown = 60; draw(true); });
+  const sortBtns = () => {
+    $$('.sort button[data-s]').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === lsort()));
+    $('.sort button[data-s="r"]').hidden = !LS.q.trim();
+  };
+  $('#lq').addEventListener('input', e => {
+    if (!LS.q.trim()) LS.qs = 'r'; /* a new search starts in Best match order */
+    LS.q = e.target.value; LS.shown = 60; sortBtns(); draw(true);
+  });
   $('.sort').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    LS.sort = b.dataset.s; LS.shown = 60;
+    const b = e.target.closest('button[data-s]'); if (!b) return;
+    const k = b.dataset.s;
+    if (LS.q.trim()) LS.qs = k;
+    if (k !== 'r') LS.sort = k;
+    LS.shown = 60;
     keep();
   });
   const keep = () => {
     LS.temp = false;
     save({ sort: LS.sort, flt: [...LS.f], mem: LS.mem });
-    $$('.sort button[data-s]').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === LS.sort));
+    sortBtns();
     $$('[data-mem]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.mem === LS.mem));
     $$('.chip').forEach(x => x.setAttribute('aria-pressed', LS.f.has(x.dataset.f)));
     draw(true);
@@ -574,7 +599,7 @@ function list(cat) {
     const mb = e.target.closest('[data-mem]');
     if (c) { const k = c.dataset.f; LS.f.has(k) ? LS.f.delete(k) : LS.f.add(k); LS.shown = 60; keep(); }
     else if (mb) { LS.mem = +mb.dataset.mem; LS.shown = 60; keep(); }
-    else if (e.target.closest('[data-reset]')) { LS.sort = 'n'; LS.f.clear(); LS.mem = 0; LS.shown = 60; keep(); }
+    else if (e.target.closest('[data-reset]')) { LS.sort = 'n'; LS.qs = 'r'; LS.f.clear(); LS.mem = 0; LS.shown = 60; keep(); }
     else if (e.target.closest('[data-ckopen]')) openCk();
   });
   pg.addEventListener('click', e => { if (e.target.closest('#moreb')) { LS.shown += 60; draw(false); } });
@@ -1603,7 +1628,7 @@ async function boot() {
   CATS = Object.entries(D.cats);
   SV.push(...new Set(String(P.saved || '').split('~').filter(s => BY[s]))); svBadge();
   searchSetup();
-  fuse = window.Fuse ? new Fuse(APPS, { keys: [{ name: 'n', weight: 3 }, { name: 'kw', weight: 2 }, { name: 'd', weight: 1 }, { name: 'c', weight: .5 }], threshold: .38, ignoreLocation: true, minMatchCharLength: 2 }) : { search: q => APPS.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })), options: {} };
+  fuse = window.Fuse ? new Fuse(APPS, { keys: [{ name: 'n', weight: 3 }, { name: 'kw', weight: 1 }], threshold: .3, ignoreLocation: true, minMatchCharLength: 2 }) : { search: q => APPS.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })), options: {} };
   if (!window.Fuse) window.Fuse = function (list) { this.search = q => list.filter(a => (a.n + ' ' + a.d).toLowerCase().includes(q.toLowerCase())).map(item => ({ item })); };
   pq.placeholder = 'Search apps, pages and answers';
   const sheets = [...new Set(APPS.filter(a => a.i).map(a => a.i[0]))];
