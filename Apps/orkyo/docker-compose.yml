@@ -1,0 +1,164 @@
+name: orkyo
+
+services:
+  orkyo:
+    image: ghcr.io/hsinghhira/orkyo:latest
+    container_name: orkyo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7670
+    ports:
+      - target: 8080
+        published: "7670"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/icon.png
+    x-casaos:
+      id: com.icestore.orkyo
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+              address, like http://192.168.1.10:7670. Sign-in (Keycloak) only
+              works on this address. Behind a reverse proxy with your domain,
+              use https://orkyo.example.com instead.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Orkyo web page, API and sign-in (/auth), published on host as 7670.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL databases (Orkyo and Keycloak), Redis and
+              state/secrets.env with the encryption key. Back up the whole
+              folder.
+
+x-casaos:
+  id: com.icestore.orkyo
+  architectures:
+    - amd64
+  main: orkyo
+  author: HSinghHira
+  category: Productivity
+  developer: Kymr10n
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/orkyo/screenshot-1.png
+  title:
+    en_US: Orkyo
+  tagline:
+    en_US: Production scheduling for manufacturing teams - one shared plan for machines, people and tools.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/orkyo/](https://icestore.hsinghhira.me/app/orkyo/) for full details
+
+
+      Orkyo Community Edition is self-hosted production scheduling. It puts
+      requests, assignments, conflicts and utilisation for your machines,
+      workstations, people and tools in one visual plan, instead of
+      spreadsheets, email and meetings. This is the single-tenant build: one
+      organisation, one database. API, worker, Keycloak sign-in, PostgreSQL
+      and Redis all run inside this one container.
+
+
+      **Features**
+
+
+      - Visual planning with a drag-and-drop floor plan editor
+
+      - People and equipment scheduling with capability matching and absences
+
+      - Conflict detection for double bookings and overloads
+
+      - Several sites, utilisation tracking and insights
+
+      - Request workflow: teams ask, Orkyo matches resources
+
+      - iCal calendar feeds and QR codes on resources
+
+      - Works on phone, tablet and desktop
+
+      - Optional AI assistant with your own Anthropic API key
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7670 with your ZimaOS IP before you install.
+
+
+      2. Wait about 5 minutes on the first start, then open Orkyo.
+
+
+      3. Sign in as admin@example.com with ChangeMe-Admin-1 and pick a new password.
+
+
+      4. Invite your team from Settings, Users.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_URL with your ZimaOS IP address. Sign-in only works on that address.
+
+
+        2. The first start takes about 5 minutes while the databases and sign-in are set up.
+
+
+        3. Sign in with admin@example.com and the password ChangeMe-Admin-1. You must pick a new password right away.
+
+
+        4. The app logs show a CREDENTIALS box with these logins and the Keycloak admin password.
+
+
+        5. Want sample machines and people? Add ORKYO_STARTER_TEMPLATE=manufacturing before the first start. More settings are on https://icestore.hsinghhira.me/app/orkyo/ page.
+  index: /
+  port_map: "7670"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Orkyo Community 2.4.1 (ghcr.io/kymr10n/orkyo-community-api, -worker, -migrator, -keycloak and -frontend 2.4.1) with PostgreSQL 16 and Redis in one container, port 7670
+      - The optional Caddy TLS service is left out: use your own reverse proxy for https
+  repo: "https://github.com/Kymr10n/orkyo-community"
+  support: "https://github.com/Kymr10n/orkyo-community/issues"
+  docs: "https://github.com/Kymr10n/orkyo-community/blob/main/release/docs/QUICKSTART.md"
