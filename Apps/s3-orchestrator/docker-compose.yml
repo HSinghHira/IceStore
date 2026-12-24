@@ -1,0 +1,150 @@
+name: s3-orchestrator
+
+services:
+  s3-orchestrator:
+    image: ghcr.io/hsinghhira/s3-orchestrator:latest
+    container_name: s3-orchestrator
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9000
+        published: "7614"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/icon.png
+    x-casaos:
+      id: com.icestore.s3-orchestrator
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              S3 API and web dashboard (/ui/), published on host as 7614
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              config.yaml (buckets, backends and keys; edit it to add cloud
+              storage), secrets.env (the keys made on the first start),
+              metadata.db (the object index) and local/store (objects kept on
+              this box). Back up the whole folder.
+
+x-casaos:
+  id: com.icestore.s3-orchestrator
+  architectures:
+    - amd64
+    - arm64
+  main: s3-orchestrator
+  author: HSinghHira
+  category: Developer
+  developer: "Alex Freidah"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/s3-orchestrator/screenshot-1.png
+  title:
+    en_US: "S3 Orchestrator"
+  tagline:
+    en_US: "One S3 endpoint in front of many storage providers, with quotas, replication and a web dashboard."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/s3-orchestrator/](https://icestore.hsinghhira.me/app/s3-orchestrator/)
+      for full details
+
+
+      S3 Orchestrator puts many S3-compatible storage providers behind one S3 endpoint. Your apps talk to one address and one set of keys, and it decides where each object goes, keeps extra copies on other providers, stops at each provider's free-tier limits and moves data between them. This version starts with one backend on this box (a folder in the data folder, served by rclone inside the container), so it works right away; add Cloudflare R2, Backblaze B2, Oracle, AWS or MinIO in config.yaml.
+
+
+      **Features**
+
+
+      - One S3 API endpoint for many providers, with virtual buckets and per-bucket keys
+
+
+      - Storage quotas and monthly request and transfer limits per provider
+
+
+      - Replication across providers, with automatic failover on reads
+
+
+      - Rebalance, drain and import of an existing bucket without downtime
+
+
+      - Optional encryption and compression of stored objects
+
+
+      - Web dashboard with usage, an object browser, integrity checks and live logs
+
+
+      **How to use?**
+
+
+      1. Open the app's log and find the box marked CREDENTIALS.
+
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7614/ui/ and sign in with the ROOT ACCESS KEY and ROOT SECRET KEY.
+
+
+      3. Point any S3 tool at http://[ZIMAOS-IP-ADDRESS]:7614 with the BUCKET ACCESS KEY and BUCKET SECRET KEY, bucket "files", path-style addressing.
+
+
+      4. Add cloud backends in config.yaml in the app's data folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a few seconds.
+
+
+        2. Open the app's log. The box marked CREDENTIALS shows the root keys
+           for the dashboard and the keys for the first bucket, "files".
+
+
+        3. Open the dashboard at http://[ZIMAOS-IP-ADDRESS]:7614/ui/ and sign
+           in with the root access key and root secret key.
+
+
+        4. Use http://[ZIMAOS-IP-ADDRESS]:7614 as the S3 endpoint in your
+           apps, with path-style addressing and region us-east-1.
+
+
+        5. Objects are kept on this box at first. To add cloud storage, edit
+           config.yaml in the app's data folder with the Files app and
+           restart the app.
+  index: /ui/
+  port_map: "7614"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.192.6"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/afreidah/s3-orchestrator v0.192.6 with rclone 1.76.1 inside as a local storage backend, port 7614
+      - The first start writes config.yaml with this install's own root keys, dashboard session secret and a first bucket, "files"
+  repo: "https://github.com/afreidah/s3-orchestrator"
+  support: "https://github.com/afreidah/s3-orchestrator/issues"
+  docs: "https://github.com/afreidah/s3-orchestrator/blob/main/docs/configuration.md"
