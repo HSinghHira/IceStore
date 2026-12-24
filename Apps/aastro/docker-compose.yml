@@ -1,0 +1,136 @@
+name: aastro
+
+services:
+  aastro:
+    image: ghcr.io/hsinghhira/aastro:latest
+    container_name: aastro
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7805
+        published: "7666"
+        protocol: tcp
+      - target: 9090
+        published: "7667"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aastro/icon.png
+    x-casaos:
+      id: com.icestore.aastro
+      envs:
+        - container: TZ
+          description:
+            en_US: Your time zone. ZimaOS fills this in for you.
+      ports:
+        - container: "7805"
+          description:
+            en_US: The API gateway, where your clients send requests. Published on host as 7666.
+        - container: "9090"
+          description:
+            en_US: Admin port with /__health, /__ready and Prometheus /metrics. Published on host as 7667.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              aastro.yaml, the gateway config with all your routes. It is made
+              on first start; edit it in the Files app and restart the app.
+
+x-casaos:
+  id: com.icestore.aastro
+  architectures:
+    - amd64
+    - arm64
+  main: aastro
+  author: HSinghHira
+  category: Developer
+  developer: voidrunner3074
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/aastro/icon.png
+  title:
+    en_US: Aastro
+  tagline:
+    en_US: A light API gateway that calls several services at once and merges their answers, set up in one YAML file.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/aastro/](https://icestore.hsinghhira.me/app/aastro/) for full details
+
+
+      Aastro is an API gateway for your own services. One request comes in,
+      Aastro calls several upstream services in parallel, and sends one
+      merged answer back. Timeouts, retries and circuit breakers are set per
+      upstream, and every route is described in a YAML file, no code needed.
+      It has no web page: you talk to it with HTTP requests.
+
+
+      **Features**
+
+
+      - Parallel fan-out to several upstreams per route
+
+      - Merge, array or namespace the answers, with a conflict policy
+
+      - Best-effort mode answers with partial data when an upstream is down
+
+      - Timeouts, retries and circuit breakers per upstream
+
+      - Streaming routes for SSE and long-lived responses
+
+      - Rate limiting, CORS and plugins
+
+      - Prometheus metrics and OpenTelemetry tracing
+
+
+      **How to use?**
+
+
+      1. Install the app. A starter config with one example route is made
+         for you.
+
+
+      2. Open the app: it calls the example route /api/example and shows a
+         small JSON answer.
+
+
+      3. Open aastro.yaml in the Files app (AppData, aastro, data), replace
+         the example with your own routes, and restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Aastro has no web page. You send it HTTP requests and it answers with JSON.
+
+
+        2. Your routes live in aastro.yaml in the Files app (AppData, aastro, data). It is made on first start with one example route.
+
+
+        3. After you change aastro.yaml, restart the app. If the file has a mistake, the app logs say where.
+
+
+        4. Port 7666 is the gateway and port 7667 shows health and metrics.
+  index: /api/example
+  port_map: "7666"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.14.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: capricont/aastro 0.14.0 with a starter config made on first start, gateway on port 7666 and admin on 7667
+  repo: "https://github.com/voidrunner3074/aastro"
+  support: "https://github.com/voidrunner3074/aastro/issues"
+  docs: "https://capricont.github.io/aastro-docs/"
