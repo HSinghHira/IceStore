@@ -1,0 +1,141 @@
+name: keeper-sh
+
+services:
+  keeper-sh:
+    image: ghcr.io/hsinghhira/keeper-sh:latest
+    container_name: keeper-sh
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7780
+    ports:
+      - target: 80
+        published: "7780"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/keeper-sh/icon.png
+    x-casaos:
+      id: com.icestore.keeper-sh
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7780. Open Keeper.sh at exactly this address, or sign-in won't work.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Keeper.sh web page, published on host as 7780
+      volumes:
+        - container: /var/lib/postgresql/data
+          description:
+            en_US: >-
+              Keeper.sh's PostgreSQL database.
+        - container: /icestore
+          description:
+            en_US: >-
+              The secret keys made for this install (secrets.env). Back this folder up with the database.
+
+x-casaos:
+  id: com.icestore.keeper-sh
+  architectures:
+    - amd64
+    - arm64
+  main: keeper-sh
+  author: HSinghHira
+  category: Productivity
+  developer: "ridafkih"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/keeper-sh/icon.png
+  title:
+    en_US: "Keeper.sh"
+  tagline:
+    en_US: "Sync events between your calendars so every calendar shows when you're busy."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/keeper-sh/](https://icestore.hsinghhira.me/app/keeper-sh/) for full details
+
+
+      Keeper.sh copies events between your calendars, so when something is booked in one calendar the others show you as busy too. Connect Google, Outlook, iCloud, CalDAV or iCal links, choose what goes where, and Keeper.sh keeps them in sync. PostgreSQL and Redis run inside the app.
+
+
+      **Features**
+
+
+      - Sync busy times or full events between calendars
+
+
+      - Google, Outlook, iCloud, CalDAV and iCal feeds
+
+
+      - Choose sources and destinations for each calendar
+
+
+      - Built-in MCP server so AI assistants can read your calendar
+
+
+      - Sign in with a password, a passkey or your own OIDC provider
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open Keeper.sh from the Zima OS dashboard and make an account.
+
+
+      3. Add your calendars as sources and destinations.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7780). You must do this, or sign-in will not work.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open the address you set in PUBLIC_URL and make your account.
+
+
+        4. Add calendars. Google and Outlook need your own OAuth app; CalDAV, iCloud and iCal links work right away.
+
+
+        5. More settings, like Google, Microsoft and OIDC sign-in, are listed on the Keeper.sh page at https://icestore.hsinghhira.me/app/keeper-sh/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7780"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.34.18"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, keeper-standalone 2.34.18 with per-install secret keys, port 7780
+  repo: "https://github.com/ridafkih/keeper.sh"
+  support: "https://github.com/ridafkih/keeper.sh/issues"
+  docs: "https://github.com/ridafkih/keeper.sh#readme"
