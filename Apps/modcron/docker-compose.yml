@@ -1,0 +1,196 @@
+name: modcron
+
+services:
+  modcron-init:
+    image: busybox:1.38.0
+    container_name: modcron-init
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command: ["chown", "-R", "10001:10001", "/data"]
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 32M
+        reservations:
+          cpus: "0.00"
+          memory: 8M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/modcron/icon.png
+    x-casaos:
+      id: com.icestore.modcron
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The same folder as Modcron's data. This one-time step gives it
+              to Modcron's user (10001) before Modcron starts.
+
+  modcron:
+    image: ghcr.io/modcron/modcron:0.3.247
+    container_name: modcron
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    depends_on:
+      modcron-init:
+        condition: service_completed_successfully
+    environment:
+      - TZ=$TZ
+      - MODCRON_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7512
+    ports:
+      - target: 8080
+        published: "7512"
+        protocol: tcp
+      - target: 8081
+        published: "7513"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/modcron/icon.png
+    x-casaos:
+      id: com.icestore.modcron
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time
+              zone. Leave it unless you need another.
+        - container: MODCRON_PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP,
+              like http://192.168.1.20:7512. It must be the address your
+              browser uses, or changes in the UI are refused.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Modcron UI and Server API, published on host as 7512
+        - container: "8081"
+          description:
+            en_US: >-
+              HTTP for flows (HTTP In nodes at /hooks/...), published on
+              host as 7513
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Modcron keeps: settings, secrets key, plugins,
+              events, the first access key (first-access-key.txt) and the
+              files area for flows (files).
+
+x-casaos:
+  id: com.icestore.modcron
+  architectures:
+    - amd64
+    - arm64
+  main: modcron
+  author: HSinghHira
+  category: Developer
+  developer: "Luumo Factory"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/modcron/icon.png
+  title:
+    en_US: "Modcron"
+  tagline:
+    en_US: "Automation server where flows of nodes react to schedules, HTTP calls and events."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/modcron/](https://icestore.hsinghhira.me/app/modcron/)
+      for full details
+
+
+      Modcron is an automation server: flows of nodes pass messages to
+      each other. A trigger (a schedule, an HTTP request, a click) makes
+      a message, and each node changes it and sends it on, a bit like
+      Node-RED or n8n. It is a beta (0.3.x) for evaluation and
+      non-commercial use; an upgrade may not keep your data.
+
+
+      **Features**
+
+
+      - Flows built from nodes in the web UI
+
+
+      - Schedule, HTTP In and manual triggers
+
+
+      - File read, write and watch nodes on a files area
+
+
+      - Plugins from a catalogue
+
+
+      - Server API for bots and scripts
+
+
+      **How to use?**
+
+
+      1. Open Modcron from the Zima OS dashboard.
+
+
+      2. Sign in with the first access key from
+         /DATA/AppData/modcron/data/first-access-key.txt (open it with the
+         Files app).
+
+
+      3. Look at the example flows in the Examples namespace, then make
+         your own.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set MODCRON_PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS]
+           with your ZimaOS IP, like http://192.168.1.20:7512 for
+           example. Without it the UI cannot save changes.
+
+
+        2. Start the installation. The first start takes about two
+           minutes.
+
+
+        3. Open the Files app and read
+           /DATA/AppData/modcron/data/first-access-key.txt. That is your
+           sign-in key. Keep it to yourself.
+
+
+        4. Open Modcron from the dashboard and sign in with that key.
+
+
+        5. More settings are listed on the Modcron page at
+           https://icestore.hsinghhira.me/app/modcron/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7512"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.3.247"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ghcr.io/modcron/modcron 0.3.247, UI on 7512 and flow HTTP on 7513
+  repo: "https://github.com/modcron/modcron-docker"
+  support: "https://github.com/modcron/modcron-docker/issues"
+  docs: "https://modcron.com"
