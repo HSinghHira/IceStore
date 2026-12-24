@@ -1,0 +1,154 @@
+name: yopass
+
+services:
+  yopass:
+    image: jhaals/yopass:17.1.0
+    container_name: yopass
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+      - yopass-memcached
+    environment:
+      - TZ=$TZ
+      - MEMCACHED=yopass-memcached:11211
+    ports:
+      - target: 1337
+        published: "7601"
+        protocol: tcp
+    networks:
+      - yopass_network
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yopass/icon.png
+    x-casaos:
+      id: com.icestore.yopass
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MEMCACHED
+          description:
+            en_US: >-
+              Where the encrypted secrets are kept until they expire: the
+              Memcached that comes with this app. Leave it as it is.
+      ports:
+        - container: "1337"
+          description:
+            en_US: Yopass web page, published on host as 7601
+
+  yopass-memcached:
+    image: memcached:1.6.47-alpine
+    container_name: yopass-memcached
+    restart: unless-stopped
+    stop_grace_period: 10s
+    command: memcached -m 64
+    networks:
+      - yopass_network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+networks:
+  yopass_network:
+    driver: bridge
+
+x-casaos:
+  id: com.icestore.yopass
+  architectures:
+    - amd64
+    - arm64
+  main: yopass
+  author: HSinghHira
+  category: Others
+  developer: "jhaals"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/yopass/icon.png
+  title:
+    en_US: "Yopass"
+  tagline:
+    en_US: "Share passwords and files with one-time links that are encrypted in your browser."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.hsinghhira.me/app/yopass/](https://icestore.hsinghhira.me/app/yopass/)
+      for full details
+
+
+      Yopass lets you send a password, an API key or a small file with a
+      link instead of pasting it into email or chat. The secret is
+      encrypted in your browser before it is sent, the key stays in the
+      link, and the secret is deleted after it is opened once or when it
+      expires. Memcached comes with the app, so nothing else is needed.
+
+
+      **Features**
+
+
+      - End-to-end encryption in the browser (OpenPGP)
+
+
+      - One-time links, or links that last until they expire
+
+
+      - Expiry from one hour to a week
+
+
+      - Small file uploads
+
+
+      - No accounts and no tracking
+
+
+      **How to use?**
+
+
+      1. Open Yopass from the Zima OS dashboard.
+
+
+      2. Type or paste the secret, pick an expiry and click Encrypt.
+
+
+      3. Send the link you get to the other person.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7601 in your browser.
+
+
+        3. Type a secret and click Encrypt. Send the link to someone.
+
+
+        4. Secrets live only in memory, so they are gone after a restart.
+
+
+        5. More settings are listed on the Yopass page at
+           https://icestore.hsinghhira.me/app/yopass/ (Variables tab). You can
+           add them now or later in the app settings.
+  index: /
+  port_map: "7601"
+  scheme: http
+  is_uncontrolled: false
+  version: "17.1.0"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version: jhaals/yopass 17.1.0 on port 7601, with memcached 1.6.47-alpine next to it
+  repo: "https://github.com/jhaals/yopass"
+  support: "https://github.com/jhaals/yopass/issues"
+  docs: "https://yopass.se/docs/"
