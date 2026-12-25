@@ -1,0 +1,144 @@
+name: open-archiver
+
+services:
+  open-archiver:
+    image: ghcr.io/hsinghhira/open-archiver:latest
+    container_name: open-archiver
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7812
+    ports:
+      - target: 8080
+        published: "7812"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/icon.png
+    x-casaos:
+      id: com.icestore.open-archiver
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7812. The app only accepts sign-ins from this address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Open Archiver web app, published on host as 7812
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The archived emails, the database, the search index and the secret keys. Back this folder up.
+
+x-casaos:
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/screenshot-1.png
+  id: com.icestore.open-archiver
+  architectures:
+    - amd64
+    - arm64
+  main: open-archiver
+  author: HSinghHira
+  category: Productivity
+  developer: "LogicLabs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-archiver/icon.png
+  title:
+    en_US: "Open Archiver"
+  tagline:
+    en_US: "Keep a searchable archive of every email from Gmail, Outlook and IMAP accounts."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/open-archiver/](https://icestore.hsinghhira.me/app/open-archiver/) for full details
+
+
+      Open Archiver keeps a permanent copy of your email. Connect Google Workspace, Microsoft 365 or any IMAP account, or import PST, EML and mbox files, and every message and attachment is stored, deduplicated and indexed for fast full-text search. PostgreSQL, Valkey-compatible Redis, Meilisearch and the workers all run inside this one app.
+
+
+      **Features**
+
+
+      - Archive Gmail, Microsoft 365 and IMAP mailboxes continuously
+
+
+      - Import PST, EML and mbox files
+
+
+      - Full-text search across emails and attachments
+
+
+      - Retention rules and legal holds
+
+
+      - Encrypted storage and an audit log
+
+
+      - Local storage or S3
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open the app and make the admin account.
+
+
+      3. Add an ingestion source, like an IMAP account, and let it sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7812).
+
+
+        2. Start the installation, then open Open Archiver from the dashboard.
+
+
+        3. Make your admin account on the first page.
+
+
+        4. Go to Ingestions and add your first email account.
+  index: /
+  port_map: "7812"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.7.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Open Archiver v0.7.0 with PostgreSQL, Redis and Meilisearch inside, port 7812
+  repo: "https://github.com/LogicLabs-OU/OpenArchiver"
+  support: "https://github.com/LogicLabs-OU/OpenArchiver/issues"
+  docs: "https://docs.openarchiver.com/"
