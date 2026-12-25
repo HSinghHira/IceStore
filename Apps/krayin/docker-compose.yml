@@ -1,0 +1,137 @@
+name: krayin
+
+services:
+  krayin:
+    image: ghcr.io/hsinghhira/krayin:latest
+    container_name: krayin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:7828
+    ports:
+      - target: 80
+        published: "7828"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/admin/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/krayin/icon.png
+    x-casaos:
+      id: com.icestore.krayin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address people use to open Krayin, like http://[ZIMAOS-IP-ADDRESS]:7828. It is used in links in emails and on web forms.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Krayin CRM web app, published on host as 7828
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MySQL database with your leads and contacts, uploaded files and the app's secret key. Back this folder up.
+
+x-casaos:
+  id: com.icestore.krayin
+  architectures:
+    - amd64
+  main: krayin
+  author: HSinghHira
+  category: Others
+  developer: "Webkul"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/krayin/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/krayin/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/krayin/screenshot-1.png
+  title:
+    en_US: "Krayin CRM"
+  tagline:
+    en_US: "Track your leads, contacts and sales deals in one free CRM."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/krayin/](https://icestore.hsinghhira.me/app/krayin/) for full details
+
+
+      Krayin is a free and open source CRM built on Laravel. Track leads through a sales pipeline, keep your contacts and organizations, log calls, meetings and emails, send quotes, and build web forms that turn visitors into leads. MySQL runs inside this one app.
+
+
+      **Features**
+
+
+      - Leads in a drag-and-drop sales pipeline
+
+
+      - Contacts, organizations and products
+
+
+      - Activities, notes, calls and meetings
+
+
+      - Quotes and email inbox
+
+
+      - Web forms that make new leads
+
+
+      - Roles and permissions for your team
+
+
+      **How to use?**
+
+
+      1. Open the app log. The CREDENTIALS box shows the admin email and password.
+
+
+      2. Sign in at /admin/login.
+
+
+      3. Add your pipeline stages, then your first lead.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute.
+
+
+        2. Open the app log. The CREDENTIALS box shows the admin email and password.
+
+
+        3. Open the app and sign in with them.
+  index: /
+  port_map: "7828"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Krayin CRM 2.2.0 with MySQL inside, port 7828
+  repo: "https://github.com/krayin/laravel-crm"
+  support: "https://github.com/krayin/laravel-crm/issues"
+  docs: "https://devdocs.krayincrm.com/"
