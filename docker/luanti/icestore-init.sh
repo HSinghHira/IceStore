@@ -3,7 +3,8 @@
 #   /data/minetest.conf   server settings, written on the first start
 #   /data/worlds/world    the world
 #   /data/games, /data/mods  extra games and mods (Luanti's user folder is /data)
-# The server then runs as upstream's minetest user.
+# The how-to-join page is served on TCP 8080, then the server runs as
+# upstream's minetest user.
 set -eu
 
 DATA=/data
@@ -53,6 +54,9 @@ if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   echo "[icestore] dry run: config at $CONF, game ${game:-minetest_game}"
   exit 0
 fi
+
+setpriv --reuid=minetest --regid=minetest --init-groups \
+  busybox-extras httpd -f -p 8080 -h /usr/local/share/icestore/www &
 
 export HOME=$DATA
 exec setpriv --reuid=minetest --regid=minetest --init-groups \
