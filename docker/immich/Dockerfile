@@ -19,7 +19,11 @@ FROM ghcr.io/immich-app/immich-machine-learning:v2.7.5 AS img-ml
 FROM ghcr.io/immich-app/immich-server:v2.7.5
 
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor postgresql-14 postgresql-14-pgvector redis-server libgl1 libglib2.0-0 libgomp1 && rm -rf /var/lib/apt/lists/*
+# Upstream purges the openssl package, which removes /usr/lib/ssl, so TLS
+# can't find the CA store and the https PostgreSQL source fails to verify.
+# Reinstall it from Debian's plain-http mirror first.
+RUN (apt-get update || true) && apt-get install -y --no-install-recommends openssl ca-certificates \
+ && apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor postgresql-14 postgresql-14-pgvector redis-server libgl1 libglib2.0-0 libgomp1 && rm -rf /var/lib/apt/lists/*
 ARG TARGETARCH
 RUN curl -fsSL -o /tmp/vchord.deb https://github.com/tensorchord/VectorChord/releases/download/0.4.3/postgresql-14-vchord_0.4.3-1_${TARGETARCH}.deb && apt-get install -y /tmp/vchord.deb && rm /tmp/vchord.deb
 
