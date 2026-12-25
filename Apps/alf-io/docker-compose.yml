@@ -1,0 +1,141 @@
+name: alf-io
+
+services:
+  alf-io:
+    image: ghcr.io/hsinghhira/alf-io:latest
+    container_name: alf-io
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7799
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7799"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/alf-io/icon.png
+    x-casaos:
+      id: com.icestore.alf-io
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open alf.io at. Leave it on http for your home network; if you put alf.io behind a domain with HTTPS, set it to that https address.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password for the admin account (user name admin), set on the first start only. Leave it empty and a strong one is made for you and shown in the app log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              alf.io ticket shop and admin, published on host as 7799
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your events, tickets and settings, and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.alf-io
+  architectures:
+    - amd64
+    - arm64
+  main: alf-io
+  author: HSinghHira
+  category: Productivity
+  developer: "alf.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/alf-io/icon.png
+  title:
+    en_US: "alf.io"
+  tagline:
+    en_US: "Sell tickets and take sign-ups for your events and conferences."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/alf-io/](https://icestore.hsinghhira.me/app/alf-io/) for full details
+
+
+      alf.io is a ticket shop for events, meetups and conferences, like Eventbrite but on your own server. Create an event, set ticket types and prices, take payments with Stripe, PayPal or bank transfer, and check people in at the door with the phone app. PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - Events with many ticket categories, discounts and promo codes
+
+
+      - Payments with Stripe, PayPal, Mollie or bank transfer
+
+
+      - Invoices, waiting lists and attendee forms
+
+
+      - Check-in app for phones and badge printing
+
+
+      - Many languages
+
+
+      **How to use?**
+
+
+      1. Open alf.io at /admin and sign in as admin with the password from the app log.
+
+
+      2. Under Configuration, set your shop's address (Base URL) and email settings.
+
+
+      3. Create your organization and your first event.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open the app log and look for the CREDENTIALS box. It shows the admin password.
+
+
+        3. Open alf.io and add /admin to the address, then sign in with user name admin and that password.
+
+
+        4. In Configuration, set Base URL to the address people will use, like http://192.168.1.20:7799.
+  index: /
+  port_map: "7799"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0-M5-2609-2"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, alf.io 2.0-M5-2609-2 with PostgreSQL inside, port 7799
+  repo: "https://github.com/alfio-event/alf.io"
+  support: "https://github.com/alfio-event/alf.io/issues"
+  docs: "https://alf.io/docs/"
