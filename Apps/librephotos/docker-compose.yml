@@ -1,0 +1,149 @@
+name: librephotos
+
+services:
+  librephotos:
+    image: ghcr.io/hsinghhira/librephotos:latest
+    container_name: librephotos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7830"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /photos
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/sitesettings/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/icon.png
+    x-casaos:
+      id: com.icestore.librephotos
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              LibrePhotos web app, published on host as 7830
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, thumbnails, AI models and the app's secret keys. Back this folder up.
+        - container: /photos
+          description:
+            en_US: >-
+              Your photo library. LibrePhotos reads your photos from here; point it at the folder that holds them.
+
+x-casaos:
+  id: com.icestore.librephotos
+  architectures:
+    - amd64
+    - arm64
+  main: librephotos
+  author: HSinghHira
+  category: Media
+  developer: "LibrePhotos"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librephotos/screenshot-1.png
+  title:
+    en_US: "LibrePhotos"
+  tagline:
+    en_US: "Browse, search and organize your photo library, with faces and places found for you."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/librephotos/](https://icestore.hsinghhira.me/app/librephotos/) for full details
+
+
+      LibrePhotos is a self-hosted photo manager. Point it at your photo folders and it makes thumbnails, finds and groups faces, reads places from GPS data, tags what is in each picture, and lets you search everything by people, things and places. It has albums, sharing, timelines and a map. PostgreSQL runs inside this one app.
+
+
+      **Features**
+
+
+      - Timeline, albums and a world map of your photos
+
+
+      - Face recognition and grouping
+
+
+      - Search by objects, scenes, people and places
+
+
+      - Automatic captions and tags
+
+
+      - Shared albums and multiple users
+
+
+      - Videos and RAW files
+
+
+      **How to use?**
+
+
+      1. Open the app log. The CREDENTIALS box shows the admin user and password.
+
+
+      2. Sign in, open Settings and set your photo folder to /data (it is your Gallery folder).
+
+
+      3. Start a scan. Thumbnails, faces and tags appear as it works.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your photos are read from the Gallery folder (/DATA/Gallery). Change that volume before you install if your photos are somewhere else.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app log. The CREDENTIALS box shows the admin user name and password.
+
+
+        4. Sign in and start a scan from the user settings.
+  index: /
+  port_map: "7830"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026w25"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, LibrePhotos 2026w25 with PostgreSQL 17 inside, port 7830
+  repo: "https://github.com/LibrePhotos/librephotos"
+  support: "https://github.com/LibrePhotos/librephotos/issues"
+  docs: "https://docs.librephotos.com/"
