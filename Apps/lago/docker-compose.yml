@@ -1,0 +1,139 @@
+name: lago
+
+services:
+  lago:
+    image: ghcr.io/hsinghhira/lago:latest
+    container_name: lago
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7826
+    ports:
+      - target: 8080
+        published: "7826"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lago/icon.png
+    x-casaos:
+      id: com.icestore.lago
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people use to open Lago, like http://[ZIMAOS-IP-ADDRESS]:7826. It is used in links in invoices, emails and webhooks. The web app works without changing it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Lago web app and its API, published on host as 7826
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your customers and invoices, uploaded files and the app's secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.lago
+  architectures:
+    - amd64
+    - arm64
+  main: lago
+  author: HSinghHira
+  category: Finance
+  developer: "Lago"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lago/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lago/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lago/screenshot-1.png
+  title:
+    en_US: "Lago"
+  tagline:
+    en_US: "Bill your customers by usage, with plans, invoices and a billing API."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lago/](https://icestore.hsinghhira.me/app/lago/) for full details
+
+
+      Lago is an open source billing platform for usage-based pricing. Send usage events from your product, define billable metrics and plans, and Lago works out what each customer owes, makes invoices and credit notes, and tracks wallets and coupons. PostgreSQL and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Billable metrics from usage events
+
+
+      - Plans with subscription, usage and graduated prices
+
+
+      - Invoices, credit notes, coupons and prepaid wallets
+
+
+      - Billing API and webhooks for your product
+
+
+      - Payments through Stripe, Adyen or GoCardless
+
+
+      **How to use?**
+
+
+      1. Open the app and sign up. Your account owns the first organization.
+
+
+      2. Make a billable metric and a plan.
+
+
+      3. Add a customer and subscribe them to the plan.
+
+
+      4. Send usage events to http://[ZIMAOS-IP-ADDRESS]:7826/api/v1/events with the API key from Developers.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a few minutes while the database is set up.
+
+
+        2. Open the app and sign up. The first account owns the organization.
+
+
+        3. For links in invoices and emails, set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7826 in the app settings.
+  index: /
+  port_map: "7826"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.59.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Lago v1.59.0 with PostgreSQL 17 (pg_partman) and Redis inside, port 7826
+  repo: "https://github.com/getlago/lago"
+  support: "https://github.com/getlago/lago/issues"
+  docs: "https://getlago.com/docs/guide/self-hosted/docker"
