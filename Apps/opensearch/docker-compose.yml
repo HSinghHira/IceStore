@@ -1,0 +1,143 @@
+name: opensearch
+
+services:
+  opensearch:
+    image: ghcr.io/hsinghhira/opensearch:latest
+    container_name: opensearch
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7838"
+        protocol: tcp
+      - target: 9201
+        published: "7839"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/app/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 2G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/icon.png
+    x-casaos:
+      id: com.icestore.opensearch
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              OpenSearch Dashboards, the web app, published on host as 7838
+        - container: "9201"
+          description:
+            en_US: >-
+              The OpenSearch REST API, for log shippers and apps (sign in as admin), published on host as 7839
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The OpenSearch indexes and settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.opensearch
+  architectures:
+    - amd64
+    - arm64
+  main: opensearch
+  author: HSinghHira
+  category: Developer
+  developer: "OpenSearch Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensearch/screenshot-1.png
+  title:
+    en_US: "OpenSearch"
+  tagline:
+    en_US: "Search, analyze and chart your logs and data with OpenSearch and its Dashboards."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/opensearch/](https://icestore.hsinghhira.me/app/opensearch/) for full details
+
+
+      OpenSearch is an open source search and analytics engine, forked from Elasticsearch, with OpenSearch Dashboards (forked from Kibana) for exploring and charting the data. Send logs, metrics or documents to its REST API, then search them, build visualizations and dashboards, and set up alerts. Both run inside this one app, with the security plugin on and an admin password made for your install.
+
+
+      **Features**
+
+
+      - Full-text search with a REST API that works with Elasticsearch clients and log shippers
+
+
+      - Discover, visualizations and dashboards in OpenSearch Dashboards
+
+
+      - Alerting, anomaly detection and index management
+
+
+      - Users, roles and tenants from the security plugin
+
+
+      - Query Workbench for SQL and PPL queries
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as admin with the password from the CREDENTIALS box in the app log.
+
+
+      2. Send data to the REST API on port 7839, signed in as admin, or add sample data from the home page.
+
+
+      3. Create an index pattern, then use Discover and Dashboards.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open the app log. The CREDENTIALS box shows the admin password.
+
+
+        3. Open the app and sign in as admin with that password.
+
+
+        4. Apps that send data use port 7839 with the same admin sign-in.
+  index: /
+  port_map: "7838"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.10.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, OpenSearch 3.10.1 with OpenSearch Dashboards 3.10.0, ports 7838 (Dashboards) and 7839 (REST API)
+  repo: "https://github.com/opensearch-project/OpenSearch"
+  support: "https://github.com/opensearch-project/OpenSearch/issues"
+  docs: "https://docs.opensearch.org/latest/"
