@@ -81,14 +81,14 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_note "Make your account on the first visit, then add a voice provider in the settings."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
 fi
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_note "Make your account on the first visit, then add a voice provider in the settings."
 
 log "starting app and the gateway"
 # The env files above are private; the services get the usual umask back.

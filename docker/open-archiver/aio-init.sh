@@ -117,6 +117,10 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_note "Make the admin account on the first visit."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -137,10 +141,6 @@ pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname='open_archive'" | grep -q 
 pg_stop_local
 
 chown redis:redis "$DATA/redis"
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_note "Make the admin account on the first visit."
 
 log "starting PostgreSQL, Redis, meilisearch, app and the gateway"
 # The env files above are private; the services get the usual umask back.

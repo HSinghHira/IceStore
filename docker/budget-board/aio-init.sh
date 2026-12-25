@@ -90,6 +90,10 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_note "Make your account on the first visit."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -108,10 +112,6 @@ pg_psql -c "ALTER ROLE budgetboard PASSWORD '${DB_PASSWORD}';"
 pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname='budgetboard'" | grep -q 1 \
   || pg_psql -c "CREATE DATABASE budgetboard OWNER budgetboard;"
 pg_stop_local
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_note "Make your account on the first visit."
 
 log "starting PostgreSQL, server, client and the gateway"
 exec /usr/bin/supervisord -n -c /etc/supervisor/aio.conf

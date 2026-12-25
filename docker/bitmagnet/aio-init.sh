@@ -84,6 +84,9 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -102,9 +105,6 @@ pg_psql -c "ALTER ROLE bitmagnet PASSWORD '${DB_PASSWORD}';"
 pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname='bitmagnet'" | grep -q 1 \
   || pg_psql -c "CREATE DATABASE bitmagnet OWNER bitmagnet;"
 pg_stop_local
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
 
 log "starting PostgreSQL, bitmagnet and the gateway"
 # The env files above are private; the services get the usual umask back.

@@ -200,6 +200,14 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_add "Email" "$ADMIN_EMAIL_V"
+cred_add "Password" "$ADMIN_PASS"
+cred_add "Public key" "$LF_PUBLIC_KEY"
+cred_add "Secret key" "$LF_SECRET_KEY"
+cred_note "The first start takes a few minutes while the databases are set up."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -220,14 +228,6 @@ pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname='langfuse'" | grep -q 1 \
 pg_stop_local
 
 chown redis:redis "$DATA/redis"
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_add "Email" "$ADMIN_EMAIL_V"
-cred_add "Password" "$ADMIN_PASS"
-cred_add "Public key" "$LF_PUBLIC_KEY"
-cred_add "Secret key" "$LF_SECRET_KEY"
-cred_note "The first start takes a few minutes while the databases are set up."
 
 log "starting PostgreSQL, Redis, clickhouse, rustfs, web, worker and the gateway"
 # The env files above are private; the services get the usual umask back.
