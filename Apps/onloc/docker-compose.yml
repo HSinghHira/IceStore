@@ -1,0 +1,131 @@
+name: onloc
+
+services:
+  onloc:
+    image: ghcr.io/hsinghhira/onloc:latest
+    container_name: onloc
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7794"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onloc/icon.png
+    x-casaos:
+      id: com.icestore.onloc
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Onloc web app and the address the phone app connects to, published on host as 7794
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, uploads and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.onloc
+  architectures:
+    - amd64
+    - arm64
+  main: onloc
+  author: HSinghHira
+  category: Others
+  developer: "Onloc"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onloc/icon.png
+  title:
+    en_US: "Onloc"
+  tagline:
+    en_US: "Find and track your own phones and devices on a map."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/onloc/](https://icestore.hsinghhira.me/app/onloc/) for full details
+
+
+      Onloc shows where your devices are on a map, like Find My, but on your own server. Install the Onloc app on your phones, point it at this address, and see their locations and history in the browser. PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - Live location of your devices on a map
+
+
+      - Location history for each device
+
+
+      - Ring a lost device from the web page
+
+
+      - Several users, each with their own devices
+
+
+      - Your location data stays on your server
+
+
+      **How to use?**
+
+
+      1. Open Onloc and make your account.
+
+
+      2. Install the Onloc app on your phone and enter this server's address.
+
+
+      3. Sign in on the phone and watch it appear on the map.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open Onloc from the dashboard.
+
+
+        2. Make your account. The first account becomes the admin.
+
+
+        3. Install the Onloc app on your phone and enter http://192.168.1.20:7794 (with your ZimaOS IP) as the server.
+
+
+        4. To see your phone when it is away from home, put Onloc behind a domain with HTTPS or a VPN.
+  index: /
+  port_map: "7794"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.1"
+  update_at: "2026-12-24"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Onloc API 1.4.1 and web 1.3.4 with PostgreSQL inside, port 7794
+  repo: "https://github.com/onloc-app/onloc"
+  support: "https://github.com/onloc-app/onloc/issues"
+  docs: "https://onloc.app/docs/self-host/installation"
