@@ -1,0 +1,144 @@
+name: quizdock
+
+services:
+  quizdock:
+    image: ghcr.io/hsinghhira/quizdock:latest
+    container_name: quizdock
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_LANG=en
+    ports:
+      - target: 3000
+        published: "7595"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/icon.png
+    x-casaos:
+      id: com.icestore.quizdock
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: APP_LANG
+          description:
+            en_US: >-
+              The language of the app for everyone, by default. Each person can still pick their own. One of en, fr, es, zh, zh-TW, tr, de, hi, it, ja, pl, ru, pt-PT, pt-BR, cs.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              QuizDock web app (host console, big screen and players), published on host as 7595
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your quizzes and results, uploaded media, the quiz store and the admin token (icestore/secrets.env). Back this folder up.
+
+x-casaos:
+  id: com.icestore.quizdock
+  architectures:
+    - amd64
+    - arm64
+  main: quizdock
+  author: HSinghHira
+  category: Others
+  developer: "QuizDock"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizdock/screenshot-1.png
+  title:
+    en_US: "QuizDock"
+  tagline:
+    en_US: "Run live quiz games on a big screen, with players on their phones."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/quizdock/](https://icestore.hsinghhira.me/app/quizdock/) for full details
+
+
+      QuizDock is a free and open source live quiz platform for classrooms, teams and events, like Kahoot. The host runs the game from a console, the questions show on a big screen, and every player answers on their own phone after joining with a PIN or a QR code. It works without Internet. PostgreSQL and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Live games with a PIN, a QR code and a lobby
+
+
+      - Big screen view for a projector or TV
+
+
+      - Quiz editor with images, video, sound and slides
+
+
+      - Many question types, timers and scoring
+
+
+      - Solo play and results kept in your own database
+
+
+      - Web administration, statistics and 15 languages
+
+
+      **How to use?**
+
+
+      1. Open the app log. The CREDENTIALS box shows the admin token.
+
+
+      2. Open the app. The setup wizard asks for the token the first time.
+
+
+      3. Make a quiz, open a lobby and show the PIN to your players.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute or two.
+
+
+        2. Open the app log. The CREDENTIALS box shows the admin token.
+
+
+        3. Open the app and give the token to the setup wizard.
+
+
+        4. Players join from their phones at the same address, http://[ZIMAOS-IP-ADDRESS]:7595 on your home network.
+  index: /
+  port_map: "7595"
+  scheme: http
+  is_uncontrolled: false
+  version: "standalone-0.23.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, fchaussin/quizdock standalone-0.23.0 (QuizDock 0.23.0 with PostgreSQL and Redis inside), port 7595
+  repo: "https://github.com/quizdock/quizdock"
+  support: "https://github.com/quizdock/quizdock/issues"
+  docs: "https://quizdock.github.io/docs/"
