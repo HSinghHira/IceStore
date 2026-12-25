@@ -1,0 +1,42 @@
+# Generated from Apps/chartbrew/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/chartbrew.yml.
+name: chartbrew
+services:
+  chartbrew:
+    image: ghcr.io/hsinghhira/chartbrew:latest
+    container_name: chartbrew
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:7816
+    ports:
+    - target: 8080
+      published: '7816'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3G
+        reservations:
+          cpus: '0.00'
+          memory: 768M
