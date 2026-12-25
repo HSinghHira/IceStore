@@ -1,0 +1,136 @@
+name: operational
+
+services:
+  operational:
+    image: ghcr.io/hsinghhira/operational:latest
+    container_name: operational
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:7823
+    ports:
+      - target: 80
+        published: "7823"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/operational/icon.png
+    x-casaos:
+      id: com.icestore.operational
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address people use to open Operational, like http://[ZIMAOS-IP-ADDRESS]:7823. It is used in links in emails.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Operational web app and its API (under /api), published on host as 7823
+      volumes:
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database with your events, and the app's secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.operational
+  architectures:
+    - amd64
+    - arm64
+  main: operational
+  author: HSinghHira
+  category: Developer
+  developer: "Operational"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/operational/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/operational/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/operational/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/operational/screenshot-1.png
+  title:
+    en_US: "Operational"
+  tagline:
+    en_US: "Get a live feed and push alerts for the important events in your apps."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/operational/](https://icestore.hsinghhira.me/app/operational/) for full details
+
+
+      Operational is an event tracker for your own apps and scripts. Send an event from your code, a cron job or a webhook, and it shows up in a live feed, with buttons, JSON and push alerts to your phone. MariaDB runs inside this one app.
+
+
+      **Features**
+
+
+      - Live feed of events from your apps
+
+
+      - Send events from code, scripts, cron jobs or webhooks
+
+
+      - Push alerts to your phone and browser
+
+
+      - Action buttons that call back into your app
+
+
+      - Many projects and team members
+
+
+      **How to use?**
+
+
+      1. Open the app and make the first account.
+
+
+      2. Make an API key in the app settings.
+
+
+      3. Send an event: POST it to http://[ZIMAOS-IP-ADDRESS]:7823/api/v1/log with your key.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app and make your account.
+
+
+        3. Make an API key in the settings and send events from your apps to the /api address.
+  index: /
+  port_map: "7823"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.4.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Operational 0.4.0 with MariaDB inside, port 7823
+  repo: "https://github.com/operational-co/operational.co"
+  support: "https://github.com/operational-co/operational.co/issues"
+  docs: "https://operational.co/selfhosted/introduction"
