@@ -1,0 +1,152 @@
+name: uptrace
+
+services:
+  uptrace:
+    image: ghcr.io/hsinghhira/uptrace:latest
+    container_name: uptrace
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7835
+    ports:
+      - target: 8080
+        published: "7835"
+        protocol: tcp
+      - target: 4317
+        published: "7836"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/icon.png
+    x-casaos:
+      id: com.icestore.uptrace
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address people use to open Uptrace: http://[ZIMAOS-IP-ADDRESS]:7835 with your ZimaOS IP. Uptrace puts it in the DSN your apps send data to.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Uptrace web app and OTLP over HTTP, published on host as 7835
+        - container: "4317"
+          description:
+            en_US: >-
+              OTLP over gRPC, for apps that send data with gRPC, published on host as 7836
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The ClickHouse and PostgreSQL databases, Redis and the config file. Back this folder up.
+
+x-casaos:
+  id: com.icestore.uptrace
+  architectures:
+    - amd64
+    - arm64
+  main: uptrace
+  author: HSinghHira
+  category: Developer
+  developer: "Uptrace"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/uptrace/screenshot-1.png
+  title:
+    en_US: "Uptrace"
+  tagline:
+    en_US: "See traces, logs and metrics from your apps in one place, sent with OpenTelemetry."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/uptrace/](https://icestore.hsinghhira.me/app/uptrace/) for full details
+
+
+      Uptrace is an observability tool built on OpenTelemetry and ClickHouse. Point your apps' OpenTelemetry exporters at it and see distributed traces, logs, metrics and errors together, with service maps, dashboards, alerts and a query language for spans and logs. ClickHouse, PostgreSQL and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Distributed tracing with a service graph
+
+
+      - Logs and events next to the traces they belong to
+
+
+      - Metrics with ready-made and custom dashboards
+
+
+      - Alerts by email, Slack, Telegram and webhooks
+
+
+      - OTLP over gRPC and HTTP, and Prometheus, Zipkin and Vector ingest
+
+
+      - Fast search over billions of spans with ClickHouse
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open Uptrace on before you install.
+
+
+      2. Open the app log. The CREDENTIALS box shows the admin email, password and the first project's DSN.
+
+
+      3. Configure your app's OpenTelemetry exporter with that DSN, then open Uptrace to see its traces.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7835 with your ZimaOS IP address in it. Uptrace puts it in the DSN your apps use.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app log. The CREDENTIALS box shows the admin email, password and the DSN of your first project.
+
+
+        4. Sign in. Point your apps' OpenTelemetry exporter at the DSN.
+  index: /
+  port_map: "7835"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Uptrace 2.2.0 with ClickHouse, PostgreSQL 17 and Redis inside, ports 7835 and 7836
+  repo: "https://github.com/uptrace/uptrace"
+  support: "https://github.com/uptrace/uptrace/issues"
+  docs: "https://uptrace.dev/get"
