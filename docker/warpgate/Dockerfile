@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/warp-tech/warpgate:v0.32.0
+FROM ghcr.io/warp-tech/warpgate:0.32.0
 
 # Upstream's image has no shell; a static busybox runs the start script. It
 # runs as root so it can use the folder ZimaOS makes for /data.

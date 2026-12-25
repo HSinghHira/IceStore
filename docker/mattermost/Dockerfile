@@ -6,10 +6,19 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM mattermost/mattermost-team-edition:12.2.1
+FROM mattermost/mattermost-team-edition:12.2.1 AS img-mattermost
 
-USER root
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql postgresql-contrib supervisor openssl util-linux curl ca-certificates tzdata && rm -rf /var/lib/apt/lists/*
+# Upstream's image has no shell or package manager since Mattermost 11, so the
+# app is copied onto Debian, which has PostgreSQL and supervisord.
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql postgresql-contrib supervisor openssl util-linux curl ca-certificates tzdata && rm -rf /var/lib/apt/lists/* \
+ && groupadd -g 2000 mattermost && useradd -u 2000 -g 2000 -d /mattermost -M -s /usr/sbin/nologin mattermost
+COPY --from=img-mattermost --chown=2000:2000 /mattermost /mattermost
+ENV PATH=/mattermost/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    MM_SERVICESETTINGS_ENABLELOCALMODE=true \
+    MM_INSTALL_TYPE=docker
+WORKDIR /mattermost
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY svc.sh /usr/local/bin/mattermost-svc

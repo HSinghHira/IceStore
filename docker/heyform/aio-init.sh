@@ -99,16 +99,16 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_note "Sign up on the first visit to make your account."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
 fi
 
 chown redis:redis "$DATA/redis"
-
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_note "Sign up on the first visit to make your account."
 
 log "starting Redis, mongo, heyform and the gateway"
 # The env files above are private; the services get the usual umask back.
