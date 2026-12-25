@@ -1,0 +1,60 @@
+# Convoy from IceStore (https://icestore.hsinghhira.me/app/convoy/).
+# Generated from Apps/convoy/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "convoy"
+description = "Send and receive webhooks reliably, with retries, signatures and a delivery log."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7841/"]
+file_contents = '''
+# Generated from Apps/convoy/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/convoy.yml.
+name: convoy
+services:
+  convoy:
+    image: ghcr.io/hsinghhira/convoy:latest
+    container_name: convoy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7841
+    ports:
+    - target: 8080
+      published: '7841'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
