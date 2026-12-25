@@ -1,0 +1,132 @@
+name: open-meteo
+
+services:
+  open-meteo:
+    image: ghcr.io/open-meteo/open-meteo:1.10.1
+    container_name: open-meteo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - REMOTE_DATA_DIRECTORY=https://openmeteo.s3.amazonaws.com/data/
+      - CACHE_SIZE=4GB
+    ports:
+      - target: 8080
+        published: "7805"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-meteo/icon.png
+    x-casaos:
+      id: com.icestore.open-meteo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: REMOTE_DATA_DIRECTORY
+          description:
+            en_US: >-
+              Where weather data is fetched from when you ask for it. Leave this as it is to use Open-Meteo's free open data on AWS.
+        - container: CACHE_SIZE
+          description:
+            en_US: >-
+              How much downloaded weather data is kept on disk, like 4GB or 20GB. A bigger cache makes repeat requests faster.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Open-Meteo weather API, published on host as 7805
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The weather data cache. It can be deleted at any time; it fills up again as you ask for forecasts.
+
+x-casaos:
+  id: com.icestore.open-meteo
+  architectures:
+    - amd64
+    - arm64
+  main: open-meteo
+  author: HSinghHira
+  category: Home
+  developer: "Open-Meteo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/open-meteo/icon.png
+  title:
+    en_US: "Open-Meteo"
+  tagline:
+    en_US: "Your own weather forecast API, the same one open-meteo.com runs."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/open-meteo/](https://icestore.hsinghhira.me/app/open-meteo/) for full details
+
+
+      Open-Meteo is the free, open source weather API behind open-meteo.com. Run it on your ZimaOS and your apps, scripts and smart home can ask for forecasts without an account, an API key or a rate limit. Weather data is fetched on demand from Open-Meteo's open data on AWS and kept in a local cache.
+
+
+      **Features**
+
+
+      - The same API as open-meteo.com, no API key
+
+
+      - Forecasts from many weather models (ECMWF, ICON, GFS and more)
+
+
+      - Hourly and daily forecasts for any place on Earth
+
+
+      - Fetches only the data you ask for, with a local cache
+
+
+      - Works with Home Assistant and any app that supports Open-Meteo
+
+
+      **How to use?**
+
+
+      1. Open the app; it shows a sample forecast for Berlin as JSON.
+
+
+      2. Change latitude and longitude in the address to your own place.
+
+
+      3. Point your app or smart home at your ZimaOS address with port 7805 instead of api.open-meteo.com.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. There is no web page, only the weather API.
+
+
+        2. Opening the app shows a sample forecast. The first request takes a few seconds while the data is fetched.
+
+
+        3. In your apps, use your ZimaOS IP with port 7805 in place of api.open-meteo.com, for example http://192.168.1.20:7805/v1/forecast?latitude=52.52&longitude=13.41&hourly=temperature_2m
+  index: /v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m,wind_speed_10m&hourly=temperature_2m
+  port_map: "7805"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.10.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Open-Meteo 1.10.1 with on-demand data from AWS open data, port 7805
+  repo: "https://github.com/open-meteo/open-meteo"
+  support: "https://github.com/open-meteo/open-meteo/issues"
+  docs: "https://github.com/open-meteo/open-meteo/blob/main/docs/getting-started.md"

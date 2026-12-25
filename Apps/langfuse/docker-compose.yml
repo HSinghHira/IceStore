@@ -1,0 +1,144 @@
+name: langfuse
+
+services:
+  langfuse:
+    image: ghcr.io/hsinghhira/langfuse:latest
+    container_name: langfuse
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7806
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7806"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 2G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/langfuse/icon.png
+    x-casaos:
+      id: com.icestore.langfuse
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7806. Sign-in and file uploads use this address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email of the first account, made on the first start. Its password is in the app log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Langfuse web app and API, published on host as 7806
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL and ClickHouse databases, uploaded files and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.langfuse
+  architectures:
+    - amd64
+    - arm64
+  main: langfuse
+  author: HSinghHira
+  category: Developer
+  developer: "Langfuse"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/langfuse/icon.png
+  title:
+    en_US: "Langfuse"
+  tagline:
+    en_US: "See every call your AI app makes, test prompts and measure answer quality."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/langfuse/](https://icestore.hsinghhira.me/app/langfuse/) for full details
+
+
+      Langfuse is an open source platform for teams that build with large language models. It records every call your app makes (traces), lets you manage and version prompts, run test datasets and score answers by hand or with an AI judge. Everything upstream runs in six containers (PostgreSQL, ClickHouse, Redis, S3 storage, web and worker) runs here in one.
+
+
+      **Features**
+
+
+      - Traces of every LLM call, with cost, speed and tokens
+
+
+      - Prompt management with versions and a playground
+
+
+      - Datasets and experiments to test changes
+
+
+      - Scores from people, rules or an AI judge
+
+
+      - SDKs for Python and JavaScript, OpenTelemetry, LangChain, LlamaIndex and more
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Sign in with the email and password from the app log.
+
+
+      3. Add the public and secret keys from the log to your app, with your PUBLIC_URL as the host.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7806).
+
+
+        2. Start the installation. The first start takes a few minutes while the databases are set up.
+
+
+        3. Open the app log and find the CREDENTIALS box. It has your email, password and API keys.
+
+
+        4. Sign in. A ready-made project is waiting.
+
+
+        5. In your app, set the Langfuse host to your PUBLIC_URL and add the public and secret keys from the box.
+  index: /
+  port_map: "7806"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.105.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Langfuse 4.105.0 with PostgreSQL, ClickHouse, Redis and RustFS inside, port 7806
+  repo: "https://github.com/langfuse/langfuse"
+  support: "https://github.com/langfuse/langfuse/issues"
+  docs: "https://langfuse.com/self-hosting"
