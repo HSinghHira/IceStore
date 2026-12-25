@@ -1,0 +1,139 @@
+name: openreader
+
+services:
+  openreader:
+    image: ghcr.io/hsinghhira/openreader:latest
+    container_name: openreader
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7813
+    ports:
+      - target: 8080
+        published: "7813"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openreader/icon.png
+    x-casaos:
+      id: com.icestore.openreader
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7813. Sign-in only works from this address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              OpenReader web app, published on host as 7813
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your documents, the database, the made audio and the secret key. Back this folder up.
+
+x-casaos:
+  id: com.icestore.openreader
+  architectures:
+    - amd64
+    - arm64
+  main: openreader
+  author: HSinghHira
+  category: Media
+  developer: "Richard Roberson"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openreader/icon.png
+  title:
+    en_US: "OpenReader"
+  tagline:
+    en_US: "Listen to your PDFs and ebooks read aloud, with the text highlighted as it goes."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/openreader/](https://icestore.hsinghhira.me/app/openreader/) for full details
+
+
+      OpenReader reads your documents to you. Upload PDFs, EPUBs, Word files or plain text, pick a voice, and listen while the sentence being read is highlighted. Use OpenAI, ElevenLabs or Deepinfra voices, or a free local voice server like Kokoro. You can also export a whole book as an audiobook.
+
+
+      **Features**
+
+
+      - Read PDF, EPUB, DOCX, TXT and Markdown aloud
+
+
+      - Highlights each sentence as it is read
+
+
+      - Many voices from OpenAI, ElevenLabs, Deepinfra or local Kokoro and KittenTTS
+
+
+      - Export audiobooks as M4B or MP3
+
+
+      - Accounts, a library and reading progress
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open OpenReader and make your account.
+
+
+      3. Add a voice provider in the settings, then upload a document and press play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7813).
+
+
+        2. Start the installation, then open OpenReader from the dashboard.
+
+
+        3. Make your account.
+
+
+        4. Open the settings and add a voice provider, like an OpenAI key or the address of your Kokoro server.
+
+
+        5. Upload a PDF or ebook and press play.
+  index: /
+  port_map: "7813"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.8.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, OpenReader v5.8.0 with its built-in database, storage and worker, port 7813
+  repo: "https://github.com/richardr1126/openreader"
+  support: "https://github.com/richardr1126/openreader/issues"
+  docs: "https://docs.openreader.richardr.dev/"
