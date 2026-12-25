@@ -1,0 +1,60 @@
+# Postiz from IceStore (https://icestore.hsinghhira.me/app/postiz/).
+# Generated from Apps/postiz/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "postiz"
+description = "Schedule and publish posts to many social networks from one place."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7796/"]
+file_contents = '''
+# Generated from Apps/postiz/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/postiz.yml.
+name: postiz
+services:
+  postiz:
+    image: ghcr.io/hsinghhira/postiz:latest
+    container_name: postiz
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7796
+    ports:
+    - target: 8080
+      published: '7796'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 3G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
