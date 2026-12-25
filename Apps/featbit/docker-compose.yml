@@ -1,0 +1,133 @@
+name: featbit
+
+services:
+  featbit:
+    image: ghcr.io/hsinghhira/featbit:latest
+    container_name: featbit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7824"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health/liveness"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/icon.png
+    x-casaos:
+      id: com.icestore.featbit
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              FeatBit web app, its API (under /api) and the evaluation server for SDKs (under /eval), published on host as 7824
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your flags and the admin password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.featbit
+  architectures:
+    - amd64
+    - arm64
+  main: featbit
+  author: HSinghHira
+  category: Developer
+  developer: "FeatBit"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/featbit/screenshot-1.png
+  title:
+    en_US: "FeatBit"
+  tagline:
+    en_US: "Turn features on and off for your users without a new release."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/featbit/](https://icestore.hsinghhira.me/app/featbit/) for full details
+
+
+      FeatBit is an open source feature flag service. Wrap new code in a flag, then turn it on for some users, a percentage of people or everyone, from a web page, without shipping a new release. It has targeting rules, A/B experiments, an audit log and SDKs for many languages. PostgreSQL runs inside this one app.
+
+
+      **Features**
+
+
+      - Feature flags with targeting rules and segments
+
+
+      - Percentage rollouts and A/B experiments
+
+
+      - SDKs for JavaScript, .NET, Java, Python, Go and more
+
+
+      - Live updates to apps over WebSockets
+
+
+      - Projects, environments, teams and an audit log
+
+
+      **How to use?**
+
+
+      1. Open the app log. The CREDENTIALS box shows the admin email and password.
+
+
+      2. Sign in and make your first flag.
+
+
+      3. Point your SDK at the evaluation server: http://[ZIMAOS-IP-ADDRESS]:7824/eval, with the key from the environment settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app log. The CREDENTIALS box shows the admin email and password.
+
+
+        3. Open the app and sign in with them.
+  index: /
+  port_map: "7824"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.1.5"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, FeatBit 6.1.5 with PostgreSQL 17 inside, port 7824
+  repo: "https://github.com/featbit/featbit"
+  support: "https://github.com/featbit/featbit/issues"
+  docs: "https://docs.featbit.co/"
