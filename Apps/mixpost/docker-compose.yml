@@ -1,0 +1,147 @@
+name: mixpost
+
+services:
+  mixpost:
+    image: ghcr.io/hsinghhira/mixpost:latest
+    container_name: mixpost
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:7821
+    ports:
+      - target: 80
+        published: "7821"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage/app
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/icon.png
+    x-casaos:
+      id: com.icestore.mixpost
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address people use to open Mixpost, like http://[ZIMAOS-IP-ADDRESS]:7821. It is used in links in emails and in the sign-in callbacks of social networks.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Mixpost web app, published on host as 7821
+      volumes:
+        - container: /var/www/html/storage/app
+          description:
+            en_US: >-
+              Uploaded images and videos for your posts.
+        - container: /icestore
+          description:
+            en_US: >-
+              The MariaDB database, Redis data and the app's secret key. Back this folder up.
+
+x-casaos:
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/screenshot-1.png
+  id: com.icestore.mixpost
+  architectures:
+    - amd64
+    - arm64
+  main: mixpost
+  author: HSinghHira
+  category: Social
+  developer: "Inovector"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mixpost/icon.png
+  title:
+    en_US: "Mixpost"
+  tagline:
+    en_US: "Plan and publish your social media posts from your own server."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mixpost/](https://icestore.hsinghhira.me/app/mixpost/) for full details
+
+
+      Mixpost Lite is a self-hosted social media manager. Write posts once, schedule them on a calendar and publish them to Mastodon, Bluesky, Pixelfed, Facebook pages and X, with images and videos. Your posts and accounts stay on your own server. MariaDB and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Schedule posts on a calendar
+
+
+      - Publish to Mastodon, Bluesky, Pixelfed, Facebook pages and X
+
+
+      - Images, videos and a media library
+
+
+      - Post versions per social network
+
+
+      - Simple analytics for your accounts
+
+
+      **How to use?**
+
+
+      1. Open the app and make the first account. It becomes the admin.
+
+
+      2. Add your social accounts under Accounts.
+
+
+      3. Write a post, pick the accounts and schedule it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app and make your account. The first account you make is the admin.
+
+
+        3. For social network sign-ins and email links, set APP_URL to http://[ZIMAOS-IP-ADDRESS]:7821 in the app settings.
+  index: /
+  port_map: "7821"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.0.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Mixpost Lite v3.0.1 with MariaDB and Redis inside, port 7821
+  repo: "https://github.com/inovector/mixpost"
+  support: "https://github.com/inovector/mixpost/issues"
+  docs: "https://docs.mixpost.app/lite/"
