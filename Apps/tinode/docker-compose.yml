@@ -1,0 +1,132 @@
+name: tinode
+
+services:
+  tinode:
+    image: ghcr.io/hsinghhira/tinode:latest
+    container_name: tinode
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7804"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/icon.png
+    x-casaos:
+      id: com.icestore.tinode
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Tinode web app and the chat API the apps connect to, published on host as 7804
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your messages and accounts, uploaded files and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.tinode
+  architectures:
+    - amd64
+  main: tinode
+  author: HSinghHira
+  category: Social
+  developer: "Tinode"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinode/screenshot-1.png
+  title:
+    en_US: "Tinode"
+  tagline:
+    en_US: "Your own chat server with a web app and phone apps, like WhatsApp or Telegram."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tinode/](https://icestore.hsinghhira.me/app/tinode/) for full details
+
+
+      Tinode is an instant messaging server you run yourself. Chat one to one or in groups, send pictures and files, and use the web app or the Tinode apps for Android and iOS. Everyone in your home makes an account on your own server. PostgreSQL runs inside the app.
+
+
+      **Features**
+
+
+      - One to one and group chats, and channels
+
+
+      - Pictures, files and voice messages
+
+
+      - Read receipts and typing notices
+
+
+      - Web app included, with Android and iOS apps
+
+
+      - Search for people and chats
+
+
+      **How to use?**
+
+
+      1. Open Tinode and press Sign up to make your account.
+
+
+      2. Find other people by their user name or email and start a chat.
+
+
+      3. In the phone app, set the server to your ZimaOS address with port 7804.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open Tinode from the dashboard.
+
+
+        2. Press Sign up and make your account. Everyone in your home can do the same.
+
+
+        3. In the Tinode phone app, open the settings before you sign in and set the server to your ZimaOS IP with port 7804 (turn off secure connection).
+  index: /
+  port_map: "7804"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.25.5"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Tinode 0.25.5 with PostgreSQL 16 inside, port 7804 (amd64 only, as upstream)
+  repo: "https://github.com/tinode/chat"
+  support: "https://github.com/tinode/chat/issues"
+  docs: "https://github.com/tinode/chat/blob/master/docker/README.md"
