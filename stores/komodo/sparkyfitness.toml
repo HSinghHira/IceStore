@@ -1,0 +1,61 @@
+# SparkyFitness from IceStore (https://icestore.hsinghhira.me/app/sparkyfitness/).
+# Generated from Apps/sparkyfitness/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "sparkyfitness"
+description = "Track food, exercise, water, weight and health for your whole family."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7803/"]
+file_contents = '''
+# Generated from Apps/sparkyfitness/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/sparkyfitness.yml.
+name: sparkyfitness
+services:
+  sparkyfitness:
+    image: ghcr.io/hsinghhira/sparkyfitness:latest
+    container_name: sparkyfitness
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7803
+    - ADMIN_EMAIL=
+    ports:
+    - target: 8080
+      published: '7803'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

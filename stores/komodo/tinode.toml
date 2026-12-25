@@ -1,0 +1,58 @@
+# Tinode from IceStore (https://icestore.hsinghhira.me/app/tinode/).
+# Generated from Apps/tinode/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tinode"
+description = "Your own chat server with a web app and phone apps, like WhatsApp or Telegram."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7804/"]
+file_contents = '''
+# Generated from Apps/tinode/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tinode.yml.
+name: tinode
+services:
+  tinode:
+    image: ghcr.io/hsinghhira/tinode:latest
+    container_name: tinode
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7804'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
