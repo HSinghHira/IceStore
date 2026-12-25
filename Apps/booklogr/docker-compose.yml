@@ -1,0 +1,134 @@
+name: booklogr
+
+services:
+  booklogr:
+    image: ghcr.io/hsinghhira/booklogr:latest
+    container_name: booklogr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7800"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/booklogr/icon.png
+    x-casaos:
+      id: com.icestore.booklogr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              BookLogr web app and API, published on host as 7800
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your books database (SQLite), exports and the secret key. Back this folder up.
+
+x-casaos:
+  id: com.icestore.booklogr
+  architectures:
+    - amd64
+    - arm64
+  main: booklogr
+  author: HSinghHira
+  category: Media
+  developer: "Mozzo1000"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/booklogr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/booklogr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/booklogr/screenshot-1.png
+  title:
+    en_US: "BookLogr"
+  tagline:
+    en_US: "Keep track of the books you read, want to read and own."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/booklogr/](https://icestore.hsinghhira.me/app/booklogr/) for full details
+
+
+      BookLogr is a simple way to keep track of your reading, like Goodreads without the ads. Search for a book, put it on a shelf (reading, read, to read), rate it, write notes and see how many pages you read this year. You can share a public profile with friends.
+
+
+      **Features**
+
+
+      - Shelves for reading, read and want to read
+
+
+      - Book search with covers from Open Library
+
+
+      - Ratings, notes and quotes
+
+
+      - Reading goals and stats
+
+
+      - Public profile page you can share
+
+
+      - Export to CSV, JSON or HTML
+
+
+      **How to use?**
+
+
+      1. Open BookLogr and make your account.
+
+
+      2. Search for a book and add it to a shelf.
+
+
+      3. Turn on your public profile in Settings if you want to share it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open BookLogr from the dashboard.
+
+
+        2. Press Register and make your account.
+
+
+        3. When everyone has an account, set AUTH_ALLOW_REGISTRATION to False so nobody else can sign up.
+  index: /
+  port_map: "7800"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.12.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, BookLogr v1.12.0 (API and web app) with SQLite, port 7800
+  repo: "https://github.com/Mozzo1000/booklogr"
+  support: "https://github.com/Mozzo1000/booklogr/issues"
+  docs: "https://booklogr.app/docs/"
