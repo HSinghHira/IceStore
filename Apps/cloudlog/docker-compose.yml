@@ -1,0 +1,133 @@
+name: cloudlog
+
+services:
+  cloudlog:
+    image: ghcr.io/hsinghhira/cloudlog:latest
+    container_name: cloudlog
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7844"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/index.php/user/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cloudlog/icon.png
+    x-casaos:
+      id: com.icestore.cloudlog
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Cloudlog web app, published on host as 7844
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, uploads, QSL cards, backups and the secrets file. Back this folder up.
+
+x-casaos:
+  id: com.icestore.cloudlog
+  architectures:
+    - amd64
+    - arm64
+  main: cloudlog
+  author: HSinghHira
+  category: Others
+  developer: "Peter Goodhall (2M0SQL)"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cloudlog/icon.png
+  title:
+    en_US: "Cloudlog"
+  tagline:
+    en_US: "Log your amateur radio contacts and track awards, QSL cards and LoTW from a web page."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/cloudlog/](https://icestore.hsinghhira.me/app/cloudlog/) for full details
+
+
+      Cloudlog is a web-based logbook for amateur radio operators. Log contacts by hand or live from your radio with CAT control, import and export ADIF, and see your progress toward DXCC, WAS, IOTA, SOTA, POTA and other awards. It syncs with Logbook of The World, QRZ.com, eQSL and Clublog, prints QSL labels and shows your contacts on maps. MariaDB runs inside this one app.
+
+
+      **Features**
+
+
+      - Log contacts by hand or from your radio
+
+
+      - ADIF import and export
+
+
+      - DXCC, WAS, IOTA, SOTA, POTA, WWFF and other award tracking
+
+
+      - Logbook of The World, QRZ.com, eQSL and Clublog sync
+
+
+      - Maps, statistics and QSL card management
+
+
+      - Several station locations and users
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as m0abc with the password from the CREDENTIALS box in the app log.
+
+
+      2. Under Admin, change the user name, callsign and password to your own.
+
+
+      3. Add a station location, then start logging contacts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the app log. The CREDENTIALS box shows the user name and password.
+
+
+        3. Open the app and sign in with them.
+
+
+        4. Change the user, callsign and password to your own under Admin.
+  index: /
+  port_map: "7844"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Cloudlog 3.2.0 built from the release with MariaDB inside, port 7844
+  repo: "https://github.com/magicbug/Cloudlog"
+  support: "https://github.com/magicbug/Cloudlog/issues"
+  docs: "https://github.com/magicbug/Cloudlog/wiki"
