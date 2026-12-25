@@ -1,0 +1,133 @@
+name: invoiceplane
+
+services:
+  invoiceplane:
+    image: ghcr.io/hsinghhira/invoiceplane:latest
+    container_name: invoiceplane
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7845"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/sessions/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceplane/icon.png
+    x-casaos:
+      id: com.icestore.invoiceplane
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              InvoicePlane web app, published on host as 7845
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, uploads, sessions and the secrets file. Back this folder up.
+
+x-casaos:
+  id: com.icestore.invoiceplane
+  architectures:
+    - amd64
+    - arm64
+  main: invoiceplane
+  author: HSinghHira
+  category: Finance
+  developer: "InvoicePlane"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/invoiceplane/icon.png
+  title:
+    en_US: "InvoicePlane"
+  tagline:
+    en_US: "Make quotes and invoices, track payments and keep your clients in one place."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/invoiceplane/](https://icestore.hsinghhira.me/app/invoiceplane/) for full details
+
+
+      InvoicePlane is a self-hosted invoicing app for freelancers and small businesses. Keep a list of clients, make quotes and turn them into invoices, send them by email as PDFs, take payments online and record the ones you get. Recurring invoices, tax rates, products, custom fields and your own templates are all there. MariaDB runs inside this one app.
+
+
+      **Features**
+
+
+      - Clients, quotes and invoices with PDF export
+
+
+      - Recurring invoices and payment reminders
+
+
+      - Online payments and payment records
+
+
+      - Products, tax rates and custom fields
+
+
+      - Your own invoice and quote templates
+
+
+      - Reports on sales, payments and tax
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in with the email and password from the CREDENTIALS box in the app log.
+
+
+      2. Fill in your company details under Settings.
+
+
+      3. Add a client, then make a quote or an invoice.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes.
+
+
+        2. Open the app log. The CREDENTIALS box shows the email and password.
+
+
+        3. Open the app and sign in with them.
+
+
+        4. Change the password and fill in your company details under Settings.
+  index: /
+  port_map: "7845"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.7.2"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, InvoicePlane v1.7.2 built from the release with MariaDB inside, port 7845
+  repo: "https://github.com/InvoicePlane/InvoicePlane"
+  support: "https://github.com/InvoicePlane/InvoicePlane/issues"
+  docs: "https://wiki.invoiceplane.com/"
