@@ -1,0 +1,138 @@
+name: archivesspace
+
+services:
+  archivesspace:
+    image: ghcr.io/hsinghhira/archivesspace:latest
+    container_name: archivesspace
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7837
+    ports:
+      - target: 8080
+        published: "7837"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 2G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/archivesspace/icon.png
+    x-casaos:
+      id: com.icestore.archivesspace
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address people use to open ArchivesSpace: http://[ZIMAOS-IP-ADDRESS]:7837 with your ZimaOS IP. Links and sign-in redirects use it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ArchivesSpace public catalog (/) and staff app (/staff/), published on host as 7837
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MySQL database, the Solr search index and ArchivesSpace's files. Back this folder up.
+
+x-casaos:
+  id: com.icestore.archivesspace
+  architectures:
+    - amd64
+  main: archivesspace
+  author: HSinghHira
+  category: Productivity
+  developer: "ArchivesSpace"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/archivesspace/icon.png
+  title:
+    en_US: "ArchivesSpace"
+  tagline:
+    en_US: "Describe, manage and publish archival collections, with a staff app and a public catalog."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/archivesspace/](https://icestore.hsinghhira.me/app/archivesspace/) for full details
+
+
+      ArchivesSpace is the archives management system used by hundreds of libraries, museums and universities. Staff describe collections, accessions, agents, subjects and digital objects, build finding aids, and track locations and events. The public catalog lets anyone browse and search what you publish, and an OAI-PMH feed shares it with other systems. MySQL and Solr run inside this one app.
+
+
+      **Features**
+
+
+      - Accessions, resources, archival objects and digital objects
+
+
+      - Agents, subjects, classifications and locations
+
+
+      - EAD, MARCXML and CSV import and export
+
+
+      - A public catalog for browsing and searching published records
+
+
+      - Reports, background jobs and an OAI-PMH feed
+
+
+      - Users, groups and permissions for each repository
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open ArchivesSpace on before you install.
+
+
+      2. Open /staff/ on the app's address and sign in with admin and the password from the CREDENTIALS box in the app log.
+
+
+      3. Make a repository, then add accessions and resources. The public catalog is at the app's address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7837 with your ZimaOS IP address in it.
+
+
+        2. Start the installation. The first start takes about five minutes.
+
+
+        3. Open the app log. The CREDENTIALS box shows the admin password.
+
+
+        4. The staff app is at /staff/ on the app's address. Sign in there as admin.
+  index: /
+  port_map: "7837"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.2.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, ArchivesSpace 4.2.1 with MySQL 8.4 and Solr inside, port 7837
+  repo: "https://github.com/archivesspace/archivesspace"
+  support: "https://github.com/archivesspace/archivesspace/issues"
+  docs: "https://docs.archivesspace.org/"
