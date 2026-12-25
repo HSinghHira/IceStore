@@ -1,0 +1,154 @@
+name: lemmy
+
+services:
+  lemmy:
+    image: ghcr.io/hsinghhira/lemmy:latest
+    container_name: lemmy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7801
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+      - SITE_NAME=My Lemmy
+    ports:
+      - target: 8080
+        published: "7801"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v3/site"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lemmy/icon.png
+    x-casaos:
+      id: com.icestore.lemmy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7801. Your browser talks to Lemmy at this address. Set it before the first start, because Lemmy writes it into every post and user.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              User name of the first admin, made on the first start.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password of the first admin (10 to 60 characters). Leave it empty and one is made for you and shown in the app log.
+        - container: SITE_NAME
+          description:
+            en_US: >-
+              Name of your site, set on the first start. You can change it later in the admin settings.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Lemmy website and API, published on host as 7801
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, uploaded images, the settings file and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.lemmy
+  architectures:
+    - amd64
+    - arm64
+  main: lemmy
+  author: HSinghHira
+  category: Social
+  developer: "LemmyNet"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lemmy/icon.png
+  title:
+    en_US: "Lemmy"
+  tagline:
+    en_US: "Your own link sharing and discussion site, like Reddit."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lemmy/](https://icestore.hsinghhira.me/app/lemmy/) for full details
+
+
+      Lemmy is a discussion site you run yourself, like Reddit. Make communities, share links and posts, vote and comment. It is part of the fediverse, so with a real domain it can talk to thousands of other Lemmy and Mastodon servers. PostgreSQL and the image server (pict-rs) run inside the app.
+
+
+      **Features**
+
+
+      - Communities with posts, links, images and threaded comments
+
+
+      - Voting, sorting by hot, new and top
+
+
+      - Moderation tools, reports and admin settings
+
+
+      - Federation with other Lemmy servers and the fediverse (needs a domain with HTTPS)
+
+
+      - Phone apps like Jerboa and Voyager
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open Lemmy and sign in with the admin user from the app log.
+
+
+      3. Make your first community.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7801).
+
+
+        2. You can also set ADMIN_USERNAME, ADMIN_PASSWORD and SITE_NAME. If you leave the password empty, one is made for you.
+
+
+        3. Start the installation, then open the app log and look for the CREDENTIALS box.
+
+
+        4. Open Lemmy and sign in with that user name and password.
+
+
+        5. To join the wider fediverse, Lemmy needs a real domain with HTTPS; see the notes in the app description.
+  index: /
+  port_map: "7801"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.19.22"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Lemmy 0.19.22 (server and web UI) with PostgreSQL 16 and pict-rs inside, port 7801
+  repo: "https://github.com/LemmyNet/lemmy"
+  support: "https://github.com/LemmyNet/lemmy/issues"
+  docs: "https://join-lemmy.org/docs/"

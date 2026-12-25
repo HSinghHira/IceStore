@@ -1,0 +1,136 @@
+name: bewcloud
+
+services:
+  bewcloud:
+    image: ghcr.io/hsinghhira/bewcloud:latest
+    container_name: bewcloud
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7802
+    ports:
+      - target: 8080
+        published: "7802"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bewcloud/icon.png
+    x-casaos:
+      id: com.icestore.bewcloud
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7802. Sign-in cookies are made for this address.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              bewCloud web app, WebDAV, CalDAV and CardDAV, published on host as 7802
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your files, the PostgreSQL database, contacts and calendars, and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.bewcloud
+  architectures:
+    - amd64
+    - arm64
+  main: bewcloud
+  author: HSinghHira
+  category: Productivity
+  developer: "bewCloud"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bewcloud/icon.png
+  title:
+    en_US: "bewCloud"
+  tagline:
+    en_US: "A simpler personal cloud for files, notes, photos, news, expenses, contacts and calendars."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bewcloud/](https://icestore.hsinghhira.me/app/bewcloud/) for full details
+
+
+      bewCloud is a simpler alternative to Nextcloud. It has a file manager with WebDAV, notes, a photo view, an RSS news reader, an expense tracker, and contacts and calendars that sync with your phone (CardDAV and CalDAV). PostgreSQL and the Radicale contacts and calendar server run inside the app.
+
+
+      **Features**
+
+
+      - Files with sharing and WebDAV
+
+
+      - Notes and photos
+
+
+      - RSS news reader
+
+
+      - Expenses with budgets
+
+
+      - Contacts and calendars with CardDAV and CalDAV sync
+
+
+      - Two-step sign-in and passkeys
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open bewCloud and sign up. The first account is the admin.
+
+
+      3. Add files, notes, feeds and contacts. On your phone, add a CalDAV or CardDAV account with the same address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7802).
+
+
+        2. Start the installation, then open bewCloud from the dashboard.
+
+
+        3. Sign up. The first account is the admin. Nobody else can sign up unless you set ALLOW_SIGNUPS to true.
+  index: /
+  port_map: "7802"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.27.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, bewCloud v4.27.0 with PostgreSQL 18 and Radicale inside, port 7802
+  repo: "https://github.com/bewcloud/bewcloud"
+  support: "https://github.com/bewcloud/bewcloud/issues"
+  docs: "https://github.com/bewcloud/bewcloud#readme"
