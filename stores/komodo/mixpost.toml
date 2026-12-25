@@ -1,0 +1,63 @@
+# Mixpost from IceStore (https://icestore.hsinghhira.me/app/mixpost/).
+# Generated from Apps/mixpost/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mixpost"
+description = "Plan and publish your social media posts from your own server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7821/"]
+file_contents = '''
+# Generated from Apps/mixpost/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mixpost.yml.
+name: mixpost
+services:
+  mixpost:
+    image: ghcr.io/hsinghhira/mixpost:latest
+    container_name: mixpost
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_URL=http://localhost:7821
+    ports:
+    - target: 80
+      published: '7821'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /var/www/html/storage/app
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/icestore
+      target: /icestore
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1/login
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
