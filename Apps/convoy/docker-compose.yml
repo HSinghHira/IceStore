@@ -1,0 +1,143 @@
+name: convoy
+
+services:
+  convoy:
+    image: ghcr.io/hsinghhira/convoy:latest
+    container_name: convoy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7841
+    ports:
+      - target: 8080
+        published: "7841"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/convoy/icon.png
+    x-casaos:
+      id: com.icestore.convoy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address people and other apps use to reach Convoy: http://[ZIMAOS-IP-ADDRESS]:7841 with your ZimaOS IP. Incoming webhook links and portal links use it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Convoy dashboard, API and webhook ingest, published on host as 7841
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and Redis data. Back this folder up.
+
+x-casaos:
+  id: com.icestore.convoy
+  architectures:
+    - amd64
+    - arm64
+  main: convoy
+  author: HSinghHira
+  category: Developer
+  developer: "Frain Technologies"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/convoy/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/convoy/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/convoy/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/convoy/screenshot-1.png
+  title:
+    en_US: "Convoy"
+  tagline:
+    en_US: "Send and receive webhooks reliably, with retries, signatures and a delivery log."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/convoy/](https://icestore.hsinghhira.me/app/convoy/) for full details
+
+
+      Convoy is a webhooks gateway. Use it to send webhooks from your own apps to your customers' endpoints, with retries, rate limits, signatures and circuit breakers, or to receive webhooks from services like GitHub and Stripe and pass them on to your apps. Every event and delivery attempt is logged so you can see what happened and send it again. PostgreSQL and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Outgoing webhooks with retries, signatures and rate limits
+
+
+      - Incoming webhooks from GitHub, Stripe, Shopify and other sources
+
+
+      - Event log with every delivery attempt and one-click resend
+
+
+      - Endpoint portal links you can give to your customers
+
+
+      - Subscriptions and filters to route events
+
+
+      - Projects, teams and API keys
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address other apps reach Convoy on before you install.
+
+
+      2. Open the app and sign in with superuser@default.com and the password from the CREDENTIALS box in the app log.
+
+
+      3. Make a project, add endpoints and send events with the API, or add a source to receive webhooks.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7841 with your ZimaOS IP address in it.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open the app log. The CREDENTIALS box shows the email and password.
+
+
+        4. Open the app and sign in with them.
+  index: /
+  port_map: "7841"
+  scheme: http
+  is_uncontrolled: false
+  version: "v26.11.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Convoy v26.11.1 with PostgreSQL 16 and Redis inside, port 7841
+  repo: "https://github.com/frain-dev/convoy"
+  support: "https://github.com/frain-dev/convoy/issues"
+  docs: "https://docs.getconvoy.io/"
