@@ -1,0 +1,145 @@
+name: bitmagnet
+
+services:
+  bitmagnet:
+    image: ghcr.io/hsinghhira/bitmagnet:latest
+    container_name: bitmagnet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7814"
+        protocol: tcp
+      - target: 7815
+        published: "7815"
+        protocol: tcp
+      - target: 7815
+        published: "7815"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/webui/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitmagnet/icon.png
+    x-casaos:
+      id: com.icestore.bitmagnet
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              bitmagnet web search, published on host as 7814
+        - container: "7815"
+          description:
+            en_US: >-
+              DHT crawler (TCP), published on host as 7815
+        - container: "7815"
+          description:
+            en_US: >-
+              DHT crawler (UDP), published on host as 7815
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The torrent database and settings. It grows over time as torrents are found.
+
+x-casaos:
+  id: com.icestore.bitmagnet
+  architectures:
+    - amd64
+    - arm64
+  main: bitmagnet
+  author: HSinghHira
+  category: Media
+  developer: "bitmagnet"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitmagnet/icon.png
+  title:
+    en_US: "bitmagnet"
+  tagline:
+    en_US: "Your own BitTorrent search engine that finds torrents from the DHT network."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bitmagnet/](https://icestore.hsinghhira.me/app/bitmagnet/) for full details
+
+
+      bitmagnet crawls the BitTorrent DHT network and builds a searchable index of the torrents it finds, sorted into movies, TV, music, books and more. Search it in the web page, or add it to Sonarr, Radarr or Prowlarr as a Torznab indexer. PostgreSQL and the crawler run inside this one app.
+
+
+      **Features**
+
+
+      - Finds torrents from the DHT, no trackers needed
+
+
+      - Sorts content into movies, TV, music, books and software
+
+
+      - Web search with filters
+
+
+      - Torznab feed for Sonarr, Radarr and Prowlarr
+
+
+      - GraphQL API
+
+
+      **How to use?**
+
+
+      1. Start the app and give it some time to find torrents.
+
+
+      2. Open the web page and search.
+
+
+      3. Add http://[ZIMAOS-IP-ADDRESS]:7814/torznab to Prowlarr as a Torznab indexer.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. bitmagnet starts finding torrents by itself.
+
+
+        2. Wait a while. The index grows over hours and days.
+
+
+        3. Open the app to search. Anyone on your network can open it, as there is no sign-in.
+
+
+        4. For Sonarr, Radarr or Prowlarr, add a Torznab indexer with the address http://[ZIMAOS-IP-ADDRESS]:7814/torznab
+  index: /
+  port_map: "7814"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.10.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, bitmagnet v0.10.1 with PostgreSQL inside, port 7814 and DHT port 7815
+  repo: "https://github.com/bitmagnet-io/bitmagnet"
+  support: "https://github.com/bitmagnet-io/bitmagnet/issues"
+  docs: "https://bitmagnet.io/"
