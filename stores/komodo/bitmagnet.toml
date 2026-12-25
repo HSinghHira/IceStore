@@ -1,0 +1,64 @@
+# bitmagnet from IceStore (https://icestore.hsinghhira.me/app/bitmagnet/).
+# Generated from Apps/bitmagnet/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "bitmagnet"
+description = "Your own BitTorrent search engine that finds torrents from the DHT network."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7814/"]
+file_contents = '''
+# Generated from Apps/bitmagnet/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/bitmagnet.yml.
+name: bitmagnet
+services:
+  bitmagnet:
+    image: ghcr.io/hsinghhira/bitmagnet:latest
+    container_name: bitmagnet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7814'
+      protocol: tcp
+    - target: 7815
+      published: '7815'
+      protocol: tcp
+    - target: 7815
+      published: '7815'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/webui/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
