@@ -11,7 +11,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM postgrest/postgrest:v12.2.12 AS img-postgrest
+FROM postgrest/postgrest:v13.0.8 AS img-postgrest
 FROM tooljet/tooljet-ce:v4.0.18-lts AS img-tooljet
 
 FROM debian:trixie-slim

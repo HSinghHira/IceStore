@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/martinhrvn/hive-pal:0.20.0
+FROM ghcr.io/martinhrvn/hive-pal:0.21.0
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client postgresql17-contrib supervisor setpriv openssl curl tzdata

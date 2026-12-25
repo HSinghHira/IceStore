@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM sigoden/dufs:v0.48.0
+FROM sigoden/dufs:v0.49.0
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
 RUN ["/bin/busybox", "mkdir", "-p", "/usr/local/bin", "/usr/local/lib/icestore", "/tmp"]

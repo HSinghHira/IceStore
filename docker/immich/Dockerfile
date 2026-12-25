@@ -14,9 +14,9 @@
 # The machine learning service upstream runs as its own container. Its
 # Python, virtualenv and code are copied into the server image below; it
 # moves with the server tag.
-FROM ghcr.io/immich-app/immich-machine-learning:v2.7.5 AS img-ml
+FROM ghcr.io/immich-app/immich-machine-learning:v4.0.1 AS img-ml
 
-FROM ghcr.io/immich-app/immich-server:v2.7.5
+FROM ghcr.io/immich-app/immich-server:v4.0.1
 
 USER root
 # Upstream purges the openssl package, which removes /usr/lib/ssl, so TLS

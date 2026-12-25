@@ -16,7 +16,7 @@
 # To update ente-mcp, change ENTE_MCP_VERSION (and x-casaos.version in the
 # compose file), bump docker/ente-mcp/VERSION and rebuild.
 
-FROM ghcr.io/sparfenyuk/mcp-proxy:v0.15.3-alpine
+FROM ghcr.io/sparfenyuk/mcp-proxy:v0.15.4-alpine
 
 ARG ENTE_MCP_VERSION=0.1.0
 ARG TARGETARCH

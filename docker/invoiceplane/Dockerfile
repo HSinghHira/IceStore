@@ -27,7 +27,7 @@ WORKDIR /src
 RUN tar -xzf /tmp/ip.tar.gz --strip-components=1 \
  && composer install --no-dev --no-interaction --optimize-autoloader --no-progress --ignore-platform-reqs
 
-FROM node:22.24.0-slim AS img-node
+FROM node:26.15.1-slim AS img-node
 
 FROM img-node AS assets
 WORKDIR /app

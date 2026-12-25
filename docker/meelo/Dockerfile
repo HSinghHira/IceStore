@@ -14,7 +14,7 @@
 FROM getmeili/meilisearch:v1.5.1 AS img-meili
 # auto-update: keep-minor
 FROM rabbitmq:4.3.9-alpine AS img-mq
-FROM ghcr.io/zoriya/kyoo_transcoder:5.2.1 AS img-transcoder
+FROM ghcr.io/zoriya/kyoo_transcoder:5.5.0 AS img-transcoder
 FROM arthichaud/meelo-server:v3.13.2 AS img-server
 FROM arthichaud/meelo-scanner:v3.13.2 AS img-scanner
 FROM arthichaud/meelo-matcher:v3.13.2 AS img-matcher

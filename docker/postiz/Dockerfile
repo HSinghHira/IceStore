@@ -10,7 +10,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM temporalio/temporal:1.9.1 AS img-temporal
+FROM temporalio/temporal:1.11.0 AS img-temporal
 FROM ghcr.io/gitroomhq/postiz-app:v2.31.0 AS img-postiz
 
 FROM debian:trixie-slim

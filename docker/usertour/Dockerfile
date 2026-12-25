@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM usertour/usertour:0.9.9
+FROM usertour/usertour:0.9.10
 
 USER root
 # Debian 13's own PostgreSQL 17 (upstream's compose file uses 15; a new

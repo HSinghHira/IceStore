@@ -9,7 +9,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM mongo:6.0.28 AS img-mongo
+FROM mongo:9.0.9 AS img-mongo
 FROM squidex/squidex:7.24.0 AS img-squidex
 
 FROM debian:trixie-slim

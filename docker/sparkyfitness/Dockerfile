@@ -10,8 +10,8 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM codewithcj/sparkyfitness_server:v1.14.0 AS img-server
-FROM codewithcj/sparkyfitness:v1.14.0 AS img-frontend
+FROM codewithcj/sparkyfitness_server:v1.14.1 AS img-server
+FROM codewithcj/sparkyfitness:v1.14.1 AS img-frontend
 
 FROM debian:trixie-slim
 

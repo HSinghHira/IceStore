@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM espocrm/espocrm:10.1.8-apache
+FROM espocrm/espocrm:10.1.10-apache
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

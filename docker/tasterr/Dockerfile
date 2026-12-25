@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/zacharyarthur/tasterr:2.4.0
+FROM ghcr.io/zacharyarthur/tasterr:2.5.0
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

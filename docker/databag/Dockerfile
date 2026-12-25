@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM balzack/databag:0.1.18
+FROM balzack/databag:0.1.19
 
 RUN apk add --no-cache openssl
 COPY icestore-init.sh /usr/local/bin/icestore-init

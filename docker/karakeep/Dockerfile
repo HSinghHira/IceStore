@@ -10,7 +10,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM getmeili/meilisearch:v1.55.0 AS img-meili
+FROM getmeili/meilisearch:v1.60.2 AS img-meili
 FROM ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r1 AS img-chrome
 FROM ghcr.io/karakeep-app/karakeep:0.36.0 AS img-web
 

@@ -9,7 +9,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM timescale/timescaledb:2.32.3-pg17 AS img-postgres
+FROM timescale/timescaledb:2.32.3-pg18 AS img-postgres
 FROM ghcr.io/0pandadev/ziit:v1.3.5 AS img-ziit
 
 FROM debian:trixie-slim

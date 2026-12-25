@@ -13,7 +13,7 @@
 # Upstream makes its own secrets (generate-secrets) on first start; they are
 # kept in /app/var/data/secrets. The daily bumper moves the tag below.
 
-FROM ghcr.io/karatektus/pl_mail:0.5.1
+FROM ghcr.io/karatektus/pl_mail:0.6.0
 
 USER root
 # PostgreSQL's major version is pinned (18), so a newer Debian under the

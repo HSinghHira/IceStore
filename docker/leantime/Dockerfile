@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM leantime/leantime:3.18.0
+FROM leantime/leantime:3.19.0
 
 USER root
 RUN apk add --no-cache bash mariadb mariadb-client supervisor setpriv openssl curl

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM etherpad/etherpad:3.3.30
+FROM etherpad/etherpad:3.3.31
 
 USER root
 # Busybox's setpriv can't change user; util-linux's can. openssl for lib.sh.

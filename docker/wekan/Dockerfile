@@ -7,7 +7,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM mongo:7.0.50 AS img-mongo
+FROM mongo:9.0.9 AS img-mongo
 FROM ghcr.io/wekan/wekan:v13.90 AS img-wekan
 
 FROM debian:trixie-slim

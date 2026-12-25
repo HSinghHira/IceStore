@@ -7,7 +7,7 @@
 #   docker buildx build --build-context common=docker/_common docker/litellm
 # To bump a version, change the tag on the FROM line below and rebuild.
 
-FROM ghcr.io/berriai/litellm:v1.115.0 AS img-litellm
+FROM ghcr.io/berriai/litellm:v1.115.1 AS img-litellm
 
 FROM debian:trixie-slim
 

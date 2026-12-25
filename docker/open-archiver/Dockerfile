@@ -11,7 +11,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM getmeili/meilisearch:v1.38.2 AS img-meilisearch
+FROM getmeili/meilisearch:v1.60.2 AS img-meilisearch
 FROM logiclabshq/open-archiver:v0.7.0 AS img-app
 
 FROM debian:trixie-slim

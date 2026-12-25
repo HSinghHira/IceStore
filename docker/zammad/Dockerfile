@@ -12,7 +12,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM ghcr.io/zammad/zammad:7.3.1-0060 AS img-rails
+FROM ghcr.io/zammad/zammad:7.3.1-0065 AS img-rails
 
 FROM debian:trixie-slim
 

@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/rafayelgardishyan/forked:1.1.0
+FROM ghcr.io/rafayelgardishyan/forked:1.2.0
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client supervisor setpriv openssl curl tzdata

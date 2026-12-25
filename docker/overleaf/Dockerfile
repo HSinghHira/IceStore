@@ -23,7 +23,7 @@
 # auto-update: keep-minor (Overleaf's toolkit pins MongoDB 8.0)
 FROM mongo:8.0.40 AS img-mongo
 
-FROM sharelatex/sharelatex:6.4.1
+FROM sharelatex/sharelatex:6.4.2
 
 RUN set -eux; \
     apt-get update; \
