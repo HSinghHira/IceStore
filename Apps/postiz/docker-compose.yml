@@ -1,0 +1,139 @@
+name: postiz
+
+services:
+  postiz:
+    image: ghcr.io/hsinghhira/postiz:latest
+    container_name: postiz
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7796
+    ports:
+      - target: 8080
+        published: "7796"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/postiz/icon.png
+    x-casaos:
+      id: com.icestore.postiz
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7796. Your browser and the social networks use this address. For networks that need https, put Postiz behind a domain and set it here.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Postiz web app, published on host as 7796
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, the job queue, the Temporal workflow store, uploads and the secret keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.postiz
+  architectures:
+    - amd64
+    - arm64
+  main: postiz
+  author: HSinghHira
+  category: Social
+  developer: "Gitroom"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/postiz/icon.png
+  title:
+    en_US: "Postiz"
+  tagline:
+    en_US: "Schedule and publish posts to many social networks from one place."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/postiz/](https://icestore.hsinghhira.me/app/postiz/) for full details
+
+
+      Postiz is a social media scheduler, like Buffer or Hootsuite. Write a post once, pick the networks and the time, and Postiz publishes it for you. It works with X, LinkedIn, Bluesky, Mastodon, Reddit, Instagram, YouTube, TikTok, Discord and more. PostgreSQL, Redis and the Temporal job engine run inside the app.
+
+
+      **Features**
+
+
+      - Calendar to plan and schedule posts
+
+
+      - Over 20 social networks, including X, LinkedIn, Bluesky and Mastodon
+
+
+      - Teams, comments and approvals
+
+
+      - Analytics for your posts
+
+
+      - AI helper for writing posts (with your own OpenAI key)
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Open Postiz and make your account.
+
+
+      3. Add a channel for each social network you use, then write your first post.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7796).
+
+
+        2. Start the installation. The first start takes about two minutes.
+
+
+        3. Open Postiz and make your account.
+
+
+        4. Each social network needs its own app keys (for example X_API_KEY and X_API_SECRET). Add them in the app settings; the Postiz docs show how to get them.
+
+
+        5. When everyone has an account, set DISABLE_REGISTRATION to true so nobody else can sign up.
+  index: /
+  port_map: "7796"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.31.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Postiz v2.31.0 with PostgreSQL, Redis and Temporal inside, port 7796
+  repo: "https://github.com/gitroomhq/postiz-app"
+  support: "https://github.com/gitroomhq/postiz-app/issues"
+  docs: "https://docs.postiz.com/"
