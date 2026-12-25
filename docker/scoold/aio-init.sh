@@ -99,6 +99,7 @@ write_env para "$TZV" \
 write_env scoold "$TZV" \
   "BOOT_SLEEP=0" \
   "JAVA_OPTS=-Dconfig.file=/scoold/conf/application.conf -Dscoold.autoinit.para_config_file=/scoold/paraconf/application.conf -Dscoold.para_endpoint=http://127.0.0.1:8081 -Dscoold.env=production -Dscoold.port=8000 -Dserver.port=8000 -Dserver.address=127.0.0.1 -Dscoold.host_url=${PUBLIC_URL} -Dscoold.admins=${ADMIN_EMAIL}${SCOOLD_OPTS}"
+pass_env scoold 'SCOOLD_[A-Z_]+'
 
 for f in "$STATE"/overrides/*.env; do
   [ -f "$f" ] || continue
