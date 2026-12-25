@@ -1,0 +1,143 @@
+name: pretix
+
+services:
+  pretix:
+    image: ghcr.io/hsinghhira/pretix:latest
+    container_name: pretix
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7808
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7808"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthcheck/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pretix/icon.png
+    x-casaos:
+      id: com.icestore.pretix
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7808. Ticket links and emails use this address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email you sign in with as the admin. Its password is in the app log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              pretix ticket shop and admin, published on host as 7808
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, uploaded files, tickets, invoices and settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pretix
+  architectures:
+    - amd64
+  main: pretix
+  author: HSinghHira
+  category: Productivity
+  developer: "pretix"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pretix/icon.png
+  title:
+    en_US: "pretix"
+  tagline:
+    en_US: "Sell tickets for your events, conferences and courses from your own shop."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pretix/](https://icestore.hsinghhira.me/app/pretix/) for full details
+
+
+      pretix is a ticket shop for events of any size, from a small workshop to a large conference. Make an event, add ticket types, prices and questions, and sell online with your own shop page. Attendees get PDF tickets with QR codes, and you check them in with the pretix apps. PostgreSQL, Redis, the web server and the task worker all run in this one app.
+
+
+      **Features**
+
+
+      - Ticket shop with ticket types, add-ons, vouchers and seating
+
+
+      - PDF tickets, wallet passes and QR codes
+
+
+      - Invoices, refunds and many payment providers
+
+
+      - Check-in with the pretixSCAN apps
+
+
+      - Event series, waiting lists and questions for attendees
+
+
+      - Plugins and a REST API
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Sign in at /control/ with the email and password from the app log.
+
+
+      3. Make an organizer, then an event, and add your tickets.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7808).
+
+
+        2. Start the installation. The first start takes a few minutes while the database is set up.
+
+
+        3. Open the app log and find the CREDENTIALS box. It has your email and password.
+
+
+        4. Open the app and sign in. Make an organizer, then your first event.
+  index: /
+  port_map: "7808"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.10.2"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, pretix 2026.10.2 with PostgreSQL and Redis inside, port 7808
+  repo: "https://github.com/pretix/pretix"
+  support: "https://github.com/pretix/pretix/issues"
+  docs: "https://docs.pretix.eu/self-hosting/"

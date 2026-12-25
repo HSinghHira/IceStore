@@ -1,0 +1,148 @@
+name: inventree
+
+services:
+  inventree:
+    image: ghcr.io/hsinghhira/inventree:latest
+    container_name: inventree
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7807
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7807"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/system/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inventree/icon.png
+    x-casaos:
+      id: com.icestore.inventree
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7807. InvenTree only accepts sign-ins from this address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the admin account made on the first start. Its password is in the app log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              InvenTree web app and API, published on host as 7807
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, uploaded files and pictures, plugins, settings and the secret key. Back this folder up.
+
+x-casaos:
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inventree/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inventree/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inventree/screenshot-1.png
+  id: com.icestore.inventree
+  architectures:
+    - amd64
+    - arm64
+  main: inventree
+  author: HSinghHira
+  category: Productivity
+  developer: "InvenTree"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inventree/icon.png
+  title:
+    en_US: "InvenTree"
+  tagline:
+    en_US: "Keep track of parts, stock, suppliers and builds in one inventory system."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/inventree/](https://icestore.hsinghhira.me/app/inventree/) for full details
+
+
+      InvenTree is an open source inventory system for parts and stock. It is popular with electronics makers, labs and small factories: keep parts with their suppliers and prices, track where each item is stored, plan builds from bills of materials and handle purchase and sales orders. PostgreSQL, Redis, the web server and the background worker all run inside this one app.
+
+
+      **Features**
+
+
+      - Parts with categories, parameters, pictures and files
+
+
+      - Stock in locations, with serial numbers and batches
+
+
+      - Bills of materials and build orders
+
+
+      - Suppliers, manufacturers, purchase and sales orders
+
+
+      - Label and report printing
+
+
+      - Barcodes, a phone app, a REST API and plugins
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Sign in as admin with the password from the app log.
+
+
+      3. Add part categories, stock locations and your first parts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7807).
+
+
+        2. Start the installation. The first start takes a few minutes while the database is set up.
+
+
+        3. Open the app log and find the CREDENTIALS box. It has the admin user name and password.
+
+
+        4. Sign in as admin and add your parts and stock locations.
+  index: /
+  port_map: "7807"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.7.8"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, InvenTree 1.7.8 with PostgreSQL and Redis inside, port 7807
+  repo: "https://github.com/inventree/InvenTree"
+  support: "https://github.com/inventree/InvenTree/issues"
+  docs: "https://docs.inventree.org/en/stable/"
