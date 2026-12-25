@@ -1,0 +1,147 @@
+name: scoold
+
+services:
+  scoold:
+    image: ghcr.io/hsinghhira/scoold:latest
+    container_name: scoold
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7829
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7829"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/icon.png
+    x-casaos:
+      id: com.icestore.scoold
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address people use to open Scoold: http://[ZIMAOS-IP-ADDRESS]:7829 with your ZimaOS IP. Scoold uses it for sign-in redirects and links.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email of the admin. Sign up with this email to get the admin rights.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Scoold web app, published on host as 7829
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Para database and search index with your questions, and the app's keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.scoold
+  architectures:
+    - amd64
+  main: scoold
+  author: HSinghHira
+  category: Social
+  developer: "Erudika"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/screenshot-1.png
+  title:
+    en_US: "Scoold"
+  tagline:
+    en_US: "Run your own question and answer site, like Stack Overflow for your team."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/scoold/](https://icestore.hsinghhira.me/app/scoold/) for full details
+
+
+      Scoold is a Q&A platform for teams and communities. People ask questions, answer them, vote, comment and earn reputation and badges, so knowledge is easy to find later. It has full-text search, tags, spaces for teams, Markdown with code highlighting and webhooks. Its Para backend with an embedded database runs inside this one app.
+
+
+      **Features**
+
+
+      - Questions, answers, comments and votes
+
+
+      - Reputation, badges and moderation tools
+
+
+      - Full-text search and similar-question hints
+
+
+      - Spaces to keep teams apart
+
+
+      - Markdown with code highlighting
+
+
+      - Webhooks, REST API and sign-in with LDAP or social accounts
+
+
+      **How to use?**
+
+
+      1. Open the app and sign up with the ADMIN_EMAIL address. That account is the admin.
+
+
+      2. Ask your first question.
+
+
+      3. Invite your team to sign up.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7829 with your ZimaOS IP address. Sign-in does not work without it.
+
+
+        2. Set ADMIN_EMAIL to your email address.
+
+
+        3. Start the installation.
+
+
+        4. Open the app and sign up with that email. Your account is the admin.
+  index: /
+  port_map: "7829"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.71.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Scoold 1.71.0 with Para v1.52.3 inside, port 7829
+  repo: "https://github.com/Erudika/scoold"
+  support: "https://github.com/Erudika/scoold/issues"
+  docs: "https://scoold.com/documentation/"
