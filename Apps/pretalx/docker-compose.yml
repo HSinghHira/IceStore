@@ -1,0 +1,144 @@
+name: pretalx
+
+services:
+  pretalx:
+    image: ghcr.io/hsinghhira/pretalx:latest
+    container_name: pretalx
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7809
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7809"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/orga/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pretalx/icon.png
+    x-casaos:
+      id: com.icestore.pretalx
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7809. Links in emails and the schedule use this address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email you sign in with as the admin. Its password is in the app log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              pretalx web app, published on host as 7809
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, uploaded files and settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pretalx
+  architectures:
+    - amd64
+    - arm64
+  main: pretalx
+  author: HSinghHira
+  category: Productivity
+  developer: "pretalx"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pretalx/icon.png
+  title:
+    en_US: "pretalx"
+  tagline:
+    en_US: "Collect talk proposals, review them and publish your conference schedule."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pretalx/](https://icestore.hsinghhira.me/app/pretalx/) for full details
+
+
+      pretalx runs the speaker side of a conference or meetup. Open a call for papers, let speakers send in their talks, review and rate them with your team, then build the schedule with drag and drop and publish it on your own site. PostgreSQL, Redis, the web server and the task worker all run inside this one app.
+
+
+      **Features**
+
+
+      - Call for papers with your own questions and tracks
+
+
+      - Review with scores and teams
+
+
+      - Drag-and-drop schedule editor
+
+
+      - Public schedule, speaker pages and feeds
+
+
+      - Emails to speakers with templates
+
+
+      - Plugins, a REST API and many languages
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to your ZimaOS address before you install.
+
+
+      2. Sign in at /orga/ with the email and password from the app log.
+
+
+      3. Make your first event and open the call for papers.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL in the app settings: replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP (for example http://192.168.1.20:7809).
+
+
+        2. Start the installation. The first start takes a few minutes while the database is set up.
+
+
+        3. Open the app log and find the CREDENTIALS box. It has your email and password.
+
+
+        4. Open the app, sign in and make your first event.
+  index: /
+  port_map: "7809"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2026.2.1"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, pretalx v2026.2.1 with PostgreSQL and Redis inside, port 7809
+  repo: "https://github.com/pretalx/pretalx"
+  support: "https://github.com/pretalx/pretalx/issues"
+  docs: "https://docs.pretalx.org/administrator/"
