@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Scoold opens on port 7829 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/scoold/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/scoold:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUBLIC_URL=http://YOUR-SERVER-IP:7829",
+        "ADMIN_EMAIL=admin@example.com"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scoold/icon.png"
+      },
+      "ports": [
+        "7829:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "privileged": true,
+      "stop_grace_period": 40,
+      "mem_limit": "2G",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "http://127.0.0.1:8080/"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 300,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
