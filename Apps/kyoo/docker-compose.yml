@@ -1,0 +1,149 @@
+name: kyoo
+
+services:
+  kyoo:
+    image: ghcr.io/hsinghhira/kyoo:latest
+    container_name: kyoo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7832"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /video
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/icon.png
+    x-casaos:
+      id: com.icestore.kyoo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Kyoo web app, published on host as 7832
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, posters, profile pictures, the sign-in key and the transcoder cache. Back this folder up.
+        - container: /video
+          description:
+            en_US: >-
+              Your videos. Kyoo reads (never changes) movies and series from here.
+
+x-casaos:
+  id: com.icestore.kyoo
+  architectures:
+    - amd64
+    - arm64
+  main: kyoo
+  author: HSinghHira
+  category: Media
+  developer: "zoriya"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kyoo/screenshot-1.png
+  title:
+    en_US: "Kyoo"
+  tagline:
+    en_US: "A movie, series and anime server that streams your videos to any browser, with automatic metadata."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kyoo/](https://icestore.hsinghhira.me/app/kyoo/) for full details
+
+
+      Kyoo is a self-hosted media server for movies, series and anime. It scans your video folders, finds each title on TheMovieDatabase and TheTVDB for posters and details, and streams to any browser with on-the-fly transcoding and automatic quality switching. It keeps watch history and progress for each user, has subtitles (including styled anime subtitles), and lets you download videos for offline use. PostgreSQL runs inside this one app.
+
+
+      **Features**
+
+
+      - Movies, series and anime with posters and details found for you
+
+
+      - On-the-fly transcoding with automatic quality switching
+
+
+      - Watch history and resume for each user
+
+
+      - Subtitles, including styled ASS subtitles
+
+
+      - Accounts with permissions, and optional OIDC sign-in
+
+
+      - Apps for Android and the web
+
+
+      **How to use?**
+
+
+      1. Open the app and make an account. The first account is the admin.
+
+
+      2. Kyoo scans your Media folder by itself and adds what it finds.
+
+
+      3. Open a movie or episode and press play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your videos are read from the Media folder (/DATA/Media). Change that volume before you install if your videos are somewhere else.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app and make an account. The first account you make is the admin.
+
+
+        4. Kyoo scans your videos by itself. Posters and details appear after a few minutes.
+  index: /
+  port_map: "7832"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.5.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Kyoo 5.5.0 with PostgreSQL 18 inside, port 7832
+  repo: "https://github.com/zoriya/Kyoo"
+  support: "https://github.com/zoriya/Kyoo/issues"
+  docs: "https://github.com/zoriya/Kyoo/blob/master/INSTALLING.md"
