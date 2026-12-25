@@ -1,0 +1,149 @@
+name: meelo
+
+services:
+  meelo:
+    image: ghcr.io/hsinghhira/meelo:latest
+    container_name: meelo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7831"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/icon.png
+    x-casaos:
+      id: com.icestore.meelo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Meelo web app, published on host as 7831
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, search index, settings.json, artwork and caches. Back this folder up.
+        - container: /music
+          description:
+            en_US: >-
+              Your music library. Meelo reads (never changes) your music from here.
+
+x-casaos:
+  id: com.icestore.meelo
+  architectures:
+    - amd64
+    - arm64
+  main: meelo
+  author: HSinghHira
+  category: Media
+  developer: "Arthi-chaud"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meelo/screenshot-1.png
+  title:
+    en_US: "Meelo"
+  tagline:
+    en_US: "A music server for collectors, with every version, release and video of a song kept apart."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/meelo/](https://icestore.hsinghhira.me/app/meelo/) for full details
+
+
+      Meelo is a self-hosted music server made for collectors. It understands albums with many releases, songs with many versions (remixes, live, acoustic), B-sides, compilations and music videos, and keeps them apart instead of mixing them up. It fetches extra details, genres and lyrics from MusicBrainz, Wikipedia and others, and streams to your browser with on-the-fly transcoding. PostgreSQL, Meilisearch and RabbitMQ run inside this one app.
+
+
+      **Features**
+
+
+      - Albums with several releases, and songs with several versions
+
+
+      - Music videos next to the songs
+
+
+      - Synced lyrics and details from MusicBrainz, Wikipedia and LrcLib
+
+
+      - Fast search across artists, albums and songs
+
+
+      - On-the-fly transcoding for the browser
+
+
+      - Scrobbling to ListenBrainz and Last.fm
+
+
+      **How to use?**
+
+
+      1. Open the app and make an account. The first account is the admin.
+
+
+      2. Open Settings, then Libraries, and add a library. For its path type a single dot (.), which is your whole Music folder, or a folder name inside it.
+
+
+      3. Start a scan. Albums and artists appear as it works.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your music is read from the Music folder (/DATA/Media/Music). Change that volume before you install if your music is somewhere else.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app and make an account. The first account you make is the admin.
+
+
+        4. Open Settings, then Libraries. Add a library, type a single dot (.) as its path and start a scan.
+  index: /
+  port_map: "7831"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.13.2"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Meelo v3.13.2 with PostgreSQL 17, Meilisearch and RabbitMQ inside, port 7831
+  repo: "https://github.com/Arthi-chaud/Meelo"
+  support: "https://github.com/Arthi-chaud/Meelo/issues"
+  docs: "https://github.com/Arthi-chaud/Meelo"
