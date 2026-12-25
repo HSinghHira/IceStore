@@ -1,0 +1,44 @@
+# Generated from Apps/opensearch/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/opensearch.yml.
+name: opensearch
+services:
+  opensearch:
+    image: ghcr.io/hsinghhira/opensearch:latest
+    container_name: opensearch
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7838'
+      protocol: tcp
+    - target: 9201
+      published: '7839'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/app/login
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 2G
