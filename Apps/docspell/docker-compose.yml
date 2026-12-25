@@ -1,0 +1,143 @@
+name: docspell
+
+services:
+  docspell:
+    image: ghcr.io/hsinghhira/docspell:latest
+    container_name: docspell
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7810
+    ports:
+      - target: 8080
+        published: "7810"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/info/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docspell/icon.png
+    x-casaos:
+      id: com.icestore.docspell
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Docspell at, like http://192.168.1.20:7810. Links in emails and shared pages use it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Docspell web app, published on host as 7810
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database with all your documents, the search index and the secret key. Back this folder up.
+
+x-casaos:
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docspell/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docspell/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docspell/screenshot-1.png
+  id: com.icestore.docspell
+  architectures:
+    - amd64
+    - arm64
+  main: docspell
+  author: HSinghHira
+  category: Productivity
+  developer: "Docspell"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/docspell/icon.png
+  title:
+    en_US: "Docspell"
+  tagline:
+    en_US: "Scan and file your paper documents; it reads them and suggests tags for you."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/docspell/](https://icestore.hsinghhira.me/app/docspell/) for full details
+
+
+      Docspell is a personal document organizer. Drop in scans and PDFs; it reads the text (OCR), finds dates, correspondents and other details, and suggests tags and folders so filing takes a click. Everything is searchable with full-text search. PostgreSQL, the web server and the job executor with OCR all run in this one app.
+
+
+      **Features**
+
+
+      - OCR for scans and photos, PDF/A conversion
+
+
+      - Suggests correspondents, dates, tags and folders
+
+
+      - Full-text search over all documents
+
+
+      - Shared collectives for a family or team
+
+
+      - Upload from the browser, email, phone app or a watched folder
+
+
+      - Share links, notifications and a REST API
+
+
+      **How to use?**
+
+
+      1. Open Docspell and sign up. Use the same name for collective and user.
+
+
+      2. Upload a few scans and let Docspell read them.
+
+
+      3. Accept or change the suggested tags and correspondents.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open Docspell from the dashboard.
+
+
+        2. Click Sign up. Type the same name for collective and user, and a password.
+
+
+        3. Sign in with that name and password.
+
+
+        4. When everyone has an account, set DOCSPELL_SIGNUP_MODE to closed so nobody else can sign up.
+  index: /
+  port_map: "7810"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.42.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Docspell v0.42.0 with PostgreSQL full-text search inside, port 7810
+  repo: "https://github.com/eikek/docspell"
+  support: "https://github.com/eikek/docspell/issues"
+  docs: "https://docspell.org/docs/"
