@@ -26,6 +26,12 @@ WORKDIR /build
 RUN set -eux; \
     tar -xzf /tmp/src.tar.gz -C /build --strip-components=1; \
     rm /tmp/src.tar.gz; \
+    # The web app opens its live connection at /_rust/socket.io/, a path
+    # upstream's Caddy proxy strips back to /socket.io/. This image has no
+    # proxy, so point it at the Rust server's own /socket.io/ path, or every
+    # page shows "Connection lost".
+    sed -i 's|"/_rust/socket.io/"|"/socket.io/"|' packages/web/src/features/game/contexts/socket-context.tsx; \
+    grep -q 'rust" ? "/socket.io/"' packages/web/src/features/game/contexts/socket-context.tsx; \
     npm install -g pnpm@11.5.1; \
     pnpm install --frozen-lockfile; \
     cd packages/web; \
