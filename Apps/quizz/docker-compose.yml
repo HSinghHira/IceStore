@@ -1,0 +1,143 @@
+name: quizz
+
+services:
+  quizz:
+    image: ghcr.io/hsinghhira/quizz:latest
+    container_name: quizz
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 3000
+        published: "7597"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/public"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/icon.png
+    x-casaos:
+      id: com.icestore.quizz
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The super-admin's username. Its password is made on the first start and shown in the CREDENTIALS box in the app log.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Quizz web app (host at /admin, players at /play), published on host as 7597
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database with your quizzes, users and game history, uploaded avatars, and the app's secrets (icestore/secrets.env). Back this folder up.
+
+x-casaos:
+  id: com.icestore.quizz
+  architectures:
+    - amd64
+    - arm64
+  main: quizz
+  author: HSinghHira
+  category: Others
+  developer: "Lawndlwd"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/quizz/screenshot-1.png
+  title:
+    en_US: "Quizz"
+  tagline:
+    en_US: "Play live quizzes on a big screen, with phones as buzzers."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/quizz/](https://icestore.hsinghhira.me/app/quizz/) for full details
+
+
+      Quizz is a small, free and open source live quiz game, like Kahoot. Put the quiz on a projector or TV and everyone plays from their phone: no app, no account, just a QR code. It has nine question types, including map pins, sorting and matching pairs, and a bank of 5,596 ready-made questions. One container and a SQLite file.
+
+
+      **Features**
+
+
+      - Big-screen presentation mode, phones as controllers
+
+
+      - Nine question types with partial credit
+
+
+      - Question bank of 5,596 questions, including map questions
+
+
+      - Speed and streak bonuses, Pass and 50/50 jokers
+
+
+      - Accounts for other hosts, game history and custom branding
+
+
+      - Translations so players can follow in their own language
+
+
+      **How to use?**
+
+
+      1. Open the app log. The CREDENTIALS box shows the admin username and password.
+
+
+      2. Sign in at /admin and make a quiz, or pick questions from the bank.
+
+
+      3. Press Start. Players join at /play or with the QR code.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation.
+
+
+        2. Open the app log. The CREDENTIALS box shows the admin username and password.
+
+
+        3. Open the app and sign in at /admin.
+
+
+        4. Players join from their phones at /play on the same address, or with the QR code in the lobby.
+  index: /admin
+  port_map: "7597"
+  scheme: http
+  is_uncontrolled: false
+  version: "c3e013e"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Quizz built from upstream commit c3e013e (upstream's published image is from March 2026 and does not start), port 7597
+  repo: "https://github.com/Lawndlwd/quizz"
+  support: "https://github.com/Lawndlwd/quizz/issues"
