@@ -1,0 +1,144 @@
+name: recipesage
+
+services:
+  recipesage:
+    image: ghcr.io/hsinghhira/recipesage:latest
+    container_name: recipesage
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7840
+    ports:
+      - target: 8080
+        published: "7840"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/icon.png
+    x-casaos:
+      id: com.icestore.recipesage
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address people use to open RecipeSage: http://[ZIMAOS-IP-ADDRESS]:7840 with your ZimaOS IP. Recipe pictures are linked with it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              RecipeSage web app, published on host as 7840
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and your recipe pictures. Back this folder up.
+
+x-casaos:
+  id: com.icestore.recipesage
+  architectures:
+    - amd64
+    - arm64
+  main: recipesage
+  author: HSinghHira
+  category: Home
+  developer: "Julian Poyourow"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/recipesage/screenshot-1.png
+  title:
+    en_US: "RecipeSage"
+  tagline:
+    en_US: "Keep your recipes, meal plans and shopping lists in one place and share them with family."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/recipesage/](https://icestore.hsinghhira.me/app/recipesage/) for full details
+
+
+      RecipeSage is a personal recipe keeper, meal planner and shopping list. Save recipes by hand, clip them from websites or import them from Paprika, Pepperplate, Living Cookbook and other apps. Plan meals on a calendar, turn them into shopping lists, and share recipes, plans and lists with family and friends in real time. PostgreSQL, Valkey and the realtime server run inside this one app.
+
+
+      **Features**
+
+
+      - Save recipes with pictures, ingredients, steps, notes and labels
+
+
+      - Clip recipes from websites, or import from Paprika, Pepperplate and more
+
+
+      - Meal plans on a calendar
+
+
+      - Shopping lists grouped by aisle that update live for everyone
+
+
+      - Share recipes and lists with friends and family
+
+
+      - Print or export your recipes
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open RecipeSage on before you install.
+
+
+      2. Open the app and make an account with Register. The first account is yours.
+
+
+      3. Add recipes, then plan meals and make shopping lists.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7840 with your ZimaOS IP address in it.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open the app and press Register to make your account.
+
+
+        4. When everyone in your family has an account, you can set DISABLE_REGISTRATION to true.
+  index: /
+  port_map: "7840"
+  scheme: http
+  is_uncontrolled: false
+  version: "api-v4.1.8"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, RecipeSage 4.1.8 with PostgreSQL 16, Valkey and Pushpin inside, port 7840
+  repo: "https://github.com/julianpoy/recipesage-selfhost"
+  support: "https://github.com/julianpoy/recipesage-selfhost/issues"
+  docs: "https://github.com/julianpoy/recipesage-selfhost#readme"
