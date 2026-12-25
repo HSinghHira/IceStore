@@ -1,0 +1,134 @@
+name: zammad
+
+services:
+  zammad:
+    image: ghcr.io/hsinghhira/zammad:latest
+    container_name: zammad
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7811"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zammad/icon.png
+    x-casaos:
+      id: com.icestore.zammad
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Zammad web app, published on host as 7811
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, attachments and settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.zammad
+  architectures:
+    - amd64
+    - arm64
+  main: zammad
+  author: HSinghHira
+  category: Productivity
+  developer: "Zammad"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zammad/icon.png
+  title:
+    en_US: "Zammad"
+  tagline:
+    en_US: "Helpdesk for answering customer emails, chats and calls as tickets with your team."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/zammad/](https://icestore.hsinghhira.me/app/zammad/) for full details
+
+
+      Zammad is an open source helpdesk. Emails, web forms, chat, social media and phone calls to your support address all become tickets that your team can assign, answer and track in one place. It has a knowledge base, reports, SLAs, macros and text modules. PostgreSQL, Redis, Memcached, the web server, the websocket server and the background worker all run inside this one app.
+
+
+      **Features**
+
+
+      - Tickets from email, forms, chat, Telegram and more
+
+
+      - Shared inbox with groups, roles and overviews
+
+
+      - Knowledge base for customers
+
+
+      - SLAs, triggers, macros and text snippets
+
+
+      - Reports, time tracking and a customer portal
+
+
+      - Sign-in with LDAP, SAML, Microsoft and Google
+
+
+      **How to use?**
+
+
+      1. Open Zammad and follow the setup wizard.
+
+
+      2. Make your admin account and name your helpdesk.
+
+
+      3. Connect your support email address and invite your team.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes several minutes while the database is set up.
+
+
+        2. Open Zammad from the dashboard. The setup wizard opens.
+
+
+        3. Click Set up a new system and make your admin account.
+
+
+        4. When the wizard asks for the system URL, type your ZimaOS IP with port 7811.
+  index: /
+  port_map: "7811"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.3.1-0060"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, Zammad 7.3.1 with PostgreSQL, Redis and Memcached inside, port 7811
+  repo: "https://github.com/zammad/zammad"
+  support: "https://github.com/zammad/zammad/issues"
+  docs: "https://docs.zammad.org/en/latest/"
