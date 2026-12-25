@@ -1,0 +1,133 @@
+name: readflow
+
+services:
+  readflow:
+    image: ghcr.io/hsinghhira/readflow:latest
+    container_name: readflow
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7833"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readflow/icon.png
+    x-casaos:
+      id: com.icestore.readflow
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              readflow web app, published on host as 7833
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, the user list (htpasswd) and the image cache. Back this folder up.
+
+x-casaos:
+  id: com.icestore.readflow
+  architectures:
+    - amd64
+  main: readflow
+  author: HSinghHira
+  category: Productivity
+  developer: "Nicolas Carlier"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readflow/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readflow/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readflow/screenshot-1.png
+  title:
+    en_US: "readflow"
+  tagline:
+    en_US: "Read the articles you collect from feeds, newsletters and the web in one calm, ad-free place."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/readflow/](https://icestore.hsinghhira.me/app/readflow/) for full details
+
+
+      readflow is a place to read articles. Send it links from the browser or your phone, newsletters by email, RSS feeds through Feedpushr or articles from other apps through webhooks, and read them later without ads or trackers. Sort them into categories, save them as HTML, PDF, EPUB or ZIP, and send them on to Pocket, Wallabag, Shaarli and others. It works as a phone app too. PostgreSQL runs inside this one app.
+
+
+      **Features**
+
+
+      - One inbox for articles from links, feeds, newsletters and webhooks
+
+
+      - Categories, with rules to sort new articles
+
+
+      - Offline reading and downloads as HTML, PDF, EPUB or ZIP
+
+
+      - Outgoing webhooks to Pocket, Wallabag, Shaarli, S3 and more
+
+
+      - Notifications for new articles
+
+
+      - Works as a phone app (PWA)
+
+
+      **How to use?**
+
+
+      1. Open the app. Your browser asks for a user name and password; they are in the CREDENTIALS box in the app log.
+
+
+      2. Add an article from its link, or set up an incoming webhook for your feeds or newsletters.
+
+
+      3. Open Settings to make categories and outgoing webhooks.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Open the app log. The CREDENTIALS box shows the user name admin and its password.
+
+
+        3. Open the app and type that user name and password when your browser asks.
+  index: /
+  port_map: "7833"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.2.0"
+  update_at: "2026-12-25"
+  release_notes:
+    en_US: |-
+      - First IceStore version, readflow 1.2.0 with PostgreSQL 17 inside, port 7833
+  repo: "https://github.com/ncarlier/readflow"
+  support: "https://github.com/ncarlier/readflow/issues"
+  docs: "https://about.readflow.app/docs/"
