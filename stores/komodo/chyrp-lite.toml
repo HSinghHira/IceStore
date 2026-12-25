@@ -1,0 +1,64 @@
+# Chyrp Lite from IceStore (https://icestore.hsinghhira.me/app/chyrp-lite/).
+# Generated from Apps/chyrp-lite/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "chyrp-lite"
+description = "A small, fast blog that posts text, photos, quotes, links, audio and video."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7843/install.php"]
+file_contents = '''
+# Generated from Apps/chyrp-lite/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/chyrp-lite.yml.
+name: chyrp-lite
+services:
+  chyrp-lite:
+    image: ghcr.io/hsinghhira/chyrp-lite:latest
+    container_name: chyrp-lite
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7843'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /var/www/html/uploads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/favicon.svg
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
