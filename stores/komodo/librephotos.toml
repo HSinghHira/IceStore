@@ -1,0 +1,64 @@
+# LibrePhotos from IceStore (https://icestore.hsinghhira.me/app/librephotos/).
+# Generated from Apps/librephotos/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "librephotos"
+description = "Browse, search and organize your photo library, with faces and places found for you."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7830/"]
+file_contents = '''
+# Generated from Apps/librephotos/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/librephotos.yml.
+name: librephotos
+services:
+  librephotos:
+    image: ghcr.io/hsinghhira/librephotos:latest
+    container_name: librephotos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7830'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${GALLERY_PATH}
+      target: /photos
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8080/api/sitesettings/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 6G
+        reservations:
+          cpus: '0.00'
+          memory: 1G
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+GALLERY_PATH=/srv/gallery
+'''
