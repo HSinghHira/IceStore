@@ -1,0 +1,146 @@
+name: bugzilla
+
+services:
+  bugzilla:
+    image: ghcr.io/hsinghhira/bugzilla:latest
+    container_name: bugzilla
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7534
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7534"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugzilla/icon.png
+    x-casaos:
+      id: com.icestore.bugzilla
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Bugzilla at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. Bugzilla builds its links and redirects from it.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the admin account, which is also its sign-in. Used only on the very first start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Bugzilla web app, published on host as 7534
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database with all bugs, Bugzilla's settings and data folder, and the passwords. Back this folder up.
+
+x-casaos:
+  id: com.icestore.bugzilla
+  architectures:
+    - amd64
+    - arm64
+  main: bugzilla
+  author: HSinghHira
+  category: Developer
+  developer: "Mozilla"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bugzilla/icon.png
+  title:
+    en_US: "Bugzilla"
+  tagline:
+    en_US: "The classic bug tracker, used by Mozilla, Apache and many more."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bugzilla/](https://icestore.hsinghhira.me/app/bugzilla/) for full details
+
+
+      Bugzilla is the long-trusted bug tracker from Mozilla. File bugs against products and components, follow them through a workflow you can change, and find them again with powerful saved searches, reports and charts. Flags, keywords, dependencies and custom fields fit it to your project, groups keep private bugs private, and email tells people about changes. It runs on Apache with mod_perl, with MariaDB inside the app.
+
+
+      **Features**
+
+
+      - Products, components, versions and milestones
+
+
+      - Custom workflows, fields, flags and keywords
+
+
+      - Powerful search, saved searches, reports and charts
+
+
+      - Bug dependencies and duplicates
+
+
+      - Groups and permissions for private bugs
+
+
+      - Email notices and a REST API
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open Bugzilla at, like http://[ZIMAOS-IP-ADDRESS]:7534, before you install.
+
+
+      2. Open Bugzilla and log in with the admin email and the password from the CREDENTIALS box in the app's log.
+
+
+      3. Under Administration, set up email (Parameters, Email), then replace TestProduct with your own products.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7534 with your ZimaOS address in it.
+
+
+        2. Start the installation.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin email and password.
+
+
+        4. Open Bugzilla and log in.
+
+
+        5. More settings are listed on the Bugzilla page at https://icestore.hsinghhira.me/app/bugzilla/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7534"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.2"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Bugzilla 5.2 with Apache, mod_perl and MariaDB in one container on port 7534, with an admin password made for each install
+  repo: "https://github.com/bugzilla/bugzilla"
+  support: "https://github.com/bugzilla/bugzilla/issues"
+  docs: "https://bugzilla.readthedocs.io/en/latest/"
