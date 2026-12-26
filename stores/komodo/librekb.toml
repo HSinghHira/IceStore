@@ -1,0 +1,61 @@
+# LibreKB from IceStore (https://icestore.hsinghhira.me/app/librekb/).
+# Generated from Apps/librekb/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "librekb"
+description = "Simple knowledge base for help articles and how-tos, with categories, attachments and search."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7493/"]
+file_contents = '''
+# Generated from Apps/librekb/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/librekb.yml.
+name: librekb
+services:
+  librekb:
+    image: ghcr.io/hsinghhira/librekb:latest
+    container_name: librekb
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7493
+    ports:
+    - target: 8080
+      published: '7493'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/login
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
