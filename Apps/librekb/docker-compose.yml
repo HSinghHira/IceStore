@@ -1,0 +1,141 @@
+name: librekb
+
+services:
+  librekb:
+    image: ghcr.io/hsinghhira/librekb:latest
+    container_name: librekb
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7493
+    ports:
+      - target: 8080
+        published: "7493"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librekb/icon.png
+    x-casaos:
+      id: com.icestore.librekb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The knowledge base's address. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7493 (no slash at the end). Links in emails and the API use it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              LibreKB web app, published on host as 7493
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, attachments and the cache. Back this folder up.
+
+x-casaos:
+  id: com.icestore.librekb
+  architectures:
+    - amd64
+    - arm64
+  main: librekb
+  author: HSinghHira
+  category: Productivity
+  developer: "Michael Staake"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librekb/icon.png
+  title:
+    en_US: "LibreKB"
+  tagline:
+    en_US: "Simple knowledge base for help articles and how-tos, with categories, attachments and search."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/librekb/](https://icestore.hsinghhira.me/app/librekb/) for full details
+
+
+      LibreKB is a small knowledge base. Write articles with a rich editor, sort them into nested categories, attach files, and let readers search and browse a clean public site, or keep it private for signed-in users. You can change the branding and colors, choose the editor buttons, add users in groups, and turn on a read-only JSON API. MariaDB is inside the app.
+
+
+      **Features**
+
+
+      - Articles with a rich editor and code samples
+
+
+      - Nested categories, enabled or hidden
+
+
+      - File attachments for readers to download
+
+
+      - Search across titles and content
+
+
+      - Branding, custom CSS and editor toolbar settings
+
+
+      - Users in groups, password reset by email, a read-only API
+
+
+      **How to use?**
+
+
+      1. Open LibreKB from the Zima OS dashboard and add /install to the address.
+
+
+      2. Enter the admin email and password and run the installer.
+
+
+      3. Sign in at /login, make a category, then click Create Article.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7493 with no slash at the end.
+
+
+        2. Start the installation. Then open the app and add /install to the address.
+
+
+        3. Enter the admin email and password and run the installer. Do it right away, because until then anyone who can open the page can.
+
+
+        4. Sign in at /login. Set up email in the app settings if you want password resets to work.
+
+
+        5. More settings are listed on the LibreKB page at https://icestore.hsinghhira.me/app/librekb/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7493"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.3.6"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: LibreKB v2.3.6 from the release, on PHP 8.5 with Apache and MariaDB, in one container on port 7493
+  repo: "https://github.com/michaelstaake/LibreKB"
+  support: "https://github.com/michaelstaake/LibreKB/issues"
+  docs: "https://github.com/michaelstaake/LibreKB#getting-started"
