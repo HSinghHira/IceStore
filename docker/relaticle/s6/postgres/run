@@ -1,0 +1,8 @@
+#!/bin/sh
+# PostgreSQL for Relaticle (IceStore). 45-icestore-db.sh started it with
+# pg_ctl so the migrations could run; hand it over to s6 here.
+PGBIN=/usr/lib/postgresql/17/bin
+setpriv --reuid=postgres --regid=postgres --init-groups "$PGBIN/pg_ctl" -D /data/postgres status >/dev/null 2>&1 &&
+  setpriv --reuid=postgres --regid=postgres --init-groups "$PGBIN/pg_ctl" -D /data/postgres -m fast -w stop >/dev/null
+exec setpriv --reuid=postgres --regid=postgres --init-groups "$PGBIN/postgres" -D /data/postgres \
+  -c listen_addresses=127.0.0.1 -c port=5432 -c unix_socket_directories=/run/postgresql
