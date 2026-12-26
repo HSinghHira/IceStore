@@ -1,0 +1,138 @@
+name: picoclaw
+
+services:
+  picoclaw:
+    image: sipeed/picoclaw:v0.3.1-launcher
+    container_name: picoclaw
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PICOCLAW_GATEWAY_HOST=0.0.0.0
+    ports:
+      - target: 18800
+        published: "7485"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /root/.picoclaw
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18800/launcher-setup"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/picoclaw/icon.png
+    x-casaos:
+      id: com.icestore.picoclaw
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PICOCLAW_GATEWAY_HOST
+          description:
+            en_US: >-
+              Address the PicoClaw gateway listens on inside the container. Keep 0.0.0.0.
+      ports:
+        - container: "18800"
+          description:
+            en_US: >-
+              PicoClaw web dashboard, published on host as 7485
+      volumes:
+        - container: /root/.picoclaw
+          description:
+            en_US: >-
+              PicoClaw's settings, dashboard password, chat history, logs and agent workspace. Back this folder up.
+
+x-casaos:
+  id: com.icestore.picoclaw
+  architectures:
+    - amd64
+    - arm64
+  main: picoclaw
+  author: HSinghHira
+  category: AI
+  developer: "Sipeed"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/picoclaw/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/picoclaw/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/picoclaw/screenshot-1.png
+  title:
+    en_US: "PicoClaw"
+  tagline:
+    en_US: "A tiny AI assistant with a web dashboard, chat channels, skills and tools."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/picoclaw/](https://icestore.hsinghhira.me/app/picoclaw/) for full details
+
+
+      PicoClaw is a very small AI assistant written in Go, light enough for cheap boards and home servers. Its web dashboard lets you add model providers and API keys, connect chat channels like Telegram, Discord and Feishu, turn on skills, tools and MCP servers, start the gateway and chat with your assistant in the browser.
+
+
+      **Features**
+
+
+      - Chat with your assistant in the browser
+
+
+      - Many model providers, or a local model
+
+
+      - Telegram, Discord, Feishu and more as chat channels
+
+
+      - Skills, tools and MCP servers
+
+
+      - Web search and memory
+
+
+      - Very low memory use
+
+
+      **How to use?**
+
+
+      1. Open PicoClaw from the Zima OS dashboard.
+
+
+      2. Create the dashboard password on the setup page.
+
+
+      3. Add a model provider and API key, start the gateway, then chat.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+
+        2. Open PicoClaw. The setup page asks you to create the dashboard password: do it right away, because until then anyone who can open the page can.
+
+
+        3. Add a model under Models and Credentials, then click Start Gateway at the top and start chatting.
+  index: /
+  port_map: "7485"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.3.1-launcher"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: PicoClaw v0.3.1 web launcher on port 7485
+  repo: "https://github.com/sipeed/picoclaw"
+  support: "https://github.com/sipeed/picoclaw/issues"
+  docs: "https://docs.picoclaw.io/"
