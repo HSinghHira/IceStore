@@ -1,0 +1,43 @@
+# Generated from Apps/bagisto/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/bagisto.yml.
+name: bagisto
+services:
+  bagisto:
+    image: ghcr.io/hsinghhira/bagisto:latest
+    container_name: bagisto
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7528
+    ports:
+    - target: 80
+      published: '7528'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
