@@ -1,0 +1,162 @@
+name: citadel
+
+services:
+  citadel:
+    image: ghcr.io/hsinghhira/citadel:latest
+    container_name: citadel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7482
+    ports:
+      - target: 8000
+        published: "7482"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/citadel-entrypoint", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/icon.png
+    x-casaos:
+      id: com.icestore.citadel
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Citadel at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7482 (no slash at the end). Signing out only works from this address.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Citadel web page, published on host as 7482
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The built-in PostgreSQL 19 database, Citadel's keys and the database password. Back this folder up.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Citadel can manage containers, stacks, images, networks and volumes. This gives Citadel full control of Docker on your ZimaOS.
+        - container: /host
+          description:
+            en_US: >-
+              Your whole ZimaOS disk, read-only, so Citadel can show host disk and memory use.
+
+x-casaos:
+  id: com.icestore.citadel
+  architectures:
+    - amd64
+    - arm64
+  main: citadel
+  author: HSinghHira
+  category: Developer
+  developer: "Citadel-P"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/citadel/screenshot-1.png
+  title:
+    en_US: "Citadel"
+  tagline:
+    en_US: "One dashboard for your Docker containers, stacks, backups and alerts."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/citadel/](https://icestore.hsinghhira.me/app/citadel/) for full details
+
+
+      Citadel is a dashboard for running Docker. See every container with its health, CPU and memory, follow logs, open a terminal, and deploy Compose stacks from Git or a web editor with releases you can roll back. It can also back up volumes, run scripts, build images and send alerts, and it can manage more Docker hosts through agents. PostgreSQL 19 is inside the app.
+
+
+      **Features**
+
+
+      - Containers with health, live stats, logs and a terminal
+
+
+      - Compose stacks from Git or the web editor, with rollbacks
+
+
+      - Variables and secrets kept out of your Compose files
+
+
+      - Volume backups to S3, Backblaze and other storage
+
+
+      - Alerts, activity history and dashboards
+
+
+      - More Docker hosts and Swarm clusters through agents
+
+
+      **How to use?**
+
+
+      1. Open Citadel from the Zima OS dashboard.
+
+
+      2. Create the first administrator account.
+
+
+      3. Open Platforms to see this ZimaOS and its containers, or adopt your running stacks.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7482 with no slash at the end.
+
+
+        2. Start the installation. The first start takes about a minute while the database is made.
+
+
+        3. Open Citadel and create the first administrator account right away. Until you do, anyone who can open the page can create it.
+
+
+        4. Citadel controls Docker on your ZimaOS, including the apps you installed from the store. Be careful when you stop or remove containers there.
+
+
+        5. More settings are listed on the Citadel page at https://icestore.hsinghhira.me/app/citadel/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7482"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.3.2"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Citadel 0.3.2 and PostgreSQL 19.0 in one container on port 7482
+  repo: "https://github.com/Citadel-P/Citadel"
+  support: "https://github.com/Citadel-P/Citadel/issues"
+  docs: "https://docs.citadelplane.com/"
