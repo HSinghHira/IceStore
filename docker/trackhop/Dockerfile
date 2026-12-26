@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/xlollx/trackhop:2.4.6
+FROM ghcr.io/xlollx/trackhop:2.5.0
 
 USER root
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox

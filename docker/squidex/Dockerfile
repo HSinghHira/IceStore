@@ -10,7 +10,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 FROM mongo:9.0.9 AS img-mongo
-FROM squidex/squidex:7.24.0 AS img-squidex
+FROM squidex/squidex:7.25.0 AS img-squidex
 
 FROM debian:trixie-slim
 

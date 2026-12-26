@@ -11,7 +11,7 @@
 #             browser's signed uploads and downloads)
 
 FROM ghcr.io/safebucket/safebucket:0.9.3 AS img-app
-FROM pgsty/silo:RELEASE.2026-12-16T00-00-00Z AS img-silo
+FROM pgsty/silo:RELEASE.2026-12-26T00-00-00Z AS img-silo
 
 # Silo ships one static binary; it runs as a built-in service.
 FROM debian:bookworm-slim AS silo-bin

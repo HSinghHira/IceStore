@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kyonew/dvinyl:4.0.1
+FROM kyonew/dvinyl:4.1.0
 
 COPY icestore-start.sh /usr/local/bin/icestore-start
 RUN chmod +x /usr/local/bin/icestore-start

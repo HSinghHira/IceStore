@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/tracewayapp/traceway:v2.1.21-sqlite
+FROM ghcr.io/tracewayapp/traceway:v2.2.1-sqlite
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

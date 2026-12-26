@@ -16,9 +16,9 @@
 #   detect     chroot   (ghcr.io/open-nvr/detect-pipeline, live detection)
 #   gateway    built-in (nginx on 8080, replaces upstream's nginx + TLS edge)
 
-FROM ghcr.io/open-nvr/core:0.1.13 AS img-core
-FROM ghcr.io/open-nvr/detect-pipeline:0.1.13 AS img-detect
-FROM ghcr.io/open-nvr/yolov8-adapter:0.1.13 AS img-yolo
+FROM ghcr.io/open-nvr/core:0.1.14 AS img-core
+FROM ghcr.io/open-nvr/detect-pipeline:0.1.14 AS img-detect
+FROM ghcr.io/open-nvr/yolov8-adapter:0.1.14 AS img-yolo
 
 # The default YOLO26n ONNX weights (upstream's yolov8-weights-init image).
 # auto-update: hold (tag names the model, not a release; upstream pins this one)

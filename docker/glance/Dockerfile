@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM glanceapp/glance:v0.8.8
+FROM glanceapp/glance:v0.8.9
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY glance.yml /usr/local/share/icestore/glance.yml

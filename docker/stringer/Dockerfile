@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM stringerrss/stringer:sha-5b184e8
+FROM stringerrss/stringer:sha-d83c087
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor postgresql postgresql-contrib && rm -rf /var/lib/apt/lists/*

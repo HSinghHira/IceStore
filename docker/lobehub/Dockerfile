@@ -17,7 +17,7 @@
 # Left out: the agent gateway (Gateway Mode), SearXNG (SEARXNG_URL can point
 # at your own) and the optional Elasticsearch.
 
-FROM lobehub/lobehub:2.3.11 AS img-lobehub
+FROM lobehub/lobehub:2.3.12 AS img-lobehub
 # auto-update: keep-major (the first number is the PostgreSQL major version)
 FROM paradedb/paradedb:17-v0.28.4 AS img-postgres
 FROM rustfs/rustfs:1.1.0 AS img-rustfs

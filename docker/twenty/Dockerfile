@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM twentycrm/twenty:v2.75.0
+FROM twentycrm/twenty:v2.75.2
 
 USER root
 RUN apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client supervisor setpriv openssl bash tzdata curl redis

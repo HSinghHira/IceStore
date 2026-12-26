@@ -5,7 +5,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/nightly-labs/openbot:0.96.4
+FROM ghcr.io/nightly-labs/openbot:0.96.5
 USER root
 
 COPY icestore-init.sh /usr/local/bin/icestore-init

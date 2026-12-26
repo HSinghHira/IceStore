@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/ignisda/ryot:v10.7.1
+FROM ghcr.io/ignisda/ryot:v10.7.2
 
 USER root
 RUN apt-get update && \
