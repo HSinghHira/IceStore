@@ -1,0 +1,141 @@
+name: bagisto
+
+services:
+  bagisto:
+    image: ghcr.io/hsinghhira/bagisto:latest
+    container_name: bagisto
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7528
+    ports:
+      - target: 80
+        published: "7528"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bagisto/icon.png
+    x-casaos:
+      id: com.icestore.bagisto
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open the shop at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. Links in emails and the admin's live notifications use it.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Bagisto shop and admin, published on host as 7528
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MySQL database with products, customers and orders, uploaded images, the settings file and the passwords. Back this folder up.
+
+x-casaos:
+  id: com.icestore.bagisto
+  architectures:
+    - amd64
+    - arm64
+  main: bagisto
+  author: HSinghHira
+  category: Others
+  developer: "Webkul"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bagisto/icon.png
+  title:
+    en_US: "Bagisto"
+  tagline:
+    en_US: "Laravel online shop with catalog, checkout, orders and a full admin."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bagisto/](https://icestore.hsinghhira.me/app/bagisto/) for full details
+
+
+      Bagisto is an online shop on Laravel and Vue. You get a storefront with categories, search, a cart and checkout, and an admin for products, stock, orders, invoices, shipments, refunds, customers and promotions. It handles many channels, currencies and languages, and has CMS pages, a theme editor and reports. The image comes with MySQL, a queue worker, live admin notifications and the scheduler, and a demo store already set up.
+
+
+      **Features**
+
+
+      - Storefront with categories, search, cart and checkout
+
+
+      - Products, variants, stock and price rules
+
+
+      - Orders, invoices, shipments and refunds
+
+
+      - Customers, groups, reviews and wishlists
+
+
+      - Many channels, currencies and languages
+
+
+      - Promotions, CMS pages, themes and reports
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open the shop at, like http://[ZIMAOS-IP-ADDRESS]:7528, before you install.
+
+
+      2. Open the admin at /admin and sign in with admin@example.com and the password from the CREDENTIALS box in the app's log.
+
+
+      3. Change the admin email and password under My Account, then replace the demo catalog under Catalog and set your payment and shipping methods under Configure.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7528 with your ZimaOS address in it.
+
+
+        2. Start the installation. The first download is big (about 3.3 GB).
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin password.
+
+
+        4. Open the admin at /admin and sign in with admin@example.com.
+
+
+        5. More settings are listed on the Bagisto page at https://icestore.hsinghhira.me/app/bagisto/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7528"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.5.3"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Bagisto 2.5.3 with its bundled MySQL on port 7528, with an app key, database passwords and admin password made for each install
+  repo: "https://github.com/bagisto/bagisto"
+  support: "https://github.com/bagisto/bagisto/issues"
+  docs: "https://devdocs.bagisto.com/"
