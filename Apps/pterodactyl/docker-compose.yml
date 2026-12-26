@@ -1,0 +1,144 @@
+name: pterodactyl
+
+services:
+  pterodactyl:
+    image: ghcr.io/hsinghhira/pterodactyl:latest
+    container_name: pterodactyl
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7489
+    ports:
+      - target: 80
+        published: "7489"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/auth/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pterodactyl/icon.png
+    x-casaos:
+      id: com.icestore.pterodactyl
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The panel's address. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7489 (no slash at the end). Wings nodes use it to reach the panel, and emails link to it.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Pterodactyl panel, published on host as 7489
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, Redis, the panel's app key and settings, logs and extensions. Back this folder up; without the app key in var/.env the saved secrets can't be read.
+
+x-casaos:
+  id: com.icestore.pterodactyl
+  architectures:
+    - amd64
+    - arm64
+  main: pterodactyl
+  author: HSinghHira
+  category: Media
+  developer: "Pterodactyl Software"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pterodactyl/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pterodactyl/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pterodactyl/screenshot-1.png
+  title:
+    en_US: "Pterodactyl"
+  tagline:
+    en_US: "Game server control panel for Minecraft, Rust, Valheim and more, with Docker-isolated servers."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pterodactyl/](https://icestore.hsinghhira.me/app/pterodactyl/) for full details
+
+
+      Pterodactyl is a control panel for game servers. You add one or more machines running its Wings agent, and the panel starts, stops and watches every game server on them, each in its own Docker container. Players and friends get their own accounts with a live console, a file manager, schedules, backups, databases and sub-users. Eggs (ready-made templates) cover Minecraft, Rust, Terraria, Valheim, ARK, Source games, Discord bots and many more. This app is the panel, with MariaDB and Redis inside; the game servers run on Wings.
+
+
+      **Features**
+
+
+      - Live console, resource graphs and power buttons for every server
+
+
+      - File manager, SFTP, backups and scheduled tasks
+
+
+      - Eggs for Minecraft, Rust, Valheim, Terraria, Source games and more
+
+
+      - Users, sub-users and per-server permissions
+
+
+      - Many nodes, locations and port allocations from one panel
+
+
+      - Two-factor sign-in, API keys and an application API
+
+
+      **How to use?**
+
+
+      1. Open Pterodactyl and sign in with the username and password from the CREDENTIALS box in the app's log.
+
+
+      2. Open the admin area (the shield icon, or /panel), then add a Location and a Node for the machine that will run Wings.
+
+
+      3. Install Wings on that machine with the configuration the node page gives you, then create a server from an Egg.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7489 with no slash at the end.
+
+
+        2. Start the installation. The first start takes two to three minutes while the database is set up.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin username and password.
+
+
+        4. Game servers run on Wings, a separate agent that needs Docker on its machine. Add a node in the admin area and follow its setup page to install Wings.
+
+
+        5. More settings are listed on the Pterodactyl page at https://icestore.hsinghhira.me/app/pterodactyl/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7489"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.0.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Pterodactyl Panel v2.0.0 with MariaDB and Redis in one container on port 7489, migrated on start, with a first admin account
+  repo: "https://github.com/pterodactyl/panel"
+  support: "https://github.com/pterodactyl/panel/issues"
+  docs: "https://pterodactyl.io/panel/1.0/getting_started.html"
