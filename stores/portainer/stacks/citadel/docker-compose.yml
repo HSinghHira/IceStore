@@ -1,0 +1,47 @@
+# Generated from Apps/citadel/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/citadel.yml.
+name: citadel
+services:
+  citadel:
+    image: ghcr.io/hsinghhira/citadel:latest
+    container_name: citadel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7482
+    ports:
+    - target: 8000
+      published: '7482'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: /
+      target: /host
+      read_only: true
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/bin/citadel-entrypoint
+      - healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 192M
