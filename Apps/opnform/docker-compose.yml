@@ -1,0 +1,144 @@
+name: opnform
+
+services:
+  opnform:
+    image: ghcr.io/hsinghhira/opnform:latest
+    container_name: opnform
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7487
+    ports:
+      - target: 8080
+        published: "7487"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opnform/icon.png
+    x-casaos:
+      id: com.icestore.opnform
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open your forms at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7487 (no slash at the end). The form links OpnForm shows you use it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              OpnForm web app and API, published on host as 7487
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis, uploaded files, the OAuth keys and the app secrets. Back this folder up.
+
+x-casaos:
+  id: com.icestore.opnform
+  architectures:
+    - amd64
+    - arm64
+  main: opnform
+  author: HSinghHira
+  category: Productivity
+  developer: "OpnForm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opnform/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opnform/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opnform/screenshot-1.png
+  title:
+    en_US: "OpnForm"
+  tagline:
+    en_US: "Beautiful forms and surveys you host yourself, a Typeform and Google Forms alternative."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/opnform/](https://icestore.hsinghhira.me/app/opnform/) for full details
+
+
+      OpnForm builds forms and surveys with a drag-and-drop editor. Add text, choices, dates, files, ratings, signatures and more, use logic to show or hide fields, and share each form with a link or embed it in your site. Answers land in a table you can filter and export, and can trigger emails, webhooks, Slack or Discord. The API, the web app, PostgreSQL and Redis are inside the app.
+
+
+      **Features**
+
+
+      - Drag-and-drop form editor with many field types
+
+
+      - Conditional logic, pre-filled fields and hidden fields
+
+
+      - Share with a link or embed in a website
+
+
+      - Answers table with filters and CSV export
+
+
+      - Email, webhook, Slack and Discord notifications
+
+
+      - Workspaces, team members and templates
+
+
+      **How to use?**
+
+
+      1. Open OpnForm from the Zima OS dashboard.
+
+
+      2. Create the admin account on the setup page.
+
+
+      3. Click Create Form, build it, then Publish and share the link.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7487 with no slash at the end.
+
+
+        2. Start the installation. The first start takes two to three minutes while the database is set up.
+
+
+        3. Open OpnForm. The setup page asks for the admin account: do it right away, because until then anyone who can open the page can.
+
+
+        4. Others join by invite from your workspace settings. Set up email in the app settings so invites and notifications are sent.
+
+
+        5. More settings are listed on the OpnForm page at https://icestore.hsinghhira.me/app/opnform/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7487"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.9.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: OpnForm 2.9.0 (API and client) with PostgreSQL 18 and Redis in one container on port 7487
+  repo: "https://github.com/OpnForm/OpnForm"
+  support: "https://github.com/OpnForm/OpnForm/issues"
+  docs: "https://docs.opnform.com/"
