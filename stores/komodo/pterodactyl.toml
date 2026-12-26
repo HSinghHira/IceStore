@@ -1,0 +1,61 @@
+# Pterodactyl from IceStore (https://icestore.hsinghhira.me/app/pterodactyl/).
+# Generated from Apps/pterodactyl/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "pterodactyl"
+description = "Game server control panel for Minecraft, Rust, Valheim and more, with Docker-isolated servers."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7489/"]
+file_contents = '''
+# Generated from Apps/pterodactyl/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/pterodactyl.yml.
+name: pterodactyl
+services:
+  pterodactyl:
+    image: ghcr.io/hsinghhira/pterodactyl:latest
+    container_name: pterodactyl
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7489
+    ports:
+    - target: 80
+      published: '7489'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1/auth/login
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
