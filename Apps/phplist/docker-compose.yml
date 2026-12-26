@@ -1,0 +1,133 @@
+name: phplist
+
+services:
+  phplist:
+    image: ghcr.io/hsinghhira/phplist:latest
+    container_name: phplist
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7497"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/lists/admin/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/phplist/icon.png
+    x-casaos:
+      id: com.icestore.phplist
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              phpList web app, published on host as 7497
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database with subscribers and campaigns, uploaded images and the app passwords. Back this folder up.
+
+x-casaos:
+  id: com.icestore.phplist
+  architectures:
+    - amd64
+    - arm64
+  main: phplist
+  author: HSinghHira
+  category: Productivity
+  developer: "phpList"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/phplist/icon.png
+  title:
+    en_US: "phpList"
+  tagline:
+    en_US: "Newsletter and email campaign manager for your own mailing lists."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/phplist/](https://icestore.hsinghhira.me/app/phplist/) for full details
+
+
+      phpList sends newsletters and announcements to your own mailing lists. Subscribers join through sign-up forms on your site and confirm by email; you write campaigns with a rich editor or templates, send or schedule them, and see opens, clicks and bounces. Lists, attributes and segments target the right people, and the queue throttles sending so your mail server keeps up. MariaDB is inside the app; sending goes through your SMTP server.
+
+
+      **Features**
+
+
+      - Mailing lists with sign-up forms and double opt-in
+
+
+      - Campaign editor, templates and scheduled sending
+
+
+      - Open, click and bounce statistics
+
+
+      - Subscriber attributes, import, export and segments
+
+
+      - Send throttling and a processing queue
+
+
+      - Plugins and a REST API
+
+
+      **How to use?**
+
+
+      1. Open phpList and sign in as admin with the password from the CREDENTIALS box in the app's log.
+
+
+      2. Set your SMTP server with the MAILHOST, MAILPORT, MAILUSER and MAILPASSWORD variables, then check Config, Settings.
+
+
+      3. Make a list under Subscribers, then write your first campaign under Campaigns.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open phpList at /lists/admin.
+
+
+        2. Open the app's log and find the CREDENTIALS box. It has the admin password.
+
+
+        3. Add MAILHOST (and MAILPORT, MAILUSER, MAILPASSWORD) in the app settings so phpList can send email.
+
+
+        4. More settings are listed on the phpList page at https://icestore.hsinghhira.me/app/phplist/ (Variables tab). You can add them now or later in the app settings.
+  index: /lists/admin/
+  port_map: "7497"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.7.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: phpList 3.7.0 with MariaDB in one container on port 7497
+  repo: "https://github.com/phpList/phplist3"
+  support: "https://github.com/phpList/phplist3/issues"
+  docs: "https://www.phplist.org/manual/"
