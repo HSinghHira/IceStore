@@ -1,0 +1,156 @@
+name: frappe-helpdesk
+
+services:
+  frappe-helpdesk:
+    image: ghcr.io/hsinghhira/frappe-helpdesk:latest
+    container_name: frappe-helpdesk
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7495"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /home/frappe/frappe-bench/sites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /home/frappe/frappe-bench/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/api/method/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/icon.png
+    x-casaos:
+      id: com.icestore.frappe-helpdesk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Helpdesk web app, published on host as 7495
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, Redis and the app passwords. Back this folder up together with sites.
+        - container: /home/frappe/frappe-bench/sites
+          description:
+            en_US: >-
+              The site's settings, encryption key and attachments. Back it up with data.
+        - container: /home/frappe/frappe-bench/logs
+          description:
+            en_US: >-
+              Helpdesk's log files.
+
+x-casaos:
+  id: com.icestore.frappe-helpdesk
+  architectures:
+    - amd64
+  main: frappe-helpdesk
+  author: HSinghHira
+  category: Productivity
+  developer: "Frappe"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frappe-helpdesk/screenshot-1.png
+  title:
+    en_US: "Frappe Helpdesk"
+  tagline:
+    en_US: "Customer support desk with tickets, SLAs, a knowledge base and a customer portal."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/frappe-helpdesk/](https://icestore.hsinghhira.me/app/frappe-helpdesk/) for full details
+
+
+      Frappe Helpdesk is a support desk for your team. Emails and the web form become tickets that agents assign, answer and close, with priorities, teams, service level agreements and canned responses. Customers follow their tickets in a portal and find answers in the knowledge base, and dashboards show response and resolution times. This app is Helpdesk on the Frappe framework with MariaDB, Redis, the workers and the scheduler inside.
+
+
+      **Features**
+
+
+      - Tickets from email and a web form, with assignments and teams
+
+
+      - Service level agreements, priorities and escalations
+
+
+      - Canned responses, comments and saved views
+
+
+      - Knowledge base with categories and articles
+
+
+      - Customer portal to open and follow tickets
+
+
+      - Dashboards for response and resolution times
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in as Administrator with the password from the CREDENTIALS box in the app's log.
+
+
+      2. Agents work at /helpdesk: add agents and teams under Admin settings.
+
+
+      3. Connect a support email account so incoming mail becomes tickets.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes three to five minutes while the database is built.
+
+
+        2. Open the app's log and find the CREDENTIALS box. It has the Administrator password.
+
+
+        3. Sign in, then open /helpdesk to work on tickets. Customers open theirs at /helpdesk/my-tickets.
+
+
+        4. More settings are listed on the Frappe Helpdesk page at https://icestore.hsinghhira.me/app/frappe-helpdesk/ (Variables tab). You can add them now or later in the app settings.
+  index: /helpdesk
+  port_map: "7495"
+  scheme: http
+  is_uncontrolled: false
+  version: "v16.4.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Frappe Helpdesk v16.4.0 with MariaDB 11.8, Redis, workers, scheduler, websocket and nginx in one container on port 7495
+  repo: "https://github.com/frappe/helpdesk"
+  support: "https://github.com/frappe/helpdesk/issues"
+  docs: "https://docs.frappe.io/helpdesk"
