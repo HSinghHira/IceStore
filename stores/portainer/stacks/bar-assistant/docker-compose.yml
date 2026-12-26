@@ -1,0 +1,48 @@
+# Generated from Apps/bar-assistant/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/bar-assistant.yml.
+name: bar-assistant
+services:
+  bar-assistant:
+    image: ghcr.io/hsinghhira/bar-assistant:latest
+    container_name: bar-assistant
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:7486
+    ports:
+    - target: 8080
+      published: '7486'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/bar
+      target: /var/www/cocktails/storage/bar-assistant
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/bar/api/server/version
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 192M
