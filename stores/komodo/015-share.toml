@@ -1,0 +1,60 @@
+# 015 from IceStore (https://icestore.hsinghhira.me/app/015-share/).
+# Generated from Apps/015-share/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "015-share"
+description = "Temporary file and text sharing with expiry, download limits, passwords and pickup codes."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7491/"]
+file_contents = '''
+# Generated from Apps/015-share/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/015-share.yml.
+name: 015-share
+services:
+  015-share:
+    image: ghcr.io/hsinghhira/015-share:latest
+    container_name: 015-share
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7491
+    ports:
+    - target: 80
+      published: '7491'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - --fail
+      - --silent
+      - http://127.0.0.1/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
