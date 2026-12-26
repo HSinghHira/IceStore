@@ -1,0 +1,143 @@
+name: opencart
+
+services:
+  opencart:
+    image: ghcr.io/hsinghhira/opencart:latest
+    container_name: opencart
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7530
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7530"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencart/icon.png
+    x-casaos:
+      id: com.icestore.opencart
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open the shop at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. OpenCart builds every link and image address from it.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the admin account. Used only on the very first start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              OpenCart shop and admin, published on host as 7530
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The whole shop (OpenCart, extensions, images and settings), the MariaDB database and the passwords. Back this folder up.
+
+x-casaos:
+  id: com.icestore.opencart
+  architectures:
+    - amd64
+    - arm64
+  main: opencart
+  author: HSinghHira
+  category: Others
+  developer: "OpenCart"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencart/icon.png
+  title:
+    en_US: "OpenCart"
+  tagline:
+    en_US: "Easy PHP online shop with a big extension marketplace."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/opencart/](https://icestore.hsinghhira.me/app/opencart/) for full details
+
+
+      OpenCart is a long-running open source online shop in PHP. The storefront has categories, filters, reviews, a wish list, a cart and checkout; the admin handles products with options and variants, stock, orders, returns, customers, coupons and reports. Many stores, currencies, languages and tax rules work out of the box, and thousands of extensions and themes add payment, shipping and more. MariaDB is inside the app.
+
+
+      **Features**
+
+
+      - Storefront with categories, filters, reviews and checkout
+
+
+      - Products with options, variants, stock and downloads
+
+
+      - Orders, returns, customers and customer groups
+
+
+      - Coupons, vouchers, affiliates and reports
+
+
+      - Many stores, currencies, languages and tax rules
+
+
+      - Extensions and themes from the marketplace
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open the shop at, like http://[ZIMAOS-IP-ADDRESS]:7530, before you install.
+
+
+      2. Open the admin at /admin and sign in as admin with the password from the CREDENTIALS box in the app's log.
+
+
+      3. Under System, Settings set your store's name, email and mail server, then replace the demo products under Catalog.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7530 with your ZimaOS address in it.
+
+
+        2. Start the installation.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin password.
+
+
+        4. Open the admin at /admin and sign in as admin.
+  index: /
+  port_map: "7530"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.1.0.4"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: OpenCart 4.1.0.4 with MariaDB in one container on port 7530, installed on first start with an admin password made for each install
+  repo: "https://github.com/opencart/opencart"
+  support: "https://github.com/opencart/opencart/issues"
+  docs: "https://docs.opencart.com/"
