@@ -1,0 +1,146 @@
+name: freescout
+
+services:
+  freescout:
+    image: ghcr.io/hsinghhira/freescout:latest
+    container_name: freescout
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7496
+    ports:
+      - target: 80
+        published: "7496"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/icon.png
+    x-casaos:
+      id: com.icestore.freescout
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              FreeScout's address. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7496 (no slash at the end). Links in emails to customers and agents use it.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              FreeScout web app, published on host as 7496
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, FreeScout's settings, attachments, modules and logs, and the app passwords. Back this folder up.
+
+x-casaos:
+  id: com.icestore.freescout
+  architectures:
+    - amd64
+    - arm64
+  main: freescout
+  author: HSinghHira
+  category: Productivity
+  developer: "FreeScout"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freescout/screenshot-1.png
+  title:
+    en_US: "FreeScout"
+  tagline:
+    en_US: "Help desk and shared mailbox, a Help Scout and Zendesk alternative."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/freescout/](https://icestore.hsinghhira.me/app/freescout/) for full details
+
+
+      FreeScout turns your support email addresses into shared mailboxes. Every email becomes a conversation your team can assign, answer, note and close, with saved replies, tags, follow-ups and customer history, and nobody answers twice. It fetches mail over IMAP and sends over SMTP, and modules add a knowledge base, chat, satisfaction ratings, time tracking and much more. MariaDB is inside the app.
+
+
+      **Features**
+
+
+      - Shared mailboxes for any number of email addresses
+
+
+      - Assign, tag, follow and close conversations
+
+
+      - Saved replies, internal notes and collision detection
+
+
+      - Customer profiles with past conversations
+
+
+      - Email, browser and mobile app notifications
+
+
+      - Modules for knowledge base, chat, ratings, workflows and more
+
+
+      **How to use?**
+
+
+      1. Open FreeScout and sign in with the email and password from the CREDENTIALS box in the app's log.
+
+
+      2. Go to Manage, Mailboxes, New Mailbox, and enter your support address with its IMAP and SMTP settings.
+
+
+      3. Invite your team under Manage, Users.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7496 with no slash at the end.
+
+
+        2. Start the installation. The first start takes two to three minutes.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin email and password. Change them after signing in.
+
+
+        4. Add a mailbox with your email account's IMAP and SMTP settings so mail comes in.
+
+
+        5. More settings are listed on the FreeScout page at https://icestore.hsinghhira.me/app/freescout/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7496"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.31"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: FreeScout 1.8.257 (nfrastack image 2.2.31) with MariaDB in one container on port 7496
+  repo: "https://github.com/freescout-help-desk/freescout"
+  support: "https://github.com/freescout-help-desk/freescout/issues"
+  docs: "https://github.com/freescout-help-desk/freescout/wiki"
