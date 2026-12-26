@@ -1,0 +1,142 @@
+name: accent
+
+services:
+  accent:
+    image: ghcr.io/hsinghhira/accent:latest
+    container_name: accent
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7478
+      - DUMMY_LOGIN_ENABLED=1
+    ports:
+      - target: 4000
+        published: "7478"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/accent/icon.png
+    x-casaos:
+      id: com.icestore.accent
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open Accent at, used in emails and for sign-in with GitHub, Google and others. Change localhost to your ZimaOS IP, like http://[ZIMAOS-IP-ADDRESS]:7478, before you set those up.
+        - container: DUMMY_LOGIN_ENABLED
+          description:
+            en_US: >-
+              1 lets people sign in with only an email address (no password). Set to false once GitHub, Google, GitLab, Microsoft or OIDC sign-in is set up.
+      ports:
+        - container: "4000"
+          description:
+            en_US: >-
+              Accent web app and API, published on host as 7478
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and the app's keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.accent
+  architectures:
+    - amd64
+  main: accent
+  author: HSinghHira
+  category: Developer
+  developer: "Mirego"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/accent/icon.png
+  title:
+    en_US: "Accent"
+  tagline:
+    en_US: "Translation management for developers, with a CLI, GitHub sync and machine translation."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/accent/](https://icestore.hsinghhira.me/app/accent/) for full details
+
+
+      Accent is a translation management tool for developer teams. Upload your language files (JSON, YAML, gettext, Android, iOS strings and more), let translators review and fix every string in the web app, and sync the results back with the CLI or GitHub. It keeps a full history of every change and can fill in drafts with machine translation. PostgreSQL is inside the app.
+
+
+      **Features**
+
+
+      - Many file formats: JSON, YAML, gettext, Android XML, iOS strings, Rails, Java properties and more
+
+
+      - Review workflow with conflicts, comments and history
+
+
+      - Command line tool and GitHub sync
+
+
+      - Machine translation with DeepL, Google and others
+
+
+      - In-place translation (JIPT) on your own site
+
+
+      - Sign in with GitHub, GitLab, Google, Microsoft, Slack, Discord or OIDC
+
+
+      **How to use?**
+
+
+      1. Open Accent from the Zima OS dashboard.
+
+
+      2. Sign in with your email address.
+
+
+      3. Create a project, add a language and upload a file to translate.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute while the database is set up.
+
+
+        2. Open the app and sign in with your email address. No password is asked.
+
+
+        3. Anyone who can open the app can sign in the same way. To stop that, set up GitHub, Google or OIDC sign-in, then set DUMMY_LOGIN_ENABLED to false.
+
+
+        4. More settings are listed on the Accent page at https://icestore.hsinghhira.me/app/accent/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7478"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.32.1"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version, accent v1.32.1 with PostgreSQL inside, port 7478
+  repo: "https://github.com/mirego/accent"
+  support: "https://github.com/mirego/accent/issues"
+  docs: "https://github.com/mirego/accent#readme"
