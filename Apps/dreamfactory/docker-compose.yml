@@ -1,0 +1,138 @@
+name: dreamfactory
+
+services:
+  dreamfactory:
+    image: ghcr.io/hsinghhira/dreamfactory:latest
+    container_name: dreamfactory
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7499"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /opt/dreamfactory/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreamfactory/icon.png
+    x-casaos:
+      id: com.icestore.dreamfactory
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the first admin. Used to create that admin when it is missing.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              DreamFactory web app and APIs, published on host as 7499
+      volumes:
+        - container: /opt/dreamfactory/storage
+          description:
+            en_US: >-
+              DreamFactory's SQLite system database, apps, logs and the app key that encrypts saved credentials. Back this folder up.
+
+x-casaos:
+  id: com.icestore.dreamfactory
+  architectures:
+    - amd64
+    - arm64
+  main: dreamfactory
+  author: HSinghHira
+  category: Developer
+  developer: "DreamFactory Software"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dreamfactory/icon.png
+  title:
+    en_US: "DreamFactory"
+  tagline:
+    en_US: "Instant REST APIs for your databases, with keys, roles and docs."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/dreamfactory/](https://icestore.hsinghhira.me/app/dreamfactory/) for full details
+
+
+      DreamFactory turns a database into a secure REST API in minutes. Connect MySQL, PostgreSQL, SQL Server, Oracle, MongoDB, SQLite and more, and it generates endpoints for every table, view and stored procedure, with live API docs. API keys, roles and rate limits decide who can do what, and server-side scripts add your own logic. An MCP server lets AI tools use your data through the same rules.
+
+
+      **Features**
+
+
+      - REST APIs generated from your databases
+
+
+      - Live OpenAPI docs for every service
+
+
+      - API keys, roles and rate limits
+
+
+      - Server-side scripting on requests and responses
+
+
+      - File storage, email and remote web services as APIs
+
+
+      - MCP server for AI assistants
+
+
+      **How to use?**
+
+
+      1. Open DreamFactory and sign in with the email and password from the CREDENTIALS box in the app's log.
+
+
+      2. Under API Generation, add a database connection; DreamFactory makes its API and docs.
+
+
+      3. Make a role and an API key under Security, then call the API with that key.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open DreamFactory.
+
+
+        2. Open the app's log and find the CREDENTIALS box. It has the admin email and password.
+
+
+        3. Sign in, then add your first database under API Generation.
+
+
+        4. More settings are listed on the DreamFactory page at https://icestore.hsinghhira.me/app/dreamfactory/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7499"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.8.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: DreamFactory 7.8.0 on port 7499, with an app key and admin password made for each install
+  repo: "https://github.com/dreamfactorysoftware/dreamfactory"
+  support: "https://github.com/dreamfactorysoftware/dreamfactory/issues"
+  docs: "https://docs.dreamfactory.com/"
