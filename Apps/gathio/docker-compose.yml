@@ -1,0 +1,145 @@
+name: gathio
+
+services:
+  gathio:
+    image: ghcr.io/hsinghhira/gathio:latest
+    container_name: gathio
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7480
+    ports:
+      - target: 8080
+        published: "7480"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gathio/icon.png
+    x-casaos:
+      id: com.icestore.gathio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open Gathio at. It is used in event links and emails, so change localhost to your ZimaOS IP, like http://[ZIMAOS-IP-ADDRESS]:7480, before you share events.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Gathio web page, published on host as 7480
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MongoDB database, uploaded event images and static pages. Back this folder up.
+
+x-casaos:
+  id: com.icestore.gathio
+  architectures:
+    - amd64
+    - arm64
+  main: gathio
+  author: HSinghHira
+  category: Social
+  developer: "lowercasename"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gathio/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gathio/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gathio/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gathio/screenshot-1.png
+  title:
+    en_US: "Gathio"
+  tagline:
+    en_US: "Simple event pages you share with a link, with no accounts or tracking."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gathio/](https://icestore.hsinghhira.me/app/gathio/) for full details
+
+
+      Gathio makes simple, private event pages. Fill in a name, a time and a place, share the link, and guests say they are coming and leave comments, with no sign-up and no tracking. Events can be grouped, and each one has a secret edit link for its host. MongoDB is inside the app.
+
+
+      **Features**
+
+
+      - Event pages with a link to share, no accounts needed
+
+
+      - RSVPs with an optional limit on guests
+
+
+      - Comments and replies on each event
+
+
+      - Event groups for a series of events
+
+
+      - Secret edit link for each host, sent by email when email is set up
+
+
+      - Calendar files and an optional public list of events
+
+
+      **How to use?**
+
+
+      1. Open Gathio from the Zima OS dashboard.
+
+
+      2. Click to make a new event, fill it in and save.
+
+
+      3. Keep the edit link it shows, then share the event's page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+
+        2. Set PUBLIC_URL to your ZimaOS IP, like http://192.168.1.20:7480 (no slash at the end), so the event links you share work on other devices.
+
+
+        3. Anyone who can open Gathio can make events. Set GATHIO_CREATOR_EMAILS to a list of emails to limit that.
+
+
+        4. Save each event's edit link. Without email set up, it is the only way to change the event later.
+
+
+        5. More settings are listed on the Gathio page at https://icestore.hsinghhira.me/app/gathio/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7480"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.7.1"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: gathio 1.7.1 and mongo 8.0.40 in one container on port 7480
+  repo: "https://github.com/lowercasename/gathio"
+  support: "https://github.com/lowercasename/gathio/issues"
+  docs: "https://docs.gath.io/"
