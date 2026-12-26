@@ -1,0 +1,143 @@
+name: 015-share
+
+services:
+  015-share:
+    image: ghcr.io/hsinghhira/015-share:latest
+    container_name: 015-share
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7491
+    ports:
+      - target: 80
+        published: "7491"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/015-share/icon.png
+    x-casaos:
+      id: com.icestore.015-share
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address people open your share links at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7491 (no slash at the end). Every share link and QR code starts with it.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              015 web app, published on host as 7491
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              config.yaml with this install's secrets, the uploaded files and the Redis queue. Back this folder up.
+
+x-casaos:
+  id: com.icestore.015-share
+  architectures:
+    - amd64
+  main: 015-share
+  author: HSinghHira
+  category: Others
+  developer: "keven1024"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/015-share/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/015-share/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/015-share/screenshot-1.png
+  title:
+    en_US: "015"
+  tagline:
+    en_US: "Temporary file and text sharing with expiry, download limits, passwords and pickup codes."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/015-share/](https://icestore.hsinghhira.me/app/015-share/) for full details
+
+
+      015 shares files and text for a short time. Drop in files or paste text, choose how many downloads or how many days the share lasts, and get a link, a QR code or a short pickup code. Shares can have a password and a download notification. Large files upload in chunks and resume, files already on the server upload instantly, and images can be compressed or converted. The web app, the backend, the worker and Redis are inside this one app.
+
+
+      **Features**
+
+
+      - File and text shares with a link, QR code or pickup code
+
+
+      - Limits by number of downloads or by days
+
+
+      - Password protection and download notifications
+
+
+      - Chunked, resumable uploads and instant upload of known files
+
+
+      - Image compression and format conversion
+
+
+      - Seven languages, works on phones
+
+
+      **How to use?**
+
+
+      1. Open 015 from the Zima OS dashboard.
+
+
+      2. Drop in files (or switch to Text), click Submit, then File Share.
+
+
+      3. Choose the download limit and expiry, click Submit, and send the share link or pickup code.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PUBLIC_URL. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like http://192.168.1.20:7491 with no slash at the end.
+
+
+        2. Start the installation and open 015.
+
+
+        3. There are no accounts: anyone who can open the page can upload. Keep it on your home network, or put sign-in in front of it before you open it to the internet.
+
+
+        4. Change the site title or the About page in config.yaml in the app's data folder.
+
+
+        5. More settings are listed on the 015 page at https://icestore.hsinghhira.me/app/015-share/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7491"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.17.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: 015 0.17.0 (app and worker) with Redis in one container on port 7491
+  repo: "https://github.com/keven1024/015"
+  support: "https://github.com/keven1024/015/issues"
+  docs: "https://github.com/keven1024/015#readme"
