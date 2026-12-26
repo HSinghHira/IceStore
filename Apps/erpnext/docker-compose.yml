@@ -1,0 +1,157 @@
+name: erpnext
+
+services:
+  erpnext:
+    image: ghcr.io/hsinghhira/erpnext:latest
+    container_name: erpnext
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7494"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /home/frappe/frappe-bench/sites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /home/frappe/frappe-bench/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/api/method/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/erpnext/icon.png
+    x-casaos:
+      id: com.icestore.erpnext
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ERPNext web app, published on host as 7494
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, Redis and the app passwords. Back this folder up together with sites.
+        - container: /home/frappe/frappe-bench/sites
+          description:
+            en_US: >-
+              The site's settings, encryption key and uploaded files. Back it up with data.
+        - container: /home/frappe/frappe-bench/logs
+          description:
+            en_US: >-
+              ERPNext's log files.
+
+x-casaos:
+  id: com.icestore.erpnext
+  architectures:
+    - amd64
+    - arm64
+  main: erpnext
+  author: HSinghHira
+  category: Productivity
+  developer: "Frappe"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/erpnext/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/erpnext/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/erpnext/screenshot-1.png
+  title:
+    en_US: "ERPNext"
+  tagline:
+    en_US: "Full ERP for accounting, inventory, sales, buying, HR, projects and manufacturing."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/erpnext/](https://icestore.hsinghhira.me/app/erpnext/) for full details
+
+
+      ERPNext runs a whole business: accounting with invoices, payments and reports, stock and warehouses, sales and purchase orders, CRM, projects and timesheets, HR and payroll, manufacturing with bills of materials, assets, a helpdesk and a website. Everything is customizable with custom fields, forms, workflows, print formats and reports, without code. This app is ERPNext on the Frappe framework with MariaDB, Redis, the background workers and the scheduler inside.
+
+
+      **Features**
+
+
+      - Accounting: invoices, payments, taxes, bank reconciliation and financial reports
+
+
+      - Stock: items, warehouses, batches, serial numbers and valuation
+
+
+      - Selling and buying: quotations, orders, deliveries, receipts and a CRM
+
+
+      - Projects, timesheets, HR, payroll and assets
+
+
+      - Manufacturing with bills of materials and work orders
+
+
+      - Custom fields, workflows, print formats, reports and a REST API
+
+
+      **How to use?**
+
+
+      1. Open ERPNext and sign in as Administrator with the password from the CREDENTIALS box in the app's log.
+
+
+      2. The setup wizard asks for your language, country, company and first user.
+
+
+      3. Start from the Home workspace: add items, customers and suppliers, then your first invoice.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes five to ten minutes while ERPNext builds its database. Later starts take about a minute.
+
+
+        2. Open the app's log and find the CREDENTIALS box. It has the Administrator password.
+
+
+        3. Sign in and follow the setup wizard for your company.
+
+
+        4. ERPNext needs at least 4 GB of memory free for this app.
+
+
+        5. More settings are listed on the ERPNext page at https://icestore.hsinghhira.me/app/erpnext/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7494"
+  scheme: http
+  is_uncontrolled: false
+  version: "v16.64.1"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: ERPNext v16.64.1 with MariaDB 11.8, Redis, workers, scheduler, websocket and nginx in one container on port 7494
+  repo: "https://github.com/frappe/erpnext"
+  support: "https://github.com/frappe/erpnext/issues"
+  docs: "https://docs.frappe.io/erpnext"
