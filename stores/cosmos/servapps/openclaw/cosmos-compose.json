@@ -1,0 +1,58 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "OpenClaw opens on port 7484 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/openclaw/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/openclaw:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openclaw/icon.png"
+      },
+      "ports": [
+        "7484:18789/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/home/node/.openclaw"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "2G",
+      "cpus": 2.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "/app/dist/docker-healthcheck.js"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 120,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:18789",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
