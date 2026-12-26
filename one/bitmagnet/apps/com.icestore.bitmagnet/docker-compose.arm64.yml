@@ -1,0 +1,52 @@
+name: bitmagnet
+
+services:
+  bitmagnet:
+    image: ghcr.io/hsinghhira/bitmagnet:latest@sha256:478e7eeeb288bcf1dbed80cb2df9cace2cd13f09385087a6261b47c52c63424a
+    container_name: bitmagnet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7814"
+        protocol: tcp
+      - target: 7815
+        published: "7815"
+        protocol: tcp
+      - target: 7815
+        published: "7815"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/webui/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.bitmagnet
+  main: bitmagnet
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bitmagnet/assets/icon.png
+  title:
+    en_US: "bitmagnet"
+  index: /
+  port_map: "7814"
+  scheme: http
+  version: "v0.10.1"

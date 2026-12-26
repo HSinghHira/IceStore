@@ -1,0 +1,45 @@
+name: pelican-panel
+
+services:
+  pelican-panel:
+    image: ghcr.io/hsinghhira/pelican-panel:latest@sha256:7b05bddcecd437e901ad357a3602ab4ec3292c2fe2a9b898864abe30a25508a2
+    container_name: pelican-panel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:7785
+    ports:
+      - target: 80
+        published: "7785"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /pelican-data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /var/www/html/plugins
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.pelican-panel
+  main: pelican-panel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pelican-panel/assets/icon.png
+  title:
+    en_US: "Pelican Panel"
+  index: /
+  port_map: "7785"
+  scheme: http
+  version: "v1.0.1"

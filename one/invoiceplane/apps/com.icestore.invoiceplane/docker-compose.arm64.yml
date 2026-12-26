@@ -1,0 +1,45 @@
+name: invoiceplane
+
+services:
+  invoiceplane:
+    image: ghcr.io/hsinghhira/invoiceplane:latest@sha256:4b4dd3082fe18d03dc9b76bff4d1718a71b4715576794246ae2dc94d1f858b02
+    container_name: invoiceplane
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7845"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/sessions/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.invoiceplane
+  main: invoiceplane
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.invoiceplane/assets/icon.png
+  title:
+    en_US: "InvoicePlane"
+  index: /
+  port_map: "7845"
+  scheme: http
+  version: "v1.7.2"

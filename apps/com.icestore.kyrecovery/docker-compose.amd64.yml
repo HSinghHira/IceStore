@@ -1,0 +1,46 @@
+name: kyrecovery
+
+services:
+  kyrecovery:
+    image: ghcr.io/busnes-app/kyrecovery-server:0.6.1.1@sha256:666f80a8fc64ea806f6382594dd80f83c727f78d9f6ee6558f6147e523402d06
+    container_name: kyrecovery
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KYRECOVERY_DATA_DIR=/app/data
+    ports:
+      - target: 8095
+        published: "6698"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8095/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.kyrecovery
+  main: kyrecovery
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kyrecovery/assets/icon.png
+  title:
+    en_US: KyRecovery
+  index: /
+  port_map: "6698"
+  scheme: http
+  version: "0.6.1.1"

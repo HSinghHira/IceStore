@@ -1,0 +1,55 @@
+name: thumbor
+
+services:
+  thumbor:
+    image: ghcr.io/thumbor/thumbor:7.8.0-py-3.14@sha256:118e1ffd0de170920be07e9e4eff787f5950dad37383ccfce4088717acbdf50d
+    container_name: thumbor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: "0:0"
+    command:
+      - --port=8888
+      - --use-environment
+      - --log-level=info
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FILE_STORAGE_ROOT_PATH=/data/storage
+    ports:
+      - target: 8888
+        published: "7558"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/healthcheck')"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.thumbor
+  main: thumbor
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.thumbor/assets/icon.png
+  title:
+    en_US: "Thumbor"
+  index: /healthcheck
+  port_map: "7558"
+  scheme: http
+  version: "7.8.0-py-3.14"

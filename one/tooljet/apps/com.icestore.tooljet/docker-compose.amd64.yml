@@ -1,0 +1,47 @@
+name: tooljet
+
+services:
+  tooljet:
+    image: ghcr.io/hsinghhira/tooljet:latest@sha256:1f807fd5786f869412a23eed063dd497fcbbdd44e99963ea0511277b192a71d8
+    container_name: tooljet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7819
+    ports:
+      - target: 8080
+        published: "7819"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.tooljet
+  main: tooljet
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tooljet/assets/icon.png
+  title:
+    en_US: "ToolJet"
+  index: /
+  port_map: "7819"
+  scheme: http
+  version: "v4.0.18-lts"

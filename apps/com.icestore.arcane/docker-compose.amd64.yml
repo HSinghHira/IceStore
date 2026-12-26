@@ -1,0 +1,54 @@
+name: arcane
+
+services:
+  arcane:
+    image: ghcr.io/hsinghhira/arcane:latest@sha256:638f3c0e1b06f9407802a76d547647c7907bc6853f49d43f33bd80cd3315fad4
+    container_name: arcane
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ARCANE_PROJECTS_DIRECTORY=/DATA/AppData/arcane/projects
+    ports:
+      - target: 3552
+        published: "7302"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/projects
+        target: /DATA/AppData/arcane/projects
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/app/arcane", "health", "--timeout", "2s"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.arcane
+  main: arcane
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.arcane/assets/icon.png
+  title:
+    en_US: Arcane
+  index: /
+  port_map: "7302"
+  scheme: http
+  version: "v3.5.0"

@@ -1,0 +1,57 @@
+name: retroarr
+
+services:
+  retroarr:
+    image: ghcr.io/riddix/retroarr:1.0.248
+    container_name: retroarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - DOTNET_RUNNING_IN_CONTAINER=true
+    ports:
+      - target: 2727
+        published: "7404"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Games
+        target: /media
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/savestates
+        target: /app/savestates
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.retroarr
+  main: retroarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.retroarr/assets/icon.png
+  title:
+    en_US: RetroArr
+  index: /
+  port_map: "7404"
+  scheme: http
+  version: "1.0.248"

@@ -1,0 +1,48 @@
+name: opencut
+
+services:
+  opencut:
+    image: ghcr.io/hsinghhira/opencut:latest@sha256:02096289bccdbdf08a252fe124964bf2e3e7a391674826b7259d9bc7b99fdc13
+    container_name: opencut
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8443
+        published: "7259"
+        protocol: tcp
+      - target: 8080
+        published: "7300"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 384M
+x-casaos:
+  id: com.icestore.opencut
+  main: opencut
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opencut/assets/icon.png
+  title:
+    en_US: OpenCut
+  index: /projects
+  port_map: "7259"
+  scheme: https
+  version: "d6622dc"

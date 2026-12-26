@@ -1,0 +1,50 @@
+name: gomodel
+
+services:
+  gomodel:
+    image: enterpilot/gomodel:0.2.15@sha256:d4af6bc421b44d45de95a950af5795dec8f3efb0c5939d29698fa0faa2dec458
+    container_name: gomodel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - GOMODEL_MASTER_KEY=CHANGEME_PASSWORD
+    ports:
+      - target: 8080
+        published: "7714"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/gomodel"
+        - "--health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.gomodel
+  main: gomodel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gomodel/assets/icon.png
+  title:
+    en_US: "GoModel"
+  index: /admin/dashboard
+  port_map: "7714"
+  scheme: http
+  version: "0.2.15"

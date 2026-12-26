@@ -1,0 +1,50 @@
+name: gitsave
+
+services:
+  gitsave:
+    image: ghcr.io/hsinghhira/gitsave:latest@sha256:47d2bad642f6487dfb1c3b0ad17888f72290e80f0771808ec911f88d7d2e8f40
+    container_name: gitsave
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "6181"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /app/backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.gitsave
+  main: gitsave
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gitsave/assets/icon.png
+  title:
+    en_US: GitSave
+  index: /
+  port_map: "6181"
+  scheme: http
+  version: "1.4.0"

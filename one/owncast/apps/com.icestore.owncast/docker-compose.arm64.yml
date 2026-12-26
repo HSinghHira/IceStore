@@ -1,0 +1,46 @@
+name: owncast
+
+services:
+  owncast:
+    image: ghcr.io/hsinghhira/owncast:latest@sha256:dd5a1d907ada28925e43f306b15a990c2fb9449810e542cb259cab22654dca1d
+    container_name: owncast
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6860"
+        protocol: tcp
+      - target: 1935
+        published: "6861"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.owncast
+  main: owncast
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.owncast/assets/icon.png
+  title:
+    en_US: Owncast
+  index: /
+  port_map: "6860"
+  scheme: http
+  version: "0.3.0"

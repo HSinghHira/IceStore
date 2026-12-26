@@ -1,0 +1,48 @@
+name: inventree
+
+services:
+  inventree:
+    image: ghcr.io/hsinghhira/inventree:latest@sha256:2711a6d516ee2e356c93aa2d3dba7aaabfc8d54593549f446150f2b85871ec90
+    container_name: inventree
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7807
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7807"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/system/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.inventree
+  main: inventree
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.inventree/assets/icon.png
+  title:
+    en_US: "InvenTree"
+  index: /
+  port_map: "7807"
+  scheme: http
+  version: "1.7.8"

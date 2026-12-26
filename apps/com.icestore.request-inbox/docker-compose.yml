@@ -1,0 +1,50 @@
+name: request-inbox
+
+services:
+  request-inbox:
+    image: ghcr.io/hsinghhira/request-inbox:latest
+    container_name: request-inbox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7562"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1/api/v1/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.request-inbox
+  main: request-inbox
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.request-inbox/assets/icon.png
+  title:
+    en_US: "Request Inbox"
+  index: /
+  port_map: "7562"
+  scheme: http
+  version: "1.2.0"

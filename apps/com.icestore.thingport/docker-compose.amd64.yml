@@ -1,0 +1,53 @@
+name: thingport
+
+services:
+  thingport:
+    image: ghcr.io/thingport/thingport:1.10.1@sha256:87a2ef9a4ba7f2030de0c777fe1d751b5eaf97734a71abe99f549bd355442455
+    container_name: thingport
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=
+    ports:
+      - target: 8080
+        published: "7729"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /app/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "wget -q -O /dev/null http://127.0.0.1:8080/api/health || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.thingport
+  main: thingport
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.thingport/assets/icon.png
+  title:
+    en_US: "Thingport"
+  index: /
+  port_map: "7729"
+  scheme: http
+  version: "1.10.1"

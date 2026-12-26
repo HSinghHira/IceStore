@@ -1,0 +1,51 @@
+name: homelab-monitor
+
+services:
+  homelab-monitor:
+    image: sikamikaniko123/homelab-monitor:0.42.0
+    container_name: homelab-monitor
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    pid: host
+    cgroup: host
+    security_opt:
+      - apparmor=unconfined
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      - TZ=$TZ
+      - PORT=7394
+      - ENABLE_MCP=0
+      - ADMIN_PASSWORD=
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /
+        target: /rootfs
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.homelab-monitor
+  main: homelab-monitor
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homelab-monitor/assets/icon.png
+  title:
+    en_US: Homelab Monitor
+  index: /
+  port_map: "7394"
+  scheme: http
+  version: "0.42.0"

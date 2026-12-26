@@ -1,0 +1,61 @@
+name: admidio
+
+services:
+  admidio:
+    image: ghcr.io/hsinghhira/admidio:latest@sha256:ca316ffd27c302e59f1cbb8791fcde2f329e0d631af16890212a8c85b1257425
+    container_name: admidio
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIDIO_ROOT_PATH=http://[ZIMAOS-IP-ADDRESS]:7611
+    ports:
+      - target: 8080
+        published: "7611"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /opt/app-root/src/adm_my_files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /opt/app-root/src/plugins
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/themes
+        target: /opt/app-root/src/themes
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null --max-time 8 http://127.0.0.1:8080/system/health.php || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.admidio
+  main: admidio
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.admidio/assets/icon.png
+  title:
+    en_US: "Admidio"
+  index: /
+  port_map: "7611"
+  scheme: http
+  version: "5.0.20"

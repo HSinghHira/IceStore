@@ -1,0 +1,44 @@
+name: donetick
+
+services:
+  donetick:
+    image: ghcr.io/hsinghhira/donetick:latest@sha256:d5c72ca03213f3e48f1f9304605bb5c7f8fb24749f3376baf097953280921a3c
+    container_name: donetick
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DONETICK_DISABLE_SIGNUP=false
+    ports:
+      - target: 2021
+        published: "6899"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /donetick-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2021/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.donetick
+  main: donetick
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.donetick/assets/icon.png
+  title:
+    en_US: Donetick
+  index: /
+  port_map: "6899"
+  scheme: http
+  version: "v0.1.91"

@@ -1,0 +1,46 @@
+name: bugsink
+
+services:
+  bugsink:
+    image: ghcr.io/hsinghhira/bugsink:latest@sha256:adfe0e2edecec5c727054b07669bac248bb280adfc91da7e4890f00824eea3c2
+    container_name: bugsink
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASE_URL=http://[ZIMAOS-IP-ADDRESS]:7008
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7008"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health/ready').raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.bugsink
+  main: bugsink
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bugsink/assets/icon.png
+  title:
+    en_US: Bugsink
+  index: /
+  port_map: "7008"
+  scheme: http
+  version: "2.7.3"

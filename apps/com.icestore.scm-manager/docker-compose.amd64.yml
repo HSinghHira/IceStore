@@ -1,0 +1,48 @@
+name: scm-manager
+
+services:
+  scm-manager:
+    image: scmmanager/scm-manager:3.12.6
+    container_name: scm-manager
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7702"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/scm
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/opt/scm-server/bin/healthcheck"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.scm-manager
+  main: scm-manager
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.scm-manager/assets/icon.png
+  title:
+    en_US: "SCM-Manager"
+  index: /scm/
+  port_map: "7702"
+  scheme: http
+  version: "3.12.6"

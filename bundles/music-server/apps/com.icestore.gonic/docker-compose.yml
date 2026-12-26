@@ -1,0 +1,62 @@
+name: gonic
+
+services:
+  gonic:
+    image: ghcr.io/hsinghhira/gonic:latest
+    container_name: gonic
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GONIC_ADMIN_PASSWORD=
+      - GONIC_SCAN_INTERVAL=60
+      - GONIC_SCAN_AT_START_ENABLED=true
+    ports:
+      - target: 80
+        published: "7005"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/podcasts
+        target: /podcasts
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/admin/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.gonic
+  main: gonic
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gonic/assets/icon.png
+  title:
+    en_US: gonic
+  index: /admin/
+  port_map: "7005"
+  scheme: http
+  version: "v0.23.0"

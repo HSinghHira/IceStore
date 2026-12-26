@@ -1,0 +1,46 @@
+name: obsidian-livesync
+
+services:
+  obsidian-livesync:
+    image: ghcr.io/hsinghhira/obsidian-livesync:latest@sha256:f3a17be409bcdb36dffbb1930dd83dd6ef7542e431f96bded8da5b5dbd4e7664
+    container_name: obsidian-livesync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COUCHDB_USER=admin
+      - COUCHDB_PASSWORD=
+    ports:
+      - target: 5984
+        published: "7918"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/couchdb/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/couchdb/etc/local.d
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.obsidian-livesync
+  main: obsidian-livesync
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.obsidian-livesync/assets/icon.png
+  title:
+    en_US: "Obsidian LiveSync"
+  index: /_utils/
+  port_map: "7918"
+  scheme: http
+  version: "3.5.4"

@@ -1,0 +1,51 @@
+name: tasks-md
+
+services:
+  tasks-md:
+    image: baldissaramatheus/tasks.md:3.3.0@sha256:72939fac5d0d111dcc8a134e9e0c923e5da18ed0af67f9761d5eeaa0d732f6b8
+    container_name: tasks-md
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TITLE=
+    ports:
+      - target: 8080
+        published: "7003"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/tasks
+        target: /tasks
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8080/', r => process.exit(r.statusCode < 400 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.tasks-md
+  main: tasks-md
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tasks-md/assets/icon.png
+  title:
+    en_US: Tasks.md
+  index: /
+  port_map: "7003"
+  scheme: http
+  version: "3.3.0"

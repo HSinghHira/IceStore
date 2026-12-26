@@ -1,0 +1,43 @@
+name: go-feature-flag
+
+services:
+  go-feature-flag:
+    image: gofeatureflag/go-feature-flag:v1.60.0
+    container_name: go-feature-flag
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RETRIEVERS_0_KIND=file
+      - RETRIEVERS_0_PATH=/goff/flags.yaml
+      - STARTWITHRETRIEVERERROR=true
+      - SWAGGER_ENABLED=true
+    ports:
+      - target: 1031
+        published: "7654"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/goff
+        target: /goff
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.go-feature-flag
+  main: go-feature-flag
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.go-feature-flag/assets/icon.png
+  title:
+    en_US: "GO Feature Flag"
+  index: /swagger/
+  port_map: "7654"
+  scheme: http
+  version: "v1.60.0"

@@ -1,0 +1,41 @@
+name: atomic-server
+
+services:
+  atomic-server:
+    image: ghcr.io/ontola/atomic-server:v0.42.4@sha256:0418d3e480672cc7adad7a5b0a30a0c05dbe8a2764ba6b9276a549bd0f199d8f
+    container_name: atomic-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ATOMIC_SERVER_URL=http://[ZIMAOS-IP-ADDRESS]:7451
+      - ATOMIC_IP=0.0.0.0
+    ports:
+      - target: 80
+        published: "7451"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /atomic-storage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.atomic-server
+  main: atomic-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.atomic-server/assets/icon.png
+  title:
+    en_US: "Atomic Server"
+  index: /
+  port_map: "7451"
+  scheme: http
+  version: "v0.42.4"

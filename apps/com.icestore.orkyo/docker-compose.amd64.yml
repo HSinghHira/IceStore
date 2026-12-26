@@ -1,0 +1,53 @@
+name: orkyo
+
+services:
+  orkyo:
+    image: ghcr.io/hsinghhira/orkyo:latest@sha256:d8081e24fed4f91c1c2290fbbc200ebc264bff77326ecf7ad3e759870b13fe02
+    container_name: orkyo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7670
+    ports:
+      - target: 8080
+        published: "7670"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 768M
+x-casaos:
+  id: com.icestore.orkyo
+  main: orkyo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.orkyo/assets/icon.png
+  title:
+    en_US: Orkyo
+  index: /
+  port_map: "7670"
+  scheme: http
+  version: "2.4.1"

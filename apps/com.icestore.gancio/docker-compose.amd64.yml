@@ -1,0 +1,43 @@
+name: gancio
+
+services:
+  gancio:
+    image: cisti/gancio:1.28.2@sha256:8cbf23952cf86de5a41cfb1361aa848d5741061163aed7c0da30b704ccb43b73
+    container_name: gancio
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GANCIO_DATA=/home/node/data
+      - GANCIO_DB_DIALECT=sqlite
+      - GANCIO_DB_STORAGE=./gancio.sqlite
+    ports:
+      - target: 13120
+        published: "7376"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/node/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.gancio
+  main: gancio
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gancio/assets/icon.png
+  title:
+    en_US: Gancio
+  index: /
+  port_map: "7376"
+  scheme: http
+  version: "1.28.2"

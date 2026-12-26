@@ -1,0 +1,48 @@
+name: langfuse
+
+services:
+  langfuse:
+    image: ghcr.io/hsinghhira/langfuse:latest@sha256:4bc28e79fa40f96b5c253fc78309b16a3b684b4e864167f1fd68a2fbe7704bf6
+    container_name: langfuse
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7806
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7806"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 2G
+x-casaos:
+  id: com.icestore.langfuse
+  main: langfuse
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.langfuse/assets/icon.png
+  title:
+    en_US: "Langfuse"
+  index: /
+  port_map: "7806"
+  scheme: http
+  version: "4.105.0"

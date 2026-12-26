@@ -1,0 +1,47 @@
+name: karakeep
+
+services:
+  karakeep:
+    image: ghcr.io/hsinghhira/karakeep:latest@sha256:510d24519927858ee0eb90f7a18034c36c3f93f7ead878663837c7a1ea7068db
+    container_name: karakeep
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7797
+    ports:
+      - target: 8080
+        published: "7797"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.karakeep
+  main: karakeep
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.karakeep/assets/icon.png
+  title:
+    en_US: "Karakeep"
+  index: /
+  port_map: "7797"
+  scheme: http
+  version: "0.36.0"

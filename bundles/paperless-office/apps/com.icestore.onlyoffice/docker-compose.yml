@@ -1,0 +1,53 @@
+name: onlyoffice
+
+services:
+  onlyoffice:
+    image: ghcr.io/hsinghhira/onlyoffice:latest
+    container_name: onlyoffice
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7084"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/onlyoffice/Data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/lib
+        target: /var/lib/onlyoffice
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/fonts
+        target: /usr/share/fonts/truetype/custom
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1/healthcheck | grep -q true"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+x-casaos:
+  id: com.icestore.onlyoffice
+  main: onlyoffice
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.onlyoffice/assets/icon.png
+  title:
+    en_US: "ONLYOFFICE Docs"
+  index: /
+  port_map: "7084"
+  scheme: http
+  version: "10.0.0.1"

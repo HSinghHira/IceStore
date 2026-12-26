@@ -1,0 +1,51 @@
+name: opentrashmail
+
+services:
+  opentrashmail:
+    image: hascheksolutions/opentrashmail:2.0.0@sha256:1f7b709d288f16ae1eeac55e3d6b051754522b12d5681faefd17db3f95fc6a9b
+    container_name: opentrashmail
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - URL=http://[ZIMAOS-IP-ADDRESS]:7605
+      - DOMAINS=localhost
+    ports:
+      - target: 80
+        published: "7605"
+        protocol: tcp
+      - target: 25
+        published: "7606"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/opentrashmail/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/www/opentrashmail/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.opentrashmail
+  main: opentrashmail
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opentrashmail/assets/icon.png
+  title:
+    en_US: "OpenTrashmail"
+  index: /
+  port_map: "7605"
+  scheme: http
+  version: "2.0.0"

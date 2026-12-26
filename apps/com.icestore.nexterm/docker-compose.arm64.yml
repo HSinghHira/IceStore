@@ -1,0 +1,45 @@
+name: nexterm
+
+services:
+  nexterm:
+    image: ghcr.io/hsinghhira/nexterm:1.0.2@sha256:9e2fe62805a5004d811405f1e1c72a3a17574f49b3f2fd542c6cd46a553ce87b
+    container_name: nexterm
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6989
+        published: "6777"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6989/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.05"
+          memory: 192M
+x-casaos:
+  id: com.icestore.nexterm
+  main: nexterm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexterm/assets/icon.png
+  title:
+    en_US: Nexterm
+  index: /
+  port_map: "6777"
+  scheme: http
+  version: "1.2.3-BETA"

@@ -1,0 +1,48 @@
+name: habits
+
+services:
+  habits:
+    image: ghcr.io/petrjancar/habits:2.0.1@sha256:21890a7db706ae8a91cbf52270ef16c3b5054006e9f9a48f9ac4ea910540020a
+    container_name: habits
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PB_ADMIN_EMAIL=
+      - PB_ADMIN_PASSWORD=
+    ports:
+      - target: 8090
+        published: "6171"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/pb_data
+        target: /pb/pb_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.habits
+  main: habits
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.habits/assets/icon.png
+  title:
+    en_US: Habits
+  index: /
+  port_map: "6171"
+  scheme: http
+  version: "2.0.1"

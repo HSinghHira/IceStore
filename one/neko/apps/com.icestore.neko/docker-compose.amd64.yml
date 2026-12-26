@@ -1,0 +1,52 @@
+name: neko
+
+services:
+  neko:
+    image: ghcr.io/hsinghhira/neko:latest@sha256:85bad1f140a99215a03386d84f216697bba31222b0faa817d3cec5a558c75488
+    container_name: neko
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    shm_size: 2gb
+    environment:
+      - TZ=$TZ
+      - NEKO_WEBRTC_NAT1TO1=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 8080
+        published: "7508"
+        protocol: tcp
+      - target: 7509
+        published: "7509"
+        protocol: udp
+      - target: 7509
+        published: "7509"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/profile
+        target: /home/neko/.mozilla/firefox/profile.default
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.neko
+  main: neko
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.neko/assets/icon.png
+  title:
+    en_US: "Neko"
+  index: /
+  port_map: "7508"
+  scheme: http
+  version: "3.2.0"

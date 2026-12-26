@@ -1,0 +1,55 @@
+name: minimal-git-server
+
+services:
+  minimal-git-server:
+    image: ghcr.io/hsinghhira/minimal-git-server:latest@sha256:0088257cf68319b257397730a5c112b813d14c0ee817e3d047939de40d7676e8
+    container_name: minimal-git-server
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GIT_USER=git
+      - SSH_PUBLIC_KEYS=CHANGEME
+      - GIT_HOSTNAME=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 8080
+        published: "7505"
+        protocol: tcp
+      - target: 22
+        published: "7506"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/git
+        target: /srv/git
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/ssh
+        target: /srv/ssh
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /srv/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.minimal-git-server
+  main: minimal-git-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.minimal-git-server/assets/icon.png
+  title:
+    en_US: "Minimal Git Server"
+  index: /
+  port_map: "7505"
+  scheme: http
+  version: "2.1.20"

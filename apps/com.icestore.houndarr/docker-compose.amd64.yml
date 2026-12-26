@@ -1,0 +1,47 @@
+name: houndarr
+
+services:
+  houndarr:
+    image: ghcr.io/av1155/houndarr:v1.14.0@sha256:a483696ffe58b215af94a3681baeb2116d5e5e7f8ad2a093405579d1d5e37bf6
+    container_name: houndarr
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8877
+        published: "7346"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8877/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.houndarr
+  main: houndarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.houndarr/assets/icon.png
+  title:
+    en_US: Houndarr
+  index: /
+  port_map: "7346"
+  scheme: http
+  version: "v1.14.0"

@@ -1,0 +1,53 @@
+name: safebucket
+
+services:
+  safebucket:
+    image: ghcr.io/hsinghhira/safebucket:latest@sha256:e1f7a48d7096ebbfb7be6e99708dd91013cd49e1881e61e1f5ecab62cc8e06e4
+    container_name: safebucket
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7526
+      - APP__ADMIN_EMAIL=CHANGEME@example.com
+      - APP__ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7526"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.safebucket
+  main: safebucket
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.safebucket/assets/icon.png
+  title:
+    en_US: "Safebucket"
+  index: /
+  port_map: "7526"
+  scheme: http
+  version: "0.9.3"

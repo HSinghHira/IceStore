@@ -1,0 +1,62 @@
+name: teampass
+
+services:
+  teampass:
+    image: ghcr.io/hsinghhira/teampass:latest@sha256:2adfee55f2e3e24b6f75b6160ac4a406b68e3ec29fcb732ea89a422ca27930c5
+    container_name: teampass
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TEAMPASS_URL=http://[ZIMAOS-IP-ADDRESS]:7570
+    ports:
+      - target: 80
+        published: "7570"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/secrets
+        target: /var/www/html/secrets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "--no-verbose"
+        - "--tries=1"
+        - "--spider"
+        - "http://127.0.0.1/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.teampass
+  main: teampass
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.teampass/assets/icon.png
+  title:
+    en_US: "TeamPass"
+  index: /
+  port_map: "7570"
+  scheme: http
+  version: "3.2.5.2"

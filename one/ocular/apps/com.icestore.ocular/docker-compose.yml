@@ -1,0 +1,47 @@
+name: ocular
+
+services:
+  ocular:
+    image: ghcr.io/hsinghhira/ocular:latest
+    container_name: ocular
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7344"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.ocular
+  main: ocular
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ocular/assets/icon.png
+  title:
+    en_US: Ocular
+  index: /
+  port_map: "7344"
+  scheme: http
+  version: "v2.5.0"

@@ -1,0 +1,54 @@
+name: paca
+
+services:
+  paca:
+    image: ghcr.io/hsinghhira/paca:latest@sha256:fb4bbdb170db752d8df3c73cc164c89d313686f71a2bacd447c8ffb2590e2032
+    container_name: paca
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7472
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8000
+        published: "7472"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8000/api/healthz"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.paca
+  main: paca
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.paca/assets/icon.png
+  title:
+    en_US: "Paca"
+  index: /
+  port_map: "7472"
+  scheme: http
+  version: "0.24.0"

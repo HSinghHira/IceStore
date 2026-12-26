@@ -1,0 +1,50 @@
+name: strava-dawarich-sync
+
+services:
+  strava-dawarich-sync:
+    image: ghcr.io/hsinghhira/strava-dawarich-sync:latest@sha256:29c51bef7e89620f1dd737d8b89824d9f65d8760444b54ecbde5b93f0188bb49
+    container_name: strava-dawarich-sync
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - STRAVA_CLIENT_ID=
+      - STRAVA_CLIENT_SECRET=
+      - DAWARICH_URL=
+      - DAWARICH_API_KEY=
+    ports:
+      - target: 8080
+        published: "6176"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.strava-dawarich-sync
+  main: strava-dawarich-sync
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.strava-dawarich-sync/assets/icon.png
+  title:
+    en_US: Strava to Dawarich
+  index: /
+  port_map: "6176"
+  scheme: http
+  version: "sha-6ce9bfd"

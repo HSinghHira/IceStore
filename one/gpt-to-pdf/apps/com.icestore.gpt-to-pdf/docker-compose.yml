@@ -1,0 +1,51 @@
+name: gpt-to-pdf
+
+services:
+  gpt-to-pdf:
+    image: ghcr.io/hsinghhira/gpt-to-pdf:1.0.0
+    container_name: gpt-to-pdf
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: 256m
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7332"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.gpt-to-pdf
+  main: gpt-to-pdf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gpt-to-pdf/assets/icon.png
+  title:
+    en_US: GPT to PDF
+  index: /
+  port_map: "7332"
+  scheme: http
+  version: "78f1488"

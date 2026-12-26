@@ -1,0 +1,56 @@
+name: algernon
+
+services:
+  algernon:
+    image: ghcr.io/hsinghhira/algernon:latest@sha256:02e7d5e634b16a6571543fa93aa53770448f3854f7123407c94cf7e9ee3f4be5
+    container_name: algernon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7551"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/www
+        target: /srv/algernon
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/lib/algernon
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:3000/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.algernon
+  main: algernon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.algernon/assets/icon.png
+  title:
+    en_US: "Algernon"
+  index: /
+  port_map: "7551"
+  scheme: http
+  version: "v1.19.3"

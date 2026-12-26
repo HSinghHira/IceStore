@@ -1,0 +1,67 @@
+name: modcron
+
+services:
+  modcron-init:
+    image: busybox:1.38.0@sha256:5516c7597abcdb5e2e266dc8a8a7347621cd98a74be46e9006b9f3626f8cf83b
+    container_name: modcron-init
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    command: ["chown", "-R", "10001:10001", "/data"]
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 32M
+        reservations:
+          cpus: "0.00"
+          memory: 8M
+  modcron:
+    image: ghcr.io/modcron/modcron:0.3.255@sha256:7ae89ecfd6e71883a0ebd018853548cdb0b16333a391812b51a864f8d2821faa
+    container_name: modcron
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    depends_on:
+      modcron-init:
+        condition: service_completed_successfully
+    environment:
+      - TZ=$TZ
+      - MODCRON_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7512
+    ports:
+      - target: 8080
+        published: "7512"
+        protocol: tcp
+      - target: 8081
+        published: "7513"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.modcron
+  main: modcron
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.modcron/assets/icon.png
+  title:
+    en_US: "Modcron"
+  index: /
+  port_map: "7512"
+  scheme: http
+  version: "0.3.255"

@@ -1,0 +1,60 @@
+name: booklore
+
+services:
+  booklore:
+    image: ghcr.io/hsinghhira/booklore:latest@sha256:6e343f0d65c3b877394b0f33766505c6d4fd9ba862b3f5eb6b1467817b36edd9
+    container_name: booklore
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=$PUID
+      - GROUP_ID=$PGID
+    ports:
+      - target: 6060
+        published: "7571"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/bookdrop
+        target: /bookdrop
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6060/api/v1/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.booklore
+  main: booklore
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.booklore/assets/icon.png
+  title:
+    en_US: "BookLore"
+  index: /
+  port_map: "7571"
+  scheme: http
+  version: "v2.4.0"

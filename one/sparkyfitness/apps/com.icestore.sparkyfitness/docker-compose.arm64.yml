@@ -1,0 +1,48 @@
+name: sparkyfitness
+
+services:
+  sparkyfitness:
+    image: ghcr.io/hsinghhira/sparkyfitness:latest@sha256:52f296943a91b2a1a5c1a51868c250dfcd8f283992de6e0afb381c53aaff3207
+    container_name: sparkyfitness
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7803
+      - ADMIN_EMAIL=
+    ports:
+      - target: 8080
+        published: "7803"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.sparkyfitness
+  main: sparkyfitness
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sparkyfitness/assets/icon.png
+  title:
+    en_US: "SparkyFitness"
+  index: /
+  port_map: "7803"
+  scheme: http
+  version: "v1.14.1"

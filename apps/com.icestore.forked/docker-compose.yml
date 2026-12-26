@@ -1,0 +1,48 @@
+name: forked
+
+services:
+  forked:
+    image: ghcr.io/hsinghhira/forked:latest
+    container_name: forked
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8081
+        published: "7900"
+        protocol: tcp
+      - target: 8080
+        published: "7901"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+x-casaos:
+  id: com.icestore.forked
+  main: forked
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.forked/assets/icon.png
+  title:
+    en_US: Forked
+  index: /
+  port_map: "7900"
+  scheme: http
+  version: "1.2.0"

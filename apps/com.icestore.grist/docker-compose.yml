@@ -1,0 +1,44 @@
+name: grist
+
+services:
+  grist:
+    image: ghcr.io/hsinghhira/grist:latest
+    container_name: grist
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GRIST_DEFAULT_EMAIL=admin@example.com
+      - GRIST_SINGLE_ORG=docs
+    ports:
+      - target: 8484
+        published: "7205"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/persist
+        target: /persist
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8484/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.grist
+  main: grist
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.grist/assets/icon.png
+  title:
+    en_US: "Grist"
+  index: /
+  port_map: "7205"
+  scheme: http
+  version: "1.7.23"

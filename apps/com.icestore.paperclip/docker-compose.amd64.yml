@@ -1,0 +1,46 @@
+name: paperclip
+
+services:
+  paperclip:
+    image: ghcr.io/hsinghhira/paperclip:latest@sha256:ef4a1c2da8624b4fb9b94a7d5a32b9591555c78942e289c33c3f53aa92cda6a6
+    container_name: paperclip
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PAPERCLIP_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7902
+    ports:
+      - target: 3100
+        published: "7902"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/paperclip
+        target: /paperclip
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3100/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 6G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.paperclip
+  main: paperclip
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.paperclip/assets/icon.png
+  title:
+    en_US: Paperclip
+  index: /
+  port_map: "7902"
+  scheme: http
+  version: "2026.1221.0"

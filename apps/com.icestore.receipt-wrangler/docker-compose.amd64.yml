@@ -1,0 +1,44 @@
+name: receipt-wrangler
+
+services:
+  receipt-wrangler:
+    image: ghcr.io/hsinghhira/receipt-wrangler:latest@sha256:dcdb5edbbffd2b4f7abaec8d2ed3d9b8b20efecc9730a77c8d20574ffb5a8424
+    container_name: receipt-wrangler
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7766"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/receipts
+        target: /app/receipt-wrangler-api/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.receipt-wrangler
+  main: receipt-wrangler
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.receipt-wrangler/assets/icon.png
+  title:
+    en_US: "Receipt Wrangler"
+  index: /
+  port_map: "7766"
+  scheme: http
+  version: "v7.4.1"

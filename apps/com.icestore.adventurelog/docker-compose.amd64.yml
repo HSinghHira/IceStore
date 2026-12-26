@@ -1,0 +1,57 @@
+name: adventurelog
+
+services:
+  adventurelog:
+    image: ghcr.io/hsinghhira/adventurelog:latest@sha256:5fe6c1071cc934462dffe85f313f2c5af37c589bb1518179a8a727f642dbd84d
+    container_name: adventurelog
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SITE_URL=http://[ZIMAOS-IP-ADDRESS]:7572
+      - DJANGO_ADMIN_EMAIL=admin@example.com
+      - DJANGO_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7572"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /code/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "python3"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health')"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.adventurelog
+  main: adventurelog
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.adventurelog/assets/icon.png
+  title:
+    en_US: "AdventureLog"
+  index: /
+  port_map: "7572"
+  scheme: http
+  version: "v0.14.0"

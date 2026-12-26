@@ -1,0 +1,51 @@
+name: koillection
+
+services:
+  koillection:
+    image: ghcr.io/hsinghhira/koillection:latest@sha256:9f840628defaea55b94aeaff58bf90480be1f6f502c1c1a00117e2c8bbbcbcdd
+    container_name: koillection
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HTTPS_ENABLED=0
+    ports:
+      - target: 80
+        published: "7001"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.koillection
+  main: koillection
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.koillection/assets/icon.png
+  title:
+    en_US: Koillection
+  index: /
+  port_map: "7001"
+  scheme: http
+  version: "1.9.1"

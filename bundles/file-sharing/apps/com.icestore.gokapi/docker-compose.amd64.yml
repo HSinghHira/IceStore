@@ -1,0 +1,50 @@
+name: gokapi
+
+services:
+  gokapi:
+    image: f0rc3/gokapi:v2.2.4@sha256:065e1a518711d716619e0b15a5e1895457f62e055548d463e05ccc711fe643fe
+    container_name: gokapi
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 53842
+        published: "6874"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:53842/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.gokapi
+  main: gokapi
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gokapi/assets/icon.png
+  title:
+    en_US: Gokapi
+  index: /admin
+  port_map: "6874"
+  scheme: http
+  version: "v2.2.4"

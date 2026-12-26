@@ -1,0 +1,46 @@
+name: rybbit
+
+services:
+  rybbit:
+    image: ghcr.io/hsinghhira/rybbit:latest@sha256:395f848e81736b3cd7c6d292c2803207945a43602772f5fdc2bc368a2406be66
+    container_name: rybbit
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7573
+    ports:
+      - target: 8080
+        published: "7573"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.25"
+          memory: 1024M
+x-casaos:
+  id: com.icestore.rybbit
+  main: rybbit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rybbit/assets/icon.png
+  title:
+    en_US: Rybbit
+  index: /
+  port_map: "7573"
+  scheme: http
+  version: "v2.10.0"

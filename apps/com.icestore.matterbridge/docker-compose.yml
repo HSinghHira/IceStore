@@ -1,0 +1,53 @@
+name: matterbridge
+
+services:
+  matterbridge:
+    # auto-update: keep-major
+    image: luligu/matterbridge:3.11.9
+    container_name: matterbridge
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /root/Matterbridge
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /root/.matterbridge
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /root/.mattercert
+        bind:
+          create_host_path: true
+    command: ["matterbridge", "--docker", "--frontend", "7919"]
+    healthcheck:
+      test: ["CMD-SHELL", "mb_health http://localhost:7919/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.matterbridge
+  main: matterbridge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.matterbridge/assets/icon.png
+  title:
+    en_US: "Matterbridge"
+  index: /
+  port_map: "7919"
+  scheme: http
+  version: "3.11.9"

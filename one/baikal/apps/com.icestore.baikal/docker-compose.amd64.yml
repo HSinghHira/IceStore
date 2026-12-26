@@ -1,0 +1,47 @@
+name: baikal
+
+services:
+  baikal:
+    image: ckulka/baikal:0.10.1-nginx@sha256:d668f22be09d577ba2e8104d246bfccd61e5c3b99741ae222886be548ac620ca
+    container_name: baikal
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "6836"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/baikal/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/baikal/Specific
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.baikal
+  main: baikal
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.baikal/assets/icon.png
+  title:
+    en_US: Baïkal
+  index: /
+  port_map: "6836"
+  scheme: http
+  version: "0.10.1-nginx"

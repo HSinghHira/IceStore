@@ -1,0 +1,47 @@
+name: samba
+
+services:
+  samba:
+    image: ghcr.io/hsinghhira/samba:latest@sha256:e17e638d5ee9ae8b1e7c184e321167f96505d86a0835c84f00b8dbcdf8ffce8b
+    container_name: samba
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NAME=Shared
+      - USER=samba
+      - PASS=
+    ports:
+      - target: 445
+        published: "7455"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/shared
+        target: /shared
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.samba
+  main: samba
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.samba/assets/icon.png
+  title:
+    en_US: "Samba"
+  index: /
+  port_map: "7455"
+  scheme: http
+  version: "4.23.10"

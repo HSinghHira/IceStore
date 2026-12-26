@@ -1,0 +1,45 @@
+name: floci
+
+services:
+  floci:
+    image: floci/floci:2.7.0
+    container_name: floci
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - FLOCI_BASE_URL=http://localhost:7260
+      - FLOCI_STORAGE_MODE=hybrid
+      - FLOCI_SERVICES_UI_PORT=7280
+    ports:
+      - target: 4566
+        published: "7260"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.floci
+  main: floci
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.floci/assets/icon.png
+  title:
+    en_US: "Floci"
+  index: /_floci/ui
+  port_map: "7260"
+  scheme: http
+  version: "2.7.0"

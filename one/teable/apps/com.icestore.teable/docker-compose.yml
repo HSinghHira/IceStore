@@ -1,0 +1,46 @@
+name: teable
+
+services:
+  teable:
+    image: ghcr.io/hsinghhira/teable:latest
+    container_name: teable
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_ORIGIN=http://[ZIMAOS-IP-ADDRESS]:7518
+    ports:
+      - target: 3000
+        published: "7518"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.teable
+  main: teable
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.teable/assets/icon.png
+  title:
+    en_US: "Teable"
+  index: /
+  port_map: "7518"
+  scheme: http
+  version: "release.2026-12-23T13-42-39Z.4470"

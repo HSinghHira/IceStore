@@ -1,0 +1,46 @@
+name: komga
+
+services:
+  komga:
+    image: gotson/komga:1.30.3@sha256:16379933d1c3eba111fb2d682d43311aa743f0ac1631cadad002e34f378bd1cb
+    container_name: komga
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 25600
+        published: "6819"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:25600/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.komga
+  main: komga
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.komga/assets/icon.png
+  title:
+    en_US: Komga
+  index: /
+  port_map: "6819"
+  scheme: http
+  version: "1.30.3"

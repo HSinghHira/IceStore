@@ -1,0 +1,61 @@
+name: filebrowser
+
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.63.23@sha256:6ab3014ea7bae5a383be090c9812b2afadc522645b5969fcc4a7dbad3478c759
+    container_name: filebrowser
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7521"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA
+        target: /srv
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1:80/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.filebrowser
+  main: filebrowser
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.filebrowser/assets/icon.png
+  title:
+    en_US: "File Browser"
+  index: /
+  port_map: "7521"
+  scheme: http
+  version: "v2.63.23"

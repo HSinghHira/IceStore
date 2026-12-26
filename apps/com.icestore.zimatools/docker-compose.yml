@@ -1,0 +1,56 @@
+name: zimatools
+
+services:
+  zimatools:
+    image: ghcr.io/hsinghhira/zimatools:latest
+    container_name: zimatools
+    hostname: zimatools
+    restart: unless-stopped
+    stop_grace_period: 20s
+    init: true
+    network_mode: bridge
+    ports:
+      - target: 8080
+        published: "7334"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+      - ZIMATOOLS_ADMIN_PASSWORD=
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.zimatools
+  main: zimatools
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.zimatools/assets/icon.png
+  title:
+    en_US: ZimaTools
+  index: /
+  port_map: "7334"
+  scheme: http
+  version: "86edf65"

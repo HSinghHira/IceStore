@@ -1,0 +1,51 @@
+name: zoneminder
+
+services:
+  zoneminder:
+    image: ghcr.io/hsinghhira/zoneminder:latest@sha256:07074afea78dd4e4999bdeed424bc61f8931699365bc54fb371dec3b0235afa4
+    container_name: zoneminder
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7673"
+        protocol: tcp
+      - target: 7674
+        published: "7674"
+        protocol: tcp
+      - target: 7674
+        published: "7674"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/events
+        target: /var/cache/zoneminder
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.zoneminder
+  main: zoneminder
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.zoneminder/assets/icon.png
+  title:
+    en_US: ZoneMinder
+  index: /zm/
+  port_map: "7673"
+  scheme: http
+  version: "1.39.62"

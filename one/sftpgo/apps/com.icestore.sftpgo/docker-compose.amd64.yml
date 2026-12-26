@@ -1,0 +1,51 @@
+name: sftpgo
+
+services:
+  sftpgo:
+    image: drakkan/sftpgo:v2.8.0@sha256:aa49bd4ac3c8dd961ecb05742c6f459603ea9047e3bd6208b599dc29fb6100c4
+    container_name: sftpgo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6739"
+        protocol: tcp
+      - target: 2022
+        published: "6740"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/sftpgo
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /srv/sftpgo
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.sftpgo
+  main: sftpgo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sftpgo/assets/icon.png
+  title:
+    en_US: SFTPGo
+  index: /web/admin
+  port_map: "6739"
+  scheme: http
+  version: "v2.8.0"

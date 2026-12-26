@@ -1,0 +1,52 @@
+name: codetta
+
+services:
+  codetta:
+    image: ghcr.io/gavndev/codetta:0.25.2@sha256:f76f0a7f72ecbe150331760efba8bc9c8232c40d2f08c16fe8c0bab8fcc4edd8
+    container_name: codetta
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8111
+        published: "7355"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8111/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.codetta
+  main: codetta
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.codetta/assets/icon.png
+  title:
+    en_US: Codetta
+  index: /
+  port_map: "7355"
+  scheme: http
+  version: "0.25.2"

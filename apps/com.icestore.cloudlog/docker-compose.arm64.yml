@@ -1,0 +1,45 @@
+name: cloudlog
+
+services:
+  cloudlog:
+    image: ghcr.io/hsinghhira/cloudlog:latest@sha256:30f953efd345a07b85aa8684da20c5d4fd61aba1456d49b1d5ecec6cffb3d8e4
+    container_name: cloudlog
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7844"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/index.php/user/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.cloudlog
+  main: cloudlog
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cloudlog/assets/icon.png
+  title:
+    en_US: "Cloudlog"
+  index: /
+  port_map: "7844"
+  scheme: http
+  version: "3.2.0"

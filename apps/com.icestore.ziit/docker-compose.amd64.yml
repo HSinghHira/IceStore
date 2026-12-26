@@ -1,0 +1,47 @@
+name: ziit
+
+services:
+  ziit:
+    image: ghcr.io/hsinghhira/ziit:latest@sha256:ae80f02eb1cef11d43abaa5282cea21e35d90b35ab961192935aa002ca208132
+    container_name: ziit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7798
+    ports:
+      - target: 8080
+        published: "7798"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.ziit
+  main: ziit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ziit/assets/icon.png
+  title:
+    en_US: "Ziit"
+  index: /
+  port_map: "7798"
+  scheme: http
+  version: "v1.3.5"

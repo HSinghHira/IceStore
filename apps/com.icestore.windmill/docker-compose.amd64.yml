@@ -1,0 +1,46 @@
+name: windmill
+
+services:
+  windmill:
+    image: ghcr.io/hsinghhira/windmill:latest@sha256:2b616088f7449d317b594747605931517d4eee7a3c6d42e5c61413603910f643
+    container_name: windmill
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    shm_size: 1g
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "7519"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.windmill
+  main: windmill
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.windmill/assets/icon.png
+  title:
+    en_US: "Windmill"
+  index: /
+  port_map: "7519"
+  scheme: http
+  version: "1.921.1"

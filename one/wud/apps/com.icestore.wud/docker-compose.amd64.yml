@@ -1,0 +1,45 @@
+name: wud
+
+services:
+  wud:
+    image: getwud/wud:9.11.0@sha256:0bf97794c41b29e186cfe9202900bc6da9c9e35680751d0621a6dc528d1bba4a
+    container_name: wud
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WUD_AUTH_ADMIN_USER=admin
+      - WUD_AUTH_ADMIN_PASSWORD=
+    ports:
+      - target: 3000
+        published: "7367"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/store
+        target: /store
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.wud
+  main: wud
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wud/assets/icon.png
+  title:
+    en_US: WUD
+  index: /
+  port_map: "7367"
+  scheme: http
+  version: "9.11.0"

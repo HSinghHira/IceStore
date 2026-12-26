@@ -1,0 +1,46 @@
+name: onloc
+
+services:
+  onloc:
+    image: ghcr.io/hsinghhira/onloc:latest@sha256:500906345b4f92b0957c727f03c4cf7fdc8e99fb913ac74cfda18d61b29a4024
+    container_name: onloc
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7794"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.onloc
+  main: onloc
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.onloc/assets/icon.png
+  title:
+    en_US: "Onloc"
+  index: /
+  port_map: "7794"
+  scheme: http
+  version: "1.4.1"

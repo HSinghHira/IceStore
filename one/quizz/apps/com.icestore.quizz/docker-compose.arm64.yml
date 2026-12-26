@@ -1,0 +1,46 @@
+name: quizz
+
+services:
+  quizz:
+    image: ghcr.io/hsinghhira/quizz:latest@sha256:55d0ba2812f59d0842f23d9c7afd8954ea92c76f97c43f519d5f510812072c9d
+    container_name: quizz
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 3000
+        published: "7597"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/public"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.quizz
+  main: quizz
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.quizz/assets/icon.png
+  title:
+    en_US: "Quizz"
+  index: /admin
+  port_map: "7597"
+  scheme: http
+  version: "c3e013e"

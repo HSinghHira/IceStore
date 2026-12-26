@@ -1,0 +1,46 @@
+name: gitea-mirror
+
+services:
+  gitea-mirror:
+    image: ghcr.io/raylabshq/gitea-mirror:v3.99.4@sha256:8b8f1ca6a3dd37f5c4cf93d98488de142cbd46563fca833a5c0f709e6407e1ed
+    container_name: gitea-mirror
+    restart: unless-stopped
+    stop_grace_period: 20s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4321
+        published: "7353"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4321/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.gitea-mirror
+  main: gitea-mirror
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gitea-mirror/assets/icon.png
+  title:
+    en_US: Gitea Mirror
+  index: /
+  port_map: "7353"
+  scheme: http
+  version: "v3.99.4"

@@ -1,0 +1,54 @@
+name: trackie
+
+services:
+  trackie:
+    image: ghcr.io/hsinghhira/trackie:latest@sha256:fc54365928bbebe89b1ca3eda4113869d21782ba285fcffd3d9c9505d9a9c2a7
+    container_name: trackie
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6164
+      - ACTUAL_OPENID_CLIENT_ID=
+      - ACTUAL_OPENID_CLIENT_SECRET=
+    ports:
+      - target: 8080
+        published: "6164"
+        protocol: tcp
+      - target: 8081
+        published: "6165"
+        protocol: tcp
+      - target: 8082
+        published: "6166"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/icestore-health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.trackie
+  main: trackie
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.trackie/assets/icon.png
+  title:
+    en_US: Trackie (Actual Budget - NZ Fork)
+  index: /
+  port_map: "6164"
+  scheme: http
+  version: "26.11.0-trackie.1"

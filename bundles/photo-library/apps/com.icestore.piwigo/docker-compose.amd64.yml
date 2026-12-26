@@ -1,0 +1,55 @@
+name: piwigo
+
+services:
+  piwigo:
+    image: ghcr.io/hsinghhira/piwigo:latest@sha256:142e7a74fd0737bf90962fc662901cf11008a4a3889d68214eab18fc25915096
+    container_name: piwigo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7104"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/gallery
+        target: /gallery
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.piwigo
+  main: piwigo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.piwigo/assets/icon.png
+  title:
+    en_US: "Piwigo"
+  index: /
+  port_map: "7104"
+  scheme: http
+  version: "16.5.0"

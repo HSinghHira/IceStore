@@ -1,0 +1,55 @@
+name: librebooking
+
+services:
+  librebooking:
+    image: ghcr.io/hsinghhira/librebooking:latest@sha256:a309a13faf2f638b0fd79f9a645083f9769a5d303d5346458dbbea91bdbef35f
+    container_name: librebooking
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LB_SCRIPT_URL=http://CHANGEME_LAN_IP:7755/Web
+    ports:
+      - target: 8080
+        published: "7755"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads/images
+        target: /var/www/html/Web/uploads/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads/reservation
+        target: /var/www/html/Web/uploads/reservation
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.librebooking
+  main: librebooking
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.librebooking/assets/icon.png
+  title:
+    en_US: "LibreBooking"
+  index: /Web/
+  port_map: "7755"
+  scheme: http
+  version: "8.0.0"

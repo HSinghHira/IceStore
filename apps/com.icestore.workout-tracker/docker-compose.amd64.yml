@@ -1,0 +1,45 @@
+name: workout-tracker
+
+services:
+  workout-tracker:
+    image: ghcr.io/hsinghhira/workout-tracker:latest@sha256:1752f61634d3dbc6638b362f56cea153791b3382e3b3c788e8341c5b235d3dfa
+    container_name: workout-tracker
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7603"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sSLf -o /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.workout-tracker
+  main: workout-tracker
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.workout-tracker/assets/icon.png
+  title:
+    en_US: "Workout Tracker"
+  index: /
+  port_map: "7603"
+  scheme: http
+  version: "3.1.0"

@@ -1,0 +1,47 @@
+name: surmai
+
+services:
+  surmai:
+    image: ghcr.io/hsinghhira/surmai:latest@sha256:2cee42303eb1f6bc8eba4219eec01a35da9b12c42de7792f145e0425a1eeec09
+    container_name: surmai
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SURMAI_ADMIN_EMAIL=admin@surmai.local
+      - SURMAI_ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7352"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /pb_data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.surmai
+  main: surmai
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.surmai/assets/icon.png
+  title:
+    en_US: Surmai
+  index: /
+  port_map: "7352"
+  scheme: http
+  version: "v0.7.0"

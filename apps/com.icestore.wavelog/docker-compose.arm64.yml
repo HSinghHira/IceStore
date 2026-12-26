@@ -1,0 +1,61 @@
+name: wavelog
+
+services:
+  wavelog:
+    image: ghcr.io/hsinghhira/wavelog:latest@sha256:b3580d81e12910f559506c5aea700a270b2e3a542ce90c8c41b139d3e72207dd
+    container_name: wavelog
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7951"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/html/application/config/docker
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/html/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/userdata
+        target: /var/www/html/userdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backup
+        target: /var/www/html/backup
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.wavelog
+  main: wavelog
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wavelog/assets/icon.png
+  title:
+    en_US: "Wavelog"
+  index: /
+  port_map: "7951"
+  scheme: http
+  version: "3.2.7"

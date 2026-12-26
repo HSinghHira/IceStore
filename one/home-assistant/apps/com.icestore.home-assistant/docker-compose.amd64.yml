@@ -1,0 +1,46 @@
+name: home-assistant
+
+services:
+  home-assistant:
+    image: ghcr.io/hsinghhira/home-assistant:latest@sha256:1f0ddc712d5be754c846496291f8563222ab4d9f2cf957c7399a9dccec4fdb47
+    container_name: home-assistant
+    restart: unless-stopped
+    stop_grace_period: 240s
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /run/dbus
+        target: /run/dbus
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7276/manifest.json"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.home-assistant
+  main: home-assistant
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.home-assistant/assets/icon.png
+  title:
+    en_US: Home Assistant
+  index: /
+  port_map: "7276"
+  scheme: http
+  version: "2026.12.3"

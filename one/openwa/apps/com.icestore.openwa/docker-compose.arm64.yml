@@ -1,0 +1,52 @@
+name: openwa
+
+services:
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:0.42.0@sha256:f1448beff4d5535d890696bba863989303c98eaa5c5d29541ca20c36a1a3317c
+    container_name: openwa
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    shm_size: "512mb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2785
+        published: "7712"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:2785/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.openwa
+  main: openwa
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openwa/assets/icon.png
+  title:
+    en_US: "OpenWA"
+  index: /
+  port_map: "7712"
+  scheme: http
+  version: "0.42.0"
