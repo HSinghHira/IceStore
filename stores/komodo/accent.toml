@@ -1,0 +1,61 @@
+# Accent from IceStore (https://icestore.hsinghhira.me/app/accent/).
+# Generated from Apps/accent/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "accent"
+description = "Translation management for developers, with a CLI, GitHub sync and machine translation."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7478/"]
+file_contents = '''
+# Generated from Apps/accent/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/accent.yml.
+name: accent
+services:
+  accent:
+    image: ghcr.io/hsinghhira/accent:latest
+    container_name: accent
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://localhost:7478
+    - DUMMY_LOGIN_ENABLED=1
+    ports:
+    - target: 4000
+      published: '7478'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:4000/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
