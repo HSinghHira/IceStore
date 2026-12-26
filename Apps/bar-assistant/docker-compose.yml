@@ -1,0 +1,153 @@
+name: bar-assistant
+
+services:
+  bar-assistant:
+    image: ghcr.io/hsinghhira/bar-assistant:latest
+    container_name: bar-assistant
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7486
+    ports:
+      - target: 8080
+        published: "7486"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/bar
+        target: /var/www/cocktails/storage/bar-assistant
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/bar/api/server/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bar-assistant/icon.png
+    x-casaos:
+      id: com.icestore.bar-assistant
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Bar Assistant at. It is only used in links in emails; the app itself works on any address. Change localhost to your ZimaOS IP, like http://[ZIMAOS-IP-ADDRESS]:7486, if you set up email.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Bar Assistant web app, API at /bar and search at /search, published on host as 7486
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Meilisearch index and the app and search keys. Back this folder up.
+        - container: /var/www/cocktails/storage/bar-assistant
+          description:
+            en_US: >-
+              The SQLite database, your cocktail and ingredient pictures, exports and backups. Back this folder up.
+
+x-casaos:
+  id: com.icestore.bar-assistant
+  architectures:
+    - amd64
+    - arm64
+  main: bar-assistant
+  author: HSinghHira
+  category: Home
+  developer: "karlomikus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bar-assistant/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bar-assistant/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bar-assistant/screenshot-1.png
+  title:
+    en_US: "Bar Assistant"
+  tagline:
+    en_US: "Your home bar manager: cocktail recipes, your shelf and what you can make."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bar-assistant/](https://icestore.hsinghhira.me/app/bar-assistant/) for full details
+
+
+      Bar Assistant keeps your home bar in order. Add the bottles on your shelf and it shows which cocktails you can make right now, with a starter set of about 700 recipes and pictures. Write your own recipes, rate and collect them, build a shopping list and a printable menu, and share a bar with friends. Salt Rim, the web app, and Meilisearch search are inside the app.
+
+
+      **Features**
+
+
+      - Starter set of about 700 cocktails with pictures
+
+
+      - Your shelf and the cocktails you can make with it
+
+
+      - Fast search and filters by ingredient, method, strength and tags
+
+
+      - Your own recipes, ratings, notes and collections
+
+
+      - Shopping list, menus and calculators
+
+
+      - Several bars and users, with invites
+
+
+      **How to use?**
+
+
+      1. Open Bar Assistant from the Zima OS dashboard.
+
+
+      2. Choose Register to make your account, then sign in.
+
+
+      3. Create a bar with the starter cocktails, then add the bottles you have to your shelf.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about two minutes while the database and search are set up.
+
+
+        2. Open the app and choose Register to make your account.
+
+
+        3. Create your bar and tick the starter cocktails and ingredients to get about 700 recipes.
+
+
+        4. Anyone who can open the page can register. Set ALLOW_REGISTRATION to false in the app settings once your accounts are made.
+
+
+        5. More settings are listed on the Bar Assistant page at https://icestore.hsinghhira.me/app/bar-assistant/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7486"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.17.1"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Bar Assistant 6.17.1, Salt Rim 5.15.1 and Meilisearch v1.60.2 in one container on port 7486
+  repo: "https://github.com/karlomikus/bar-assistant"
+  support: "https://github.com/karlomikus/bar-assistant/issues"
+  docs: "https://docs.barassistant.app/"
