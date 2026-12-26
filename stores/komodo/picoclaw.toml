@@ -1,0 +1,60 @@
+# PicoClaw from IceStore (https://icestore.hsinghhira.me/app/picoclaw/).
+# Generated from Apps/picoclaw/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "picoclaw"
+description = "A tiny AI assistant with a web dashboard, chat channels, skills and tools."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7485/"]
+file_contents = '''
+# Generated from Apps/picoclaw/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/picoclaw.yml.
+name: picoclaw
+services:
+  picoclaw:
+    image: sipeed/picoclaw:v0.3.1-launcher
+    container_name: picoclaw
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PICOCLAW_GATEWAY_HOST=0.0.0.0
+    ports:
+    - target: 18800
+      published: '7485'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /root/.picoclaw
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:18800/launcher-setup
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
