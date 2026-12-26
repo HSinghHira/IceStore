@@ -1,0 +1,59 @@
+# MacroTrackr from IceStore (https://icestore.hsinghhira.me/app/macrotrackr/).
+# Generated from Apps/macrotrackr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "macrotrackr"
+description = "Calorie and macro tracker with meal logging, goals and progress charts, all on your own server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7490/"]
+file_contents = '''
+# Generated from Apps/macrotrackr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/macrotrackr.yml.
+name: macrotrackr
+services:
+  macrotrackr:
+    image: ghcr.io/hsinghhira/macrotrackr:latest
+    container_name: macrotrackr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '7490'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
