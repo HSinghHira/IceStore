@@ -1,0 +1,140 @@
+name: minidlna
+
+services:
+  minidlna:
+    image: vladgh/minidlna:1.4.0
+    container_name: minidlna
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+      - MINIDLNA_PORT=8325
+      - MINIDLNA_MEDIA_DIR=/media
+      - MINIDLNA_FRIENDLY_NAME=ZimaOS
+      - MINIDLNA_INOTIFY=yes
+    volumes:
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /minidlna
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minidlna/icon.png
+    x-casaos:
+      id: com.icestore.minidlna
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: MINIDLNA_PORT
+          description:
+            en_US: >-
+              The status page and media port.
+        - container: MINIDLNA_MEDIA_DIR
+          description:
+            en_US: >-
+              The folder to share.
+        - container: MINIDLNA_FRIENDLY_NAME
+          description:
+            en_US: >-
+              The name TVs show.
+        - container: MINIDLNA_INOTIFY
+          description:
+            en_US: >-
+              Watch the folder for new files.
+      ports:
+        - container: "8325"
+          description:
+            en_US: >-
+              MiniDLNA web page (http), published on host as 8325
+      volumes:
+        - container: /media
+          description:
+            en_US: >-
+              The media folder that is shared.
+        - container: /minidlna
+          description:
+            en_US: >-
+              MiniDLNA's media database.
+
+x-casaos:
+  id: com.icestore.minidlna
+  architectures:
+    - amd64
+    - arm64
+  main: minidlna
+  author: HSinghHira
+  category: Media
+  developer: "ReadyMedia"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/minidlna/icon.png
+  title:
+    en_US: MiniDLNA
+  tagline:
+    en_US: A light DLNA server that plays your media on TVs and consoles.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/minidlna/](https://icestore.app/app/minidlna/) for full details
+
+      MiniDLNA (ReadyMedia) shares your videos, music and pictures with
+      DLNA and UPnP players such as smart TVs, game consoles and phone
+      apps. It scans your folders and shows a small status page with the
+      number of files.
+
+
+      **Features**
+
+
+      - Shares video, music and pictures
+
+      - Works with smart TVs and consoles
+
+      - Watches folders for new files
+
+      - Status page
+
+      - Very light
+
+
+      **How to use?**
+
+
+      1. Put your media in /DATA/Media.
+
+      2. Open your TV's media app and pick ZimaOS.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8325 to see the status.
+  tips:
+    before_install:
+      en_US: >-
+        1. The app runs on the host network so TVs can find it.
+
+        2. It shares /DATA/Media. The status page is at
+        http://[ZIMAOS-IP-ADDRESS]:8325.
+  index: /
+  port_map: "8325"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on vladgh/minidlna 1.4.0
+  repo: "https://github.com/vladgh/docker_base_images"
+  support: "https://github.com/vladgh/docker_base_images/issues"
