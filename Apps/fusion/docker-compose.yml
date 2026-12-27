@@ -1,0 +1,142 @@
+name: fusion
+
+services:
+  fusion:
+    image: ghcr.io/hsinghhira/fusion:latest
+    container_name: fusion
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7546"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fusion/icon.png
+    x-casaos:
+      id: com.icestore.fusion
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Fusion web reader and the Fever and Google Reader APIs,
+              published on host as 7546
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Fusion's database (fusion.db) with your feeds and articles,
+              plus .icestore-password with the password. Back this folder
+              up.
+
+x-casaos:
+  id: com.icestore.fusion
+  architectures:
+    - amd64
+    - arm64
+  main: fusion
+  author: HSinghHira
+  category: Productivity
+  developer: "46"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fusion/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fusion/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fusion/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fusion/screenshot-1.png
+  title:
+    en_US: Fusion
+  tagline:
+    en_US: A calm, light RSS reader with full-text search and app sync.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/fusion/](https://icestore
+      .hsinghhira.me/app/fusion/) for full details
+
+      Fusion is a lightweight RSS and Atom reader for one person.
+      Subscribe to your feeds, read in a clean, quiet layout on desktop or
+      phone, and keep your favourite feed apps in sync through the Fever
+      and Google Reader APIs.
+
+
+      **Features**
+
+
+      - Clean reader with side or centered layout, light and dark themes
+
+      - Full-text search, regex filter rules and bookmarks
+
+      - OPML import and export, and keyboard shortcuts
+
+      - Fever and Google Reader APIs for mobile feed apps
+
+      - Installs as an app on your phone (PWA)
+
+      - Optional sign-in with OIDC single sign-on
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open Fusion from the Zima OS dashboard and sign in with that
+         password.
+
+      3. Add a feed address, or import your OPML file, and start reading.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open the app's logs and find the box marked CREDENTIALS. Copy
+           the password.
+
+        3. Open Fusion from the Zima OS dashboard and sign in.
+
+        4. More settings, like your own password or feeds on your home
+           network, are listed on the Fusion page at
+           https://icestore.hsinghhira.me/app/fusion/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7546"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.3.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/0x2e/fusion 1.3.2
+      - Web reader on port 7546, database in /data
+      - Every install gets its own password, shown in the CREDENTIALS box in the log
+  repo: "https://github.com/0x2E/fusion"
+  support: "https://github.com/0x2E/fusion/issues"
+  docs: "https://github.com/0x2E/fusion/blob/main/.env.example"
