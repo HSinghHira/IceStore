@@ -1,0 +1,121 @@
+name: spotdl
+
+services:
+  spotdl:
+    image: spotdl/spotify-downloader:v4.6.0
+    container_name: spotdl
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command:
+      - "web"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8800"
+      - "--keep-alive"
+      - "--web-use-output-dir"
+      - "--output"
+      - "/music"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8800
+        published: "8204"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Media/Music/spotDL
+        target: /music
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotdl/icon.png
+    x-casaos:
+      id: com.icestore.spotdl
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8800"
+          description:
+            en_US: >-
+              spotDL in your browser (http), published on host
+              as 8204
+      volumes:
+        - container: /music
+          description:
+            en_US: >-
+              Downloaded music.
+
+x-casaos:
+  id: com.icestore.spotdl
+  architectures:
+    - amd64
+    - arm64
+  main: spotdl
+  author: HSinghHira
+  category: Media
+  developer: "spotDL"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotdl/icon.png
+  title:
+    en_US: spotDL
+  tagline:
+    en_US: Download Spotify songs and playlists from YouTube Music.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/spotdl/](https://icestore.hsinghhira.me/app/spotdl/) for full details
+
+      spotDL finds the songs of a Spotify link on YouTube Music and
+      downloads them with album art, lyrics and tags. This app runs
+      spotDL's web page, where you paste a song, album or playlist
+      link and download it.
+
+
+      **Features**
+
+
+      - Songs, albums, playlists and artists
+
+      - Album art, lyrics and tags
+
+      - MP3, M4A, FLAC, Opus and Ogg
+
+      - No Spotify account needed
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8204.
+
+      2. Paste a Spotify link and search.
+
+      3. Download. Files land in /DATA/Media/Music/spotDL.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Music is saved in /DATA/Media/Music/spotDL.
+  index: /
+  port_map: "8204"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.6.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on spotdl/spotify-downloader v4.6.0
+  repo: "https://github.com/spotDL/spotify-downloader"
+  support: "https://github.com/spotDL/spotify-downloader/issues"
