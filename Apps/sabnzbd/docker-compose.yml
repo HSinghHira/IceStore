@@ -1,0 +1,160 @@
+name: sabnzbd
+
+services:
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:5.2.0-ls289
+    container_name: sabnzbd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "7626"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/icon.png
+    x-casaos:
+      id: com.icestore.sabnzbd
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user SABnzbd runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group SABnzbd runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              SABnzbd web app and API, published on host as 7626
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              SABnzbd's settings, including your Usenet server login and
+              API keys, and its history. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage. Point SABnzbd's download folders at a
+              folder under /DATA, like /DATA/Downloads, so Sonarr and
+              Radarr see the same paths.
+
+x-casaos:
+  id: com.icestore.sabnzbd
+  architectures:
+    - amd64
+    - arm64
+  main: sabnzbd
+  author: HSinghHira
+  category: Media
+  developer: "SABnzbd team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sabnzbd/screenshot-1.png
+  title:
+    en_US: SABnzbd
+  tagline:
+    en_US: The easy Usenet downloader, with repair and unpacking built in.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/sabnzbd/](https://icestor
+      e.hsinghhira.me/app/sabnzbd/) for full details
+
+      SABnzbd downloads from Usenet for you. Add an NZB file or let
+      Sonarr, Radarr and Lidarr send them, and SABnzbd fetches the parts
+      from your Usenet provider, checks and repairs them and unpacks the
+      result into your folders, all from a clean web interface that works
+      on your phone too.
+
+
+      **Features**
+
+
+      - Downloads NZB files from your Usenet servers as fast as your line allows
+
+      - Checks, repairs and unpacks downloads on its own
+
+      - Categories, priorities, a schedule and speed limits
+
+      - Works with Sonarr, Radarr, Lidarr and other apps through its API
+
+      - RSS feeds to grab new NZBs automatically
+
+      - Night mode and a layout that works on phones
+
+
+      **How to use?**
+
+
+      1. Open SABnzbd from the Zima OS dashboard. The setup wizard opens.
+
+      2. Enter your Usenet provider's server, username and password.
+
+      3. In Config, Folders, set the download folders to a folder under
+         /DATA, like /DATA/Downloads.
+
+      4. Add SABnzbd to Sonarr and Radarr with its address and the API key
+         from Config, General.
+  tips:
+    before_install:
+      en_US: >-
+        1. The setup wizard opens on first visit. Have your Usenet
+           provider's server and login at hand.
+
+        2. Set the folders in Config, Folders under /DATA, like
+           /DATA/Downloads/complete, so Sonarr and Radarr find the files.
+
+        3. Set a username and password in Config, General, Security.
+  index: /
+  port_map: "7626"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.2.0-ls289"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/sabnzbd 5.2.0
+  repo: "https://github.com/sabnzbd/sabnzbd"
+  support: "https://github.com/sabnzbd/sabnzbd/issues"
+  docs: "https://sabnzbd.org/wiki/"
