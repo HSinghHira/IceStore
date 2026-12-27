@@ -1,0 +1,152 @@
+name: audacity
+
+services:
+  audacity:
+    image: ghcr.io/hsinghhira/audacity:latest
+    container_name: audacity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7690"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audacity/icon.png
+    x-casaos:
+      id: com.icestore.audacity
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Audacity runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Audacity runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Audacity in your browser (https), published on host as 7690
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Audacity's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Audacity can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.audacity
+  architectures:
+    - amd64
+  main: audacity
+  author: HSinghHira
+  category: Media
+  developer: "Muse Group"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audacity/icon.png
+  title:
+    en_US: Audacity
+  tagline:
+    en_US: The Audacity audio editor, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/audacity/](https://icesto
+      re.hsinghhira.me/app/audacity/) for full details
+
+      Audacity is a free and open-source audio editor for cutting, mixing
+      and cleaning up recordings, with many effects. This app runs the
+      desktop version of Audacity on your home server and shows it in a
+      browser tab, so you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - Cut, copy, mix and fade audio
+
+      - Noise reduction and many effects
+
+      - Edit audio files on your ZimaOS storage
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7690 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Audacity in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7690 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7690"
+  scheme: https
+  is_uncontrolled: false
+  version: "4.0.2-ls296"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/audacity 4.0.2
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-audacity"
+  support: "https://github.com/linuxserver/docker-audacity/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
