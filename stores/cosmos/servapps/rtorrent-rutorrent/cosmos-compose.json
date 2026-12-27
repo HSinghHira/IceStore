@@ -1,0 +1,63 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "rTorrent and ruTorrent opens on port 7988 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/rtorrent-rutorrent/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "crazymax/rtorrent-rutorrent:5.3.29-0.16.29",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "RT_INC_PORT=7989",
+        "RT_DHT_PORT=7989"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rtorrent-rutorrent/icon.png"
+      },
+      "ports": [
+        "7988:8080/tcp",
+        "7989:7989/tcp",
+        "7989:7989/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/passwd",
+          "Target": "/passwd"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads",
+          "Target": "/downloads"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

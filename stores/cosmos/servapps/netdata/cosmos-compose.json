@@ -1,0 +1,94 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Netdata opens on port 7994 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/netdata/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "netdata/netdata:v2.13.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netdata/icon.png"
+      },
+      "ports": [
+        "7994:19999/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/etc/netdata"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/lib",
+          "Target": "/var/lib/netdata"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/var/cache/netdata"
+        },
+        {
+          "Type": "bind",
+          "Source": "/proc",
+          "Target": "/host/proc",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/sys",
+          "Target": "/host/sys",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/etc/os-release",
+          "Target": "/host/etc/os-release",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/etc/passwd",
+          "Target": "/host/etc/passwd",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/etc/group",
+          "Target": "/host/etc/group",
+          "ReadOnly": true
+        }
+      ],
+      "cap_add": [
+        "SYS_PTRACE",
+        "SYS_ADMIN"
+      ],
+      "security_opt": [
+        "apparmor:unconfined"
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:19999",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

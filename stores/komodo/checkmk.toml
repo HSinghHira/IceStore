@@ -1,0 +1,49 @@
+# Checkmk Raw from IceStore (https://icestore.hsinghhira.me/app/checkmk/).
+# Generated from Apps/checkmk/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "checkmk"
+description = "Monitor servers, network devices and apps with thousands of ready-made checks."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7995/"]
+file_contents = '''
+# Generated from Apps/checkmk/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/checkmk.yml.
+name: checkmk
+services:
+  checkmk:
+    image: checkmk/check-mk-raw:2.4.0p44
+    container_name: checkmk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    tmpfs:
+    - /opt/omd/sites/cmk/tmp:uid=1000,gid=1000
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5000
+      published: '7995'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/sites
+      target: /omd/sites
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
