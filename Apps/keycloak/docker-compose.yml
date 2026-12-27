@@ -1,0 +1,130 @@
+name: keycloak
+
+services:
+  keycloak:
+    image: ghcr.io/hsinghhira/keycloak:latest
+    container_name: keycloak
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8108"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/keycloak/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/keycloak/icon.png
+    x-casaos:
+      id: com.icestore.keycloak
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Keycloak web page, published on host as 8108
+      volumes:
+        - container: /opt/keycloak/data
+          description:
+            en_US: >-
+              Keycloak's built-in database with realms,
+              users and clients, and .icestore-secrets.env
+              with the first admin password. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.keycloak
+  architectures:
+    - amd64
+    - arm64
+  main: keycloak
+  author: HSinghHira
+  category: Networking
+  developer: "Keycloak"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/keycloak/icon.png
+  title:
+    en_US: Keycloak
+  tagline:
+    en_US: Single sign-on for your apps with OpenID Connect, OAuth 2 and SAML.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/keycloak/](https://icestore.hsinghhira.me/app/keycloak/) for full details
+
+      Keycloak is the open-source identity and access manager from
+      the CNCF. It gives your apps single sign-on with OpenID
+      Connect, OAuth 2 and SAML, with user accounts, groups,
+      roles, two-factor sign-in, social logins and LDAP.
+
+
+      **Features**
+
+
+      - Single sign-on with OpenID Connect OAuth 2 and SAML
+
+      - Users groups and roles in realms
+
+      - Two-factor sign-in and passkeys
+
+      - Social logins and identity brokering
+
+      - LDAP and Active Directory
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8108/admin/ and sign in
+      as admin with that password.
+
+      3. Make a realm for your apps, add users and clients, then
+      make a real admin and delete the temporary one.
+  tips:
+    before_install:
+      en_US: >-
+        1. The temporary admin password is in the CREDENTIALS
+           box in the app's logs.
+
+        2. It runs over plain http on your home network.
+           Browsers need https for some features, so use a
+           reverse proxy with https for anything else.
+
+        3. Apps that sign in with Keycloak must reach it by your
+           ZimaOS IP, not localhost.
+  index: /
+  port_map: "8108"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.8.4"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on keycloak/keycloak 26.8.4
+      - Runs kc.sh start over http with the built-in file database in the data folder
+      - A per-install temporary admin login
+      - shown in the CREDENTIALS box
+  repo: "https://github.com/keycloak/keycloak"
+  support: "https://github.com/keycloak/keycloak/issues"
+  docs: "https://www.keycloak.org/documentation"
