@@ -1,0 +1,147 @@
+name: github-desktop
+
+services:
+  github-desktop:
+    image: ghcr.io/hsinghhira/github-desktop:latest
+    container_name: github-desktop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7864"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/github-desktop/icon.png
+    x-casaos:
+      id: com.icestore.github-desktop
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user GitHub Desktop runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group GitHub Desktop runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              GitHub Desktop in your browser (https), published on host as 7864
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              GitHub Desktop's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.github-desktop
+  architectures:
+    - amd64
+    - arm64
+  main: github-desktop
+  author: HSinghHira
+  category: Developer
+  developer: "GitHub"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/github-desktop/icon.png
+  title:
+    en_US: GitHub Desktop
+  tagline:
+    en_US: The GitHub Desktop Git client on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/github-desktop/](https://icestore.hsinghhira.me/app/github-desktop/) for full details
+
+      GitHub Desktop is GitHub's open-source app for working with
+      Git repositories. You clone, commit, branch and open pull
+      requests without typing Git commands. This app runs the
+      desktop version of GitHub Desktop on your home server and
+      shows it in a browser tab, so you can use it from any
+      computer or tablet.
+
+
+      **Features**
+
+
+      - Clone repositories from GitHub
+
+      - See changes and commit them
+
+      - Branches merges and pull requests
+
+      - Works with any Git remote
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7864 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Sign in to GitHub and clone a repository into the home
+      folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7864 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/github-desktop/config.
+  index: /
+  port_map: "7864"
+  scheme: https
+  is_uncontrolled: false
+  version: "release-3.4.13-linux1-ls235"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/github-desktop release-3.4.13-linux1-ls235
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-github-desktop"
+  support: "https://github.com/linuxserver/docker-github-desktop/issues"
+  docs: "https://docs.linuxserver.io/images/docker-github-desktop/"
