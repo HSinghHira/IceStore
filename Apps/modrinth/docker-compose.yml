@@ -1,0 +1,148 @@
+name: modrinth
+
+services:
+  modrinth:
+    image: ghcr.io/hsinghhira/modrinth:latest
+    container_name: modrinth
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8173"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/modrinth/icon.png
+    x-casaos:
+      id: com.icestore.modrinth
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Modrinth App runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Modrinth App runs as. It is filled in by
+              ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Modrinth App in your browser (https), published on
+              host as 8173
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Modrinth App's home folder in the container: its
+              settings and anything you save there. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.modrinth
+  architectures:
+    - amd64
+  main: modrinth
+  author: HSinghHira
+  category: Media
+  developer: "Modrinth"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/modrinth/icon.png
+  title:
+    en_US: Modrinth App
+  tagline:
+    en_US: Modrinth App on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/modrinth/](https://icestore.hsinghhira.me/app/modrinth/) for full details
+
+      The Modrinth App is an open-source Minecraft launcher. It
+      installs and updates mods, modpacks, resource packs and shaders
+      from Modrinth and keeps each setup in its own instance. This app
+      runs it on your home server, shown in a browser tab.
+
+
+      **Features**
+
+
+      - Install mods and modpacks from Modrinth
+
+      - Separate instances for each setup
+
+      - Keeps mods up to date
+
+      - Fabric, Forge, Quilt and NeoForge
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8173 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Sign in with your Microsoft account, pick a modpack and play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8173 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+
+        3. Files you save stay in /DATA/AppData/modrinth/config.
+  index: /
+  port_map: "8173"
+  scheme: https
+  is_uncontrolled: false
+  version: "v0.25.1-ls135"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/modrinth v0.25.1-ls135
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-modrinth"
+  support: "https://github.com/linuxserver/docker-modrinth/issues"
+  docs: "https://docs.linuxserver.io/images/docker-modrinth/"
