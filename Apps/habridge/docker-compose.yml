@@ -1,0 +1,135 @@
+name: habridge
+
+services:
+  habridge:
+    image: lscr.io/linuxserver/habridge:v5.4.1-ls239
+    container_name: habridge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SEC_KEY=
+    ports:
+      - target: 8080
+        published: "8248"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/habridge/icon.png
+    x-casaos:
+      id: com.icestore.habridge
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user HA Bridge runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group HA Bridge runs as. It is filled in by
+              ZimaOS.
+        - container: SEC_KEY
+          description:
+            en_US: >-
+              A key that encrypts saved passwords. Leave it blank
+              to let HA Bridge make one.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              HA Bridge web page (http), published on host as 8248
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              HA Bridge's device list and settings. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.habridge
+  architectures:
+    - amd64
+    - arm64
+  main: habridge
+  author: HSinghHira
+  category: Home
+  developer: "BWS Systems"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/habridge/icon.png
+  title:
+    en_US: HA Bridge
+  tagline:
+    en_US: Emulates a Philips Hue bridge so Alexa and Google can control other devices.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/habridge/](https://icestore.app/app/habridge/) for full details
+
+      HA Bridge pretends to be a Philips Hue bridge. Voice assistants
+      such as Amazon Alexa then see your other devices as Hue lights,
+      and HA Bridge turns their on, off and dim commands into calls to
+      Home Assistant, HTTP addresses or other systems.
+
+
+      **Features**
+
+
+      - Looks like a Hue bridge to Alexa and Google
+
+      - Calls Home Assistant, HTTP, MQTT and more
+
+      - Web page to add devices
+
+      - Backups of your device list
+
+      - No cloud needed
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8248.
+
+      2. Add a device and the address it should call.
+
+      3. Ask Alexa to discover devices.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8248 after installing.
+
+        2. Alexa finds Hue bridges on port 80. For discovery to
+        work, you may need to run the app on the host network on
+        port 80.
+  index: /
+  port_map: "8248"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.4.1-ls239"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lscr.io/linuxserver/habridge v5.4.1-ls239
+  repo: "https://github.com/linuxserver/docker-habridge"
+  support: "https://github.com/linuxserver/docker-habridge/issues"
+  docs: "https://docs.linuxserver.io/images/docker-habridge/"
