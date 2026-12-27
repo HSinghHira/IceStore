@@ -1,0 +1,149 @@
+name: cops
+
+services:
+  cops:
+    image: lscr.io/linuxserver/cops:4.6.1-ls26
+    container_name: cops
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7636"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cops/icon.png
+    x-casaos:
+      id: com.icestore.cops
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user COPS runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group COPS runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              COPS web app, published on host as 7636
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              COPS' config_local.php and other settings.
+        - container: /books
+          description:
+            en_US: >-
+              Your Calibre library (the folder with metadata.db).
+
+x-casaos:
+  id: com.icestore.cops
+  architectures:
+    - amd64
+    - arm64
+  main: cops
+  author: HSinghHira
+  category: Media
+  developer: "mikespub"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cops/icon.png
+  title:
+    en_US: COPS
+  tagline:
+    en_US: Browse and download your Calibre library from any device, with an OPDS feed.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/cops/](https://icestore.h
+      singhhira.me/app/cops/) for full details
+
+      COPS (Calibre OPDS PHP Server) shows your Calibre library in the
+      browser and as an OPDS feed for e-reader apps like KOReader, Moon+
+      Reader and Kybook. Browse by author, series and tag, search, and
+      download or send books, without running Calibre itself.
+
+
+      **Features**
+
+
+      - Browse your Calibre library by author, series, tag and more
+
+      - OPDS feed for e-reader apps
+
+      - Search and download books in any format
+
+      - Send books to your Kindle by email
+
+      - Read EPUB books in the browser
+
+      - Works on phones and e-ink readers
+
+
+      **How to use?**
+
+
+      1. Put your Calibre library (the folder with metadata.db) in
+         /DATA/Media/Books.
+
+      2. Open COPS from the Zima OS dashboard to browse it.
+
+      3. In your e-reader app, add the OPDS feed at http://[ZIMAOS-IP-
+         ADDRESS]:7636/feed.php.
+  tips:
+    before_install:
+      en_US: >-
+        1. COPS reads a Calibre library: /DATA/Media/Books must hold
+           metadata.db.
+
+        2. Add http://[ZIMAOS-IP-ADDRESS]:7636/feed.php to your e-reader
+           app as an OPDS catalog.
+
+        3. Calibre-Web and Calibre-Web Automated in IceStore can manage
+           the same library.
+  index: /
+  port_map: "7636"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.6.1-ls26"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/cops 4.6.1
+  repo: "https://github.com/mikespub-org/seblucas-cops"
+  support: "https://github.com/mikespub-org/seblucas-cops/issues"
+  docs: "https://github.com/mikespub-org/seblucas-cops/wiki"
