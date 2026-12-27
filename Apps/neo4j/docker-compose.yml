@@ -1,0 +1,147 @@
+name: neo4j
+
+services:
+  neo4j:
+    image: ghcr.io/hsinghhira/neo4j:latest
+    container_name: neo4j
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NEO4J_AUTH=
+      - NEO4J_server_memory_heap_max__size=1G
+    ports:
+      - target: 7474
+        published: "8347"
+        protocol: tcp
+      - target: 7687
+        published: "8348"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neo4j/icon.png
+    x-casaos:
+      id: com.icestore.neo4j
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: NEO4J_AUTH
+          description:
+            en_US: >-
+              Leave it blank for a password made on the first
+              start, or set neo4j/yourpassword.
+        - container: NEO4J_server_memory_heap_max__size
+          description:
+            en_US: >-
+              The most memory Neo4j's heap may use.
+      ports:
+        - container: "7474"
+          description:
+            en_US: >-
+              Neo4j Browser (http), published on host as 8347
+        - container: "7687"
+          description:
+            en_US: >-
+              Bolt for drivers and the Browser, published on host
+              as 8348
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Neo4j's databases. Back this folder up.
+        - container: /logs
+          description:
+            en_US: >-
+              Neo4j's logs.
+
+x-casaos:
+  id: com.icestore.neo4j
+  architectures:
+    - amd64
+    - arm64
+  main: neo4j
+  author: HSinghHira
+  category: Developer
+  developer: "Neo4j"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/neo4j/icon.png
+  title:
+    en_US: Neo4j
+  tagline:
+    en_US: The graph database, with Neo4j Browser to query and see your data.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/neo4j/](https://icestore.app/app/neo4j/) for full details
+
+      Neo4j stores data as nodes and relationships, so connected data
+      such as networks, recommendations and knowledge graphs is easy to
+      query with the Cypher language. Neo4j Browser draws your query
+      results as graphs. This is the free Community Edition.
+
+
+      **Features**
+
+
+      - Graph database with Cypher
+
+      - Neo4j Browser for queries and graphs
+
+      - Bolt protocol for drivers
+
+      - Vector and full-text indexes
+
+      - Community Edition
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8347.
+
+      3. Connect to neo4j://[ZIMAOS-IP-ADDRESS]:8348 with that
+      user and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the password.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8347, and in the
+        connect box use neo4j://[ZIMAOS-IP-ADDRESS]:8348 (not
+        7687).
+  index: /
+  port_map: "8347"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.11.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on neo4j 2026.11.0
+      - A per-install neo4j password, shown in the CREDENTIALS box
+  repo: "https://github.com/neo4j/neo4j"
+  support: "https://github.com/neo4j/neo4j/issues"
+  docs: "https://neo4j.com/docs/operations-manual/current/docker/"
