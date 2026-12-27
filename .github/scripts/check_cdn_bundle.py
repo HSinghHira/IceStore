@@ -39,6 +39,9 @@ from pathlib import Path
 
 JSDELIVR_FILE_LIMIT = 20 * 1024 * 1024
 WEBSITE = "icestore.app"
+# Match the host, not a substring: app ids such as com.icestore.appflowy
+# contain "icestore.app" too.
+WEBSITE_RE = re.compile(r"^https?://(?:www\.)?icestore\.app(?:[:/]|$)", re.I)
 ICON_RE = re.compile(r"^\s*icon:\s*(\S+)\s*$", re.M)
 
 errors: list[str] = []
@@ -68,7 +71,7 @@ def local(bundle: Path, url_path: str, what: str) -> None:
     if not url_path:
         return
     if "://" in url_path:
-        if WEBSITE in url_path:
+        if WEBSITE_RE.match(url_path):
             err(f"{what} points at the website: {url_path}")
         return
     if not (bundle / url_path.lstrip("/")).is_file():
@@ -212,7 +215,7 @@ def main() -> int:
         err("the bundle has no apps/<id>/docker-compose.yml files")
     for path in composes:
         for icon in ICON_RE.findall(path.read_text(encoding="utf-8")):
-            if WEBSITE in icon:
+            if WEBSITE_RE.match(icon):
                 err(f"{path.relative_to(bundle)} icon points at the website: {icon}")
 
     for name in ("store.zip", "latest.zip"):
