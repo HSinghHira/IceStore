@@ -1,0 +1,145 @@
+name: winegui
+
+services:
+  winegui:
+    image: ghcr.io/hsinghhira/winegui:latest
+    container_name: winegui
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7879"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/winegui/icon.png
+    x-casaos:
+      id: com.icestore.winegui
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user WineGUI runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group WineGUI runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              WineGUI in your browser (https), published on host as 7879
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              WineGUI's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.winegui
+  architectures:
+    - amd64
+  main: winegui
+  author: HSinghHira
+  category: Others
+  developer: "Melroy van den Berg"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/winegui/icon.png
+  title:
+    en_US: WineGUI
+  tagline:
+    en_US: Run Windows programs with Wine and WineGUI, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/winegui/](https://icestore.hsinghhira.me/app/winegui/) for full details
+
+      WineGUI is a friendly front end for Wine. It makes Wine
+      machines (bottles) for Windows programs and installs and
+      starts them for you. This app runs the desktop version of
+      WineGUI on your home server and shows it in a browser tab,
+      so you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - Makes and manages Wine bottles
+
+      - Installs Windows programs from setup files
+
+      - Windows version and settings per bottle
+
+      - Winetricks built in
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7879 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Make a new machine and run a Windows setup file from the
+      home folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7879 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/winegui/config.
+  index: /
+  port_map: "7879"
+  scheme: https
+  is_uncontrolled: false
+  version: "v4.5.2-ls47"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/winegui v4.5.2-ls47
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-winegui"
+  support: "https://github.com/linuxserver/docker-winegui/issues"
+  docs: "https://docs.linuxserver.io/images/docker-winegui/"
