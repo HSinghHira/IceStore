@@ -1,0 +1,137 @@
+name: shelfmark
+
+services:
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:v1.9.1
+    container_name: shelfmark
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8084
+        published: "8198"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books/ingest
+        target: /books
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shelfmark/icon.png
+    x-casaos:
+      id: com.icestore.shelfmark
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Shelfmark runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Shelfmark runs as. It is filled in by
+              ZimaOS.
+      ports:
+        - container: "8084"
+          description:
+            en_US: >-
+              Shelfmark in your browser (http), published on
+              host as 8198
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Settings, database and cache. Back this folder up.
+        - container: /books
+          description:
+            en_US: >-
+              Downloaded books.
+
+x-casaos:
+  id: com.icestore.shelfmark
+  architectures:
+    - amd64
+    - arm64
+  main: shelfmark
+  author: HSinghHira
+  category: Media
+  developer: "calibrain"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shelfmark/icon.png
+  title:
+    en_US: Shelfmark
+  tagline:
+    en_US: Search and request books and audiobooks from one page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/shelfmark/](https://icestore.hsinghhira.me/app/shelfmark/) for full details
+
+      Shelfmark is a web page for searching and requesting books and
+      audiobooks across the sources you set up. Find a title, send it
+      to your download client or fetch it directly, and drop it in the
+      ingest folder of Calibre-Web or another library. It supports
+      several users with requests.
+
+
+      **Features**
+
+
+      - Search books and audiobooks across sources
+
+      - Book details from metadata providers
+
+      - Sends to download clients
+
+      - Users and a request system
+
+      - Works with Calibre-Web Automated and other libraries
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8198.
+
+      2. Set up sources and settings in the web page.
+
+      3. Search for a book and download or request it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Books land in /DATA/Media/Books/ingest. Point your library's
+        ingest folder there.
+
+        3. Turn on a login in the settings if others can reach the page.
+  index: /
+  port_map: "8198"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.9.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/calibrain/shelfmark v1.9.1
+  repo: "https://github.com/calibrain/shelfmark"
+  support: "https://github.com/calibrain/shelfmark/issues"
