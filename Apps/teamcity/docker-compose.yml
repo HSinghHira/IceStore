@@ -1,0 +1,135 @@
+name: teamcity
+
+services:
+  teamcity:
+    image: jetbrains/teamcity-server:2026.3.1
+    container_name: teamcity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8111
+        published: "7984"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/datadir
+        target: /data/teamcity_server/datadir
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/teamcity/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teamcity/icon.png
+    x-casaos:
+      id: com.icestore.teamcity
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8111"
+          description:
+            en_US: >-
+              TeamCity web page, published on host as 7984
+      volumes:
+        - container: /data/teamcity_server/datadir
+          description:
+            en_US: >-
+              TeamCity's data folder: projects, settings,
+              build history and the built-in database.
+              Back this folder up.
+        - container: /opt/teamcity/logs
+          description:
+            en_US: >-
+              TeamCity's logs.
+
+x-casaos:
+  id: com.icestore.teamcity
+  architectures:
+    - amd64
+    - arm64
+  main: teamcity
+  author: HSinghHira
+  category: Developer
+  developer: "JetBrains"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teamcity/icon.png
+  title:
+    en_US: TeamCity
+  tagline:
+    en_US: JetBrains' build and deployment server, free for small teams.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/teamcity/](https://icestore.hsinghhira.me/app/teamcity/) for full details
+
+      TeamCity is JetBrains' continuous integration and deployment
+      server. It builds, tests and deploys your code with build
+      chains, Kotlin or YAML pipelines and agents. The free
+      On-Premises Professional licence covers 3 agents.
+
+
+      **Features**
+
+
+      - Pipelines in the UI Kotlin or YAML
+
+      - Build chains and test history
+
+      - Works with Git GitHub GitLab and more
+
+      - Build agents on other machines
+
+      - Free for up to 3 agents
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7984.
+
+      2. Copy the super user token from the app's logs if the
+      setup asks for it.
+
+      3. Pick the internal database, accept the licence and make
+      the admin account.
+  tips:
+    before_install:
+      en_US: >-
+        1. It needs about 2 GB of memory and takes a few minutes
+           on first start.
+
+        2. Finish the setup right away; until then anyone on
+           your network can.
+
+        3. Builds need a TeamCity agent, which this app does not
+           include.
+  index: /
+  port_map: "7984"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.3.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jetbrains/teamcity-server 2026.3.1
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes
+  repo: "https://github.com/JetBrains/teamcity-docker-images"
+  support: "https://github.com/JetBrains/teamcity-docker-images/issues"
+  docs: "https://www.jetbrains.com/help/teamcity/"
