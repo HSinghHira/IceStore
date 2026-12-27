@@ -1,0 +1,58 @@
+# Matchering from IceStore (https://icestore.hsinghhira.me/app/matchering/).
+# Generated from Apps/matchering/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "matchering"
+description = "Free audio mastering that matches your track to a reference."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7585/"]
+file_contents = '''
+# Generated from Apps/matchering/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/matchering.yml.
+name: matchering
+services:
+  matchering:
+    image: sergree/matchering-web:1.0.0
+    container_name: matchering
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - MGW_ALLOWED_HOST=
+    ports:
+    - target: 8360
+      published: '7585'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8360/', timeout=5)
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
