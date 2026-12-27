@@ -1,0 +1,148 @@
+name: musicbrainz-picard
+
+services:
+  musicbrainz-picard:
+    image: ghcr.io/hsinghhira/musicbrainz-picard:latest
+    container_name: musicbrainz-picard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8129"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/musicbrainz-picard/icon.png
+    x-casaos:
+      id: com.icestore.musicbrainz-picard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user MusicBrainz Picard runs as. 0 (root) lets
+              it read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group MusicBrainz Picard runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              MusicBrainz Picard in your browser (https),
+              published on host as 8129
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MusicBrainz Picard's settings and .icestore-
+              secrets.env with the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA/Media folder, shown in MusicBrainz
+              Picard as /storage.
+
+x-casaos:
+  id: com.icestore.musicbrainz-picard
+  architectures:
+    - amd64
+    - arm64
+  main: musicbrainz-picard
+  author: HSinghHira
+  category: Media
+  developer: "MetaBrainz Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/musicbrainz-picard/icon.png
+  title:
+    en_US: MusicBrainz Picard
+  tagline:
+    en_US: MusicBrainz Picard on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/musicbrainz-picard/](https://icestore.hsinghhira.me/app/musicbrainz-picard/) for full details
+
+      MusicBrainz Picard tags your music files from the MusicBrainz
+      database. It recognises songs by their audio fingerprint, groups
+      them into whole albums, adds cover art and renames and moves the
+      files the way you like. This app runs it on your home server and
+      shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Finds the right tags from MusicBrainz
+
+      - Recognises songs by AcoustID fingerprint
+
+      - Album-based tagging
+
+      - Adds cover art
+
+      - Renames and moves files with your own pattern
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8129 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Add folders from /storage (your /DATA/Media folder), then
+      click Cluster and Lookup.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8129 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+  index: /
+  port_map: "8129"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/musicbrainz-picard v26.12.3
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-musicbrainz-picard"
+  support: "https://github.com/jlesage/docker-musicbrainz-picard/issues"
