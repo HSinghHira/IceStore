@@ -1,0 +1,131 @@
+name: flood
+
+services:
+  flood:
+    image: jesec/flood:4.20.1
+    container_name: flood
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command:
+      - "--rundir=/data"
+      - "--host=0.0.0.0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7979"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flood/icon.png
+    x-casaos:
+      id: com.icestore.flood
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Flood web page, published on host as 7979
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Flood's settings, accounts and database.
+              Back this folder up.
+        - container: /downloads
+          description:
+            en_US: >-
+              Your downloads folder, so Flood can see the
+              finished files.
+
+x-casaos:
+  id: com.icestore.flood
+  architectures:
+    - amd64
+    - arm64
+  main: flood
+  author: HSinghHira
+  category: Media
+  developer: "jesec"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flood/icon.png
+  title:
+    en_US: Flood
+  tagline:
+    en_US: A modern web page for your qBittorrent, Transmission, Deluge or rTorrent.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/flood/](https://icestore.hsinghhira.me/app/flood/) for full details
+
+      Flood is a modern web UI for torrent clients. It connects to
+      qBittorrent, Transmission, Deluge or rTorrent and gives you
+      a clean list, filters, speed graphs and feeds.
+
+
+      **Features**
+
+
+      - Works with qBittorrent Transmission Deluge and rTorrent
+
+      - Fast list with filters and tags
+
+      - Speed graphs and limits
+
+      - RSS feeds with download rules
+
+      - Several users each with their own client
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:7979 and make your
+      account.
+
+      2. Pick your torrent client and type its address, like
+      http://192.168.1.20:8080.
+
+      3. Add torrents and watch them in the list.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the page right after installing and make the
+           account; until then anyone on your network can.
+
+        2. Type the torrent client address with your ZimaOS IP,
+           not localhost.
+  index: /
+  port_map: "7979"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.20.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jesec/flood 4.20.1
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes
+  repo: "https://github.com/jesec/flood"
+  support: "https://github.com/jesec/flood/issues"
