@@ -1,0 +1,45 @@
+# Generated from Apps/technitium-dns/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/technitium-dns.yml.
+name: technitium-dns
+services:
+  technitium-dns:
+    image: ghcr.io/hsinghhira/technitium-dns:latest
+    container_name: technitium-dns
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DNS_SERVER_DOMAIN=dns-server
+    ports:
+    - target: 5380
+      published: '7540'
+      protocol: tcp
+    - target: 53
+      published: '53'
+      protocol: udp
+    - target: 53
+      published: '53'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /etc/dns
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q ok || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
