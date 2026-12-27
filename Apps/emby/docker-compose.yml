@@ -1,0 +1,154 @@
+name: emby
+
+services:
+  emby:
+    image: lscr.io/linuxserver/emby:4.10.3.0-ls314
+    container_name: emby
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8096
+        published: "7629"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8096/emby/System/Ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/emby/icon.png
+    x-casaos:
+      id: com.icestore.emby
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Emby runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Emby runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8096"
+          description:
+            en_US: >-
+              Emby web app and the port Emby apps connect to, published on
+              host as 7629
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Emby's library database, metadata, artwork, users and
+              settings. It can grow large. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Emby can see /DATA/Media and any
+              other folder you add to a library.
+
+x-casaos:
+  id: com.icestore.emby
+  architectures:
+    - amd64
+    - arm64
+  main: emby
+  author: HSinghHira
+  category: Media
+  developer: "Emby LLC"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/emby/icon.png
+  title:
+    en_US: Emby Server
+  tagline:
+    en_US: Your personal media server for movies, shows, music and live TV.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/emby/](https://icestore.h
+      singhhira.me/app/emby/) for full details
+
+      Emby Server organizes your movies, TV shows, music, photos and home
+      videos with artwork and details, and streams them to the Emby apps
+      on your TV, phone, tablet, console and browser. It converts video on
+      the fly, keeps everyone's progress, and has parental controls for
+      the family.
+
+
+      **Features**
+
+
+      - Libraries for movies, shows, music, photos and home videos
+
+      - Emby apps for smart TVs, phones, tablets, consoles and browsers
+
+      - Converts video on the fly for devices and slow connections
+
+      - Users with their own progress, and parental controls
+
+      - Live TV and DVR with a tuner, and offline sync with Emby Premiere
+
+      - DLNA for players on your home network
+
+
+      **How to use?**
+
+
+      1. Open Emby from the Zima OS dashboard. The setup wizard opens.
+
+      2. Make your admin user and pick your language.
+
+      3. Add libraries and point them at your folders under /DATA/Media.
+
+      4. Install the Emby app on your TV or phone and connect to
+         http://[ZIMAOS-IP-ADDRESS]:7629.
+  tips:
+    before_install:
+      en_US: >-
+        1. The setup wizard opens on first visit. Make your admin user
+           there.
+
+        2. Add libraries from folders under /DATA, like
+           /DATA/Media/Movies.
+
+        3. Emby apps on your network connect to http://[ZIMAOS-IP-
+           ADDRESS]:7629.
+  index: /
+  port_map: "7629"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.10.3.0-ls314"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/emby 4.10.3
+  repo: "https://github.com/linuxserver/docker-emby"
+  support: "https://github.com/linuxserver/docker-emby/issues"
+  docs: "https://emby.media/support/articles/Home.html"
