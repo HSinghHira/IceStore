@@ -1,0 +1,128 @@
+name: rabbitmq
+
+services:
+  rabbitmq:
+    image: ghcr.io/hsinghhira/rabbitmq:latest
+    container_name: rabbitmq
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    hostname: rabbitmq
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 15672
+        published: "8220"
+        protocol: tcp
+      - target: 5672
+        published: "8221"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/rabbitmq
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rabbitmq/icon.png
+    x-casaos:
+      id: com.icestore.rabbitmq
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "15672"
+          description:
+            en_US: >-
+              RabbitMQ in your browser (http), published on host
+              as 8220
+        - container: "5672"
+          description:
+            en_US: >-
+              AMQP for your apps, published on host as 8221
+      volumes:
+        - container: /var/lib/rabbitmq
+          description:
+            en_US: >-
+              Queues, users and .icestore-secrets.env with the
+              admin password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.rabbitmq
+  architectures:
+    - amd64
+    - arm64
+  main: rabbitmq
+  author: HSinghHira
+  category: Developer
+  developer: "Broadcom"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rabbitmq/icon.png
+  title:
+    en_US: RabbitMQ
+  tagline:
+    en_US: A message broker with a management web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/rabbitmq/](https://icestore.hsinghhira.me/app/rabbitmq/) for full details
+
+      RabbitMQ is a popular message broker. Apps send messages to its
+      queues over AMQP, MQTT or STOMP, and other apps pick them up, so
+      work can be spread out and services stay loosely coupled. This
+      app includes the management web page to watch queues,
+      connections and users.
+
+
+      **Features**
+
+
+      - AMQP 0-9-1 and AMQP 1.0
+
+      - Queues, exchanges and streams
+
+      - Management web page
+
+      - Users, virtual hosts and permissions
+
+      - MQTT and STOMP plugins
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8220 and sign in.
+
+      3. Point your apps at amqp://[ZIMAOS-IP-ADDRESS]:8221.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the admin login.
+
+        2. Apps connect with AMQP on port 8221.
+  index: /
+  port_map: "8220"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.4.2-management"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rabbitmq 4.4.2-management
+      - Makes its own login on first start and shows it in the CREDENTIALS box
+  repo: "https://github.com/rabbitmq/rabbitmq-server"
+  support: "https://github.com/rabbitmq/rabbitmq-server/issues"
+  docs: "https://www.rabbitmq.com/docs"
