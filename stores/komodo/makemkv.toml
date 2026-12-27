@@ -1,0 +1,58 @@
+# MakeMKV from IceStore (https://icestore.hsinghhira.me/app/makemkv/).
+# Generated from Apps/makemkv/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "makemkv"
+description = "Turn your DVDs and Blu-rays into MKV files with MakeMKV, from any browser tab."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8102/"]
+file_contents = '''
+# Generated from Apps/makemkv/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/makemkv.yml.
+name: makemkv
+services:
+  makemkv:
+    image: ghcr.io/hsinghhira/makemkv:latest
+    container_name: makemkv
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_ID=0
+    - GROUP_ID=0
+    ports:
+    - target: 5800
+      published: '8102'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /storage
+    - type: bind
+      source: ${MEDIA_PATH}/MakeMKV
+      target: /output
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
