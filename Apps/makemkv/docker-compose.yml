@@ -1,0 +1,162 @@
+name: makemkv
+
+services:
+  makemkv:
+    image: ghcr.io/hsinghhira/makemkv:latest
+    container_name: makemkv
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8102"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+      - type: bind
+        source: /DATA/Media/MakeMKV
+        target: /output
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/makemkv/icon.png
+    x-casaos:
+      id: com.icestore.makemkv
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user MakeMKV runs as. 0 (root) lets it
+              read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group MakeMKV runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              MakeMKV in your browser (https), published
+              on host as 8102
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MakeMKV's settings, licence key and
+              .icestore-secrets.env with the login. Back
+              this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your media folder, for disc images MakeMKV
+              can open.
+        - container: /output
+          description:
+            en_US: >-
+              Where ripped MKV files go.
+
+x-casaos:
+  id: com.icestore.makemkv
+  architectures:
+    - amd64
+    - arm64
+  main: makemkv
+  author: HSinghHira
+  category: Media
+  developer: "GuinpinSoft"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/makemkv/icon.png
+  title:
+    en_US: MakeMKV
+  tagline:
+    en_US: Turn your DVDs and Blu-rays into MKV files with MakeMKV, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/makemkv/](https://icestore.hsinghhira.me/app/makemkv/) for full details
+
+      MakeMKV converts the video on your DVDs and Blu-ray discs
+      into MKV files, keeping every video, audio and subtitle
+      track with chapters and metadata. It reads disc drives and
+      ISO images. This app runs it on your home server and shows
+      it in a browser tab.
+
+
+      **Features**
+
+
+      - Rips DVDs and Blu-rays to MKV
+
+      - Keeps all tracks chapters and metadata
+
+      - Opens ISO images and disc folders
+
+      - No re-encoding
+
+      - Free beta key for Blu-ray while in beta
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8102 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Pick your disc drive or an ISO from /storage and rip it.
+      MKV files go to /DATA/Media/MakeMKV.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked
+           CREDENTIALS with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8102 and accept the
+           browser's warning about the self-signed certificate.
+           Plain http does not work.
+
+        3. To read a disc, add your drive as a device in the app
+           settings, like /dev/sr0 and /dev/sg0.
+  index: /
+  port_map: "8102"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/makemkv v26.12.3
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-makemkv"
+  support: "https://github.com/jlesage/docker-makemkv/issues"
