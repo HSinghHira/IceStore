@@ -1,0 +1,136 @@
+name: chat-ui
+
+services:
+  chat-ui:
+    image: ghcr.io/huggingface/chat-ui-db:0.20.0
+    container_name: chat-ui
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENAI_BASE_URL=https://router.huggingface.co/v1
+      - OPENAI_API_KEY=
+      - PUBLIC_ORIGIN=http://[ZIMAOS-IP-ADDRESS]:8288
+    ports:
+      - target: 3000
+        published: "8288"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/chat-ui/icon.png
+    x-casaos:
+      id: com.icestore.chat-ui
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: OPENAI_BASE_URL
+          description:
+            en_US: >-
+              The OpenAI-compatible address of your model server,
+              like http://[ZIMAOS-IP-ADDRESS]:11434/v1 for Ollama.
+        - container: OPENAI_API_KEY
+          description:
+            en_US: >-
+              The API key for that server, if it needs one.
+        - container: PUBLIC_ORIGIN
+          description:
+            en_US: >-
+              The address you open it at. Change
+              [ZIMAOS-IP-ADDRESS] to your server's IP.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              HuggingChat UI web page (http), published on host as
+              8288
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MongoDB database with your chats. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.chat-ui
+  architectures:
+    - amd64
+    - arm64
+  main: chat-ui
+  author: HSinghHira
+  category: AI
+  developer: "Hugging Face"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/chat-ui/icon.png
+  title:
+    en_US: HuggingChat UI
+  tagline:
+    en_US: Hugging Face's chat app for any OpenAI-compatible AI model.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/chat-ui/](https://icestore.app/app/chat-ui/) for full details
+
+      Chat UI is the open-source app behind HuggingChat. It gives you a
+      clean chat page for any OpenAI-compatible model server, such as
+      Ollama, llama.cpp, vLLM, OpenRouter or OpenAI, with saved chats,
+      web search and file uploads. This image has MongoDB inside for the
+      chat history.
+
+
+      **Features**
+
+
+      - Works with any OpenAI-compatible server
+
+      - Saved conversations
+
+      - File uploads and tools
+
+      - Several models to pick from
+
+      - MongoDB inside, no extra setup
+
+
+      **How to use?**
+
+
+      1. Set OPENAI_BASE_URL (and OPENAI_API_KEY if your server
+      needs one) in the app settings.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8288.
+
+      3. Pick a model and start chatting.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set OPENAI_BASE_URL to your model server first, for
+        example http://[ZIMAOS-IP-ADDRESS]:11434/v1 for Ollama.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8288 after that.
+  index: /
+  port_map: "8288"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.20.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/huggingface/chat-ui-db 0.20.0
+  repo: "https://github.com/huggingface/chat-ui"
+  support: "https://github.com/huggingface/chat-ui/issues"
+  docs: "https://huggingface.co/docs/chat-ui"
