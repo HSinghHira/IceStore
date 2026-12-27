@@ -1,0 +1,149 @@
+name: mstream
+
+services:
+  mstream:
+    image: lscr.io/linuxserver/mstream:v6.36.1-ls54
+    container_name: mstream
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3000
+        published: "7639"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mstream/icon.png
+    x-casaos:
+      id: com.icestore.mstream
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user mStream runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group mStream runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              mStream web app, published on host as 7639
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              mStream's settings, users, playlists and database. Back this
+              folder up.
+        - container: /music
+          description:
+            en_US: >-
+              Your music library.
+
+x-casaos:
+  id: com.icestore.mstream
+  architectures:
+    - amd64
+    - arm64
+  main: mstream
+  author: HSinghHira
+  category: Media
+  developer: "IrosTheBeggar"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mstream/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mstream/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mstream/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mstream/screenshot-1.png
+  title:
+    en_US: mStream
+  tagline:
+    en_US: Stream your music library to any browser or phone.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mstream/](https://icestor
+      e.hsinghhira.me/app/mstream/) for full details
+
+      mStream is a personal music streaming server. Point it at your music
+      folder and play your collection in the browser or with the mStream
+      app on your phone, with playlists, a file explorer, transcoding for
+      slow connections and shared links for friends.
+
+
+      **Features**
+
+
+      - Play your music in the browser or the phone app
+
+      - Browse by artist, album, folder or search
+
+      - Playlists, shared links and an auto DJ
+
+      - Transcodes for slow connections
+
+      - Several users and folders, managed in an admin page
+
+
+      **How to use?**
+
+
+      1. Put your music in /DATA/Media/Music.
+
+      2. Open mStream from the Zima OS dashboard and play.
+
+      3. Open /admin to add users and lock the admin page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your library is /DATA/Media/Music. mStream scans it on start.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7639/admin to add a user, or
+           anyone on your network can play and change settings.
+
+        3. The mStream app for Android and iOS connects to the same
+           address.
+  index: /
+  port_map: "7639"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.36.1-ls54"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/mstream 6.36.1
+  repo: "https://github.com/IrosTheBeggar/mStream"
+  support: "https://github.com/IrosTheBeggar/mStream/issues"
+  docs: "https://github.com/IrosTheBeggar/mStream/tree/master/docs"
