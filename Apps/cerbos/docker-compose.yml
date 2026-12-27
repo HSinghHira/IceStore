@@ -1,0 +1,142 @@
+name: cerbos
+
+services:
+  cerbos:
+    image: cerbos/cerbos:0.58.0
+    container_name: cerbos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CERBOS_NO_TELEMETRY=1
+    ports:
+      - target: 3592
+        published: "7599"
+        protocol: tcp
+      - target: 3593
+        published: "7618"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/policies
+        target: /policies
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/cerbos", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cerbos/icon.png
+    x-casaos:
+      id: com.icestore.cerbos
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: CERBOS_NO_TELEMETRY
+          description:
+            en_US: >-
+              Set to 0 to send Cerbos anonymous usage statistics.
+      ports:
+        - container: "3592"
+          description:
+            en_US: >-
+              Cerbos HTTP API and API explorer, published on host as 7599
+        - container: "3593"
+          description:
+            en_US: >-
+              Cerbos gRPC API, published on host as 7618
+      volumes:
+        - container: /policies
+          description:
+            en_US: >-
+              Your policy files (YAML or JSON). Cerbos reloads them when
+              they change. Back this folder up.
+
+x-casaos:
+  id: com.icestore.cerbos
+  architectures:
+    - amd64
+    - arm64
+  main: cerbos
+  author: HSinghHira
+  category: Developer
+  developer: "Cerbos"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cerbos/icon.png
+  title:
+    en_US: Cerbos
+  tagline:
+    en_US: An authorization server that answers who can do what in your apps.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/cerbos/](https://icestore
+      .hsinghhira.me/app/cerbos/) for full details
+
+      Cerbos is a policy decision point for the apps you write. Keep the
+      rules for who may view, edit or delete what in plain YAML files, and
+      your code asks Cerbos over HTTP or gRPC instead of hard-coding
+      permission checks. Change a policy file and every app follows at
+      once.
+
+
+      **Features**
+
+
+      - Roles, attributes and conditions written as YAML policies
+
+      - HTTP and gRPC APIs with SDKs for Go, Java, JavaScript, Python, .NET, PHP, Ruby and Rust
+
+      - Reloads policies as soon as you change the files
+
+      - Built-in API explorer to try requests in the browser
+
+      - Policy tests and an audit log of decisions
+
+
+      **How to use?**
+
+
+      1. Put your policy files in /DATA/AppData/cerbos/policies.
+
+      2. Open Cerbos from the Zima OS dashboard to try requests in the API
+         explorer.
+
+      3. Point your app's Cerbos SDK at http://[ZIMAOS-IP-ADDRESS]:7599 or
+         gRPC on port 7618.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your policy files in /DATA/AppData/cerbos/policies. Cerbos
+           picks up changes on its own.
+
+        2. Open Cerbos to try requests in its API explorer.
+
+        3. Apps reach it at http://[ZIMAOS-IP-ADDRESS]:7599 (HTTP) or port
+           7618 (gRPC).
+  index: /
+  port_map: "7599"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.58.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on cerbos/cerbos 0.58.0
+      - Anonymous usage statistics are off unless you turn them on
+  repo: "https://github.com/cerbos/cerbos"
+  support: "https://github.com/cerbos/cerbos/issues"
+  docs: "https://docs.cerbos.dev/"
