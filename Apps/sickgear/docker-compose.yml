@@ -1,0 +1,146 @@
+name: sickgear
+
+services:
+  sickgear:
+    image: lscr.io/linuxserver/sickgear:release_3.38.5-ls371
+    container_name: sickgear
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8081
+        published: "7631"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sickgear/icon.png
+    x-casaos:
+      id: com.icestore.sickgear
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user SickGear runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group SickGear runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8081"
+          description:
+            en_US: >-
+              SickGear web app, published on host as 7631
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              SickGear's database, settings and logs. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so the app sees your media and download
+              folders at the same paths as Sonarr, Radarr and your
+              download client.
+
+x-casaos:
+  id: com.icestore.sickgear
+  architectures:
+    - amd64
+    - arm64
+  main: sickgear
+  author: HSinghHira
+  category: Media
+  developer: "SickGear team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sickgear/icon.png
+  title:
+    en_US: SickGear
+  tagline:
+    en_US: Automatic TV show downloads, with a focus on reliability.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/sickgear/](https://icesto
+      re.hsinghhira.me/app/sickgear/) for full details
+
+      SickGear follows the shows you watch, finds new and missing episodes
+      on your torrent and Usenet providers, sends them to your download
+      client, then renames and files them in your library. It grew out of
+      SickBeard and puts stability and accurate show data first.
+
+
+      **Features**
+
+
+      - Follows your shows and grabs new and missing episodes
+
+      - Works with torrent clients and Usenet downloaders
+
+      - Renames and files episodes into your library
+
+      - Show data from TheTVDB, TVmaze, TMDB and more
+
+      - Notifications to Kodi, Plex, Emby and many services
+
+
+      **How to use?**
+
+
+      1. Open SickGear from the Zima OS dashboard.
+
+      2. In Config, Search, connect your download client.
+
+      3. In Config, Media Providers, add your providers.
+
+      4. Add a show and pick its folder under /DATA/Media.
+  tips:
+    before_install:
+      en_US: >-
+        1. Connect your download client and providers in Config first.
+
+        2. Keep your shows under /DATA, like /DATA/Media/TV.
+
+        3. Set a username and password in Config, General, Interface.
+  index: /
+  port_map: "7631"
+  scheme: http
+  is_uncontrolled: false
+  version: "release_3.38.5-ls371"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/sickgear 3.38.5
+  repo: "https://github.com/SickGear/SickGear"
+  support: "https://github.com/SickGear/SickGear/issues"
+  docs: "https://github.com/SickGear/SickGear/wiki"
