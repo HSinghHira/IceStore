@@ -1,0 +1,55 @@
+# Tinyproxy from IceStore (https://icestore.hsinghhira.me/app/tinyproxy/).
+# Generated from Apps/tinyproxy/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tinyproxy"
+description = "A small HTTP and HTTPS proxy with a password."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7594/"]
+file_contents = '''
+# Generated from Apps/tinyproxy/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tinyproxy.yml.
+name: tinyproxy
+services:
+  tinyproxy:
+    image: ghcr.io/hsinghhira/tinyproxy:latest
+    container_name: tinyproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8888
+      published: '7594'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - nc -z 127.0.0.1 8888 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
