@@ -1,0 +1,131 @@
+name: influxdb
+
+services:
+  influxdb:
+    image: influxdb:2.10.3
+    container_name: influxdb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8086
+        published: "8231"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/influxdb2
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/influxdb2
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/influxdb/icon.png
+    x-casaos:
+      id: com.icestore.influxdb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8086"
+          description:
+            en_US: >-
+              InfluxDB in your browser (http), published on host
+              as 8231
+      volumes:
+        - container: /var/lib/influxdb2
+          description:
+            en_US: >-
+              Databases (buckets) and the server's keys. Back
+              this folder up.
+        - container: /etc/influxdb2
+          description:
+            en_US: >-
+              Settings and the influx command line configs.
+
+x-casaos:
+  id: com.icestore.influxdb
+  architectures:
+    - amd64
+    - arm64
+  main: influxdb
+  author: HSinghHira
+  category: Developer
+  developer: "InfluxData"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/influxdb/icon.png
+  title:
+    en_US: InfluxDB
+  tagline:
+    en_US: A time series database for metrics and sensors.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/influxdb/](https://icestore.hsinghhira.me/app/influxdb/) for full details
+
+      InfluxDB is a time series database for metrics, sensor readings
+      and events. Send it data from Telegraf, Home Assistant, Glances,
+      Proxmox or your own scripts, then query, graph and alert on it
+      in its web page or in Grafana. This is InfluxDB 2 with its
+      built-in web page.
+
+
+      **Features**
+
+
+      - Time series database with a web page
+
+      - Flux and InfluxQL queries
+
+      - Dashboards, tasks and alerts
+
+      - Buckets with retention times
+
+      - API tokens for each app that writes
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8231.
+
+      2. Make the first user, an organization and a bucket.
+
+      3. Copy the API token it shows and use it in Telegraf, Home
+      Assistant or Grafana.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation, then open http://[ZIMAOS-IP-
+        ADDRESS]:8231 soon after.
+
+        2. The first person to open the page makes the admin user, so do
+        it right away.
+
+        3. Keep the API token it shows you; apps need it to write data.
+  index: /
+  port_map: "8231"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.10.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on influxdb 2.10.3
+  repo: "https://github.com/influxdata/influxdb"
+  support: "https://github.com/influxdata/influxdb/issues"
+  docs: "https://docs.influxdata.com/influxdb/v2/"
