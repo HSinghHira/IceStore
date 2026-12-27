@@ -1,0 +1,48 @@
+# Generated from Apps/forgejo/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/forgejo.yml.
+name: forgejo
+services:
+  forgejo:
+    image: data.forgejo.org/forgejo/forgejo:17.0.5
+    container_name: forgejo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_UID=$PUID
+    - USER_GID=$PGID
+    - FORGEJO__server__SSH_PORT=7578
+    ports:
+    - target: 3000
+      published: '7577'
+      protocol: tcp
+    - target: 22
+      published: '7578'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/api/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
