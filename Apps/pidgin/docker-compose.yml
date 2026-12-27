@@ -1,0 +1,143 @@
+name: pidgin
+
+services:
+  pidgin:
+    image: ghcr.io/hsinghhira/pidgin:latest
+    container_name: pidgin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7746"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pidgin/icon.png
+    x-casaos:
+      id: com.icestore.pidgin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Pidgin runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Pidgin runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Pidgin in your browser (https), published on host as 7746
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Pidgin's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pidgin
+  architectures:
+    - amd64
+    - arm64
+  main: pidgin
+  author: HSinghHira
+  category: Social
+  developer: "The Pidgin Developers"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pidgin/icon.png
+  title:
+    en_US: Pidgin
+  tagline:
+    en_US: The Pidgin chat client, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pidgin/](https://icestore
+      .hsinghhira.me/app/pidgin/) for full details
+
+      Pidgin is a chat client that connects to many networks at once, such
+      as IRC and XMPP, with more through plug-ins. This app runs the
+      desktop version of Pidgin on your home server and shows it in a
+      browser tab, so you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - IRC, XMPP and more in one window
+
+      - Plug-ins for more networks
+
+      - Stays signed in on your home server
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7746 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Pidgin in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7746 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/pidgin/config.
+  index: /
+  port_map: "7746"
+  scheme: https
+  is_uncontrolled: false
+  version: "2.14.14-r0-ls283"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/pidgin 2.14.14-r0
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-pidgin"
+  support: "https://github.com/linuxserver/docker-pidgin/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
