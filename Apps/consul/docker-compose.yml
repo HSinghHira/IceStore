@@ -1,0 +1,126 @@
+name: consul
+
+services:
+  consul:
+    image: hashicorp/consul:2.1.1
+    container_name: consul
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["agent", "-server", "-bootstrap-expect=1", "-ui", "-client=0.0.0.0", "-bind=0.0.0.0", "-advertise=127.0.0.1"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8500
+        published: "8352"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /consul/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /consul/config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/consul/icon.png
+    x-casaos:
+      id: com.icestore.consul
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8500"
+          description:
+            en_US: >-
+              Consul web page (http), published on host as 8352
+      volumes:
+        - container: /consul/data
+          description:
+            en_US: >-
+              Consul's state and key-value data. Back this folder
+              up.
+        - container: /consul/config
+          description:
+            en_US: >-
+              Extra Consul settings files (.hcl or .json).
+
+x-casaos:
+  id: com.icestore.consul
+  architectures:
+    - amd64
+    - arm64
+  main: consul
+  author: HSinghHira
+  category: Developer
+  developer: "HashiCorp"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/consul/icon.png
+  title:
+    en_US: Consul
+  tagline:
+    en_US: Service discovery, health checks and a key-value store, with a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/consul/](https://icestore.app/app/consul/) for full details
+
+      HashiCorp Consul keeps a list of your services and where they run,
+      checks that they are healthy, and offers a key-value store for
+      settings, all through DNS, an HTTP API and a web page. This app
+      runs one Consul server with the web page on.
+
+
+      **Features**
+
+
+      - Service catalog and discovery
+
+      - Health checks
+
+      - Key-value store
+
+      - DNS and HTTP interfaces
+
+      - Web page
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8352.
+
+      2. Register services through the API or a Consul agent.
+
+      3. Store settings under Key/Value.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8352 after installing.
+
+        2. Consul's ACLs are off, so anyone on your network can
+        use it. Keep it on your home network.
+  index: /
+  port_map: "8352"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.1.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on hashicorp/consul 2.1.1
+  repo: "https://github.com/hashicorp/consul"
+  support: "https://github.com/hashicorp/consul/issues"
+  docs: "https://developer.hashicorp.com/consul/docs"
