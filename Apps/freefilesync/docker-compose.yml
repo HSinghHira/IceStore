@@ -1,0 +1,148 @@
+name: freefilesync
+
+services:
+  freefilesync:
+    image: ghcr.io/hsinghhira/freefilesync:latest
+    container_name: freefilesync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8136"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freefilesync/icon.png
+    x-casaos:
+      id: com.icestore.freefilesync
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user FreeFileSync runs as. 0 (root) lets it
+              read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group FreeFileSync runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              FreeFileSync in your browser (https), published on
+              host as 8136
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              FreeFileSync's settings and .icestore-secrets.env
+              with the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA folder, shown in FreeFileSync as
+              /storage.
+
+x-casaos:
+  id: com.icestore.freefilesync
+  architectures:
+    - amd64
+    - arm64
+  main: freefilesync
+  author: HSinghHira
+  category: Others
+  developer: "Zenju"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freefilesync/icon.png
+  title:
+    en_US: FreeFileSync
+  tagline:
+    en_US: FreeFileSync on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/freefilesync/](https://icestore.hsinghhira.me/app/freefilesync/) for full details
+
+      FreeFileSync compares and syncs folders. It shows what differs
+      between two folders, then mirrors, copies or two-way syncs them,
+      with versioning of changed files. This app runs it on your home
+      server and shows it in a browser tab, and RealTimeSync can run
+      jobs when files change.
+
+
+      **Features**
+
+
+      - Compare two folders by date, size or content
+
+      - Mirror, update and two-way sync
+
+      - Keeps old versions of changed files
+
+      - Saves jobs to run again
+
+      - SFTP and FTP targets
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8136 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Your /DATA folder is under /storage. Pick two folders,
+      compare, then sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8136 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+  index: /
+  port_map: "8136"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/freefilesync v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-freefilesync"
+  support: "https://github.com/jlesage/docker-freefilesync/issues"
