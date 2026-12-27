@@ -1,0 +1,77 @@
+# Atsumeru from IceStore (https://icestore.hsinghhira.me/app/atsumeru/).
+# Generated from Apps/atsumeru/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "atsumeru"
+description = "Your own server for manga, comics and light novels."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7539/"]
+file_contents = '''
+# Generated from Apps/atsumeru/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/atsumeru.yml.
+name: atsumeru
+services:
+  atsumeru:
+    image: atsumerudev/atsumeru:2.3
+    container_name: atsumeru
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 31337
+      published: '7539'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/database
+      target: /app/database
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /app/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /app/logs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Books
+      target: /library
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -s -o /dev/null http://127.0.0.1:31337/api/server/ping || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
