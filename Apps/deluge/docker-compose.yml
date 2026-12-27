@@ -1,0 +1,170 @@
+name: deluge
+
+services:
+  deluge:
+    image: ghcr.io/hsinghhira/deluge:latest
+    container_name: deluge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8112
+        published: "7627"
+        protocol: tcp
+      - target: 7628
+        published: "7628"
+        protocol: tcp
+      - target: 7628
+        published: "7628"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8112/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/deluge/icon.png
+    x-casaos:
+      id: com.icestore.deluge
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Deluge runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Deluge runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8112"
+          description:
+            en_US: >-
+              Deluge web app, published on host as 7627
+        - container: "7628"
+          description:
+            en_US: >-
+              BitTorrent connections from other peers (TCP), published on
+              host as 7628
+        - container: "7628"
+          description:
+            en_US: >-
+              BitTorrent connections from other peers (UDP), published on
+              host as 7628
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Deluge's settings, torrent state and plugins, plus
+              .icestore-password with the web password made on first
+              start. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage. Downloads go to /DATA/Downloads, the
+              same paths Sonarr and Radarr see.
+
+x-casaos:
+  id: com.icestore.deluge
+  architectures:
+    - amd64
+    - arm64
+  main: deluge
+  author: HSinghHira
+  category: Media
+  developer: "Deluge team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/deluge/icon.png
+  title:
+    en_US: Deluge
+  tagline:
+    en_US: A full-featured BitTorrent client you use from the browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/deluge/](https://icestore
+      .hsinghhira.me/app/deluge/) for full details
+
+      Deluge is a light, full-featured BitTorrent client. Add torrents and
+      magnet links in its web interface, set speed limits and queues, and
+      let Sonarr and Radarr send downloads to it. Plugins add labels,
+      scheduling, auto-adding from a watch folder and more.
+
+
+      **Features**
+
+
+      - Torrents and magnet links with queueing and per-torrent settings
+
+      - Speed limits, a scheduler and bandwidth controls
+
+      - Encryption, DHT, peer exchange and local peer discovery
+
+      - Plugins for labels, auto-add from a folder, notifications and more
+
+      - Works with Sonarr, Radarr and Lidarr as a download client
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open Deluge from the Zima OS dashboard and sign in with that
+         password.
+
+      3. Click Connect to join the Deluge daemon, then add a torrent.
+
+      4. Change the password in Preferences, Interface.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the web password.
+
+        2. Downloads go to /DATA/Downloads. Change it in Preferences,
+           Downloads.
+
+        3. Peers connect on port 7628 (TCP and UDP). Forward it on your
+           router for faster downloads.
+  index: /
+  port_map: "7627"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.0-ls391"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/deluge 2.2.0
+      - A per-install web password instead of upstream's default, shown in the CREDENTIALS box
+      - Peers on port 7628 and downloads in /DATA/Downloads from the first start
+  repo: "https://github.com/deluge-torrent/deluge"
+  support: "https://github.com/deluge-torrent/deluge/issues"
+  docs: "https://deluge.readthedocs.io/"
