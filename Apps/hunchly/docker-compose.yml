@@ -1,0 +1,137 @@
+name: hunchly
+
+services:
+  hunchly:
+    image: ghcr.io/hsinghhira/hunchly:latest
+    container_name: hunchly
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8236"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hunchly/icon.png
+    x-casaos:
+      id: com.icestore.hunchly
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "6901"
+          description:
+            en_US: >-
+              Hunchly in your browser (https), published on host
+              as 8236
+      volumes:
+        - container: /home/kasm-user
+          description:
+            en_US: >-
+              The desktop's home folder: settings, downloads and
+              .icestore-secrets.env with the login. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.hunchly
+  architectures:
+    - amd64
+  main: hunchly
+  author: HSinghHira
+  category: Others
+  developer: "Hunchly"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hunchly/icon.png
+  title:
+    en_US: Hunchly
+  tagline:
+    en_US: Hunchly's web capture for online investigations, in a browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hunchly/](https://icestore.app/app/hunchly/) for full details
+
+      Hunchly saves every web page you visit while you research, with
+      the date and a hash, so you have a record for an online
+      investigation. This app is a Linux desktop with Google Chrome and
+      the Hunchly extension, on your home server and shown in your
+      browser tab.
+
+
+      **Features**
+
+
+      - Captures each page you visit automatically
+
+      - Notes, tags and selectors for your case
+
+      - Search across everything you saw
+
+      - Chrome with the Hunchly extension ready
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8236 and accept the
+      certificate warning.
+
+      3. Sign in as kasm_user with the password from the
+      CREDENTIALS box.
+
+      4. Start a case in Hunchly and browse in Chrome.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8236 and accept the
+        browser's warning about the self-signed certificate. Plain
+        http does not work.
+
+        3. Sign in as kasm_user with that password.
+  index: /
+  port_map: "8236"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.19.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kasmweb/hunchly 1.19.0
+      - A per-install password for the web desktop (user kasm_user), shown in the CREDENTIALS box; the image's default password is never used
+      - The home folder is kept in /DATA/AppData so settings stay after updates
+      - Hunchly needs a licence after its free trial
+  repo: "https://github.com/kasmtech/workspaces-images"
+  support: "https://github.com/kasmtech/workspaces-images/issues"
+  docs: "https://hub.docker.com/r/kasmweb/hunchly"
