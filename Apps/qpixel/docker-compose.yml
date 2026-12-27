@@ -1,0 +1,156 @@
+name: qpixel
+
+services:
+  qpixel:
+    image: ghcr.io/hsinghhira/qpixel:latest
+    container_name: qpixel
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7536
+      - ADMIN_EMAIL=admin@example.com
+      - COMMUNITY_NAME=Q&A
+    ports:
+      - target: 8080
+        published: "7536"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/robots.txt"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/icon.png
+    x-casaos:
+      id: com.icestore.qpixel
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open QPixel at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. QPixel only answers on this address.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address you sign in with as the admin. Used on the first start only.
+        - container: COMMUNITY_NAME
+          description:
+            en_US: >-
+              Name of your Q&A site. Used on the first start only; change it later under Admin Tools.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              QPixel web app, published on host as 7536
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, Redis, uploaded images and QPixel's secrets. Back this folder up.
+
+x-casaos:
+  id: com.icestore.qpixel
+  architectures:
+    - amd64
+    - arm64
+  main: qpixel
+  author: HSinghHira
+  category: Social
+  developer: "Codidact"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qpixel/screenshot-1.png
+  title:
+    en_US: "QPixel"
+  tagline:
+    en_US: "Your own question and answer site, like a small Stack Exchange."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/qpixel/](https://icestore.hsinghhira.me/app/qpixel/) for full details
+
+
+      QPixel is the open source Q&A engine behind the Codidact communities. People ask questions, write answers, vote, comment and suggest edits, and the best answers rise to the top. It has tags, reputation, moderation tools, flags, close reasons, a meta area for talking about the site itself, and Markdown with a live preview. MariaDB and Redis run inside the app.
+
+
+      **Features**
+
+
+      - Questions and answers with voting and accepted answers
+
+
+      - Tags, categories and a meta area for site discussion
+
+
+      - Comments, suggested edits and full edit history
+
+
+      - Reputation, abilities and moderation tools
+
+
+      - Markdown editor with a live preview and image uploads
+
+
+      - Search with filters like tag, score and author
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open QPixel at, like http://[ZIMAOS-IP-ADDRESS]:7536, before you install.
+
+
+      2. After the first start, open the app's log and find the CREDENTIALS box with the admin email and password.
+
+
+      3. Sign in, open Admin Tools to name your site and change its settings, then ask the first question.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7536 with your ZimaOS address in it.
+
+
+        2. Start the installation. The first start takes a few minutes.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin email and password.
+
+
+        4. Sign in with them and change the password under your profile, Account.
+
+
+        5. More settings are listed on the QPixel page at https://icestore.hsinghhira.me/app/qpixel/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7536"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.13.0"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: QPixel 0.13.0 in Rails production mode with MariaDB and Redis in one container on port 7536
+  repo: "https://github.com/codidact/qpixel"
+  support: "https://github.com/codidact/qpixel/issues"
+  docs: "https://github.com/codidact/qpixel/blob/develop/INSTALLATION.md"
