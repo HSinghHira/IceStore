@@ -1,0 +1,150 @@
+name: tvheadend
+
+services:
+  tvheadend:
+    image: lscr.io/linuxserver/tvheadend:91207826-ls43
+    container_name: tvheadend
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9981
+        published: "8243"
+        protocol: tcp
+      - target: 9982
+        published: "8244"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Recordings
+        target: /recordings
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tvheadend/icon.png
+    x-casaos:
+      id: com.icestore.tvheadend
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Tvheadend runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Tvheadend runs as. It is filled in by
+              ZimaOS.
+      ports:
+        - container: "9981"
+          description:
+            en_US: >-
+              Tvheadend web page (http), published on host as 8243
+        - container: "9982"
+          description:
+            en_US: >-
+              HTSP for Kodi and other clients, published on host
+              as 8244
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Tvheadend's settings and channel list. Back this
+              folder up.
+        - container: /recordings
+          description:
+            en_US: >-
+              Recorded TV shows.
+
+x-casaos:
+  id: com.icestore.tvheadend
+  architectures:
+    - amd64
+    - arm64
+  main: tvheadend
+  author: HSinghHira
+  category: Media
+  developer: "Tvheadend"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tvheadend/icon.png
+  title:
+    en_US: Tvheadend
+  tagline:
+    en_US: A TV streaming server and recorder for DVB, IPTV and SAT>IP.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/tvheadend/](https://icestore.app/app/tvheadend/) for full details
+
+      Tvheadend is a TV streaming server and video recorder. It reads TV
+      from tuner cards, SAT>IP boxes and IPTV lists, shows a TV guide
+      and records shows, and streams live TV to Kodi, Plex, Jellyfin and
+      phones.
+
+
+      **Features**
+
+
+      - DVB-S, DVB-T, DVB-C, ATSC, SAT>IP and IPTV
+
+      - Electronic programme guide
+
+      - Scheduled and series recording
+
+      - Streams to Kodi, Jellyfin and other clients
+
+      - Many users with their own rights
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8243.
+
+      2. Follow the setup wizard: language, tuners and channel
+      scan.
+
+      3. Make an admin user in the wizard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8243 after installing
+        and follow the setup wizard.
+
+        2. Make an admin user in the wizard, because until then
+        anyone on the network can change settings.
+
+        3. A tuner card on the server has to be passed to the
+        container in the app settings (devices: /dev/dvb).
+  index: /
+  port_map: "8243"
+  scheme: http
+  is_uncontrolled: false
+  version: "91207826-ls43"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lscr.io/linuxserver/tvheadend 91207826-ls43
+  repo: "https://github.com/linuxserver/docker-tvheadend"
+  support: "https://github.com/linuxserver/docker-tvheadend/issues"
+  docs: "https://docs.linuxserver.io/images/docker-tvheadend/"
