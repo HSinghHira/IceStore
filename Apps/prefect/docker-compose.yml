@@ -1,0 +1,129 @@
+name: prefect
+
+services:
+  prefect:
+    image: prefecthq/prefect:3.9.9-python3.12
+    container_name: prefect
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+      - "prefect"
+      - "server"
+      - "start"
+      - "--host"
+      - "0.0.0.0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4200
+        published: "8179"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /root/.prefect
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prefect/icon.png
+    x-casaos:
+      id: com.icestore.prefect
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "4200"
+          description:
+            en_US: >-
+              Prefect in your browser (http), published on host
+              as 8179
+      volumes:
+        - container: /root/.prefect
+          description:
+            en_US: >-
+              Prefect's database and settings. Back this folder
+              up.
+
+x-casaos:
+  id: com.icestore.prefect
+  architectures:
+    - amd64
+    - arm64
+  main: prefect
+  author: HSinghHira
+  category: Developer
+  developer: "Prefect"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/prefect/icon.png
+  title:
+    en_US: Prefect
+  tagline:
+    en_US: Orchestrate and watch your Python workflows.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/prefect/](https://icestore.hsinghhira.me/app/prefect/) for full details
+
+      Prefect is a workflow orchestration tool for Python. Turn Python
+      functions into flows and tasks, schedule them, retry them on
+      failure and watch every run in the dashboard. This app runs the
+      Prefect server and its web UI on your home server; your flows
+      run wherever you start them and report to it.
+
+
+      **Features**
+
+
+      - Dashboard of flows, runs and logs
+
+      - Schedules, retries and caching
+
+      - Work pools and deployments
+
+      - Automations and notifications
+
+      - Runs saved in a SQLite database
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8179.
+
+      2. On your computer, run prefect config set
+      PREFECT_API_URL=http://[ZIMAOS-IP-ADDRESS]:8179/api.
+
+      3. Run a Python flow there. It shows up in the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about half a minute.
+
+        2. The dashboard has no login by default. Set
+        PREFECT_SERVER_API_AUTH_STRING (like admin:password) in the app
+        settings to ask for one.
+
+        3. Point your Prefect clients at http://[ZIMAOS-IP-
+        ADDRESS]:8179/api.
+  index: /
+  port_map: "8179"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.9.9-python3.12"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on prefecthq/prefect 3.9.9-python3.12
+  repo: "https://github.com/PrefectHQ/prefect"
+  support: "https://github.com/PrefectHQ/prefect/issues"
+  docs: "https://docs.prefect.io/"
