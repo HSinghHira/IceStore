@@ -1,0 +1,154 @@
+name: blender
+
+services:
+  blender:
+    image: ghcr.io/hsinghhira/blender:latest
+    container_name: blender
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7679"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blender/icon.png
+    x-casaos:
+      id: com.icestore.blender
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Blender runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Blender runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Blender in your browser (https), published on host as 7679
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Blender's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Blender can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.blender
+  architectures:
+    - amd64
+    - arm64
+  main: blender
+  author: HSinghHira
+  category: Media
+  developer: "The Blender Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blender/icon.png
+  title:
+    en_US: Blender
+  tagline:
+    en_US: The Blender 3D suite, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/blender/](https://icestor
+      e.hsinghhira.me/app/blender/) for full details
+
+      Blender is the free and open-source 3D creation suite for modelling,
+      sculpting, animation, rendering, compositing and video editing. This
+      app runs the desktop version of Blender on your home server and
+      shows it in a browser tab, so you can use it from any computer or
+      tablet.
+
+
+      **Features**
+
+
+      - Modelling, sculpting, rigging and animation
+
+      - Cycles and EEVEE renderers
+
+      - Video editor and compositor built in
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7679 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Blender in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7679 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7679"
+  scheme: https
+  is_uncontrolled: false
+  version: "5.3.1-ls253"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/blender 5.3.1
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-blender"
+  support: "https://github.com/linuxserver/docker-blender/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
