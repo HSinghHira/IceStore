@@ -1,0 +1,133 @@
+name: tinyproxy
+
+services:
+  tinyproxy:
+    image: ghcr.io/hsinghhira/tinyproxy:latest
+    container_name: tinyproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8888
+        published: "7594"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8888 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyproxy/icon.png
+    x-casaos:
+      id: com.icestore.tinyproxy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              Tinyproxy HTTP and HTTPS proxy port, published on host as
+              7594
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Holds .icestore-password with the proxy password, made on
+              first start.
+
+x-casaos:
+  id: com.icestore.tinyproxy
+  architectures:
+    - amd64
+    - arm64
+  main: tinyproxy
+  author: HSinghHira
+  category: Networking
+  developer: "Tinyproxy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyproxy/icon.png
+  title:
+    en_US: Tinyproxy
+  tagline:
+    en_US: A small HTTP and HTTPS proxy with a password.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tinyproxy/](https://icest
+      ore.hsinghhira.me/app/tinyproxy/) for full details
+
+      Tinyproxy is a small, fast HTTP and HTTPS proxy. Point a browser,
+      phone, script or app at it to send their web traffic through your
+      home server, for example to reach your home network from outside or
+      to give devices one way out. IceStore's image asks for a username
+      and password so the proxy is never open to anyone.
+
+
+      **Features**
+
+
+      - HTTP proxy with HTTPS through CONNECT
+
+      - Username and password made for you on first start
+
+      - Limit who may use it to your own networks
+
+      - Optional status page and a switch to hide the Via header
+
+      - Very small, uses a few megabytes of memory
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. In your browser or system network settings, set the HTTP and
+         HTTPS proxy to [ZIMAOS-IP-ADDRESS] port 7594.
+
+      3. Enter the username and password from the CREDENTIALS box when
+         asked.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Set the HTTP and HTTPS proxy on your device to [ZIMAOS-IP-
+           ADDRESS] port 7594.
+
+        3. Set ALLOWED_NETWORKS, like 192.168.1.0/24, to let only your own
+           network use it.
+  index: /
+  port_map: "7594"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.7"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kalaksi/tinyproxy 1.7 (Tinyproxy 1.11.3)
+      - A per-install proxy password is made on first start and shown in the CREDENTIALS box
+  repo: "https://github.com/tinyproxy/tinyproxy"
+  support: "https://github.com/tinyproxy/tinyproxy/issues"
+  docs: "https://tinyproxy.github.io/"
