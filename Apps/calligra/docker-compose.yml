@@ -1,0 +1,149 @@
+name: calligra
+
+services:
+  calligra:
+    image: ghcr.io/hsinghhira/calligra:latest
+    container_name: calligra
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7862"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/calligra/icon.png
+    x-casaos:
+      id: com.icestore.calligra
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Calligra runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Calligra runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Calligra in your browser (https), published on host as 7862
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Calligra's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.calligra
+  architectures:
+    - amd64
+    - arm64
+  main: calligra
+  author: HSinghHira
+  category: Productivity
+  developer: "KDE"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/calligra/icon.png
+  title:
+    en_US: Calligra
+  tagline:
+    en_US: KDE's Calligra office suite on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/calligra/](https://icestore.hsinghhira.me/app/calligra/) for full details
+
+      Calligra is KDE's office and graphic art suite, with Words
+      for documents, Sheets for spreadsheets, Stage for
+      presentations and Karbon for vector drawing. This app runs
+      the desktop version of Calligra on your home server and
+      shows it in a browser tab, so you can use it from any
+      computer or tablet.
+
+
+      **Features**
+
+
+      - Words for letters and documents
+
+      - Sheets for spreadsheets and charts
+
+      - Stage for slide shows
+
+      - Karbon for vector drawings
+
+      - Opens OpenDocument files
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7862 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Pick Words, Sheets or Stage and save your files in the
+      home folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7862 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/calligra/config.
+  index: /
+  port_map: "7862"
+  scheme: https
+  is_uncontrolled: false
+  version: "3.2.1-ls138"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/calligra 3.2.1-ls138
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-calligra"
+  support: "https://github.com/linuxserver/docker-calligra/issues"
+  docs: "https://docs.linuxserver.io/images/docker-calligra/"
