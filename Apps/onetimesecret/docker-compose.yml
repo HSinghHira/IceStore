@@ -1,0 +1,145 @@
+name: onetimesecret
+
+services:
+  onetimesecret:
+    image: ghcr.io/hsinghhira/onetimesecret:latest
+    container_name: onetimesecret
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HOST=
+    ports:
+      - target: 3000
+        published: "7591"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onetimesecret/icon.png
+    x-casaos:
+      id: com.icestore.onetimesecret
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: HOST
+          description:
+            en_US: >-
+              Your ZimaOS address with the port, like 192.168.1.10:7591,
+              without http://. Secret links are made with it. Blank means
+              localhost:7591.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Onetime Secret web page and API, published on host as 7591
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Redis data with every secret until it is read or
+              expires, and secrets.env with the app's SECRET key. Back up
+              secrets.env: without it stored secrets can't be read.
+
+x-casaos:
+  id: com.icestore.onetimesecret
+  architectures:
+    - amd64
+    - arm64
+  main: onetimesecret
+  author: HSinghHira
+  category: Productivity
+  developer: "Onetime Secret"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/onetimesecret/icon.png
+  title:
+    en_US: Onetime Secret
+  tagline:
+    en_US: Share passwords and private notes with links that work only once.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/onetimesecret/](https://i
+      cestore.hsinghhira.me/app/onetimesecret/) for full details
+
+      Onetime Secret keeps passwords and private messages out of your
+      chats and email. Paste a secret, get a link, send it; the link shows
+      the secret once and then it is gone for good, with an optional
+      passphrase and expiry.
+
+
+      **Features**
+
+
+      - Links that show a secret once, then delete it
+
+      - Optional passphrase and expiry time for each secret
+
+      - Receipt page to see whether the secret was read, and burn it early
+
+      - No sign-in needed to share a secret
+
+      - Optional accounts, with an admin (colonel) area
+
+      - API for scripts and tools
+
+
+      **How to use?**
+
+
+      1. Set HOST to [ZIMAOS-IP-ADDRESS]:7591 and install.
+
+      2. Open Onetime Secret from the Zima OS dashboard.
+
+      3. Paste your secret, add a passphrase if you like, and click Create
+         link.
+
+      4. Send the link. It works once.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set HOST to [ZIMAOS-IP-ADDRESS]:7591 (no http://) before you
+           install, so the links point at your ZimaOS.
+
+        2. Start the installation. The first start takes about a minute.
+
+        3. Open Onetime Secret from the Zima OS dashboard and share your
+           first secret. No account is needed.
+
+        4. Back up /DATA/AppData/onetimesecret/data/secrets.env. Without
+           that key, stored secrets can't be read.
+  index: /
+  port_map: "7591"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.27.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on onetimesecret/onetimesecret v0.27.1
+      - Redis inside the same container, on 127.0.0.1 only
+      - Every install gets its own SECRET key, made on first start in /data/secrets.env
+      - Works over plain http on your network (SSL and SESSION_COOKIE_SECURE default to false)
+  repo: "https://github.com/onetimesecret/onetimesecret"
+  support: "https://github.com/onetimesecret/onetimesecret/issues"
+  docs: "https://docs.onetimesecret.com/en/self-hosting/"
