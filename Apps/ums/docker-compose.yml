@@ -1,0 +1,144 @@
+name: ums
+
+services:
+  ums:
+    image: universalmediaserver/ums:15.11.1
+    container_name: ums
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9001
+        published: "8326"
+        protocol: tcp
+      - target: 9002
+        published: "8327"
+        protocol: tcp
+      - target: 5001
+        published: "8353"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/profile
+        target: /profile
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ums/icon.png
+    x-casaos:
+      id: com.icestore.ums
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "9001"
+          description:
+            en_US: >-
+              Universal Media Server web page (http), published on
+              host as 8326
+        - container: "9002"
+          description:
+            en_US: >-
+              Web player, published on host as 8327
+        - container: "5001"
+          description:
+            en_US: >-
+              Media streaming for DLNA players, published on host
+              as 8353
+      volumes:
+        - container: /profile
+          description:
+            en_US: >-
+              Settings and the media database. Back this folder
+              up.
+        - container: /media
+          description:
+            en_US: >-
+              Your media folder.
+
+x-casaos:
+  id: com.icestore.ums
+  architectures:
+    - amd64
+    - arm64
+  main: ums
+  author: HSinghHira
+  category: Media
+  developer: "Universal Media Server"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ums/icon.png
+  title:
+    en_US: Universal Media Server
+  tagline:
+    en_US: A DLNA media server that converts video for any TV, with a web player.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ums/](https://icestore.app/app/ums/) for full details
+
+      Universal Media Server streams your videos, music and pictures to
+      TVs, consoles and phones over DLNA and UPnP, and converts files on
+      the fly when a player cannot handle them. It also has a web player
+      and a web settings page.
+
+
+      **Features**
+
+
+      - Streams to DLNA TVs and consoles
+
+      - Converts video on the fly
+
+      - Web player in the browser
+
+      - Subtitles support
+
+      - Web settings page
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8326 for the settings
+      page and make the admin account.
+
+      2. Add /media as a shared folder.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8327 for the web player.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8326 right after
+        installing and make the admin account.
+
+        2. TVs find the server by themselves only on the host
+        network. On the bridge network, use the web player at
+        http://[ZIMAOS-IP-ADDRESS]:8327.
+  index: /
+  port_map: "8326"
+  scheme: http
+  is_uncontrolled: false
+  version: "15.11.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on universalmediaserver/ums 15.11.1
+  repo: "https://github.com/UniversalMediaServer/UniversalMediaServer"
+  support: "https://github.com/UniversalMediaServer/UniversalMediaServer/issues"
