@@ -1,0 +1,55 @@
+# Prometheus from IceStore (https://icestore.hsinghhira.me/app/prometheus/).
+# Generated from Apps/prometheus/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "prometheus"
+description = "Collect and query metrics from your servers and apps, the open-source standard."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7999/"]
+file_contents = '''
+# Generated from Apps/prometheus/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/prometheus.yml.
+name: prometheus
+services:
+  prometheus:
+    image: ghcr.io/hsinghhira/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 9090
+      published: '7999'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /prometheus
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
