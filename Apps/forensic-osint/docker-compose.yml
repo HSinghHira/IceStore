@@ -1,0 +1,135 @@
+name: forensic-osint
+
+services:
+  forensic-osint:
+    image: ghcr.io/hsinghhira/forensic-osint:latest
+    container_name: forensic-osint
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8171"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forensic-osint/icon.png
+    x-casaos:
+      id: com.icestore.forensic-osint
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "6901"
+          description:
+            en_US: >-
+              Forensic OSINT Desktop in your browser (https),
+              published on host as 8171
+      volumes:
+        - container: /home/kasm-user
+          description:
+            en_US: >-
+              The desktop's home folder: settings, downloads and
+              .icestore-secrets.env with the login. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.forensic-osint
+  architectures:
+    - amd64
+  main: forensic-osint
+  author: HSinghHira
+  category: Networking
+  developer: "Kasm Technologies"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forensic-osint/icon.png
+  title:
+    en_US: Forensic OSINT Desktop
+  tagline:
+    en_US: Forensic OSINT Desktop on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/forensic-osint/](https://icestore.hsinghhira.me/app/forensic-osint/) for full details
+
+      A Linux desktop for online investigations from Kasm
+      Technologies, with a browser set up with the Forensic OSINT
+      extension for capturing web pages as evidence. It runs on your
+      home server and shows in a browser tab.
+
+
+      **Features**
+
+
+      - Browser with the Forensic OSINT capture extension
+
+      - Saves pages and screenshots as evidence
+
+      - Home folder kept between restarts
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8171 and accept the
+      certificate warning.
+
+      3. Sign in as kasm_user with the password from the CREDENTIALS
+      box.
+
+      4. Open the browser on the desktop and start a case.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8171 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+
+        3. Sign in as kasm_user with that password.
+  index: /
+  port_map: "8171"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.19.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kasmweb/forensic-osint 1.19.0
+      - A per-install password for the web desktop (user kasm_user), shown in the CREDENTIALS box; the image's default password is never used
+      - The home folder is kept in /DATA/AppData so settings stay after updates
+  repo: "https://github.com/kasmtech/workspaces-images"
+  support: "https://github.com/kasmtech/workspaces-images/issues"
+  docs: "https://hub.docker.com/r/kasmweb/forensic-osint"
