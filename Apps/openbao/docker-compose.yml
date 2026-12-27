@@ -1,0 +1,142 @@
+name: openbao
+
+services:
+  openbao:
+    image: ghcr.io/hsinghhira/openbao:latest
+    container_name: openbao
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8200
+        published: "7996"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /openbao/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8200/v1/sys/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openbao/icon.png
+    x-casaos:
+      id: com.icestore.openbao
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8200"
+          description:
+            en_US: >-
+              OpenBao web page, published on host as 7996
+      volumes:
+        - container: /openbao/data
+          description:
+            en_US: >-
+              OpenBao's config.hcl, its encrypted storage
+              and .icestore-init.txt with the unseal key
+              and root token. Back this folder up and keep
+              it private.
+
+x-casaos:
+  id: com.icestore.openbao
+  architectures:
+    - amd64
+    - arm64
+  main: openbao
+  author: HSinghHira
+  category: Developer
+  developer: "OpenBao"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openbao/icon.png
+  title:
+    en_US: OpenBao
+  tagline:
+    en_US: Keep passwords, API keys and certificates safe in an open-source secrets manager.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/openbao/](https://icestore.hsinghhira.me/app/openbao/) for full details
+
+      OpenBao is an open-source secrets manager, a community fork
+      of HashiCorp Vault under the Linux Foundation. It stores and
+      hands out passwords, API keys and certificates, makes
+      short-lived database logins and encrypts data for your apps,
+      with a web UI, a CLI and an API.
+
+
+      **Features**
+
+
+      - Key-value secrets with versions
+
+      - Short-lived database and cloud logins
+
+      - Certificate authority (PKI)
+
+      - Encryption as a service (Transit)
+
+      - Policies tokens and many sign-in methods
+
+      - Web UI CLI and HTTP API
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and copy the ROOT TOKEN
+      from the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7996/ui/, pick Token and
+      paste it.
+
+      3. Turn on a secrets engine, like KV, and add your first
+      secret.
+  tips:
+    before_install:
+      en_US: >-
+        1. OpenBao is set up and unsealed for you on first
+           start. The root token is in the CREDENTIALS box in
+           the app's logs.
+
+        2. The unseal key is kept in
+           /DATA/AppData/openbao/data/.icestore-init.txt so it
+           can unseal itself after a restart. Keep that folder
+           private, or set BAO_AUTO_UNSEAL to false and unseal
+           by hand.
+
+        3. Plain http is fine on your home network. Use a
+           reverse proxy with https for anything else.
+  index: /
+  port_map: "7996"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.7.4"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on openbao/openbao 2.7.4
+      - A real server with integrated (raft) storage
+      - not dev mode; config.hcl is in the data folder
+      - Initialised on first start with one unseal key; unsealed on every start; root token in the CREDENTIALS box
+  repo: "https://github.com/openbao/openbao"
+  support: "https://github.com/openbao/openbao/issues"
+  docs: "https://openbao.org/docs/"
