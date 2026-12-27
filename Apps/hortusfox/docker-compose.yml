@@ -1,0 +1,176 @@
+name: hortusfox
+
+services:
+  hortusfox:
+    image: ghcr.io/hsinghhira/hortusfox:latest
+    container_name: hortusfox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7622"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/img
+        target: /var/www/html/public/img
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/attachments
+        target: /var/www/html/public/attachments
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backup
+        target: /var/www/html/public/backup
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/themes
+        target: /var/www/html/public/themes
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/auth || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hortusfox/icon.png
+    x-casaos:
+      id: com.icestore.hortusfox
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              HortusFox web app, published on host as 7622
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database with your plants, tasks and users, plus
+              secrets.env with the database and first admin passwords.
+              Back this folder up.
+        - container: /var/www/html/public/img
+          description:
+            en_US: >-
+              Photos of your plants. Back this folder up.
+        - container: /var/www/html/public/attachments
+          description:
+            en_US: >-
+              Files attached to plants and tasks.
+        - container: /var/www/html/public/backup
+          description:
+            en_US: >-
+              Backups you make from the admin area.
+        - container: /var/www/html/public/themes
+          description:
+            en_US: >-
+              Themes, including any you add yourself.
+
+x-casaos:
+  id: com.icestore.hortusfox
+  architectures:
+    - amd64
+    - arm64
+  main: hortusfox
+  author: HSinghHira
+  category: Home
+  developer: "Daniel Brendel"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hortusfox/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hortusfox/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hortusfox/screenshot-1.png
+  title:
+    en_US: HortusFox
+  tagline:
+    en_US: A shared plant manager for your home, garden and greenhouse.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/hortusfox/](https://icest
+      ore.hsinghhira.me/app/hortusfox/) for full details
+
+      HortusFox keeps track of every plant in your home and garden. Sort
+      them by location, log watering, repotting and fertilizing, add
+      photos and notes, get reminders for tasks, and share it all with
+      everyone in your household, with a chat, a calendar and the weather
+      where you live.
+
+
+      **Features**
+
+
+      - Plants by location with photos, notes, health state and custom attributes
+
+      - Tasks with due dates and reminders, and a calendar
+
+      - Inventory for pots, soil, fertilizer and tools
+
+      - Several users in one household, with a chat and a history log
+
+      - Weather for your town, search, themes and many languages
+
+      - Backups and imports from the admin area, and an API
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open HortusFox from the Zima OS dashboard and sign in with that
+         email and password.
+
+      3. Add your locations, then your first plant.
+
+      4. Change the admin's email and password in your profile.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute
+           while the database is set up.
+
+        2. Open the app's logs and find the box marked CREDENTIALS. Sign
+           in with that email and password.
+
+        3. Change the admin's email and password in your profile, then
+           invite your household in the admin area.
+  index: /
+  port_map: "7622"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.5"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on HortusFox v6.5
+      - MariaDB inside the same container, on 127.0.0.1 only
+      - The first admin is made on first start with its own password, shown in the CREDENTIALS box
+  repo: "https://github.com/danielbrendel/hortusfox-web"
+  support: "https://github.com/danielbrendel/hortusfox-web/issues"
+  docs: "https://github.com/danielbrendel/hortusfox-web#readme"
