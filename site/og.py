@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 FONTS = HERE / "fonts"
 W, H = 1200, 630
 PAD = 80
-VERSION = "3"            # change it when the design changes, and every cached card is drawn again
+VERSION = "4"            # change it when the design changes, and every cached card is drawn again
 
 INK = (255, 255, 255)
 SOFT = (226, 241, 252)    # --cob-soft on the glacier
@@ -229,12 +229,12 @@ def _cut(t, f, width, always=False):
     return t.rstrip(" ,;:.–-") + "…"
 
 
-def pill(im, x, y, text, f, fill, ink, pad=(18, 9)):
-    """A rounded label; returns its width."""
+def pill(im, x, y, text, f, fill, ink, h, pad=16):
+    """A rounded label h high; returns its width."""
     d = ImageDraw.Draw(im)
-    tw = f.getlength(text)
-    h = f.size + pad[1] * 2
-    d.rounded_rectangle((x, y, x + tw + pad[0] * 2, y + h), radius=h / 2, fill=fill)
+    tw = round(f.getlength(text))
+    pad = (pad, 0)
+    d.rounded_rectangle((x, y, x + tw + pad[0] * 2 - 1, y + h - 1), radius=h / 2, fill=fill)
     d.text((x + pad[0], y + h / 2), text, font=f, fill=ink, anchor="lm")
     return tw + pad[0] * 2
 
@@ -303,11 +303,12 @@ def app_card(job):
             for i, line in enumerate(wrap(tagline, f, col, room)):
                 d.text((PAD, ty + i * 40), line, font=f, fill=SOFT, anchor="lt")
         # bottom: the category and the platforms it installs on
-        x = PAD
+        # the category label and the logos are the same height, on one line
+        row = 36 if shot is not None else 40
+        x, top = PAD, by - row // 2
         if category:
-            x += pill(im, x, by - 22, category, font("Medium", 21), TAPE, TAPE_INK) + 18
-        tile = 34 if shot is not None else 40
-        platform_row(im, x, by - tile // 2, tile, 8)
+            x += pill(im, x, top, category, font("Medium", round(row * .52)), TAPE, TAPE_INK, row) + 14
+        platform_row(im, x, top, row, 6 if shot is not None else 8)
         im.convert("RGB").save(dest, "JPEG", quality=80, optimize=True, progressive=True)
         return dest
     except Exception:
