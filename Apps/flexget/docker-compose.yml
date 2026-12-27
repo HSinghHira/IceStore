@@ -1,0 +1,152 @@
+name: flexget
+
+services:
+  flexget:
+    image: ghcr.io/hsinghhira/flexget:latest
+    container_name: flexget
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 5050
+        published: "7648"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5050/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flexget/icon.png
+    x-casaos:
+      id: com.icestore.flexget
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user FlexGet runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group FlexGet runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "5050"
+          description:
+            en_US: >-
+              FlexGet web UI and API, published on host as 7648
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              FlexGet's config.yml, database and logs, plus .icestore-
+              secrets.env with the web password. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, for download and media folders.
+
+x-casaos:
+  id: com.icestore.flexget
+  architectures:
+    - amd64
+    - arm64
+  main: flexget
+  author: HSinghHira
+  category: Media
+  developer: "FlexGet team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flexget/icon.png
+  title:
+    en_US: FlexGet
+  tagline:
+    en_US: Automation for RSS feeds, torrents, Usenet and more, driven by one config file.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/flexget/](https://icestor
+      e.hsinghhira.me/app/flexget/) for full details
+
+      FlexGet automates downloading. Describe in one YAML file what to
+      watch, like RSS feeds, trackers, websites or your Trakt list, what
+      to accept and where to send it, and FlexGet runs the tasks on a
+      schedule, passing torrents and NZBs to your download clients and
+      sorting what arrives.
+
+
+      **Features**
+
+
+      - Reads RSS feeds, websites, trackers, Trakt, IMDb lists and more
+
+      - Filters by series, movies, quality and your own rules
+
+      - Sends to Deluge, Transmission, qBittorrent, SABnzbd, NZBGet and others
+
+      - Renames and moves finished downloads
+
+      - Web UI with a config editor, history and task runs
+
+      - Hundreds of plugins
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open FlexGet from the Zima OS dashboard and sign in.
+
+      3. Edit config.yml in the Config page to add your tasks.
+
+      4. Run a task from Execute to try it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the login.
+
+        2. Your tasks live in /DATA/AppData/flexget/config/config.yml; the
+           web UI can edit it.
+
+        3. See the FlexGet cookbook for ready-made configs.
+  index: /
+  port_map: "7648"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.22.25-ls411"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/flexget v3.22.25
+      - A per-install web UI password, shown in the CREDENTIALS box
+  repo: "https://github.com/Flexget/Flexget"
+  support: "https://github.com/Flexget/Flexget/issues"
+  docs: "https://flexget.com/Configuration"
