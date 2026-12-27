@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "youtube-dl-server opens on port 7549 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/youtube-dl-server/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "nbr23/youtube-dl-server:1.6.0-yt-dlp",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/icon.png"
+      },
+      "ports": [
+        "7549:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/app_config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads/youtube-dl-server",
+          "Target": "/youtube-dl"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 30,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
