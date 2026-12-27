@@ -1,0 +1,40 @@
+# Generated from Apps/ghstats/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/ghstats.yml.
+name: ghstats
+services:
+  ghstats:
+    image: ghcr.io/vladkens/ghstats:v0.12.2
+    container_name: ghstats
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - GITHUB_TOKEN=
+    ports:
+    - target: 8080
+      published: '7582'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M

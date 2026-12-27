@@ -1,0 +1,56 @@
+# Spacebin from IceStore (https://icestore.hsinghhira.me/app/spacebin/).
+# Generated from Apps/spacebin/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "spacebin"
+description = "A fast, simple pastebin for text and code."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7583/"]
+file_contents = '''
+# Generated from Apps/spacebin/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/spacebin.yml.
+name: spacebin
+services:
+  spacebin:
+    image: spacebinorg/spacebin:v1.2.2
+    container_name: spacebin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SPIRIT_CONNECTION_URI=sqlite:////data/spacebin.db
+    ports:
+    - target: 9000
+      published: '7583'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:9000/ || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
