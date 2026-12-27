@@ -76,7 +76,7 @@ by hand with `gh workflow run release-store.yml` if one of those must go out now
    exclude list too.
 3. `python site/build.py --out dist --no-clean` adds the website to the same folder.
 4. Deploys `dist/` to GitHub Pages. Base URL comes from `site/site.json`
-   (`https://icestore.hsinghhira.me/`).
+   (`https://icestore.app/`).
 5. Builds the store a second time for the `cdn` branch, with
    `--base-url https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn`, and the
    `publish-cdn` job (the only one with `contents: write`) replaces the
@@ -224,7 +224,7 @@ new digests on its own; a pinned tag is bumped by hand.
 Besides one page per app and the homepage, `build.py` writes `404.html`
 (GitHub Pages serves it for any missing path, so all its links are absolute),
 `app/index.html` (sends `/app/` to the homepage) and `CNAME` (the custom
-domain from `site.json` `base_url`, currently `https://icestore.hsinghhira.me/`).
+domain from `site.json` `base_url`, currently `https://icestore.app/`).
 
 ## What site/build.py reads from Apps/<app>/
 

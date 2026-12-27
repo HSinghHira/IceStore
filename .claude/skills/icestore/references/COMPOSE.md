@@ -233,7 +233,7 @@ Rules:
 - A variable is in **one** place: compose or README, never both.
 - `tips.before_install` gets one step pointing at the list:
   "More settings ... are listed on the <App> page at
-  https://icestore.hsinghhira.me/app/<app>/ (Variables tab). You can add
+  https://icestore.app/app/<app>/ (Variables tab). You can add
   them now or later in the app settings."
 
 ## 9. Secrets

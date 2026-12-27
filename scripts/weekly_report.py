@@ -216,9 +216,9 @@ def render(rng, n_new, n_img, apps, store, dash):
     parts += [
         # A code span, not a link: IceBot is a new forum user, and Discourse refuses a new
         # user's post that links a host they have linked in earlier posts too often ("spamming_host").
-        "Explore IceStore: `https://icestore.hsinghhira.me/`",
+        "Explore IceStore: `https://icestore.app/`",
         "To install these apps, add this link as an app store source in ZimaOS:\n"
-        "`https://icestore.hsinghhira.me/store.json`",
+        "`https://icestore.app/store.json`",
         "Happy self-hosting!",
     ]
     return report, "\n\n".join(parts) + "\n"

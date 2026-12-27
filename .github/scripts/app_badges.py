@@ -10,7 +10,7 @@ Each badge looks like an app card on the site: the icon, the app name and "Get i
 It is drawn the same way as the README pictures (readme_svgs.py): text as outlines and the icon
 embedded, so it shows anywhere an image can, including a GitHub README:
 
-    [![AFFiNE on IceStore](https://icestore.hsinghhira.me/app-badge/affine.svg)](https://icestore.hsinghhira.me/app/affine/)
+    [![AFFiNE on IceStore](https://icestore.app/app-badge/affine.svg)](https://icestore.app/app/affine/)
 
 The site's /app-badge/ page shows every badge with its Markdown and HTML to copy.
 """

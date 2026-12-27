@@ -22,9 +22,9 @@ upstream anyway.
 4. **Wait for it to be live** before replying:
    - `gh run list -R HSinghHira/IceStore --commit <sha>`: "Build and publish
      app store" (and `Build <app>` for wrapper/AIO apps) finished with success.
-   - `https://icestore.hsinghhira.me/app/<slug>/`,
-     `https://icestore.hsinghhira.me/app-badge/<slug>.svg` and
-     `https://icestore.hsinghhira.me/app-badge/light/<slug>.svg` answer 200
+   - `https://icestore.app/app/<slug>/`,
+     `https://icestore.app/app-badge/<slug>.svg` and
+     `https://icestore.app/app-badge/light/<slug>.svg` answer 200
      (`curl -s -o /dev/null -w "%{http_code}"`).
    - Wrapper/AIO: the GHCR package `ghcr.io/hsinghhira/<slug>` is public;
      say so in the reply only if it is, otherwise tell the user to flip it.
@@ -39,7 +39,7 @@ upstream anyway.
 the `Apps/` folder name):
 
 ```markdown
-[![<slug> on IceStore](https://icestore.hsinghhira.me/app-badge/light/<slug>.svg)](https://icestore.hsinghhira.me/app/<slug>/)
+[![<slug> on IceStore](https://icestore.app/app-badge/light/<slug>.svg)](https://icestore.app/app/<slug>/)
 ```
 
 One line, one Markdown badge, put at the top of the comment exactly as shown

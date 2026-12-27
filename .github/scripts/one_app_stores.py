@@ -54,7 +54,7 @@ import zipfile
 from pathlib import Path
 
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-SITE = "https://icestore.hsinghhira.me/"
+SITE = "https://icestore.app/"
 
 
 def jdump(data) -> bytes:
