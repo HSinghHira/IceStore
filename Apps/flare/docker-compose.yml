@@ -1,0 +1,158 @@
+name: flare
+
+services:
+  flare:
+    image: ghcr.io/hsinghhira/flare:latest
+    container_name: flare
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NEXTAUTH_URL=
+    ports:
+      - target: 3000
+        published: "7593"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/icon.png
+    x-casaos:
+      id: com.icestore.flare
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: NEXTAUTH_URL
+          description:
+            en_US: >-
+              Required. The address you open Flare at, like
+              http://192.168.1.10:7593, with the port. Sign-in, share
+              links and saving settings only work from that address.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Flare web app, upload API and share pages, published on host
+              as 7593
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your users, file list, pastes
+              and links, plus secrets.env with the database password and
+              session secret. Back this folder up.
+        - container: /app/uploads
+          description:
+            en_US: >-
+              Every file you upload. Back this folder up.
+
+x-casaos:
+  id: com.icestore.flare
+  architectures:
+    - amd64
+    - arm64
+  main: flare
+  author: HSinghHira
+  category: Productivity
+  developer: "FlintSH"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/flare/screenshot-1.png
+  title:
+    en_US: Flare
+  tagline:
+    en_US: A file host for screenshots, pastes and short links.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/flare/](https://icestore.
+      hsinghhira.me/app/flare/) for full details
+
+      Flare is your own place to upload files, screenshots and code and
+      share them with a link. Drop files in the browser or send them
+      straight from ShareX, Flameshot or your phone, make pastes and short
+      links, and choose for each upload who can see it and when it
+      expires.
+
+
+      **Features**
+
+
+      - Upload files and folders by drag and drop, paste or ShareX, Flameshot and other screenshot tools
+
+      - Public, private or password-protected uploads that can expire on their own
+
+      - Share pages with image previews, video and audio players and rich embeds in chat apps
+
+      - Pastes with syntax highlighting and short links
+
+      - Folders, tags, search inside images (OCR) and a timeline of your files
+
+      - Several users with roles, invites, quotas, two-factor sign-in and passkeys
+
+
+      **How to use?**
+
+
+      1. Set NEXTAUTH_URL to http://[ZIMAOS-IP-ADDRESS]:7593 and install.
+
+      2. Open Flare at that address and go to /setup.
+
+      3. Make your account. The first account is the admin.
+
+      4. Upload a file, then set up your screenshot tool in Profile.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set NEXTAUTH_URL to http://[ZIMAOS-IP-ADDRESS]:7593 before you
+           install. Signing in and saving only work from that address.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:7593/setup and make your
+           account. The first account is the admin.
+
+        3. The first start takes about a minute while the database is set
+           up.
+  index: /
+  port_map: "7593"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on flintsh/flare 3.2.2
+      - PostgreSQL 17 inside the same container, on 127.0.0.1 only
+      - The database password and session secret are made on first start
+  repo: "https://github.com/FlintSH/Flare"
+  support: "https://github.com/FlintSH/Flare/issues"
+  docs: "https://flintsh.github.io/Flare/"
