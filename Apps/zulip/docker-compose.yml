@@ -1,0 +1,146 @@
+name: zulip
+
+services:
+  zulip:
+    image: ghcr.io/hsinghhira/zulip:latest
+    container_name: zulip
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7535
+      - SETTING_ZULIP_ADMINISTRATOR=admin@example.com
+    ports:
+      - target: 80
+        published: "7535"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 2G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zulip/icon.png
+    x-casaos:
+      id: com.icestore.zulip
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Zulip at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. Zulip only answers on this address.
+        - container: SETTING_ZULIP_ADMINISTRATOR
+          description:
+            en_US: >-
+              Email address shown to people as the server's administrator.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Zulip web app, published on host as 7535
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with all messages, RabbitMQ's data, uploaded files, backups and Zulip's secrets. Back this folder up.
+
+x-casaos:
+  id: com.icestore.zulip
+  architectures:
+    - amd64
+    - arm64
+  main: zulip
+  author: HSinghHira
+  category: Social
+  developer: "Kandra Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/zulip/icon.png
+  title:
+    en_US: "Zulip"
+  tagline:
+    en_US: "Team chat where every conversation has a topic, so nothing gets lost."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/zulip/](https://icestore.hsinghhira.me/app/zulip/) for full details
+
+
+      Zulip is open source team chat built around topics. Every message in a channel belongs to a short topic, like an email subject, so you can catch up on what matters, answer an old thread without derailing a new one, and read in any order. It has direct messages, search, mentions, emoji reactions, file uploads, code blocks and math, plus hundreds of integrations and bots. PostgreSQL, RabbitMQ, Redis and memcached run inside the app.
+
+
+      **Features**
+
+
+      - Channels with topics, so conversations stay apart
+
+
+      - Direct and group messages, mentions and reactions
+
+
+      - Fast full-text search and an inbox view
+
+
+      - File uploads, code blocks, math and polls
+
+
+      - User groups, roles and invite links
+
+
+      - Integrations, bots and a REST API
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open Zulip at, like http://[ZIMAOS-IP-ADDRESS]:7535, before you install.
+
+
+      2. After the first start (several minutes), open the app's log and copy the CREATE YOUR ORGANIZATION link from the CREDENTIALS box.
+
+
+      3. Open that link, name your organization and make your owner account, then invite people with an invite link under the gear menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7535 with your ZimaOS address in it.
+
+
+        2. Start the installation. The first start takes several minutes. Zulip needs about 4 GB of memory.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has a link to create your organization.
+
+
+        4. Open the link and make your organization and your account.
+
+
+        5. More settings are listed on the Zulip page at https://icestore.hsinghhira.me/app/zulip/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7535"
+  scheme: http
+  is_uncontrolled: false
+  version: "11.5-2"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Zulip 11.5 (docker-zulip 11.5-2) with PostgreSQL 16, RabbitMQ, Redis and memcached in one container on port 7535
+  repo: "https://github.com/zulip/zulip"
+  support: "https://github.com/zulip/zulip/issues"
+  docs: "https://zulip.readthedocs.io/en/latest/"
