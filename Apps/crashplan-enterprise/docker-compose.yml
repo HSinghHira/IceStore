@@ -1,0 +1,146 @@
+name: crashplan-enterprise
+
+services:
+  crashplan-enterprise:
+    image: ghcr.io/hsinghhira/crashplan-enterprise:latest
+    container_name: crashplan-enterprise
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8233"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crashplan-enterprise/icon.png
+    x-casaos:
+      id: com.icestore.crashplan-enterprise
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user CrashPlan Enterprise runs as. 0 (root) lets
+              it read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group CrashPlan Enterprise runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              CrashPlan Enterprise in your browser (https),
+              published on host as 8233
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              CrashPlan Enterprise's settings and
+              .icestore-secrets.env with the login. Back this
+              folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA folder, shown in CrashPlan as /storage.
+              Pick folders here to back up.
+
+x-casaos:
+  id: com.icestore.crashplan-enterprise
+  architectures:
+    - amd64
+  main: crashplan-enterprise
+  author: HSinghHira
+  category: Others
+  developer: "CrashPlan"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crashplan-enterprise/icon.png
+  title:
+    en_US: CrashPlan Enterprise
+  tagline:
+    en_US: CrashPlan Enterprise's backup client on your home server, in a browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/crashplan-enterprise/](https://icestore.app/app/crashplan-enterprise/) for full details
+
+      CrashPlan Enterprise (once Code42) is the backup client for
+      companies that run CrashPlan for their staff. This app runs the
+      desktop client on your home server and shows it in a browser tab,
+      so it backs up your /DATA folder to your organisation's CrashPlan
+      servers.
+
+
+      **Features**
+
+
+      - Backs up to your organisation's CrashPlan
+
+      - Keeps file versions and deleted files
+
+      - Pick the folders under /storage to back up
+
+      - Restore files from any date
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8233 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Enter your organisation's CrashPlan server and account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8233 and accept the
+        browser's warning about the self-signed certificate. Plain
+        http does not work.
+  index: /
+  port_map: "8233"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/crashplan-enterprise v26.12.3
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+      - Needs a CrashPlan Enterprise account from your organisation
+  repo: "https://github.com/jlesage/docker-crashplan-enterprise"
+  support: "https://github.com/jlesage/docker-crashplan-enterprise/issues"
