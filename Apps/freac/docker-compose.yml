@@ -1,0 +1,147 @@
+name: freac
+
+services:
+  freac:
+    image: ghcr.io/hsinghhira/freac:latest
+    container_name: freac
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8130"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freac/icon.png
+    x-casaos:
+      id: com.icestore.freac
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user fre:ac runs as. 0 (root) lets it read and
+              write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group fre:ac runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              fre:ac in your browser (https), published on host
+              as 8130
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              fre:ac's settings and .icestore-secrets.env with
+              the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA/Media folder, shown in fre:ac as
+              /storage.
+
+x-casaos:
+  id: com.icestore.freac
+  architectures:
+    - amd64
+    - arm64
+  main: freac
+  author: HSinghHira
+  category: Media
+  developer: "Robert Kausch"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/freac/icon.png
+  title:
+    en_US: fre:ac
+  tagline:
+    en_US: fre:ac on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/freac/](https://icestore.hsinghhira.me/app/freac/) for full details
+
+      fre:ac is a free audio converter and CD ripper. It converts
+      between MP3, AAC, FLAC, Opus, Vorbis and more, reads CDs with
+      track names from online databases and keeps your tags. This app
+      runs it on your home server and shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Converts MP3, M4A, FLAC, Opus, Vorbis and WAV
+
+      - Rips audio CDs
+
+      - Track names from CDDB
+
+      - Keeps tags and folder layout
+
+      - Many files at once
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8130 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Add files from /storage (your /DATA/Media folder), pick a
+      format and start.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8130 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+  index: /
+  port_map: "8130"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/freac v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-freac"
+  support: "https://github.com/jlesage/docker-freac/issues"
