@@ -1,0 +1,145 @@
+name: hyperdx
+
+services:
+  hyperdx:
+    image: hyperdx/hyperdx-local:2.49.0
+    container_name: hyperdx
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8276"
+        protocol: tcp
+      - target: 4318
+        published: "8277"
+        protocol: tcp
+      - target: 4317
+        published: "8278"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/clickhouse
+        target: /var/lib/clickhouse
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /data/db
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hyperdx/icon.png
+    x-casaos:
+      id: com.icestore.hyperdx
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              HyperDX web page (http), published on host as 8276
+        - container: "4318"
+          description:
+            en_US: >-
+              OpenTelemetry over HTTP, published on host as 8277
+        - container: "4317"
+          description:
+            en_US: >-
+              OpenTelemetry over gRPC, published on host as 8278
+      volumes:
+        - container: /var/lib/clickhouse
+          description:
+            en_US: >-
+              Stored logs, traces and metrics.
+        - container: /data/db
+          description:
+            en_US: >-
+              HyperDX's users and settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.hyperdx
+  architectures:
+    - amd64
+    - arm64
+  main: hyperdx
+  author: HSinghHira
+  category: Developer
+  developer: "ClickHouse"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hyperdx/icon.png
+  title:
+    en_US: HyperDX
+  tagline:
+    en_US: Logs, traces, metrics and session replays in one search page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hyperdx/](https://icestore.app/app/hyperdx/) for full details
+
+      HyperDX (ClickStack) collects logs, traces, metrics and session
+      replays from your apps through OpenTelemetry, keeps them in
+      ClickHouse and lets you search them all in one page. This
+      all-in-one image has ClickHouse, the collector and the app inside.
+
+
+      **Features**
+
+
+      - Logs, traces, metrics and session replays
+
+      - OpenTelemetry collector inside
+
+      - Fast search on ClickHouse
+
+      - Dashboards and alerts
+
+      - One container
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8276 and make your
+      account.
+
+      2. Send OpenTelemetry data to
+      http://[ZIMAOS-IP-ADDRESS]:8277 (HTTP) or port 8278 (gRPC).
+
+      3. Search your data in the page.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start takes a minute or two.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8276 right after that
+        and make your account, because the first person to open it
+        does that.
+  index: /
+  port_map: "8276"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.49.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on hyperdx/hyperdx-local 2.49.0
+  repo: "https://github.com/hyperdxio/hyperdx"
+  support: "https://github.com/hyperdxio/hyperdx/issues"
+  docs: "https://clickhouse.com/docs/use-cases/observability/clickstack"
