@@ -1,0 +1,60 @@
+# Unmanic from IceStore (https://icestore.hsinghhira.me/app/unmanic/).
+# Generated from Apps/unmanic/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "unmanic"
+description = "Keep your media library in the formats you want, converted automatically."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7972/"]
+file_contents = '''
+# Generated from Apps/unmanic/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/unmanic.yml.
+name: unmanic
+services:
+  unmanic:
+    image: josh5/unmanic:0.4.1
+    container_name: unmanic
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8888
+      published: '7972'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /tmp/unmanic
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /library
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
