@@ -1,0 +1,60 @@
+# An Otter Wiki from IceStore (https://icestore.hsinghhira.me/app/otterwiki/).
+# Generated from Apps/otterwiki/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "otterwiki"
+description = "A simple wiki that keeps your pages in Markdown and Git."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7543/"]
+file_contents = '''
+# Generated from Apps/otterwiki/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/otterwiki.yml.
+name: otterwiki
+services:
+  otterwiki:
+    image: redimp/otterwiki:2.28.2
+    container_name: otterwiki
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - SITE_NAME=Otterwiki
+    ports:
+    - target: 80
+      published: '7543'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app-data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -A docker-healthcheck http://127.0.0.1:8080/-/healthz || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
