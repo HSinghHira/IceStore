@@ -1,0 +1,136 @@
+name: llama-cpp
+
+services:
+  llama-cpp:
+    image: ghcr.io/ggml-org/llama.cpp:server-b13728
+    container_name: llama-cpp
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - LLAMA_ARG_HF_REPO=ggml-org/gemma-3-1b-it-GGUF
+      - LLAMA_ARG_CTX_SIZE=4096
+      - LLAMA_CACHE=/models
+    ports:
+      - target: 8080
+        published: "8336"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /models
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/llama-cpp/icon.png
+    x-casaos:
+      id: com.icestore.llama-cpp
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: LLAMA_ARG_HF_REPO
+          description:
+            en_US: >-
+              The Hugging Face repo of the GGUF model to load.
+        - container: LLAMA_ARG_CTX_SIZE
+          description:
+            en_US: >-
+              The context size in tokens.
+        - container: LLAMA_CACHE
+          description:
+            en_US: >-
+              Where downloaded models are kept.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              llama.cpp Server web page (http), published on host
+              as 8336
+      volumes:
+        - container: /models
+          description:
+            en_US: >-
+              Downloaded models.
+
+x-casaos:
+  id: com.icestore.llama-cpp
+  architectures:
+    - amd64
+    - arm64
+  main: llama-cpp
+  author: HSinghHira
+  category: AI
+  developer: "ggml-org"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/llama-cpp/icon.png
+  title:
+    en_US: llama.cpp Server
+  tagline:
+    en_US: Run local AI models with llama.cpp, with a chat page and an OpenAI-style API.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/llama-cpp/](https://icestore.app/app/llama-cpp/) for full details
+
+      llama.cpp runs large language models on ordinary processors, fast.
+      Its server loads a GGUF model and offers a chat web page and an
+      OpenAI-compatible API, so other apps can use your local model. By
+      default this app downloads a small Gemma model on first start.
+
+
+      **Features**
+
+
+      - Runs GGUF models on the processor
+
+      - Built-in chat page
+
+      - OpenAI-compatible API
+
+      - Downloads models from Hugging Face
+
+      - Small and fast
+
+
+      **How to use?**
+
+
+      1. Pick a model with LLAMA_ARG_HF_REPO in the app settings,
+      or keep the small default.
+
+      2. Wait for the download, then open
+      http://[ZIMAOS-IP-ADDRESS]:8336.
+
+      3. Point other apps at http://[ZIMAOS-IP-ADDRESS]:8336/v1.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start downloads the model, which can take a
+        few minutes.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8336 after that.
+
+        3. Bigger models need more memory; raise the memory limit
+        for them.
+  index: /
+  port_map: "8336"
+  scheme: http
+  is_uncontrolled: false
+  version: "server-b13728"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/ggml-org/llama.cpp server-b13728
+  repo: "https://github.com/ggml-org/llama.cpp"
+  support: "https://github.com/ggml-org/llama.cpp/issues"
+  docs: "https://github.com/ggml-org/llama.cpp/tree/master/tools/server"
