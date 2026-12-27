@@ -1,0 +1,139 @@
+name: spacebin
+
+services:
+  spacebin:
+    image: spacebinorg/spacebin:v1.2.2
+    container_name: spacebin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SPIRIT_CONNECTION_URI=sqlite:////data/spacebin.db
+    ports:
+      - target: 9000
+        published: "7583"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spacebin/icon.png
+    x-casaos:
+      id: com.icestore.spacebin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SPIRIT_CONNECTION_URI
+          description:
+            en_US: >-
+              Where Spacebin keeps its documents. Keep the SQLite file in
+              /data, or use a postgres:// or mysql:// address.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              Spacebin web page and API, published on host as 7583
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Spacebin's SQLite database (spacebin.db) with every
+              document. Back this folder up.
+
+x-casaos:
+  id: com.icestore.spacebin
+  architectures:
+    - amd64
+    - arm64
+  main: spacebin
+  author: HSinghHira
+  category: Developer
+  developer: "Luke Whritenour"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spacebin/icon.png
+  title:
+    en_US: Spacebin
+  tagline:
+    en_US: A fast, simple pastebin for text and code.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/spacebin/](https://icesto
+      re.hsinghhira.me/app/spacebin/) for full details
+
+      Spacebin is a small pastebin for sharing text and code. Paste, get a
+      short link and send it; use the web page or a plain HTTP API from
+      your scripts, with optional accounts, collections and expiry.
+
+
+      **Features**
+
+
+      - Paste text or code and get a short link, with syntax highlighting
+
+      - Simple HTTP API for scripts and the command line
+
+      - Collections that group several documents under one link
+
+      - Optional accounts to edit and delete your own documents
+
+      - Expiry for old documents, size limits and rate limiting
+
+      - Optional Basic Auth to keep the whole site private
+
+
+      **How to use?**
+
+
+      1. Open Spacebin from the Zima OS dashboard.
+
+      2. Type or paste your text and press save.
+
+      3. Copy the link from the address bar and share it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open Spacebin from the Zima OS dashboard and paste something.
+
+        3. Anyone who can reach Spacebin can paste and read pastes. To
+           keep it private, set SPIRIT_USERNAME and SPIRIT_PASSWORD in the
+           app settings.
+
+        4. More settings, like accounts and expiry, are listed on the
+           Spacebin page at https://icestore.hsinghhira.me/app/spacebin/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7583"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.2.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on spacebinorg/spacebin v1.2.2
+      - Web page and API on port 7583, SQLite database in /data
+  repo: "https://github.com/lukewhrit/spacebin"
+  support: "https://github.com/lukewhrit/spacebin/issues"
+  docs: "https://github.com/lukewhrit/spacebin#readme"
