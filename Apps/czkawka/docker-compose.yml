@@ -1,0 +1,152 @@
+name: czkawka
+
+services:
+  czkawka:
+    image: ghcr.io/hsinghhira/czkawka:latest
+    container_name: czkawka
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8104"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/czkawka/icon.png
+    x-casaos:
+      id: com.icestore.czkawka
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user Czkawka runs as. 0 (root) lets it
+              read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group Czkawka runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              Czkawka in your browser (https), published
+              on host as 8104
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Czkawka's settings and .icestore-secrets.env
+              with the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your ZimaOS data folder, which Czkawka
+              scans.
+
+x-casaos:
+  id: com.icestore.czkawka
+  architectures:
+    - amd64
+    - arm64
+  main: czkawka
+  author: HSinghHira
+  category: Others
+  developer: "Rafał Mikrut"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/czkawka/icon.png
+  title:
+    en_US: Czkawka
+  tagline:
+    en_US: Find duplicate files, similar pictures and other clutter with Czkawka, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/czkawka/](https://icestore.hsinghhira.me/app/czkawka/) for full details
+
+      Czkawka finds duplicate files, empty folders, big files,
+      similar images and videos, broken files and more, so you can
+      free up disk space. It is fast, free and written in Rust.
+      This app runs it on your home server and shows it in a
+      browser tab.
+
+
+      **Features**
+
+
+      - Duplicate files by name size or hash
+
+      - Similar images and videos
+
+      - Empty folders and temporary files
+
+      - Big files and broken files
+
+      - Fast multi-threaded scans
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8104 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Add folders under /storage (your /DATA folder), pick a
+      tool and scan. Check the results before you delete anything.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked
+           CREDENTIALS with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8104 and accept the
+           browser's warning about the self-signed certificate.
+           Plain http does not work.
+
+        3. Your whole /DATA folder is shared with the app as
+           /storage, and it can delete files there.
+  index: /
+  port_map: "8104"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/czkawka v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-czkawka"
+  support: "https://github.com/jlesage/docker-czkawka/issues"
