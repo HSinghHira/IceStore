@@ -1,0 +1,146 @@
+name: matchering
+
+services:
+  matchering:
+    image: sergree/matchering-web:1.0.0
+    container_name: matchering
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MGW_ALLOWED_HOST=
+    ports:
+      - target: 8360
+        published: "7585"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8360/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matchering/icon.png
+    x-casaos:
+      id: com.icestore.matchering
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MGW_ALLOWED_HOST
+          description:
+            en_US: >-
+              Required. Your ZimaOS address with the port, like
+              192.168.1.10:7585, exactly as you type it in the browser.
+              Matchering refuses any other address.
+      ports:
+        - container: "8360"
+          description:
+            en_US: >-
+              Matchering Web page, published on host as 7585
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Uploads and finished masters while a job runs. They are
+              deleted after an hour.
+
+x-casaos:
+  id: com.icestore.matchering
+  architectures:
+    - amd64
+    - arm64
+  main: matchering
+  author: HSinghHira
+  category: Media
+  developer: "Sergree"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/matchering/icon.png
+  title:
+    en_US: Matchering
+  tagline:
+    en_US: Free audio mastering that matches your track to a reference.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/matchering/](https://ices
+      tore.hsinghhira.me/app/matchering/) for full details
+
+      Matchering masters your music by matching it to a reference track
+      with the sound you want. Drop your mix on one reel and a reference
+      on the other, press Master and compare before and after; it matches
+      loudness, frequency balance, stereo width and peaks for you.
+
+
+      **Features**
+
+
+      - Automatic mastering that matches a reference track's loudness, tone and width
+
+      - A and B switch to compare the original and the master
+
+      - 16-bit and 24-bit WAV downloads at 44.1 kHz
+
+      - Master a whole album at once, with up to 40 files per job
+
+      - Takes WAV, FLAC and MP3
+
+      - Reference profiles you can save and reuse
+
+
+      **How to use?**
+
+
+      1. Open Matchering from the Zima OS dashboard.
+
+      2. Drop your mix on the left reel and a reference track on the
+         right.
+
+      3. Press Master, compare A and B, then download your WAVs within the
+         hour.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set MGW_ALLOWED_HOST to your ZimaOS address and port, like
+           192.168.1.10:7585, before you install. Without it the page only
+           answers on the server itself.
+
+        2. Start the installation. It is ready in a few seconds.
+
+        3. Open http://[ZIMAOS-IP-ADDRESS]:7585, the same address you put
+           in MGW_ALLOWED_HOST.
+
+        4. It has no sign-in. Keep it on your home network.
+
+        5. More settings, like file and length limits, are listed on the
+           Matchering page at
+           https://icestore.hsinghhira.me/app/matchering/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7585"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on sergree/matchering-web 1.0.0
+      - Web page on port 7585; set MGW_ALLOWED_HOST to your ZimaOS address and port
+  repo: "https://github.com/sergree/matchering-web"
+  support: "https://github.com/sergree/matchering-web/issues"
+  docs: "https://github.com/sergree/matchering-web#readme"
