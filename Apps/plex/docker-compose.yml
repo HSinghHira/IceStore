@@ -1,0 +1,172 @@
+name: plex
+
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls339
+    container_name: plex
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - VERSION=docker
+      - PLEX_CLAIM=
+    ports:
+      - target: 32400
+        published: "7623"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plex/icon.png
+    x-casaos:
+      id: com.icestore.plex
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Plex runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Plex runs as. It is filled in by ZimaOS.
+        - container: VERSION
+          description:
+            en_US: >-
+              docker keeps the Plex version that comes with the image. Set
+              to latest or public to let Plex update itself on restart.
+        - container: PLEX_CLAIM
+          description:
+            en_US: >-
+              Needed on first start. A claim code from
+              https://plex.tv/claim that links the server to your Plex
+              account. It works for 4 minutes, so get it just before you
+              install.
+      ports:
+        - container: "32400"
+          description:
+            en_US: >-
+              Plex web app and the port Plex apps connect to, published on
+              host as 7623
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Plex's library database, metadata, artwork and settings. It
+              can grow large. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Plex can see /DATA/Media and any
+              other folder you add to a library.
+
+x-casaos:
+  id: com.icestore.plex
+  architectures:
+    - amd64
+    - arm64
+  main: plex
+  author: HSinghHira
+  category: Media
+  developer: "Plex Inc."
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/plex/icon.png
+  title:
+    en_US: Plex Media Server
+  tagline:
+    en_US: Stream your movies, shows, music and photos to every screen.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/plex/](https://icestore.h
+      singhhira.me/app/plex/) for full details
+
+      Plex Media Server organizes your movies, TV shows, music and photos
+      with posters, descriptions and subtitles, and streams them to the
+      Plex apps on your TV, phone, tablet, console and browser, at home or
+      away. It converts video on the fly when a device can't play the
+      original.
+
+
+      **Features**
+
+
+      - Libraries for movies, TV shows, music and photos with artwork and details
+
+      - Plex apps for smart TVs, phones, tablets, consoles and browsers
+
+      - Converts video on the fly for devices and slow connections
+
+      - Several users with managed accounts for children
+
+      - Watch from anywhere with remote access
+
+      - Live TV and DVR with a tuner, and offline downloads with Plex Pass
+
+
+      **How to use?**
+
+
+      1. Get a claim code at https://plex.tv/claim, set PLEX_CLAIM to it
+         and install within 4 minutes.
+
+      2. Open Plex from the Zima OS dashboard and sign in with your Plex
+         account.
+
+      3. Add libraries and point them at your folders under /DATA/Media.
+
+      4. Install the Plex app on your TV or phone and sign in with the
+         same account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Get a claim code at https://plex.tv/claim and set PLEX_CLAIM to
+           it before you install. It works for 4 minutes.
+
+        2. Add libraries from folders under /DATA, like
+           /DATA/Media/Movies.
+
+        3. In Settings, Network, set Custom server access URLs to
+           http://[ZIMAOS-IP-ADDRESS]:7623 so Plex apps at home connect
+           straight to the server.
+  index: /web
+  port_map: "7623"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.43.6.11212-fa660d0cd-ls339"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/plex 1.43.6
+      - PLEX_CLAIM links the server to your Plex account on first start
+  repo: "https://github.com/linuxserver/docker-plex"
+  support: "https://github.com/linuxserver/docker-plex/issues"
+  docs: "https://support.plex.tv/articles/"
