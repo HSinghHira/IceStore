@@ -1,0 +1,75 @@
+# HortusFox from IceStore (https://icestore.hsinghhira.me/app/hortusfox/).
+# Generated from Apps/hortusfox/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "hortusfox"
+description = "A shared plant manager for your home, garden and greenhouse."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7622/"]
+file_contents = '''
+# Generated from Apps/hortusfox/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/hortusfox.yml.
+name: hortusfox
+services:
+  hortusfox:
+    image: ghcr.io/hsinghhira/hortusfox:latest
+    container_name: hortusfox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '7622'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/img
+      target: /var/www/html/public/img
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/attachments
+      target: /var/www/html/public/attachments
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backup
+      target: /var/www/html/public/backup
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/themes
+      target: /var/www/html/public/themes
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://127.0.0.1:80/auth || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
