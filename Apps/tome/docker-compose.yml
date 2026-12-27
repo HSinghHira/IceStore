@@ -1,0 +1,179 @@
+name: tome
+
+services:
+  tome:
+    image: ghcr.io/bndct-devops/tome:3.5.1
+    container_name: tome
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "7584"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/bindery
+        target: /bindery
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/icon.png
+    x-casaos:
+      id: com.icestore.tome
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Tome runs as and keeps its files as. It is filled
+              in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Tome runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Tome web library, reader, OPDS feed and KOReader sync,
+              published on host as 7584
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Tome's database (tome.db), cover cache and its own secret
+              key (secret.key). Back this folder up.
+        - container: /books
+          description:
+            en_US: >-
+              Your ebook library. Change it to the folder on your ZimaOS
+              where your books are.
+        - container: /bindery
+          description:
+            en_US: >-
+              The Bindery inbox: drop new books here to review and add
+              them to the library.
+
+x-casaos:
+  id: com.icestore.tome
+  architectures:
+    - amd64
+    - arm64
+  main: tome
+  author: HSinghHira
+  category: Media
+  developer: "bndct-devops"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-4.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-5.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tome/screenshot-1.png
+  title:
+    en_US: Tome
+  tagline:
+    en_US: An ebook library that knows how you read, with KOReader sync.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tome/](https://icestore.h
+      singhhira.me/app/tome/) for full details
+
+      Tome is an ebook and comic library server built around reading. Its
+      KOReader plugin records every reading session and syncs your place
+      both ways, so you get real stats, goals, a reading calendar and
+      highlights, alongside a built-in reader for EPUB, CBZ, CBR and PDF.
+
+
+      **Features**
+
+
+      - KOReader plugin (TomeSync) that records sessions and syncs positions both ways, even offline
+
+      - Reading stats, streaks, goals, a calendar and a yearly Yearbook
+
+      - Built-in reader for EPUB, manga and comics (CBZ, CBR) and PDF
+
+      - Metadata from Hardcover, Google Books and OpenLibrary, with a side-by-side diff
+
+      - Series, shelves, Calibre import and a Bindery inbox for new books
+
+      - OPDS feed, several users with roles, and optional OIDC sign-in
+
+
+      **How to use?**
+
+
+      1. Open Tome from the Zima OS dashboard. The setup wizard opens the
+         first time.
+
+      2. Make your admin account.
+
+      3. Add a library for /books, or upload books, and start reading.
+
+      4. To sync your e-reader, install the TomeSync KOReader plugin from
+         Tome's settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your books in /DATA/Media/Books first, or change that
+           folder in the app settings.
+
+        2. Start the installation. It is ready in under a minute.
+
+        3. Open Tome from the Zima OS dashboard right away and make the
+           admin account in the setup wizard. The first visitor sets it
+           up.
+
+        4. More settings, like auto-import and a Hardcover token, are
+           listed on the Tome page at
+           https://icestore.hsinghhira.me/app/tome/ (Variables tab). You
+           can add them now or later in the app settings.
+  index: /
+  port_map: "7584"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.5.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/bndct-devops/tome 3.5.1
+      - Web library on port 7584; your books folder /DATA/Media/Books is mounted at /books
+      - Tome makes its own secret key on first start, in /data/secret.key
+  repo: "https://github.com/bndct-devops/tome"
+  support: "https://github.com/bndct-devops/tome/issues"
+  docs: "https://tome.bndct.sh/docs"
