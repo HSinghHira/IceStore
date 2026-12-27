@@ -1,0 +1,130 @@
+name: fuseki
+
+services:
+  fuseki:
+    image: ghcr.io/hsinghhira/fuseki:latest
+    container_name: fuseki
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ADMIN_PASSWORD=
+      - ENABLE_UPDATE=true
+    ports:
+      - target: 3030
+        published: "8350"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/databases
+        target: /fuseki-base/databases
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fuseki/icon.png
+    x-casaos:
+      id: com.icestore.fuseki
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Leave it blank: a password is made on the first
+              start and shown in the CREDENTIALS box.
+        - container: ENABLE_UPDATE
+          description:
+            en_US: >-
+              Turn on SPARQL Update for the ds dataset.
+      ports:
+        - container: "3030"
+          description:
+            en_US: >-
+              Apache Jena Fuseki web page (http), published on
+              host as 8350
+      volumes:
+        - container: /fuseki-base/databases
+          description:
+            en_US: >-
+              The TDB databases. Back this folder up.
+
+x-casaos:
+  id: com.icestore.fuseki
+  architectures:
+    - amd64
+    - arm64
+  main: fuseki
+  author: HSinghHira
+  category: Developer
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fuseki/icon.png
+  title:
+    en_US: Apache Jena Fuseki
+  tagline:
+    en_US: A SPARQL server for RDF data and knowledge graphs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/fuseki/](https://icestore.app/app/fuseki/) for full details
+
+      Apache Jena Fuseki is a SPARQL 1.1 server. Load RDF data into its
+      TDB store and query or update it over HTTP, or in the web page.
+      This image, from the University of Helsinki's SeCo group, has a
+      ready dataset, ds, with a full-text index.
+
+
+      **Features**
+
+
+      - SPARQL 1.1 query and update
+
+      - TDB storage with a text index
+
+      - Graph Store protocol
+
+      - Web page for queries and uploads
+
+      - SHACL validation
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8350 and sign in as
+      admin.
+
+      3. Query the ds dataset at
+      http://[ZIMAOS-IP-ADDRESS]:8350/ds/sparql.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the admin password.
+
+        2. Then open http://[ZIMAOS-IP-ADDRESS]:8350.
+  index: /
+  port_map: "8350"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.4.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on secoresearch/fuseki 6.4.0
+      - Keeps one admin password per install, shown in the CREDENTIALS box
+  repo: "https://github.com/apache/jena"
+  support: "https://github.com/apache/jena/issues"
