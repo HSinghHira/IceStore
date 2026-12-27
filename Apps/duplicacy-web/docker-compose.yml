@@ -1,0 +1,155 @@
+name: duplicacy-web
+
+services:
+  duplicacy-web:
+    image: saspus/duplicacy-web:v1.8.3
+    container_name: duplicacy-web
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USR_ID=0
+      - GRP_ID=0
+    ports:
+      - target: 3875
+        published: "8205"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /backuproot
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duplicacy-web/icon.png
+    x-casaos:
+      id: com.icestore.duplicacy-web
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USR_ID
+          description:
+            en_US: >-
+              The user Duplicacy runs as. 0 lets it read every
+              file in /DATA.
+        - container: GRP_ID
+          description:
+            en_US: >-
+              The group Duplicacy runs as.
+      ports:
+        - container: "3875"
+          description:
+            en_US: >-
+              Duplicacy Web in your browser (http), published on
+              host as 8205
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Settings and the license. Back this folder up.
+        - container: /logs
+          description:
+            en_US: >-
+              Logs.
+        - container: /cache
+          description:
+            en_US: >-
+              Cache.
+        - container: /backuproot
+          description:
+            en_US: >-
+              Your /DATA folder, to back up and restore.
+
+x-casaos:
+  id: com.icestore.duplicacy-web
+  architectures:
+    - amd64
+    - arm64
+  main: duplicacy-web
+  author: HSinghHira
+  category: Others
+  developer: "Acrosync"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duplicacy-web/icon.png
+  title:
+    en_US: Duplicacy Web
+  tagline:
+    en_US: Deduplicated, encrypted backups with a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/duplicacy-web/](https://icestore.hsinghhira.me/app/duplicacy-web/) for full details
+
+      Duplicacy is a fast backup tool with deduplication and
+      encryption. This app runs Duplicacy's web edition, where you add
+      backup storages (local folders, SFTP, S3, B2 and many clouds),
+      make backups of your /DATA folders on a schedule and restore
+      files. The web edition needs a license after its trial.
+
+
+      **Features**
+
+
+      - Deduplicated and encrypted backups
+
+      - Local, SFTP, S3, B2 and many clouds
+
+      - Schedules, pruning and checks
+
+      - Restore single files or whole folders
+
+      - Web page to manage it all
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8205.
+
+      2. Set the admin password on the first page.
+
+      3. Add a storage, then a backup of a folder under /backuproot.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. The first page asks you to set the admin password, so open it
+        soon after installing.
+
+        3. Your /DATA folder is at /backuproot for backups.
+  index: /
+  port_map: "8205"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.8.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on saspus/duplicacy-web v1.8.3
+  repo: "https://github.com/gilbertchen/duplicacy"
+  support: "https://github.com/gilbertchen/duplicacy/issues"
+  docs: "https://forum.duplicacy.com/"
