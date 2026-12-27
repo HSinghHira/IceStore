@@ -1,0 +1,34 @@
+name: Screenshots report
+
+# Lists the apps on main that have no screenshots and saves the list as
+# screenshots-missing.md on the `reports` branch (one file, rewritten each run).
+# Never commits to main.
+on:
+  schedule:
+    - cron: "30 4 * * 6"   # Saturday 04:30 UTC, half an hour after the weekly report
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reports   # shared with weekly-report.yml and bump-report.yml: one job pushes to `reports` at a time
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # includes origin/reports
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml==6.0.2
+
+      - name: Write the list
+        run: python3 scripts/screenshots_report.py
