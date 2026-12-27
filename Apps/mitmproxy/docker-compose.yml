@@ -1,0 +1,129 @@
+name: mitmproxy
+
+services:
+  mitmproxy:
+    image: mitmproxy/mitmproxy:12.3.2
+    container_name: mitmproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["mitmweb", "--web-host", "0.0.0.0", "--set", "web_open_browser=false"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8081
+        published: "8264"
+        protocol: tcp
+      - target: 8080
+        published: "8265"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /home/mitmproxy/.mitmproxy
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mitmproxy/icon.png
+    x-casaos:
+      id: com.icestore.mitmproxy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8081"
+          description:
+            en_US: >-
+              mitmweb page (http), published on host as 8264
+        - container: "8080"
+          description:
+            en_US: >-
+              The proxy your devices use, published on host as
+              8265
+      volumes:
+        - container: /home/mitmproxy/.mitmproxy
+          description:
+            en_US: >-
+              mitmproxy's certificate authority. Keep it, or
+              devices must trust a new one.
+
+x-casaos:
+  id: com.icestore.mitmproxy
+  architectures:
+    - amd64
+    - arm64
+  main: mitmproxy
+  author: HSinghHira
+  category: Developer
+  developer: "mitmproxy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mitmproxy/icon.png
+  title:
+    en_US: mitmproxy
+  tagline:
+    en_US: An interactive HTTPS proxy for looking at and changing web traffic.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/mitmproxy/](https://icestore.app/app/mitmproxy/) for full details
+
+      mitmproxy is an interactive proxy for HTTP and HTTPS. Set a device
+      or app to use it as its proxy, and every request and response
+      shows up in the mitmweb page, where you can inspect, change and
+      replay them.
+
+
+      **Features**
+
+
+      - See every HTTP and HTTPS request
+
+      - Change and replay requests
+
+      - Filters and search
+
+      - Export flows as HAR or curl
+
+      - Install its certificate from the mitm.it page
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the address with the token.
+
+      2. Set your device's proxy to [ZIMAOS-IP-ADDRESS], port
+      8265.
+
+      3. Open http://mitm.it on that device and install the
+      certificate.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and copy the mitmweb address with
+        its token, then change 127.0.0.1:8081 to
+        [ZIMAOS-IP-ADDRESS]:8264.
+
+        2. Set your device's proxy to [ZIMAOS-IP-ADDRESS] on port
+        8265.
+  index: /
+  port_map: "8264"
+  scheme: http
+  is_uncontrolled: false
+  version: "12.3.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on mitmproxy/mitmproxy 12.3.2
+  repo: "https://github.com/mitmproxy/mitmproxy"
+  support: "https://github.com/mitmproxy/mitmproxy/issues"
+  docs: "https://docs.mitmproxy.org/"
