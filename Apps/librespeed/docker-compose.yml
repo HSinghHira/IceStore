@@ -1,0 +1,143 @@
+name: librespeed
+
+services:
+  librespeed:
+    image: lscr.io/linuxserver/librespeed:v6.3.3-ls309
+    container_name: librespeed
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PASSWORD=
+    ports:
+      - target: 80
+        published: "7645"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librespeed/icon.png
+    x-casaos:
+      id: com.icestore.librespeed
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user LibreSpeed runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group LibreSpeed runs as. It is filled in by ZimaOS.
+        - container: PASSWORD
+          description:
+            en_US: >-
+              Optional. A password for the results page at
+              /results/stats.php. Leave it out to keep results off.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              LibreSpeed web app, published on host as 7645
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              LibreSpeed's settings and, with PASSWORD set, the results
+              database.
+
+x-casaos:
+  id: com.icestore.librespeed
+  architectures:
+    - amd64
+    - arm64
+  main: librespeed
+  author: HSinghHira
+  category: Networking
+  developer: "LibreSpeed"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/librespeed/icon.png
+  title:
+    en_US: LibreSpeed
+  tagline:
+    en_US: A light speed test for your home network, no Flash or Java.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/librespeed/](https://ices
+      tore.hsinghhira.me/app/librespeed/) for full details
+
+      LibreSpeed is a speed test you host yourself. Open it on any phone,
+      laptop or TV browser to measure download, upload, ping and jitter
+      between that device and your home server, to find slow Wi-Fi spots
+      or cables.
+
+
+      **Features**
+
+
+      - Download, upload, ping and jitter
+
+      - Works in any browser, on phones too
+
+      - No Flash, Java or app needed
+
+      - Optional results page with a password
+
+      - Very light on the server
+
+
+      **How to use?**
+
+
+      1. Open LibreSpeed from the Zima OS dashboard on the device you want
+         to test.
+
+      2. Click Start.
+
+      3. Try it from different rooms to find weak Wi-Fi spots.
+  tips:
+    before_install:
+      en_US: >-
+        1. Run the test from the device you want to measure, not from the
+           server.
+
+        2. It measures your home network, not your internet connection.
+
+        3. Set PASSWORD to keep a history of results at
+           /results/stats.php.
+  index: /
+  port_map: "7645"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.3.3-ls309"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/librespeed 6.3.3
+  repo: "https://github.com/librespeed/speedtest"
+  support: "https://github.com/librespeed/speedtest/issues"
+  docs: "https://github.com/librespeed/speedtest/blob/master/doc.md"
