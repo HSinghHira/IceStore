@@ -1,0 +1,131 @@
+name: seq
+
+services:
+  seq:
+    image: ghcr.io/hsinghhira/seq:latest
+    container_name: seq
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "8222"
+        protocol: tcp
+      - target: 5341
+        published: "8223"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seq/icon.png
+    x-casaos:
+      id: com.icestore.seq
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Seq in your browser (http), published on host as
+              8222
+        - container: "5341"
+          description:
+            en_US: >-
+              Log ingestion for your apps, published on host as
+              8223
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Logs, settings and .icestore-secrets.env with the
+              admin password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.seq
+  architectures:
+    - amd64
+    - arm64
+  main: seq
+  author: HSinghHira
+  category: Developer
+  developer: "Datalust"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/seq/icon.png
+  title:
+    en_US: Seq
+  tagline:
+    en_US: Search and analyse your structured logs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/seq/](https://icestore.hsinghhira.me/app/seq/) for full details
+
+      Seq is a search and analysis server for structured logs. Apps
+      send their logs to it (Serilog, NLog, OpenTelemetry and many
+      more), and you search, filter, chart and set alerts on them in
+      its web page. Seq is free for individual use; teams need a
+      license.
+
+
+      **Features**
+
+
+      - Fast search over structured logs
+
+      - OpenTelemetry logs and traces
+
+      - Dashboards, charts and alerts
+
+      - Serilog, NLog, log4net and more
+
+      - Free for individual use
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8222 and sign in as admin.
+
+      3. Send logs to http://[ZIMAOS-IP-ADDRESS]:8223.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the admin password.
+
+        2. Apps send logs to port 8223.
+
+        3. Seq is free for individual use. By installing you accept its
+        license (EULA).
+  index: /
+  port_map: "8222"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.2.17959"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on datalust/seq 2026.2.17959
+      - Makes its own login on first start and shows it in the CREDENTIALS box
+  repo: "https://github.com/datalust/seq-tickets"
+  support: "https://github.com/datalust/seq-tickets/issues"
+  docs: "https://docs.datalust.co/docs"
