@@ -1,0 +1,123 @@
+name: checkmk
+
+services:
+  checkmk:
+    image: checkmk/check-mk-raw:2.4.0p44
+    container_name: checkmk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    tmpfs:
+      - /opt/omd/sites/cmk/tmp:uid=1000,gid=1000
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "7995"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /omd/sites
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/checkmk/icon.png
+    x-casaos:
+      id: com.icestore.checkmk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              Checkmk Raw web page, published on host as
+              7995
+      volumes:
+        - container: /omd/sites
+          description:
+            en_US: >-
+              The Checkmk site: hosts, rules, history and
+              settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.checkmk
+  architectures:
+    - amd64
+  main: checkmk
+  author: HSinghHira
+  category: Networking
+  developer: "Checkmk"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/checkmk/icon.png
+  title:
+    en_US: Checkmk Raw
+  tagline:
+    en_US: Monitor servers, network devices and apps with thousands of ready-made checks.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/checkmk/](https://icestore.hsinghhira.me/app/checkmk/) for full details
+
+      Checkmk Raw is the free, open-source edition of Checkmk. It
+      monitors servers, switches, storage, apps and cloud services
+      with agents and SNMP, finds services by itself and alerts
+      you when something breaks.
+
+
+      **Features**
+
+
+      - Thousands of ready-made checks
+
+      - Agents for Linux Windows and more
+
+      - SNMP for network devices
+
+      - Automatic service discovery
+
+      - Dashboards and alerts
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and copy the cmkadmin password
+      printed on first start.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7995/cmk/check_mk/ and
+      sign in as cmkadmin.
+
+      3. Add hosts under Setup, Hosts.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start takes a few minutes. The cmkadmin
+           password is printed in the app's logs.
+
+        2. Agents send data on port 8000, which this app does
+           not publish; add it in the app settings if you need
+           it.
+  index: /
+  port_map: "7995"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.0p44"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on checkmk/check-mk-raw 2.4.0p44
+  repo: "https://github.com/Checkmk/checkmk"
+  support: "https://github.com/Checkmk/checkmk/issues"
+  docs: "https://docs.checkmk.com/"
