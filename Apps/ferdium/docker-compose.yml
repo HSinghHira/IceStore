@@ -1,0 +1,145 @@
+name: ferdium
+
+services:
+  ferdium:
+    image: ghcr.io/hsinghhira/ferdium:latest
+    container_name: ferdium
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7866"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferdium/icon.png
+    x-casaos:
+      id: com.icestore.ferdium
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Ferdium runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Ferdium runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Ferdium in your browser (https), published on host as 7866
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Ferdium's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.ferdium
+  architectures:
+    - amd64
+    - arm64
+  main: ferdium
+  author: HSinghHira
+  category: Productivity
+  developer: "Ferdium"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferdium/icon.png
+  title:
+    en_US: Ferdium
+  tagline:
+    en_US: All your chat and web apps in one window with Ferdium, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ferdium/](https://icestore.hsinghhira.me/app/ferdium/) for full details
+
+      Ferdium combines your messaging and web apps, like WhatsApp,
+      Slack, Telegram, Discord and Gmail, into one app with a tab
+      for each. This app runs the desktop version of Ferdium on
+      your home server and shows it in a browser tab, so you can
+      use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - Hundreds of ready-made services
+
+      - Several accounts of the same service
+
+      - Workspaces to group services
+
+      - Do not disturb and notification settings
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7866 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Add the services you use and sign in to each one.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7866 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/ferdium/config.
+  index: /
+  port_map: "7866"
+  scheme: https
+  is_uncontrolled: false
+  version: "v7.2.3-ls173"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/ferdium v7.2.3-ls173
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-ferdium"
+  support: "https://github.com/linuxserver/docker-ferdium/issues"
+  docs: "https://docs.linuxserver.io/images/docker-ferdium/"
