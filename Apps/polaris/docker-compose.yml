@@ -1,0 +1,158 @@
+name: polaris
+
+services:
+  polaris:
+    image: agersant/polaris:0.16.1-alpine3.24.2
+    container_name: polaris
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5050
+        published: "7576"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/polaris
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /var/cache/polaris
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5050/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/polaris/icon.png
+    x-casaos:
+      id: com.icestore.polaris
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "5050"
+          description:
+            en_US: >-
+              Polaris web player and API, published on host as 7576
+      volumes:
+        - container: /var/lib/polaris
+          description:
+            en_US: >-
+              Polaris's settings (polaris.toml), users, playlists and its
+              own secret key (auth.secret). Back this folder up.
+        - container: /var/cache/polaris
+          description:
+            en_US: >-
+              Album art thumbnails and waveforms. They can be rebuilt.
+        - container: /music
+          description:
+            en_US: >-
+              Your music. Add /music as a music folder in Polaris. Change
+              it to another folder on your ZimaOS if your music is
+              somewhere else.
+
+x-casaos:
+  id: com.icestore.polaris
+  architectures:
+    - amd64
+  main: polaris
+  author: HSinghHira
+  category: Media
+  developer: "agersant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/polaris/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/polaris/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/polaris/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/polaris/screenshot-1.png
+  title:
+    en_US: Polaris
+  tagline:
+    en_US: Stream your music collection to your browser and phone.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/polaris/](https://icestor
+      e.hsinghhira.me/app/polaris/) for full details
+
+      Polaris is a music streaming server built for large collections.
+      Point it at your music folder and listen in the browser or in
+      Android apps, with fast browsing by album, artist and genre,
+      playlists and waveform seeking.
+
+
+      **Features**
+
+
+      - Fast with very large collections, even on small machines
+
+      - Browse by folder, album, artist and genre, with search
+
+      - Playlists, shuffle and a waveform seek bar
+
+      - Several users, each with their own playlists
+
+      - Dark mode and accent colours
+
+      - Android apps (Polarios and Polaris on F-Droid) through its API
+
+
+      **How to use?**
+
+
+      1. Open Polaris from the Zima OS dashboard. The setup page opens the
+         first time.
+
+      2. Make your admin user, and add /music as your music folder.
+
+      3. Wait for the first scan, then browse your albums and press play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music first, or change that
+           folder in the app settings.
+
+        2. Start the installation. It is ready in a few seconds.
+
+        3. Open Polaris from the Zima OS dashboard right away and make
+           your admin user. The first visitor sets it up.
+
+        4. Add /music as the music folder. The first scan of a big
+           collection can take a few minutes.
+  index: /
+  port_map: "7576"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.16.1-alpine3.24.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on agersant/polaris 0.16.1-alpine3.24.2 (amd64 only)
+      - Web player on port 7576; your music folder /DATA/Media/Music is mounted at /music
+      - Runs as root (user 0:0) so it can write to the folders ZimaOS makes
+  repo: "https://github.com/agersant/polaris"
+  support: "https://github.com/agersant/polaris/issues"
+  docs: "https://github.com/agersant/polaris/tree/master/docs"
