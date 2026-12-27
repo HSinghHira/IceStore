@@ -1,0 +1,150 @@
+name: mkvtoolnix
+
+services:
+  mkvtoolnix:
+    image: ghcr.io/hsinghhira/mkvtoolnix:latest
+    container_name: mkvtoolnix
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8101"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkvtoolnix/icon.png
+    x-casaos:
+      id: com.icestore.mkvtoolnix
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user MKVToolNix runs as. 0 (root) lets
+              it read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group MKVToolNix runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              MKVToolNix in your browser (https),
+              published on host as 8101
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MKVToolNix's settings and
+              .icestore-secrets.env with the login. Back
+              this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your media folder, where MKVToolNix opens
+              and saves files.
+
+x-casaos:
+  id: com.icestore.mkvtoolnix
+  architectures:
+    - amd64
+    - arm64
+  main: mkvtoolnix
+  author: HSinghHira
+  category: Media
+  developer: "Moritz Bunkus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkvtoolnix/icon.png
+  title:
+    en_US: MKVToolNix
+  tagline:
+    en_US: Make, split and edit Matroska (MKV) files with MKVToolNix, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mkvtoolnix/](https://icestore.hsinghhira.me/app/mkvtoolnix/) for full details
+
+      MKVToolNix is a set of tools for Matroska (MKV) files. Add
+      or remove audio and subtitle tracks, set default tracks and
+      languages, join and split files and edit chapters, all
+      without re-encoding. This app runs it on your home server
+      and shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Add or remove audio and subtitle tracks
+
+      - Set track names languages and defaults
+
+      - Join and split files
+
+      - Chapter and header editors
+
+      - No re-encoding so it is fast
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8101 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Add files from /storage (your /DATA/Media folder), pick
+      the tracks and start multiplexing.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked
+           CREDENTIALS with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8101 and accept the
+           browser's warning about the self-signed certificate.
+           Plain http does not work.
+  index: /
+  port_map: "8101"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/mkvtoolnix v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-mkvtoolnix"
+  support: "https://github.com/jlesage/docker-mkvtoolnix/issues"
