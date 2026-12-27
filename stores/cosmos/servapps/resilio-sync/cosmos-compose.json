@@ -1,0 +1,70 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Resilio Sync opens on port 7635 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.hsinghhira.me/app/resilio-sync/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "lscr.io/linuxserver/resilio-sync:3.1.2.1076-1-ls272",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/resilio-sync/icon.png"
+      },
+      "ports": [
+        "7635:8888/tcp",
+        "7642:7642/tcp",
+        "7642:7642/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}",
+          "Target": "/sync"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:8888/"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 60,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8888",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

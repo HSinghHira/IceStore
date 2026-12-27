@@ -1,0 +1,77 @@
+# Ubooquity from IceStore (https://icestore.hsinghhira.me/app/ubooquity/).
+# Generated from Apps/ubooquity/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ubooquity"
+description = "A home server for your comics and ebooks, readable in the browser."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7640/ubooquity/"]
+file_contents = '''
+# Generated from Apps/ubooquity/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ubooquity.yml.
+name: ubooquity
+services:
+  ubooquity:
+    image: lscr.io/linuxserver/ubooquity:3.1.0-ls104
+    container_name: ubooquity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 2202
+      published: '7640'
+      protocol: tcp
+    - target: 2203
+      published: '7641'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Books
+      target: /books
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Comics
+      target: /comics
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:2202/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

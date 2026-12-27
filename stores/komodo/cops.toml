@@ -1,0 +1,69 @@
+# COPS from IceStore (https://icestore.hsinghhira.me/app/cops/).
+# Generated from Apps/cops/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "cops"
+description = "Browse and download your Calibre library from any device, with an OPDS feed."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7636/"]
+file_contents = '''
+# Generated from Apps/cops/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/cops.yml.
+name: cops
+services:
+  cops:
+    image: lscr.io/linuxserver/cops:4.6.1-ls26
+    container_name: cops
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 80
+      published: '7636'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Books
+      target: /books
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:80/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

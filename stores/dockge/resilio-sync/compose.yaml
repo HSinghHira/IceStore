@@ -1,0 +1,55 @@
+# Generated from Apps/resilio-sync/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/resilio-sync.yml.
+name: resilio-sync
+services:
+  resilio-sync:
+    image: lscr.io/linuxserver/resilio-sync:3.1.2.1076-1-ls272
+    container_name: resilio-sync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8888
+      published: '7635'
+      protocol: tcp
+    - target: 7642
+      published: '7642'
+      protocol: tcp
+    - target: 7642
+      published: '7642'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /sync
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8888/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
