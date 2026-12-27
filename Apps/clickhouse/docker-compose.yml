@@ -1,0 +1,143 @@
+name: clickhouse
+
+services:
+  clickhouse:
+    image: ghcr.io/hsinghhira/clickhouse:latest
+    container_name: clickhouse
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      - TZ=$TZ
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=
+    ports:
+      - target: 8123
+        published: "8351"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/clickhouse
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log/clickhouse-server
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/clickhouse/icon.png
+    x-casaos:
+      id: com.icestore.clickhouse
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: CLICKHOUSE_USER
+          description:
+            en_US: >-
+              The user to sign in with.
+        - container: CLICKHOUSE_PASSWORD
+          description:
+            en_US: >-
+              Leave it blank: a password is made on the first
+              start and shown in the CREDENTIALS box.
+      ports:
+        - container: "8123"
+          description:
+            en_US: >-
+              ClickHouse HTTP and /play page (http), published on
+              host as 8351
+      volumes:
+        - container: /var/lib/clickhouse
+          description:
+            en_US: >-
+              ClickHouse's databases. Back this folder up.
+        - container: /var/log/clickhouse-server
+          description:
+            en_US: >-
+              ClickHouse's logs.
+
+x-casaos:
+  id: com.icestore.clickhouse
+  architectures:
+    - amd64
+    - arm64
+  main: clickhouse
+  author: HSinghHira
+  category: Developer
+  developer: "ClickHouse"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/clickhouse/icon.png
+  title:
+    en_US: ClickHouse
+  tagline:
+    en_US: A very fast column database for analytics, with a SQL play page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/clickhouse/](https://icestore.app/app/clickhouse/) for full details
+
+      ClickHouse is an open-source column-oriented database for
+      real-time analytics. It answers SQL over billions of rows in
+      moments, takes in data fast, and reads files, S3 and other
+      databases. The built-in /play page runs queries in your browser.
+
+
+      **Features**
+
+
+      - Very fast SQL analytics
+
+      - Column storage with compression
+
+      - HTTP and native protocols
+
+      - Reads S3, files, Kafka and more
+
+      - Built-in /play query page
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8351/play.
+
+      3. Enter the user and password at the top right and run a
+      query.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the password.
+
+        2. Then open http://[ZIMAOS-IP-ADDRESS]:8351/play and
+        enter it at the top right.
+  index: /play
+  port_map: "8351"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.12.9.19"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on clickhouse/clickhouse-server 26.12.9.19
+      - A per-install password for the default user, shown in the CREDENTIALS box
+  repo: "https://github.com/ClickHouse/ClickHouse"
+  support: "https://github.com/ClickHouse/ClickHouse/issues"
+  docs: "https://clickhouse.com/docs"
