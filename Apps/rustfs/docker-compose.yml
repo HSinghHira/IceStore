@@ -1,0 +1,136 @@
+name: rustfs
+
+services:
+  rustfs:
+    image: ghcr.io/hsinghhira/rustfs:latest
+    container_name: rustfs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9001
+        published: "8224"
+        protocol: tcp
+      - target: 9000
+        published: "8225"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustfs/icon.png
+    x-casaos:
+      id: com.icestore.rustfs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "9001"
+          description:
+            en_US: >-
+              RustFS console in your browser, published on host
+              as 8224
+        - container: "9000"
+          description:
+            en_US: >-
+              S3 API for your apps, published on host as 8225
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Buckets, objects and .icestore-secrets.env with
+              the keys. Back this folder up.
+        - container: /logs
+          description:
+            en_US: >-
+              Logs.
+
+x-casaos:
+  id: com.icestore.rustfs
+  architectures:
+    - amd64
+    - arm64
+  main: rustfs
+  author: HSinghHira
+  category: Productivity
+  developer: "RustFS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustfs/icon.png
+  title:
+    en_US: RustFS
+  tagline:
+    en_US: S3-compatible object storage with a web console.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/rustfs/](https://icestore.hsinghhira.me/app/rustfs/) for full details
+
+      RustFS is an S3-compatible object storage server written in
+      Rust, an alternative to MinIO. Store files in buckets, use them
+      from any S3 tool or app, and manage buckets, users and policies
+      in its web console.
+
+
+      **Features**
+
+
+      - S3-compatible API
+
+      - Web console for buckets, users and policies
+
+      - Versioning and lifecycle rules
+
+      - Fast and memory-safe Rust
+
+      - Apache 2.0 license
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8224 and sign in with the
+      access key and secret key.
+
+      3. Point S3 tools at http://[ZIMAOS-IP-ADDRESS]:8225.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the access key and secret key.
+
+        2. The console is on port 8224; S3 apps use port 8225.
+  index: /rustfs/console/
+  port_map: "8224"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rustfs/rustfs 1.1.0
+      - Makes its own login on first start and shows it in the CREDENTIALS box
+  repo: "https://github.com/rustfs/rustfs"
+  support: "https://github.com/rustfs/rustfs/issues"
+  docs: "https://docs.rustfs.com/"
