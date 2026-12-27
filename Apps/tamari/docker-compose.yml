@@ -1,0 +1,140 @@
+name: tamari
+
+services:
+  tamari:
+    image: alexbates/tamari:1.8.1
+    container_name: tamari
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4888
+        published: "7580"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/appdata
+        target: /app/appdata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4888/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tamari/icon.png
+    x-casaos:
+      id: com.icestore.tamari
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "4888"
+          description:
+            en_US: >-
+              Tamari web app and REST API, published on host as 7580
+      volumes:
+        - container: /app/appdata
+          description:
+            en_US: >-
+              Tamari's database (app.db), recipe photos and its own secret
+              keys. Back this folder up.
+
+x-casaos:
+  id: com.icestore.tamari
+  architectures:
+    - amd64
+    - arm64
+  main: tamari
+  author: HSinghHira
+  category: Home
+  developer: "Alex Bates"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tamari/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tamari/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tamari/screenshot-1.png
+  title:
+    en_US: Tamari
+  tagline:
+    en_US: Keep your recipes, shopping lists and meal plans in one place.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tamari/](https://icestore
+      .hsinghhira.me/app/tamari/) for full details
+
+      Tamari is a full recipe manager for your home. Save your own recipes
+      with photos, browse and import from over 230,000 recipes, build
+      shopping lists from ingredients in one click and plan the week's
+      meals.
+
+
+      **Features**
+
+
+      - Save recipes with photos, times, servings, nutrition, ingredients and steps
+
+      - Explore and import from over 230,000 recipes from 200 websites
+
+      - Shopping lists per store, filled from a recipe in one click, with barcode scanning
+
+      - Meal planner up to 30 days ahead
+
+      - Favourites, categories, search as you type and public share links
+
+      - Several user accounts, light and dark themes, and a REST API
+
+
+      **How to use?**
+
+
+      1. Open Tamari from the Zima OS dashboard and click Register to make
+         your account.
+
+      2. Add a recipe with + or import one from Explore.
+
+      3. Add its ingredients to a shopping list, or plan it on a day in
+         the Meal Planner.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in under a minute.
+
+        2. Open Tamari from the Zima OS dashboard and register your
+           account.
+
+        3. Anyone who can reach Tamari can register. Once everyone has an
+           account, set REG_DISABLED to True in the app settings.
+
+        4. More settings, like email for password resets, are listed on
+           the Tamari page at https://icestore.hsinghhira.me/app/tamari/
+           (Variables tab). You can add them now or later in the app
+           settings.
+  index: /
+  port_map: "7580"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.8.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on alexbates/tamari 1.8.1
+      - Web app on port 7580, data in /app/appdata
+      - Tamari makes its own secret keys on first start
+  repo: "https://github.com/alexbates/Tamari"
+  support: "https://github.com/alexbates/Tamari/issues"
+  docs: "https://tamariapp.com/docs/"
