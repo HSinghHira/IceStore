@@ -1,0 +1,159 @@
+name: rqbit
+
+services:
+  rqbit:
+    image: ghcr.io/hsinghhira/rqbit:latest
+    container_name: rqbit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RQBIT_HTTP_BASIC_AUTH_USERPASS=
+      - RQBIT_TCP_LISTEN_MIN_PORT=8344
+      - RQBIT_TCP_LISTEN_MAX_PORT=8344
+    ports:
+      - target: 3030
+        published: "8343"
+        protocol: tcp
+      - target: 8344
+        published: "8344"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /home/rqbit/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /home/rqbit/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /home/rqbit/downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rqbit/icon.png
+    x-casaos:
+      id: com.icestore.rqbit
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: RQBIT_HTTP_BASIC_AUTH_USERPASS
+          description:
+            en_US: >-
+              Leave it blank for a login made on the first start,
+              or set user:password.
+        - container: RQBIT_TCP_LISTEN_MIN_PORT
+          description:
+            en_US: >-
+              The peer port, the same inside and outside.
+        - container: RQBIT_TCP_LISTEN_MAX_PORT
+          description:
+            en_US: >-
+              The same number, so only one port is used.
+      ports:
+        - container: "3030"
+          description:
+            en_US: >-
+              rqbit web page (http), published on host as 8343
+        - container: "8344"
+          description:
+            en_US: >-
+              BitTorrent peers (tcp), published on host as 8344
+      volumes:
+        - container: /home/rqbit/db
+          description:
+            en_US: >-
+              rqbit's session and settings. Back this folder up.
+        - container: /home/rqbit/cache
+          description:
+            en_US: >-
+              DHT cache.
+        - container: /home/rqbit/downloads
+          description:
+            en_US: >-
+              Where downloads are saved.
+
+x-casaos:
+  id: com.icestore.rqbit
+  architectures:
+    - amd64
+    - arm64
+  main: rqbit
+  author: HSinghHira
+  category: Media
+  developer: "Igor Katson"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rqbit/icon.png
+  title:
+    en_US: rqbit
+  tagline:
+    en_US: A very fast BitTorrent client written in Rust, with a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rqbit/](https://icestore.app/app/rqbit/) for full details
+
+      rqbit is a BitTorrent client written in Rust. It is fast and
+      light, starts torrents from magnet links or files, can stream
+      files while they download, and has a clean web page and an HTTP
+      API.
+
+
+      **Features**
+
+
+      - Fast and light
+
+      - Magnet links and torrent files
+
+      - Stream while downloading
+
+      - Web page and HTTP API
+
+      - DHT, UPnP and IPv6
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8343/web/ and sign in.
+
+      3. Add a magnet link or torrent file.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the username and password.
+
+        2. Then open http://[ZIMAOS-IP-ADDRESS]:8343/web/ and sign
+        in.
+
+        3. Downloads go to /DATA/Downloads.
+  index: /web/
+  port_map: "8343"
+  scheme: http
+  is_uncontrolled: false
+  version: "v7.0.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ikatson/rqbit v7.0.1
+      - Web login on with a per-install password, shown in the CREDENTIALS box
+  repo: "https://github.com/ikatson/rqbit"
+  support: "https://github.com/ikatson/rqbit/issues"
