@@ -95,7 +95,7 @@ DEFAULTS = {
     "description": "Browse self-hosted apps and add the IceStore community app store to ZimaOS, CasaOS, "
                    "ReCasaOS, Homeio or MOS with one link. Free and open source.",
     "repo": "https://github.com/HSinghHira/IceStore",
-    "base_url": "https://icestore.hsinghhira.me/",
+    "base_url": "https://icestore.app/",
     "author": "Harman Singh Hira",
     "author_url": "https://github.com/HSinghHira",
     "twitter": "",  # an X (Twitter) handle such as "@name", for twitter:site and twitter:creator

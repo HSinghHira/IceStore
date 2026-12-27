@@ -1,6 +1,6 @@
 # The `cdn` branch (jsDelivr)
 
-The website `https://icestore.hsinghhira.me/` sits behind Cloudflare, which
+The website `https://icestore.app/` sits behind Cloudflare, which
 can answer an app store's own request with a browser check (HTTP 403).
 ZimaOS, CasaOS, ReCasaOS and Homeio cannot pass that check. The `cdn` branch
 holds the same generated store, and jsDelivr serves it straight from GitHub,
@@ -15,7 +15,7 @@ with no Cloudflare in between.
 | Same zip, old name | `https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/latest.zip` |
 | Zip without jsDelivr (see "Limits") | `https://raw.githubusercontent.com/HSinghHira/IceStore/cdn/store.zip` |
 
-The website addresses (`https://icestore.hsinghhira.me/store.json`,
+The website addresses (`https://icestore.app/store.json`,
 `.../store.zip`) keep working as before.
 
 ## What is on the branch
@@ -64,7 +64,7 @@ ZimaOS joins to `base_url`. That is why the branch has a copy of the store
 built for the jsDelivr base URL, not a copy of the website's files. In the
 website's copy every one of those addresses points at Cloudflare.
 Each compose's `x-casaos.icon` points at jsDelivr too. Links in app
-descriptions ("Visit: https://icestore.hsinghhira.me/app/<app>/") still
+descriptions ("Visit: https://icestore.app/app/<app>/") still
 point at the website on purpose, because people open those in a browser.
 
 ## How it is published

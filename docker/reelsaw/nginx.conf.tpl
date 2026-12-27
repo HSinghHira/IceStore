@@ -53,7 +53,7 @@ http {
         error_page 502 503 504 = @not_ready;
         location @not_ready {
             default_type text/plain;
-            return 503 "Reelsaw is not running yet.\n\nThe first start takes a minute or two. If this stays, open the app log in ZimaOS: Reelsaw stops at start when it can't use an AI provider. Set OPENAI_API_KEY (or another provider from the Variables tab on https://icestore.hsinghhira.me/app/reelsaw/) in the app settings and save.\n";
+            return 503 "Reelsaw is not running yet.\n\nThe first start takes a minute or two. If this stays, open the app log in ZimaOS: Reelsaw stops at start when it can't use an AI provider. Set OPENAI_API_KEY (or another provider from the Variables tab on https://icestore.app/app/reelsaw/) in the app settings and save.\n";
         }
     }
 }

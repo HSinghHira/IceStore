@@ -38,7 +38,7 @@ import zipfile
 from pathlib import Path
 
 JSDELIVR_FILE_LIMIT = 20 * 1024 * 1024
-WEBSITE = "icestore.hsinghhira.me"
+WEBSITE = "icestore.app"
 ICON_RE = re.compile(r"^\s*icon:\s*(\S+)\s*$", re.M)
 
 errors: list[str] = []

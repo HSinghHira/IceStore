@@ -2,7 +2,7 @@
 
 Made by `platforms/generate.py` from `Apps/` and replaced on every change.
 **Do not edit these files**; change the app in `Apps/` instead. Full details
-of every app: https://icestore.hsinghhira.me
+of every app: https://icestore.app
 
 | Platform | Apps | Add it |
 |---|---|---|

@@ -9,7 +9,7 @@ IceStore is a GitHub repo (`HSinghHira/IceStore`) that is three things at once:
 
 1. **An app store.** `release-store.yml` runs `IceWhaleTech/build-appstore-action`'s script
    over `Apps/*/docker-compose.yml` and publishes `store.json` (ZimaOS) and
-   `store.zip` (CasaOS, ReCasaOS, Homeio) to GitHub Pages at `https://icestore.hsinghhira.me/`.
+   `store.zip` (CasaOS, ReCasaOS, Homeio) to GitHub Pages at `https://icestore.app/`.
 2. **A website.** The same workflow runs `site/build.py`, which makes one page per
    `Apps/<app>/` folder from its compose file, `README.md`, `icon.png` and
    `screenshot-N.png`.
