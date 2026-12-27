@@ -1,0 +1,128 @@
+name: ddns-updater
+
+services:
+  ddns-updater:
+    image: qmcgaw/ddns-updater:v2.10.0
+    container_name: ddns-updater
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PERIOD=5m
+    ports:
+      - target: 8000
+        published: "8291"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /updater/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 8M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ddns-updater/icon.png
+    x-casaos:
+      id: com.icestore.ddns-updater
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PERIOD
+          description:
+            en_US: >-
+              How often to check the public IP.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              DDNS Updater web page (http), published on host as
+              8291
+      volumes:
+        - container: /updater/data
+          description:
+            en_US: >-
+              config.json with your records, and the update
+              history. Back this folder up.
+
+x-casaos:
+  id: com.icestore.ddns-updater
+  architectures:
+    - amd64
+    - arm64
+  main: ddns-updater
+  author: HSinghHira
+  category: Networking
+  developer: "Quentin McGaw"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ddns-updater/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ddns-updater/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ddns-updater/screenshot-1.png
+  title:
+    en_US: DDNS Updater
+  tagline:
+    en_US: Updates dynamic DNS records for 50 providers and shows them in a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ddns-updater/](https://icestore.app/app/ddns-updater/) for full details
+
+      DDNS Updater keeps DNS A and AAAA records up to date with your
+      public IP, for more than 50 providers, from Cloudflare and DuckDNS
+      to Namecheap and OVH. A small web page shows each record and its
+      history.
+
+
+      **Features**
+
+
+      - More than 50 DNS providers
+
+      - IPv4 and IPv6
+
+      - Status web page
+
+      - Notifications through Shoutrrr
+
+      - Small and light
+
+
+      **How to use?**
+
+
+      1. Write your records in config.json in
+      /DATA/AppData/ddns-updater/data (the README of the project
+      has an example for each provider).
+
+      2. Restart the app.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8291 to see the status.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your settings in config.json in
+        /DATA/AppData/ddns-updater/data before you use it.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8291 to see each
+        record.
+  index: /
+  port_map: "8291"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.10.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on qmcgaw/ddns-updater v2.10.0
+  repo: "https://github.com/qdm12/ddns-updater"
+  support: "https://github.com/qdm12/ddns-updater/issues"
