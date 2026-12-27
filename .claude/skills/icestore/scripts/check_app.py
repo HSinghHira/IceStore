@@ -41,6 +41,9 @@ BLOCK_LOW, BLOCK_HIGH = 6600, 6899
 # through 7200-7299, 7300-7399 and so on without asking (Dec 2026); 8000+ is
 # crowded with common app ports, so ask before going past 7999.
 THEN_LOW, THEN_HIGH = 7000, 7999
+# 7000-7999 filled up (Dec 2026); the user opened 8100-8999 next (8000-8099
+# is left out: 8000/8080/8081 are the ports almost every web app uses).
+AFTER_LOW, AFTER_HIGH = 8100, 8999
 # Ports Chrome, Edge and Firefox refuse to open (ERR_UNSAFE_PORT), from
 # Chromium's kRestrictedPorts list. KyDNS on 6697 hit this in Nov 2026.
 BROWSER_BLOCKED = {1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566,
@@ -235,8 +238,8 @@ def check_compose(root, slug, app_dir):
         if pub in FIXED_PORTS:
             pass
         elif not (PORT_LOW <= int(pub) <= PORT_HIGH or BLOCK_LOW <= int(pub) <= BLOCK_HIGH
-                  or THEN_LOW <= int(pub) <= THEN_HIGH):
-            err(f"service '{name}': port {pub} is outside {PORT_LOW}-{PORT_HIGH}, {BLOCK_LOW}-{BLOCK_HIGH} and {THEN_LOW}-{THEN_HIGH}")
+                  or THEN_LOW <= int(pub) <= THEN_HIGH or AFTER_LOW <= int(pub) <= AFTER_HIGH):
+            err(f"service '{name}': port {pub} is outside {PORT_LOW}-{PORT_HIGH}, {BLOCK_LOW}-{BLOCK_HIGH}, {THEN_LOW}-{THEN_HIGH} and {AFTER_LOW}-{AFTER_HIGH}")
         if pub.isdigit() and int(pub) in BROWSER_BLOCKED:
             err(f"service '{name}': port {pub} is blocked by Chrome, Edge and Firefox (ERR_UNSAFE_PORT); pick another")
         if pub in taken and pub not in FIXED_PORTS:

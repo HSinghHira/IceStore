@@ -57,8 +57,12 @@ def main():
         p = 7000
         while any(q in held for q in range(p, p + a.count)):
             p += 1
-    if p + a.count - 1 > 7999:
-        sys.exit("7000-7999 is full: ask the user before opening 8000+ in ports.py and check_app.py")
+    if 7999 < p + a.count - 1 < 8100:
+        p = 8100
+        while any(q in held for q in range(p, p + a.count)):
+            p += 1
+    if p + a.count - 1 > 8999:
+        sys.exit("8100-8999 is full: ask the user before opening 9000+ in ports.py and check_app.py")
     ports = list(range(p, p + a.count))
     if a.claim:
         os.makedirs(os.path.dirname(QUEUE), exist_ok=True)

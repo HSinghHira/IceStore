@@ -57,7 +57,8 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    checker accepts it. **6690–6899 filled up too (Nov 2026); the user
    opened 7000–7099 next**, then 7100–7199, and new apps now run straight
    on through 7200–7299, 7300–7399 and so on up to 7999 without asking
-   (Dec 2026; ask the user before going past 7999), and
+   (Dec 2026), then 8100–8999 once 7999 filled (Dec 2026; the user
+   approved it; ask before going past 8999), and
    `ports.py` falls through to it. A port a
    protocol fixes (DNS on 53, KyDNS) is published as itself; it is in
    `FIXED_PORTS` in both scripts. Never publish a web page on a port

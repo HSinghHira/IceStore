@@ -35,6 +35,8 @@ BLOCK_LOW, BLOCK_HIGH, BLOCK = 6600, 6699, 30
 # crowded with common app ports, so ask before going past 7999.
 NEXT_LOW, NEXT_HIGH = 6690, 6899
 THEN_LOW, THEN_HIGH = 7000, 7999
+# 7000-7999 filled up (Dec 2026); the user opened 8100-8999 next.
+AFTER_LOW, AFTER_HIGH = 8100, 8999
 FIXED_PORTS = {"53"}  # DNS servers (KyDNS): clients can't use another port
 # Ports Chrome, Edge and Firefox refuse to open (ERR_UNSAFE_PORT), from
 # Chromium's kRestrictedPorts list. KyDNS on 6697 hit this in Nov 2026.
@@ -118,8 +120,8 @@ def main():
                 problems.append(f"{app}: port '{p}' is not a number (a $PORT variable?)")
                 continue
             if p not in FIXED_PORTS and not (LOW <= int(p) <= HIGH or BLOCK_LOW <= int(p) <= NEXT_HIGH
-                                             or THEN_LOW <= int(p) <= THEN_HIGH):
-                problems.append(f"{app}: port {p} is outside {LOW}-{HIGH}, {BLOCK_LOW}-{NEXT_HIGH} and {THEN_LOW}-{THEN_HIGH}")
+                                             or THEN_LOW <= int(p) <= THEN_HIGH or AFTER_LOW <= int(p) <= AFTER_HIGH):
+                problems.append(f"{app}: port {p} is outside {LOW}-{HIGH}, {BLOCK_LOW}-{NEXT_HIGH}, {THEN_LOW}-{THEN_HIGH} and {AFTER_LOW}-{AFTER_HIGH}")
             if int(p) in BROWSER_BLOCKED:
                 problems.append(f"{app}: port {p} is blocked by browsers (ERR_UNSAFE_PORT)")
             if p in owner and owner[p] != app:
@@ -145,7 +147,7 @@ def main():
     print()
     for msg in problems:
         print(f"WARNING: {msg}")
-    for lo, hi in ((NEXT_LOW, NEXT_HIGH), (THEN_LOW, THEN_HIGH)):
+    for lo, hi in ((NEXT_LOW, NEXT_HIGH), (THEN_LOW, THEN_HIGH), (AFTER_LOW, AFTER_HIGH)):
         if start is not None:
             break
         for p in range(lo, hi - args.count + 2):
@@ -153,7 +155,7 @@ def main():
                 start = p
                 break
     if start is None:
-        sys.exit(f"no {args.count} free port(s) in a row left in {LOW}-{HIGH}, {NEXT_LOW}-{NEXT_HIGH} or {THEN_LOW}-{THEN_HIGH}; ask the user which range to use next")
+        sys.exit(f"no {args.count} free port(s) in a row left in {LOW}-{HIGH}, {NEXT_LOW}-{NEXT_HIGH}, {THEN_LOW}-{THEN_HIGH} or {AFTER_LOW}-{AFTER_HIGH}; ask the user which range to use next")
     block = ", ".join(str(p) for p in range(start, start + args.count))
     print(f"Next free: {block}")
 
