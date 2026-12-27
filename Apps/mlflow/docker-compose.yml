@@ -1,0 +1,138 @@
+name: mlflow
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    container_name: mlflow
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+      - "mlflow"
+      - "server"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "5000"
+      - "--backend-store-uri"
+      - "sqlite:////mlflow/mlflow.db"
+      - "--artifacts-destination"
+      - "/mlflow/artifacts"
+      - "--allowed-hosts"
+      - "*"
+      - "--workers"
+      - "2"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "8191"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /mlflow
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mlflow/icon.png
+    x-casaos:
+      id: com.icestore.mlflow
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              MLflow in your browser (http), published on host
+              as 8191
+      volumes:
+        - container: /mlflow
+          description:
+            en_US: >-
+              MLflow's database and artifacts. Back this folder
+              up.
+
+x-casaos:
+  id: com.icestore.mlflow
+  architectures:
+    - amd64
+    - arm64
+  main: mlflow
+  author: HSinghHira
+  category: AI
+  developer: "MLflow"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mlflow/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mlflow/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mlflow/screenshot-1.png
+  title:
+    en_US: MLflow
+  tagline:
+    en_US: Track machine learning experiments and models.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mlflow/](https://icestore.hsinghhira.me/app/mlflow/) for full details
+
+      MLflow is a platform for machine learning and AI work. Track
+      experiments, parameters and metrics, compare runs, store models
+      in a registry, and trace and evaluate LLM apps and agents. This
+      app runs the MLflow tracking server and web UI on your home
+      server.
+
+
+      **Features**
+
+
+      - Experiment tracking with charts
+
+      - Model registry
+
+      - Tracing and evaluation for LLM apps
+
+      - Stores artifacts on the server
+
+      - Python, R, Java and REST clients
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8191.
+
+      2. On your computer, set MLFLOW_TRACKING_URI=http://[ZIMAOS-IP-
+      ADDRESS]:8191.
+
+      3. Log a run from Python with mlflow.start_run().
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in about half a minute.
+
+        2. The server has no login. Keep it on your home network.
+
+        3. Runs and artifacts are kept in /DATA/AppData/mlflow/data.
+  index: /
+  port_map: "8191"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.19.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/mlflow/mlflow v3.19.0
+  repo: "https://github.com/mlflow/mlflow"
+  support: "https://github.com/mlflow/mlflow/issues"
+  docs: "https://mlflow.org/docs/latest/"
