@@ -1,0 +1,154 @@
+name: inkscape
+
+services:
+  inkscape:
+    image: ghcr.io/hsinghhira/inkscape:latest
+    container_name: inkscape
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7678"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inkscape/icon.png
+    x-casaos:
+      id: com.icestore.inkscape
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Inkscape runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Inkscape runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Inkscape in your browser (https), published on host as 7678
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Inkscape's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Inkscape can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.inkscape
+  architectures:
+    - amd64
+    - arm64
+  main: inkscape
+  author: HSinghHira
+  category: Media
+  developer: "The Inkscape Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inkscape/icon.png
+  title:
+    en_US: Inkscape
+  tagline:
+    en_US: The Inkscape vector graphics editor, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/inkscape/](https://icesto
+      re.hsinghhira.me/app/inkscape/) for full details
+
+      Inkscape is a free and open-source vector graphics editor that works
+      with SVG files, for logos, illustrations, diagrams and print
+      layouts. This app runs the desktop version of Inkscape on your home
+      server and shows it in a browser tab, so you can use it from any
+      computer or tablet.
+
+
+      **Features**
+
+
+      - Draws and edits SVG vector graphics
+
+      - Text, paths, shapes, gradients and layers
+
+      - Exports PNG, PDF, EPS and more
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7678 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Inkscape in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7678 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7678"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.4.2-r8-ls116"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/inkscape 1.4.2-r8
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-inkscape"
+  support: "https://github.com/linuxserver/docker-inkscape/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
