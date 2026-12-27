@@ -1,0 +1,150 @@
+name: misago
+
+services:
+  misago:
+    image: ghcr.io/hsinghhira/misago:latest
+    container_name: misago
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7537
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8080
+        published: "7537"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misago/icon.png
+    x-casaos:
+      id: com.icestore.misago
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Misago at. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP. Sign-in forms and links in emails use it.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address of the admin account. Used on the first start only.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Misago web app, published on host as 7537
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis, uploads, avatars and Misago's secrets. Back this folder up.
+
+x-casaos:
+  id: com.icestore.misago
+  architectures:
+    - amd64
+    - arm64
+  main: misago
+  author: HSinghHira
+  category: Social
+  developer: "Rafał Pitoń"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misago/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misago/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misago/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/misago/screenshot-1.png
+  title:
+    en_US: "Misago"
+  tagline:
+    en_US: "A modern, fast forum for your community."
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/misago/](https://icestore.hsinghhira.me/app/misago/) for full details
+
+
+      Misago is an open source forum built with Python and React. It has categories and threads, replies with a rich editor, likes, polls, attachments, private threads, notifications, user profiles and ranks, and strong moderation tools, all in a fast, modern interface that works well on phones. PostgreSQL, Redis and a background worker run inside the app.
+
+
+      **Features**
+
+
+      - Categories, threads and replies with a rich editor
+
+
+      - Private threads between members
+
+
+      - Likes, polls, attachments and mentions
+
+
+      - Notifications and watched threads
+
+
+      - Profiles, ranks, avatars and a top posters list
+
+
+      - Moderation tools, bans and an admin control panel
+
+
+      **How to use?**
+
+
+      1. Set PUBLIC_URL to the address you open Misago at, like http://[ZIMAOS-IP-ADDRESS]:7537, before you install.
+
+
+      2. After the first start, open the app's log and find the CREDENTIALS box with the admin user name and password.
+
+
+      3. Sign in, open the admin control panel at /admincp/ to name your forum and add categories, then start the first thread.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:7537 with your ZimaOS address in it.
+
+
+        2. Start the installation. The first start takes about a minute.
+
+
+        3. Open the app's log and find the CREDENTIALS box. It has the admin user name and password.
+
+
+        4. Sign in with them. The admin control panel is at /admincp/ on the same address.
+
+
+        5. More settings are listed on the Misago page at https://icestore.hsinghhira.me/app/misago/ (Variables tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7537"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.39.6"
+  update_at: "2026-12-26"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Misago 0.39.6 with PostgreSQL, Redis, a Celery worker, gunicorn and nginx in one container on port 7537
+  repo: "https://github.com/rafalp/Misago"
+  support: "https://github.com/rafalp/Misago/issues"
+  docs: "https://misago-project.org/"
