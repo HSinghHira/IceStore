@@ -1,0 +1,118 @@
+name: victoria-logs
+
+services:
+  victoria-logs:
+    image: victoriametrics/victoria-logs:v1.57.0
+    container_name: victoria-logs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["-storageDataPath=/victoria-logs-data", "-retentionPeriod=30d"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9428
+        published: "8335"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /victoria-logs-data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/victoria-logs/icon.png
+    x-casaos:
+      id: com.icestore.victoria-logs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "9428"
+          description:
+            en_US: >-
+              VictoriaLogs web page (http), published on host as
+              8335
+      volumes:
+        - container: /victoria-logs-data
+          description:
+            en_US: >-
+              Stored logs.
+
+x-casaos:
+  id: com.icestore.victoria-logs
+  architectures:
+    - amd64
+    - arm64
+  main: victoria-logs
+  author: HSinghHira
+  category: Developer
+  developer: "VictoriaMetrics"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/victoria-logs/icon.png
+  title:
+    en_US: VictoriaLogs
+  tagline:
+    en_US: A fast, light log database with a search page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/victoria-logs/](https://icestore.app/app/victoria-logs/) for full details
+
+      VictoriaLogs stores logs and searches them fast with its LogsQL
+      language, using little memory and disk. It takes logs from Fluent
+      Bit, Vector, Promtail, OpenTelemetry, syslog and more, and has a
+      built-in search page.
+
+
+      **Features**
+
+
+      - Fast log search with LogsQL
+
+      - Small memory and disk use
+
+      - Many ingestion protocols
+
+      - Built-in web search page
+
+      - Grafana plugin
+
+
+      **How to use?**
+
+
+      1. Send logs to http://[ZIMAOS-IP-ADDRESS]:8335 from Fluent
+      Bit, Vector or OpenTelemetry.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8335/select/vmui.
+
+      3. Search with LogsQL.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8335/select/vmui after
+        installing.
+
+        2. The page has no login, so keep it on your home network.
+  index: /select/vmui
+  port_map: "8335"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.57.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on victoriametrics/victoria-logs v1.57.0
+  repo: "https://github.com/VictoriaMetrics/VictoriaLogs"
+  support: "https://github.com/VictoriaMetrics/VictoriaLogs/issues"
+  docs: "https://docs.victoriametrics.com/victorialogs/"
