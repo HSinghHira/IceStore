@@ -1,0 +1,152 @@
+name: nimbus
+
+services:
+  nimbus:
+    image: ghcr.io/hsinghhira/nimbus:latest
+    container_name: nimbus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7592"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/backend/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/icon.png
+    x-casaos:
+      id: com.icestore.nimbus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Nimbus dashboard and API, published on host as 7592
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your users, services and
+              boards, plus secrets.env with the database and first admin
+              passwords. Back this folder up.
+        - container: /app/backend/uploads
+          description:
+            en_US: >-
+              Service icons, avatars and Nimbus's own JWT secret and
+              encryption key (in .secrets). Back this folder up.
+
+x-casaos:
+  id: com.icestore.nimbus
+  architectures:
+    - amd64
+    - arm64
+  main: nimbus
+  author: HSinghHira
+  category: Productivity
+  developer: "Turbootzz"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nimbus/screenshot-1.png
+  title:
+    en_US: Nimbus
+  tagline:
+    en_US: A homelab dashboard with live status, widgets and several users.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/nimbus/](https://icestore
+      .hsinghhira.me/app/nimbus/) for full details
+
+      Nimbus is a start page for your home server. Add your services and
+      see at a glance which are up, with response times, widgets for
+      Proxmox, Jellyfin, Immich, Pi-hole and more, several boards, themes
+      and a user for everyone in your home.
+
+
+      **Features**
+
+
+      - Service cards with live health checks, response times and uptime
+
+      - Widgets for clock, weather, calendar, RSS, notes, system stats and more
+
+      - Integrations for Proxmox, Home Assistant, Jellyfin, Immich, Pi-hole, the arr apps and more
+
+      - Several boards, a shared read-only board and a kiosk view for wall screens
+
+      - Themes like Catppuccin, Nord and Dracula, custom fonts and CSS
+
+      - Several users with an admin panel, import from Homepage, Homarr, Homer or Dashy
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open Nimbus from the Zima OS dashboard and sign in with that
+         email and password.
+
+      3. Click Add Service, or import your old dashboard in Settings,
+         Export & Import.
+
+      4. Change the admin's email and password in your profile.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes about a minute.
+
+        2. Open the app's logs and find the box marked CREDENTIALS. Sign
+           in with that email and password.
+
+        3. Add your services, then change the admin's email and password
+           in your profile.
+  index: /
+  port_map: "7592"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on turboot/nimbus 2.2.0
+      - PostgreSQL 18 inside the same container, on 127.0.0.1 only
+      - The first admin is made on first start with its own password, shown in the CREDENTIALS box
+  repo: "https://github.com/Turbootzz/Nimbus"
+  support: "https://github.com/Turbootzz/Nimbus/issues"
+  docs: "https://github.com/Turbootzz/Nimbus/tree/main/docs"
