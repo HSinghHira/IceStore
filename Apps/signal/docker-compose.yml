@@ -1,0 +1,143 @@
+name: signal
+
+services:
+  signal:
+    image: ghcr.io/hsinghhira/signal:latest
+    container_name: signal
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7855"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signal/icon.png
+    x-casaos:
+      id: com.icestore.signal
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Signal runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Signal runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Signal in your browser (https), published on host as 7855
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Signal's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.signal
+  architectures:
+    - amd64
+    - arm64
+  main: signal
+  author: HSinghHira
+  category: Social
+  developer: "Signal Messenger"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signal/icon.png
+  title:
+    en_US: Signal
+  tagline:
+    en_US: The Signal desktop app, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/signal/](https://icestore
+      .hsinghhira.me/app/signal/) for full details
+
+      Signal is an end-to-end encrypted messenger; this is its desktop
+      app, linked to Signal on your phone. This app runs the desktop
+      version of Signal on your home server and shows it in a browser tab,
+      so you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - End-to-end encrypted messages and calls
+
+      - Linked to Signal on your phone
+
+      - Read and send from any browser
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7855 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Signal in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7855 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/signal/config.
+  index: /
+  port_map: "7855"
+  scheme: https
+  is_uncontrolled: false
+  version: "8.39.3-ls123"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/signal 8.39.3
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-signal"
+  support: "https://github.com/linuxserver/docker-signal/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
