@@ -1,0 +1,138 @@
+name: qdrant
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    container_name: qdrant
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - QDRANT__SERVICE__API_KEY=
+    ports:
+      - target: 6333
+        published: "8319"
+        protocol: tcp
+      - target: 6334
+        published: "8320"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /qdrant/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/snapshots
+        target: /qdrant/snapshots
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qdrant/icon.png
+    x-casaos:
+      id: com.icestore.qdrant
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: QDRANT__SERVICE__API_KEY
+          description:
+            en_US: >-
+              A key that every request must send. Leave it blank
+              for no key.
+      ports:
+        - container: "6333"
+          description:
+            en_US: >-
+              Qdrant web page (http), published on host as 8319
+        - container: "6334"
+          description:
+            en_US: >-
+              gRPC API, published on host as 8320
+      volumes:
+        - container: /qdrant/storage
+          description:
+            en_US: >-
+              Qdrant's collections. Back this folder up.
+        - container: /qdrant/snapshots
+          description:
+            en_US: >-
+              Snapshots.
+
+x-casaos:
+  id: com.icestore.qdrant
+  architectures:
+    - amd64
+    - arm64
+  main: qdrant
+  author: HSinghHira
+  category: AI
+  developer: "Qdrant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/qdrant/icon.png
+  title:
+    en_US: Qdrant
+  tagline:
+    en_US: A vector database for AI search, with a web dashboard.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/qdrant/](https://icestore.app/app/qdrant/) for full details
+
+      Qdrant is a vector database and search engine. AI apps store
+      embeddings in it with extra data and filters, then find the most
+      similar items fast. It has REST and gRPC APIs and a web dashboard
+      at /dashboard.
+
+
+      **Features**
+
+
+      - Fast vector similarity search
+
+      - Filters on extra data
+
+      - REST and gRPC APIs
+
+      - Web dashboard
+
+      - Snapshots for backups
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8319/dashboard.
+
+      2. Point your AI app at http://[ZIMAOS-IP-ADDRESS]:8319.
+
+      3. Set QDRANT__SERVICE__API_KEY to require a key.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8319/dashboard after
+        installing.
+
+        2. Set QDRANT__SERVICE__API_KEY in the app settings if
+        others use your network.
+  index: /dashboard
+  port_map: "8319"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.21.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on qdrant/qdrant v1.21.0
+  repo: "https://github.com/qdrant/qdrant"
+  support: "https://github.com/qdrant/qdrant/issues"
+  docs: "https://qdrant.tech/documentation/"
