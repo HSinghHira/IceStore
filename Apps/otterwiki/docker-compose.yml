@@ -1,0 +1,154 @@
+name: otterwiki
+
+services:
+  otterwiki:
+    image: redimp/otterwiki:2.28.2
+    container_name: otterwiki
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SITE_NAME=Otterwiki
+    ports:
+      - target: 80
+        published: "7543"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -A docker-healthcheck http://127.0.0.1:8080/-/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otterwiki/icon.png
+    x-casaos:
+      id: com.icestore.otterwiki
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the wiki's files. Filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the wiki's files. Filled in by ZimaOS.
+              It must not be 0.
+        - container: SITE_NAME
+          description:
+            en_US: >-
+              The wiki's name, shown on every page and in emails.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              An Otter Wiki web page, published on host as 7543
+      volumes:
+        - container: /app-data
+          description:
+            en_US: >-
+              The wiki: its pages as a Git repository (repository), users
+              (db.sqlite) and settings.cfg with the wiki's own secret key.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.otterwiki
+  architectures:
+    - amd64
+    - arm64
+  main: otterwiki
+  author: HSinghHira
+  category: Productivity
+  developer: "redimp"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otterwiki/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otterwiki/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/otterwiki/screenshot-1.png
+  title:
+    en_US: An Otter Wiki
+  tagline:
+    en_US: A simple wiki that keeps your pages in Markdown and Git.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/otterwiki/](https://icest
+      ore.hsinghhira.me/app/otterwiki/) for full details
+
+      An Otter Wiki is a small, easy wiki. You write pages in Markdown in
+      the browser, and every change is saved in a Git repository, so you
+      get a full history and can clone or edit the wiki with Git too.
+
+
+      **Features**
+
+
+      - Markdown editor with a toolbar, tables, code highlighting, formulas and emoji
+
+      - Every change saved in Git, with history, diffs and blame
+
+      - Page attachments and images
+
+      - Users with read, write and upload rights, and approval of new users
+
+      - Dark mode, search and a page tree in the sidebar
+
+      - Optional Git over HTTP to clone and push the wiki
+
+
+      **How to use?**
+
+
+      1. Open An Otter Wiki from the Zima OS dashboard.
+
+      2. Register right away. The first account becomes the admin.
+
+      3. Open Settings and choose who may read and edit, then make your
+         first page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open An Otter Wiki from the Zima OS dashboard and register at
+           once. The first account you make is the admin.
+
+        3. Anyone on your network can read and edit at first. Open
+           Settings > Permissions and Registration to change that.
+
+        4. More settings, like email and who may edit, are listed on the
+           An Otter Wiki page at
+           https://icestore.hsinghhira.me/app/otterwiki/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7543"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.28.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on redimp/otterwiki 2.28.2
+      - Web page on port 7543; pages, users and settings in /app-data
+  repo: "https://github.com/redimp/otterwiki"
+  support: "https://github.com/redimp/otterwiki/issues"
+  docs: "https://otterwiki.com/Installation"
