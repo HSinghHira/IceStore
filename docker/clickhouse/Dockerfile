@@ -9,6 +9,12 @@
 
 FROM clickhouse/clickhouse-server:26.12.9.19
 
+# The upstream image has no shell, so a static busybox is added for the
+# start script (sh, sed, awk, wget for the CREDENTIALS banner).
+USER 0:0
+COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
+RUN ["/bin/busybox", "--install", "-s", "/bin"]
+
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with
 # --build-context common=docker/_common).
