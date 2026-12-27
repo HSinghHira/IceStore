@@ -1,0 +1,165 @@
+name: duplicati
+
+services:
+  duplicati:
+    image: ghcr.io/hsinghhira/duplicati:latest
+    container_name: duplicati
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8200
+        published: "7646"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /source
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duplicati/icon.png
+    x-casaos:
+      id: com.icestore.duplicati
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Duplicati runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Duplicati runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8200"
+          description:
+            en_US: >-
+              Duplicati web app, published on host as 7646
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Duplicati's settings and backup job database (encrypted with
+              the key in .icestore-secrets.env), plus .icestore-
+              secrets.env. Back this folder up.
+        - container: /source
+          description:
+            en_US: >-
+              Your ZimaOS storage, the files you can back up. Pick folders
+              under /source in a backup job.
+        - container: /backups
+          description:
+            en_US: >-
+              A local place to keep backups. Better: send them to another
+              disk, NAS or cloud storage.
+
+x-casaos:
+  id: com.icestore.duplicati
+  architectures:
+    - amd64
+    - arm64
+  main: duplicati
+  author: HSinghHira
+  category: Productivity
+  developer: "Duplicati team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duplicati/icon.png
+  title:
+    en_US: Duplicati
+  tagline:
+    en_US: Encrypted, scheduled backups of your files to the cloud or another disk.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/duplicati/](https://icest
+      ore.hsinghhira.me/app/duplicati/) for full details
+
+      Duplicati backs up the folders on your home server to cloud storage,
+      another NAS or an external disk. Backups are encrypted before they
+      leave, compressed and split into blocks so each new run only sends
+      what changed, and you can restore single files from any point in
+      time.
+
+
+      **Features**
+
+
+      - Backs up to S3, Backblaze B2, Google Drive, OneDrive, Dropbox, SFTP, WebDAV and more
+
+      - AES-256 encryption before anything leaves the server
+
+      - Only changed blocks are sent on each run
+
+      - Schedules, retention rules and email reports
+
+      - Restore single files or whole folders from any version
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open Duplicati from the Zima OS dashboard and sign in with that
+         password.
+
+      3. Click Add backup, choose where to send it and set a backup
+         passphrase.
+
+      4. Pick the folders to back up under /source and set a schedule.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the web password.
+
+        2. Your files are under /source in Duplicati, which is /DATA on
+           ZimaOS.
+
+        3. Keep your backup passphrase somewhere safe: without it no one
+           can restore the backup.
+  index: /
+  port_map: "7646"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.4.1.2_stable_2026-11-30-ls325"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/duplicati 2.4.1.2
+      - A per-install web password and settings encryption key, made on first start
+  repo: "https://github.com/duplicati/duplicati"
+  support: "https://github.com/duplicati/duplicati/issues"
+  docs: "https://docs.duplicati.com/"
