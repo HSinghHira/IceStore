@@ -1,0 +1,116 @@
+name: pypiserver
+
+services:
+  pypiserver:
+    image: pypiserver/pypiserver:v2.4.3
+    container_name: pypiserver
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8180"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/packages
+        target: /data/packages
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pypiserver/icon.png
+    x-casaos:
+      id: com.icestore.pypiserver
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              pypiserver in your browser (http), published on
+              host as 8180
+      volumes:
+        - container: /data/packages
+          description:
+            en_US: >-
+              Your Python package files (wheels and sdists).
+
+x-casaos:
+  id: com.icestore.pypiserver
+  architectures:
+    - amd64
+    - arm64
+  main: pypiserver
+  author: HSinghHira
+  category: Developer
+  developer: "pypiserver"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pypiserver/icon.png
+  title:
+    en_US: pypiserver
+  tagline:
+    en_US: pypiserver on your home server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/pypiserver/](https://icestore.hsinghhira.me/app/pypiserver/) for full details
+
+      pypiserver is a small PyPI-compatible package index. Drop Python
+      wheels and source packages into its folder and pip can install
+      them from your home server, for private packages or an offline
+      cache.
+
+
+      **Features**
+
+
+      - Works with pip, uv and Poetry
+
+      - Serves wheels and source packages from a folder
+
+      - Simple index page in the browser
+
+      - Falls back to PyPI for missing packages if you like
+
+
+      **How to use?**
+
+
+      1. Copy packages into /DATA/AppData/pypiserver/packages.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8180 to see the index.
+
+      3. Install with pip install --index-url http://[ZIMAOS-IP-
+      ADDRESS]:8180/simple/ yourpackage.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a second.
+
+        2. Put your package files in /DATA/AppData/pypiserver/packages.
+
+        3. Uploads with twine are turned off until you add a password
+        file (see the docs).
+  index: /
+  port_map: "8180"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.4.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on pypiserver/pypiserver v2.4.3
+  repo: "https://github.com/pypiserver/pypiserver"
+  support: "https://github.com/pypiserver/pypiserver/issues"
