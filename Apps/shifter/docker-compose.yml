@@ -1,0 +1,157 @@
+name: shifter
+
+services:
+  shifter:
+    image: ghcr.io/hsinghhira/shifter:latest
+    container_name: shifter
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SHIFTER_URL=
+      - TIMEZONE=$TZ
+    ports:
+      - target: 8000
+        published: "7590"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /home/app/web/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /home/app/web/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shifter/icon.png
+    x-casaos:
+      id: com.icestore.shifter
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SHIFTER_URL
+          description:
+            en_US: >-
+              Required. The address you open Shifter at, like
+              http://192.168.1.10:7590, with the port. Download links use
+              it, and Shifter only answers on it.
+        - container: TIMEZONE
+          description:
+            en_US: >-
+              Your time zone, for expiry dates. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Shifter web page and download links, published on host as
+              7590
+      volumes:
+        - container: /home/app/web/db
+          description:
+            en_US: >-
+              Shifter's SQLite database (db.sqlite3) with users and file
+              records, plus its secret key. Back this folder up.
+        - container: /home/app/web/media
+          description:
+            en_US: >-
+              The uploaded files themselves.
+
+x-casaos:
+  id: com.icestore.shifter
+  architectures:
+    - amd64
+  main: shifter
+  author: HSinghHira
+  category: Productivity
+  developer: "Toby Such"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shifter/icon.png
+  title:
+    en_US: Shifter
+  tagline:
+    en_US: Share files with expiring download links.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/shifter/](https://icestor
+      e.hsinghhira.me/app/shifter/) for full details
+
+      Shifter is a simple file sharing app. Upload one file or several
+      (they are zipped together), pick when the link expires, and send it
+      to anyone; they download with no account. Users and admins sign in,
+      so only your people can upload.
+
+
+      **Features**
+
+
+      - Drag and drop uploads, with several files zipped into one download
+
+      - Download links that expire when you choose
+
+      - Large files sent in chunks, so big uploads don't time out
+
+      - Several users, with an admin who invites or adds them
+
+      - A list of your files, with delete and copy link
+
+      - SQLite by default, so it is one small app
+
+
+      **How to use?**
+
+
+      1. Set SHIFTER_URL to http://[ZIMAOS-IP-ADDRESS]:7590 and install.
+
+      2. Open Shifter at that address. The setup page asks you to make the
+         admin account.
+
+      3. Drop your files on the upload page, choose the expiry and click
+         Upload.
+
+      4. Copy the link on the next page and share it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set SHIFTER_URL to http://[ZIMAOS-IP-ADDRESS]:7590 before you
+           install. Shifter won't start without it, and only answers at
+           that address.
+
+        2. Start the installation. It is ready in under a minute.
+
+        3. Open Shifter right away and make the admin account on the setup
+           page. The first visitor sets it up.
+  index: /
+  port_map: "7590"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.10.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/tobysuch/shifter 0.10.0 (amd64 only)
+      - Web page on port 7590, database and secret key in /home/app/web/db, files in /home/app/web/media
+      - Every install gets its own Django secret key, made on first start
+  repo: "https://github.com/TobySuch/Shifter"
+  support: "https://github.com/TobySuch/Shifter/issues"
+  docs: "https://github.com/TobySuch/Shifter#readme"
