@@ -159,6 +159,36 @@ def digest(registry, repo, tag, token):
         return r.headers.get("Docker-Content-Digest")
 
 
+def architectures(image, tag):
+    """The set of architectures image:tag is published for (amd64, arm64, ...)."""
+    registry, repo = split_image(image)
+    token = get_token(registry, repo)
+    req = urllib.request.Request(f"https://{registry}/v2/{repo}/manifests/{tag}",
+                                 headers={"Accept": MANIFEST_TYPES})
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = json.load(r)
+    if "manifests" in data:  # index / manifest list
+        return {m["platform"]["architecture"] for m in data["manifests"]
+                if (m.get("platform") or {}).get("architecture") not in (None, "unknown")}
+    blob = (data.get("config") or {}).get("digest")  # single-platform image: read its config
+    if not blob:
+        return set()
+    with http_get(f"https://{registry}/v2/{repo}/blobs/{blob}", token) as r:
+        return {json.load(r).get("architecture")} - {None}
+
+
+def covers(image, tag, archs):
+    """True when image:tag is published for every architecture in archs."""
+    if not archs:
+        return True
+    missing = set(archs) - architectures(image, tag)
+    if missing:
+        print(f"  skip  {image}:{tag} (no {', '.join(sorted(missing))} image)")
+    return not missing
+
+
 def follow_latest(image, current):
     """For commit-tagged images: the commit tag `latest` points at, if it moved."""
     registry, repo = split_image(image)
@@ -183,44 +213,56 @@ def key(tag):
     return tuple(int(n) for n in NUM_RE.findall(tag))
 
 
-def newest(image, current, keep=0):
-    """keep: how many leading numbers must stay the same (0 = any newer tag)."""
+def newest(image, current, keep=0, archs=()):
+    """keep: how many leading numbers must stay the same (0 = any newer tag).
+    archs: architectures the app declares; a newer tag that lacks one of them
+    is passed over (the store build rejects it), and the next newest is tried."""
     pattern = shape(current)
-    candidates = [t for t in list_tags(image) if pattern.match(t)]
+    candidates = [t for t in list_tags(image) if pattern.match(t) and key(t) > key(current)]
     if keep:
         candidates = [t for t in candidates if key(t)[:keep] == key(current)[:keep]]
-    best = max(candidates, key=key, default=current)
-    return best if key(best) > key(current) else None
+    for tag in sorted(candidates, key=key, reverse=True)[:10]:
+        if covers(image, tag, archs):
+            return tag
+    return None
 
 
 # ------------------------------------------------------------------- files ---
 
-_LOOKUPS = {}  # (image, tag, keep) -> new tag or None; images shared by several apps are listed once
+_LOOKUPS = {}  # (image, tag, keep, archs) -> new tag or None; images shared by several apps are listed once
 
 
 def pinned(tag):
     return bool(NUM_RE.search(tag)) and tag != "latest"
 
 
-def next_tag(image, tag, prev_line):
-    """The tag to move to, or None. prev_line may hold an `# auto-update:` comment."""
+def next_tag(image, tag, prev_line, archs=()):
+    """The tag to move to, or None. prev_line may hold an `# auto-update:` comment.
+    archs: the app's x-casaos architectures, which the new tag must provide."""
     if HOLD_RE.search(prev_line or ""):
         print(f"  hold  {image}:{tag}")
         return None
     m = KEEP_RE.search(prev_line or "")
     keep = {"major": 1, "minor": 2}[m.group(1).lower()] if m else 0
-    if (image, tag, keep) not in _LOOKUPS:
+    archs = tuple(sorted(archs))
+    if (image, tag, keep, archs) not in _LOOKUPS:
         try:
-            _LOOKUPS[image, tag, keep] = follow_latest(image, tag) if COMMIT_RE.match(tag) else newest(image, tag, keep)
+            if COMMIT_RE.match(tag):
+                new = follow_latest(image, tag)
+                if new and not covers(image, new, archs):
+                    new = None
+            else:
+                new = newest(image, tag, keep, archs)
+            _LOOKUPS[image, tag, keep, archs] = new
         except Exception as e:  # one bad registry should not stop the others
             warn(f"{image}: could not list tags ({e})")
             return None
-    new = _LOOKUPS[image, tag, keep]
+    new = _LOOKUPS[image, tag, keep, archs]
     print(f"  bump  {image}: {tag} -> {new}" if new else f"  ok    {image}:{tag}")
     return new
 
 
-def update_dockerfile(path):
+def update_dockerfile(path, archs=()):
     """Return [(image, old, new)] and the new text."""
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     changes = []
@@ -231,7 +273,7 @@ def update_dockerfile(path):
         prefix, image, tag, rest = m.group(1), m.group(2), m.group(3), m.group(4) or ""
         if not pinned(tag):
             continue
-        new = next_tag(image, tag, lines[i - 1] if i > 0 else "")
+        new = next_tag(image, tag, lines[i - 1] if i > 0 else "", archs)
         if new:
             lines[i] = f"{prefix}{image}:{new}{rest}\n"
             changes.append((image, tag, new))
@@ -247,11 +289,21 @@ def warn(msg):
 
 def main_image(text):
     """(image, tag) of the x-casaos `main:` service, or None when it is not pinned to a tag."""
-    import yaml  # only tracked apps need it
+    import yaml
     data = yaml.safe_load(text) or {}
     services = data.get("services") or {}
     svc = services.get((data.get("x-casaos") or {}).get("main")) or {}
     return split_ref(str(svc.get("image") or ""))
+
+
+def declared_archs(text):
+    """The x-casaos architectures: list of a compose file, as a tuple."""
+    import yaml
+    try:
+        data = yaml.safe_load(text) or {}
+    except yaml.YAMLError:
+        return ()
+    return tuple(str(a) for a in ((data.get("x-casaos") or {}).get("architectures") or []))
 
 
 def split_ref(ref):
@@ -261,7 +313,7 @@ def split_ref(ref):
     return tuple(ref.rsplit(":", 1))
 
 
-def update_compose_images(text, main):
+def update_compose_images(text, main, archs=()):
     """For a tracked app: bump its compose image: lines in place.
 
     main is (image, tag) of the x-casaos `main:` service's image. Returns
@@ -282,7 +334,7 @@ def update_compose_images(text, main):
         is_main = (image, tag) == main
         if not pinned(tag):
             continue
-        new = next_tag(image, tag, lines[i - 1] if i > 0 else "")
+        new = next_tag(image, tag, lines[i - 1] if i > 0 else "", archs)
         if new:
             q = m.group(2)
             lines[i] = f"{m.group(1)}{q}{image}:{new}{q}{m.group(4)}{line[len(body):]}"
@@ -339,11 +391,12 @@ def main():
     for dockerfile in sorted(repo.glob("docker/*/Dockerfile")):
         app = dockerfile.parent.name
         print(f"{app}:")
-        changes, new_dockerfile = update_dockerfile(dockerfile)
+        compose = repo / "Apps" / app / "docker-compose.yml"
+        archs = declared_archs(compose.read_text(encoding="utf-8")) if compose.exists() else ()
+        changes, new_dockerfile = update_dockerfile(dockerfile, archs)
         if not changes:
             continue
         version_file = dockerfile.parent / "VERSION"
-        compose = repo / "Apps" / app / "docker-compose.yml"
         new_version = bump_version(version_file.read_text(encoding="utf-8")) if version_file.exists() else None
         if not new_version:
             sys.exit(f"{version_file}: missing or not x.y.z, so the image version cannot be raised")
@@ -377,7 +430,7 @@ def main():
             warn(f"{app}: the x-casaos main: service's image is {':'.join(main) if main else 'not pinned'}, "
                  f"not tagged {version!r} (docker/{app}/VERSION). Skipped")
             continue
-        changes, new_text = update_compose_images(old_compose, main)
+        changes, new_text = update_compose_images(old_compose, main, declared_archs(old_compose))
         if not changes:
             continue
         new_compose, note = update_compose(new_text, changes, today, main=main)
