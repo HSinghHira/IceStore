@@ -1,0 +1,60 @@
+# Nimbus from IceStore (https://icestore.hsinghhira.me/app/nimbus/).
+# Generated from Apps/nimbus/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nimbus"
+description = "A homelab dashboard with live status, widgets and several users."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7592/"]
+file_contents = '''
+# Generated from Apps/nimbus/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nimbus.yml.
+name: nimbus
+services:
+  nimbus:
+    image: ghcr.io/hsinghhira/nimbus:latest
+    container_name: nimbus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3000
+      published: '7592'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/uploads
+      target: /app/backend/uploads
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
