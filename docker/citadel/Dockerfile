@@ -12,7 +12,7 @@
 # The daily bumper (update-upstream.yml) moves the tags below.
 
 # auto-update: keep-major (Citadel needs PostgreSQL 19)
-FROM postgres:19.0-alpine3.24 AS img-postgres
+FROM postgres:19.0-alpine3.25 AS img-postgres
 
 FROM ghcr.io/citadel-p/citadel:0.3.2
 

@@ -10,7 +10,7 @@
 # The PHP tag below is moved by the daily bumper; LIBREKB_VERSION is the
 # GitHub release, bumped by hand together with docker/librekb/VERSION.
 
-FROM php:8.5.14-apache-trixie
+FROM php:8.6.1-apache-trixie
 
 ARG LIBREKB_VERSION=v2.3.6
 

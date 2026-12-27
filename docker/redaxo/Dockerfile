@@ -12,7 +12,7 @@
 # GitHub release, bumped by hand together with docker/redaxo/VERSION.
 
 # auto-update: keep-major
-FROM php:8.5.14-apache-trixie
+FROM php:8.6.1-apache-trixie
 
 ARG REDAXO_VERSION=5.21.7
 

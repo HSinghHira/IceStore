@@ -12,7 +12,7 @@
 # GitHub tag, bumped by hand together with docker/qpixel/VERSION.
 
 # auto-update: keep-minor
-FROM ruby:3.4.9-slim-trixie
+FROM ruby:3.4.13-slim-trixie
 
 ARG QPIXEL_VERSION=0.13.0
 

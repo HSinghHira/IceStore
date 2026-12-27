@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM dockurr/samba:4.23.10
+FROM dockurr/samba:4.25.4
 
 RUN apk add --no-cache openssl
 COPY icestore-init.sh /usr/local/bin/icestore-init

@@ -13,7 +13,7 @@
 
 ARG FLOORCERY_REF=a8162e8c4218af26f5333b86038a76b1fe635edf
 
-FROM node:24.24.0-alpine AS img-node
+FROM node:26.15.1-alpine AS img-node
 
 FROM img-node AS build
 ARG FLOORCERY_REF

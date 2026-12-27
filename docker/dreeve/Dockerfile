@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM robiningelbrecht/dreeve:v5.9.7
+FROM robiningelbrecht/dreeve:v5.9.8
 
 RUN apk add --no-cache supervisor
 COPY icestore-init.sh /usr/local/bin/icestore-init

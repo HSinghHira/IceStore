@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM misskey/misskey:2026.12.0
+FROM misskey/misskey:2026.12.1
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor postgresql postgresql-contrib redis-server && rm -rf /var/lib/apt/lists/*

@@ -5,7 +5,7 @@
 # /data/aastro.yaml on first start (one example route and the admin port
 # opened inside the container), then runs Aastro with it. Edit that file
 # in the Files app and restart the app to add your own routes.
-FROM capricont/aastro:0.14.0
+FROM capricont/aastro:0.15.0
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

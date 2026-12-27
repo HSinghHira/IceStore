@@ -9,7 +9,7 @@
 #   affine    chroot   (the upstream image as-is; runs the migration job, then the server)
 #   gateway   built-in (nginx on 8080)
 
-FROM ghcr.io/toeverything/affine:0.27.4 AS img-affine
+FROM ghcr.io/toeverything/affine:0.27.5 AS img-affine
 
 FROM debian:trixie-slim
 

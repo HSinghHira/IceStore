@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM mediawiki:1.47.1
+FROM mediawiki:1.47.2
 
 COPY icestore-start.sh /usr/local/bin/icestore-start
 RUN set -eux; \
