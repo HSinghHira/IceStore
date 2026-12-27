@@ -1,0 +1,146 @@
+name: intellij-idea
+
+services:
+  intellij-idea:
+    image: ghcr.io/hsinghhira/intellij-idea:latest
+    container_name: intellij-idea
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7868"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/intellij-idea/icon.png
+    x-casaos:
+      id: com.icestore.intellij-idea
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user IntelliJ IDEA runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group IntelliJ IDEA runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              IntelliJ IDEA in your browser (https), published on host as 7868
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              IntelliJ IDEA's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.intellij-idea
+  architectures:
+    - amd64
+  main: intellij-idea
+  author: HSinghHira
+  category: Developer
+  developer: "JetBrains"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/intellij-idea/icon.png
+  title:
+    en_US: IntelliJ IDEA
+  tagline:
+    en_US: The IntelliJ IDEA IDE for Java and Kotlin, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/intellij-idea/](https://icestore.hsinghhira.me/app/intellij-idea/) for full details
+
+      IntelliJ IDEA is JetBrains' IDE for Java and Kotlin, with
+      smart code completion, refactoring, a debugger and built-in
+      tools for Git, build systems and databases. This app runs
+      the desktop version of IntelliJ IDEA on your home server and
+      shows it in a browser tab, so you can use it from any
+      computer or tablet.
+
+
+      **Features**
+
+
+      - Code completion and refactoring
+
+      - Debugger and test runner
+
+      - Maven Gradle and Git built in
+
+      - Plugins from the JetBrains Marketplace
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7868 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Open or make a project in the home folder. Some features
+      need a JetBrains licence.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7868 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/intellij-idea/config.
+  index: /
+  port_map: "7868"
+  scheme: https
+  is_uncontrolled: false
+  version: "2026.3.1-ls56"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/intellij-idea 2026.3.1-ls56
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-intellij-idea"
+  support: "https://github.com/linuxserver/docker-intellij-idea/issues"
+  docs: "https://docs.linuxserver.io/images/docker-intellij-idea/"
