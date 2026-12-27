@@ -860,9 +860,10 @@ def og_images(apps, out):
     for c in cache.glob("*.jpg"):   # drop cards no app uses any more
         if c.name not in used:
             c.unlink()
-    newest = sorted((a for a in apps if a["icon"]), key=lambda a: a.get("added") or 0, reverse=True)[:8]
+    # the most popular apps (GitHub stars, then Featured) for the scatter of icons
+    popular = sorted((a for a in apps if a["icon"]), key=lambda a: (a.get("stars") or 0, a["featured"]), reverse=True)[:12]
     (out / "img").mkdir(parents=True, exist_ok=True)
-    og.home_card(out / "img" / "og.png", len(apps), [(a["name"], a["icon"]) for a in newest])
+    og.home_card(out / "img" / "og.png", len(apps), [(a["name"], a["icon"]) for a in popular])
 
 
 def roadmap_planned(apps):
