@@ -1,0 +1,147 @@
+name: audacious
+
+services:
+  audacious:
+    image: ghcr.io/hsinghhira/audacious:latest
+    container_name: audacious
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8140"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audacious/icon.png
+    x-casaos:
+      id: com.icestore.audacious
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user Audacious runs as. 0 (root) lets it read
+              and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group Audacious runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              Audacious in your browser (https), published on
+              host as 8140
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Audacious's settings and .icestore-secrets.env
+              with the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA/Media folder, shown in Audacious as
+              /storage.
+
+x-casaos:
+  id: com.icestore.audacious
+  architectures:
+    - amd64
+    - arm64
+  main: audacious
+  author: HSinghHira
+  category: Media
+  developer: "Audacious"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/audacious/icon.png
+  title:
+    en_US: Audacious
+  tagline:
+    en_US: Audacious on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/audacious/](https://icestore.hsinghhira.me/app/audacious/) for full details
+
+      Audacious is a light music player. It plays MP3, FLAC, Ogg, AAC
+      and many other formats, has playlists, an equalizer and an
+      optional Winamp-style look. This app runs it on your home server
+      and shows it in a browser tab, with sound played through the
+      tab.
+
+
+      **Features**
+
+
+      - Plays most audio formats
+
+      - Playlists
+
+      - Equalizer and effects
+
+      - Winamp-style skins
+
+      - Sound in the browser tab
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8140 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Open music from /storage (your /DATA/Media folder).
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8140 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+  index: /
+  port_map: "8140"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/audacious v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-audacious"
+  support: "https://github.com/jlesage/docker-audacious/issues"
