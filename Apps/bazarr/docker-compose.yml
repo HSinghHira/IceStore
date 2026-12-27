@@ -1,0 +1,155 @@
+name: bazarr
+
+services:
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
+    container_name: bazarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6767
+        published: "7625"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6767/api/system/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bazarr/icon.png
+    x-casaos:
+      id: com.icestore.bazarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Bazarr runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Bazarr runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "6767"
+          description:
+            en_US: >-
+              Bazarr web app, published on host as 7625
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Bazarr's database, settings and logs. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Bazarr finds your movies and shows
+              at the same paths as Sonarr and Radarr.
+
+x-casaos:
+  id: com.icestore.bazarr
+  architectures:
+    - amd64
+    - arm64
+  main: bazarr
+  author: HSinghHira
+  category: Media
+  developer: "morpheus65535"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bazarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bazarr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bazarr/screenshot-1.png
+  title:
+    en_US: Bazarr
+  tagline:
+    en_US: Finds and downloads subtitles for your movies and shows.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bazarr/](https://icestore
+      .hsinghhira.me/app/bazarr/) for full details
+
+      Bazarr works next to Sonarr and Radarr. It reads your shows and
+      movies from them, finds the subtitles you want in the languages you
+      pick from dozens of subtitle sites, downloads them next to your
+      videos and keeps looking for better ones and for anything still
+      missing.
+
+
+      **Features**
+
+
+      - Connects to Sonarr and Radarr and follows your library
+
+      - Subtitles from OpenSubtitles, Addic7ed, Podnapisi, Subscene and many more
+
+      - Language profiles with hearing-impaired and forced subtitles
+
+      - Searches again for missing and better subtitles on a schedule
+
+      - Manual search, upload, sync and translate tools
+
+      - Notifications and a history of everything it downloaded
+
+
+      **How to use?**
+
+
+      1. Open Bazarr from the Zima OS dashboard.
+
+      2. In Settings, Sonarr and Radarr, add their address and API key.
+
+      3. In Settings, Providers, pick your subtitle sites.
+
+      4. In Settings, Languages, make a language profile and apply it to
+         your library.
+  tips:
+    before_install:
+      en_US: >-
+        1. Connect Sonarr and Radarr in Settings first. Both see /DATA at
+           the same path, so paths match.
+
+        2. Add a few subtitle providers in Settings, Providers. Some need
+           a free account.
+
+        3. Turn on a login in Settings, General, Security so only you can
+           change Bazarr.
+  index: /
+  port_map: "7625"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.6.3-ls378"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/bazarr v1.6.3
+  repo: "https://github.com/morpheus65535/bazarr"
+  support: "https://github.com/morpheus65535/bazarr/issues"
+  docs: "https://wiki.bazarr.media/"
