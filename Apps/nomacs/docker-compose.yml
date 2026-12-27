@@ -1,0 +1,150 @@
+name: nomacs
+
+services:
+  nomacs:
+    image: ghcr.io/hsinghhira/nomacs:latest
+    container_name: nomacs
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7871"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nomacs/icon.png
+    x-casaos:
+      id: com.icestore.nomacs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user nomacs runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group nomacs runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              nomacs in your browser (https), published on host as 7871
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              nomacs's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nomacs
+  architectures:
+    - amd64
+    - arm64
+  main: nomacs
+  author: HSinghHira
+  category: Media
+  developer: "nomacs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nomacs/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nomacs/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nomacs/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nomacs/screenshot-1.png
+  title:
+    en_US: nomacs
+  tagline:
+    en_US: The nomacs image viewer on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/nomacs/](https://icestore.hsinghhira.me/app/nomacs/) for full details
+
+      nomacs is a free and open-source image viewer. It shows
+      photos and RAW files quickly, with thumbnails, metadata,
+      simple edits and side-by-side views. This app runs the
+      desktop version of nomacs on your home server and shows it
+      in a browser tab, so you can use it from any computer or
+      tablet.
+
+
+      **Features**
+
+
+      - Fast viewing of JPG PNG TIFF and RAW
+
+      - Thumbnails and folder browsing
+
+      - Metadata and histogram
+
+      - Crop resize and simple adjustments
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7871 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Open a folder of pictures in the home folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7871 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/nomacs/config.
+  index: /
+  port_map: "7871"
+  scheme: https
+  is_uncontrolled: false
+  version: "3.22.6-ls13"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/nomacs 3.22.6-ls13
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-nomacs"
+  support: "https://github.com/linuxserver/docker-nomacs/issues"
+  docs: "https://docs.linuxserver.io/images/docker-nomacs/"
