@@ -1,0 +1,170 @@
+name: technitium-dns
+
+services:
+  technitium-dns:
+    image: ghcr.io/hsinghhira/technitium-dns:latest
+    container_name: technitium-dns
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DNS_SERVER_DOMAIN=dns-server
+    ports:
+      - target: 5380
+        published: "7540"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/dns
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q ok || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/technitium-dns/icon.png
+    x-casaos:
+      id: com.icestore.technitium-dns
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DNS_SERVER_DOMAIN
+          description:
+            en_US: >-
+              The name this DNS server calls itself. Only read on the
+              first start; change it later in the web console under
+              Settings.
+      ports:
+        - container: "5380"
+          description:
+            en_US: >-
+              Technitium web console, published on host as 7540
+        - container: "53"
+          description:
+            en_US: >-
+              DNS over UDP, published on host as 53. Point your router or
+              devices at your ZimaOS IP to use it.
+        - container: "53"
+          description:
+            en_US: >-
+              DNS over TCP, published on host as 53.
+      volumes:
+        - container: /etc/dns
+          description:
+            en_US: >-
+              All of Technitium's settings, zones, block lists, logs and
+              stats, plus .icestore-admin-password with the first admin
+              password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.technitium-dns
+  architectures:
+    - amd64
+    - arm64
+  main: technitium-dns
+  author: HSinghHira
+  category: Networking
+  developer: "Technitium"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/technitium-dns/icon.png
+  title:
+    en_US: Technitium DNS Server
+  tagline:
+    en_US: Your own DNS server with ad blocking, local zones and encrypted DNS.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/technitium-
+      dns/](https://icestore.hsinghhira.me/app/technitium-dns/) for full
+      details
+
+      Technitium DNS Server is a full DNS server you run at home. It
+      blocks ads and trackers for every device, answers for your own local
+      names, and can forward your lookups over encrypted DNS so your
+      internet provider can't read them.
+
+
+      **Features**
+
+
+      - Ad and tracker blocking with block lists, for the whole network
+
+      - Your own zones and records, like nas.home or printer.lan
+
+      - Recursive resolver, or forwarding to any upstream over DNS-over-TLS, HTTPS or QUIC
+
+      - Query logs, a dashboard with stats and per-client details
+
+      - Apps for split horizon, geo answers, failover and more
+
+      - Optional DHCP server
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS. The user is admin.
+
+      2. Open Technitium DNS Server from the Zima OS dashboard and sign
+         in.
+
+      3. Turn on blocking under Settings > Blocking, then point one
+         device's DNS at your ZimaOS IP to test.
+  tips:
+    before_install:
+      en_US: >-
+        1. Technitium needs port 53 on your ZimaOS box. Stop any other DNS
+           app first (like AdGuard Home or Pi-hole), or the install fails.
+
+        2. Start the installation. It is ready in about half a minute.
+
+        3. Open the app's logs and find the box marked CREDENTIALS. The
+           user is admin and the password is in the box.
+
+        4. Open http://[ZIMAOS-IP-ADDRESS]:7540 in your browser, like
+           http://192.168.1.20:7540, and sign in. Change the password
+           under your user menu.
+
+        5. Test it from one device first. Set that device's DNS server to
+           your ZimaOS IP. When names work, set it in your router.
+
+        6. More settings, like forwarders and block lists for the first
+           start, are listed on the Technitium DNS Server page at
+           https://icestore.hsinghhira.me/app/technitium-dns/ (Variables
+           tab).
+  index: /
+  port_map: "7540"
+  scheme: http
+  is_uncontrolled: false
+  version: "15.6.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on technitium/dns-server 15.6.2
+      - Web console on port 7540, DNS on port 53 (UDP and TCP)
+      - Every install gets its own admin password instead of upstream's admin / admin, shown in the CREDENTIALS box in the log
+      - Encrypted DNS (853, 443) and DHCP (67) ports are not published; add them in the app settings if you use them
+  repo: "https://github.com/TechnitiumSoftware/DnsServer"
+  support: "https://github.com/TechnitiumSoftware/DnsServer/issues"
+  docs: "https://technitium.com/dns/help.html"
