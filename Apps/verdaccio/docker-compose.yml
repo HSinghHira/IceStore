@@ -1,0 +1,127 @@
+name: verdaccio
+
+services:
+  verdaccio:
+    image: verdaccio/verdaccio:7.2.0
+    container_name: verdaccio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4873
+        published: "7923"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /verdaccio/storage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/verdaccio/icon.png
+    x-casaos:
+      id: com.icestore.verdaccio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "4873"
+          description:
+            en_US: >-
+              Verdaccio web page, published on host as
+              7923
+      volumes:
+        - container: /verdaccio/storage
+          description:
+            en_US: >-
+              Your published packages, cached packages and
+              the htpasswd file with accounts. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.verdaccio
+  architectures:
+    - amd64
+    - arm64
+  main: verdaccio
+  author: HSinghHira
+  category: Developer
+  developer: "Verdaccio"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/verdaccio/icon.png
+  title:
+    en_US: Verdaccio
+  tagline:
+    en_US: A light private npm registry that also caches packages from npmjs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/verdaccio/](https://icestore.hsinghhira.me/app/verdaccio/) for full details
+
+      Verdaccio is a lightweight private npm proxy registry.
+      Publish your own packages to it and let it cache everything
+      from npmjs, so installs are faster and keep working when the
+      internet is down.
+
+
+      **Features**
+
+
+      - Private npm packages
+
+      - Caches npmjs packages
+
+      - Works with npm yarn and pnpm
+
+      - Web page to browse packages
+
+      - Accounts with npm adduser
+
+
+      **How to use?**
+
+
+      1. Point npm at it: npm set registry
+      http://[ZIMAOS-IP-ADDRESS]:7923/
+
+      2. Make an account with npm adduser --registry
+      http://[ZIMAOS-IP-ADDRESS]:7923/
+
+      3. Publish with npm publish and browse packages at
+      http://[ZIMAOS-IP-ADDRESS]:7923.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Anyone who can reach the port can make an account
+           with npm adduser, so keep it on your home network.
+
+        3. Packages are stored in
+           /DATA/AppData/verdaccio/storage.
+  index: /
+  port_map: "7923"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.2.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on verdaccio/verdaccio 7.2.0
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes
+  repo: "https://github.com/verdaccio/verdaccio"
+  support: "https://github.com/verdaccio/verdaccio/issues"
+  docs: "https://verdaccio.org/docs/what-is-verdaccio"
