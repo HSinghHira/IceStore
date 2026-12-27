@@ -1,0 +1,140 @@
+name: inbucket
+
+services:
+  inbucket:
+    image: inbucket/inbucket:3.2.0
+    container_name: inbucket
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9000
+        published: "8258"
+        protocol: tcp
+      - target: 2500
+        published: "8259"
+        protocol: tcp
+      - target: 1100
+        published: "8260"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inbucket/icon.png
+    x-casaos:
+      id: com.icestore.inbucket
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              Inbucket web page (http), published on host as 8258
+        - container: "2500"
+          description:
+            en_US: >-
+              SMTP for your apps' test mail, published on host as
+              8259
+        - container: "1100"
+          description:
+            en_US: >-
+              POP3, published on host as 8260
+      volumes:
+        - container: /storage
+          description:
+            en_US: >-
+              Stored test mail.
+        - container: /config
+          description:
+            en_US: >-
+              Inbucket's greeting page.
+
+x-casaos:
+  id: com.icestore.inbucket
+  architectures:
+    - amd64
+    - arm64
+  main: inbucket
+  author: HSinghHira
+  category: Developer
+  developer: "Inbucket"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/inbucket/icon.png
+  title:
+    en_US: Inbucket
+  tagline:
+    en_US: A test mail server that catches every email and shows it in a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/inbucket/](https://icestore.app/app/inbucket/) for full details
+
+      Inbucket is an email testing server. Point your apps' SMTP
+      settings at it, and it accepts every message for any address and
+      shows it in a web inbox, without sending anything out. It also has
+      POP3 and a REST API.
+
+
+      **Features**
+
+
+      - Accepts mail for any address
+
+      - Web inbox for every mailbox
+
+      - POP3 and REST API
+
+      - Shows HTML, text and source
+
+      - Nothing is sent out
+
+
+      **How to use?**
+
+
+      1. Set your app's SMTP server to [ZIMAOS-IP-ADDRESS], port
+      8259, with no login.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8258.
+
+      3. Type the mailbox name to see its mail.
+  tips:
+    before_install:
+      en_US: >-
+        1. Send test mail to [ZIMAOS-IP-ADDRESS] on SMTP port
+        8259.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8258 and type a mailbox
+        name to read it.
+  index: /
+  port_map: "8258"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on inbucket/inbucket 3.2.0
+  repo: "https://github.com/inbucket/inbucket"
+  support: "https://github.com/inbucket/inbucket/issues"
