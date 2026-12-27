@@ -1,0 +1,146 @@
+name: liwan
+
+services:
+  liwan:
+    image: ghcr.io/explodingcamera/liwan:1.9.0
+    container_name: liwan
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - LIWAN_BASE_URL=http://localhost:7581
+    ports:
+      - target: 9042
+        published: "7581"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/liwan/icon.png
+    x-casaos:
+      id: com.icestore.liwan
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: LIWAN_BASE_URL
+          description:
+            en_US: >-
+              Liwan's address as your visitors' browsers reach it, like
+              http://192.168.1.10:7581 or https://stats.example.com. Used
+              in the setup link and the tracking script.
+      ports:
+        - container: "9042"
+          description:
+            en_US: >-
+              Liwan dashboard and tracking script, published on host as
+              7581
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Liwan's databases: users and settings (liwan-app.sqlite) and
+              every page view (liwan-events.duckdb). Back this folder up.
+
+x-casaos:
+  id: com.icestore.liwan
+  architectures:
+    - amd64
+    - arm64
+  main: liwan
+  author: HSinghHira
+  category: Others
+  developer: "Henry Gressmann"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/liwan/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/liwan/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/liwan/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/liwan/screenshot-1.png
+  title:
+    en_US: Liwan
+  tagline:
+    en_US: Simple, privacy-first web analytics in one small app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/liwan/](https://icestore.
+      hsinghhira.me/app/liwan/) for full details
+
+      Liwan is lightweight web analytics you run yourself. Add one script
+      tag to your sites and see page views, visitors, referrers, countries
+      and devices on a clean dashboard, with no cookies, no raw IP
+      addresses and no extra database to set up.
+
+
+      **Features**
+
+
+      - Real-time page views, visitors, time on site and bounce rate
+
+      - Top pages, referrers, countries, browsers, systems and devices
+
+      - Custom events and UTM campaign tracking
+
+      - No tracking cookies and no raw IP addresses stored, with bot filtering
+
+      - Several sites and users, with public dashboards if you want them
+
+      - Optional sign-in with Google, Microsoft Entra ID or OpenID Connect
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the line with "/setup?t=".
+
+      2. Open that link, but with your ZimaOS address in place of
+         localhost, like http://[ZIMAOS-IP-ADDRESS]:7581/setup?t=....
+
+      3. Make your admin account, then add a project and an entity (a
+         website).
+
+      4. Copy the script tag Liwan shows into your website.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set LIWAN_BASE_URL to http://[ZIMAOS-IP-ADDRESS]:7581, or to
+           the address your visitors will use, before you install.
+
+        2. Start the installation. It is ready in a few seconds.
+
+        3. Open the app's logs and find the setup link with "/setup?t=".
+           Open it and make your admin account. Only someone with that
+           link can.
+
+        4. More settings, like GeoIP with MaxMind, are listed on the Liwan
+           page at https://icestore.hsinghhira.me/app/liwan/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "7581"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.9.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/explodingcamera/liwan 1.9.0
+      - Dashboard and tracking script on port 7581, data in /data
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes; the image's own user is 1000
+  repo: "https://github.com/explodingcamera/liwan"
+  support: "https://github.com/explodingcamera/liwan/issues"
+  docs: "https://liwan.dev/getting-started/"
