@@ -1,0 +1,160 @@
+name: nzbget
+
+services:
+  nzbget:
+    image: ghcr.io/hsinghhira/nzbget:latest
+    container_name: nzbget
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6789
+        published: "7647"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:6789/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nzbget/icon.png
+    x-casaos:
+      id: com.icestore.nzbget
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user NZBGet runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group NZBGet runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "6789"
+          description:
+            en_US: >-
+              NZBGet web app and API, published on host as 7647
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              NZBGet's nzbget.conf, queue and history, plus .icestore-
+              secrets.env with the login. Back this folder up.
+        - container: /downloads
+          description:
+            en_US: >-
+              Where NZBGet downloads to by default (completed and
+              intermediate folders).
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so you can point NZBGet at the same
+              paths Sonarr and Radarr see.
+
+x-casaos:
+  id: com.icestore.nzbget
+  architectures:
+    - amd64
+    - arm64
+  main: nzbget
+  author: HSinghHira
+  category: Media
+  developer: "nzbget.com"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nzbget/icon.png
+  title:
+    en_US: NZBGet
+  tagline:
+    en_US: A fast, efficient Usenet downloader.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/nzbget/](https://icestore
+      .hsinghhira.me/app/nzbget/) for full details
+
+      NZBGet downloads from Usenet with very little memory and CPU, so it
+      runs well even on small home servers. It checks, repairs and unpacks
+      downloads on its own, works with Sonarr, Radarr and Lidarr, and has
+      a web interface with a queue, history, speed limits and a scheduler.
+
+
+      **Features**
+
+
+      - Fast downloads with little CPU and memory
+
+      - Checks, repairs and unpacks on its own
+
+      - Categories, priorities, schedules and speed limits
+
+      - Works with Sonarr, Radarr and Lidarr through its API
+
+      - Extension scripts for post-processing
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open NZBGet from the Zima OS dashboard and sign in.
+
+      3. In Settings, News-Servers, add your Usenet provider.
+
+      4. Add NZBGet to Sonarr and Radarr with its address and login.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Add your Usenet provider in Settings, News-Servers.
+
+        3. To keep paths the same as Sonarr and Radarr, set Settings,
+           Paths, MainDir to /DATA/Downloads.
+  index: /
+  port_map: "7647"
+  scheme: http
+  is_uncontrolled: false
+  version: "v26.3-ls278"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/nzbget v26.3
+      - A per-install login instead of upstream's default, shown in the CREDENTIALS box
+  repo: "https://github.com/nzbgetcom/nzbget"
+  support: "https://github.com/nzbgetcom/nzbget/issues"
+  docs: "https://nzbget.com/documentation/"
