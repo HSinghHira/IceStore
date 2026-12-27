@@ -1,0 +1,141 @@
+name: tinyfeed
+
+services:
+  tinyfeed:
+    image: ghcr.io/hsinghhira/tinyfeed:latest
+    container_name: tinyfeed
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - TINYFEED_NAME=Feed
+      - TINYFEED_INTERVAL=60
+    ports:
+      - target: 80
+        published: "7619"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyfeed/icon.png
+    x-casaos:
+      id: com.icestore.tinyfeed
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: TINYFEED_NAME
+          description:
+            en_US: >-
+              The title at the top of the page.
+        - container: TINYFEED_INTERVAL
+          description:
+            en_US: >-
+              Minutes between refreshes of the feeds.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Your feed page, published on host as 7619
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              feeds.txt with your feed list (one URL per line) and the
+              page tinyfeed writes. Edit feeds.txt to change your feeds.
+
+x-casaos:
+  id: com.icestore.tinyfeed
+  architectures:
+    - amd64
+  main: tinyfeed
+  author: HSinghHira
+  category: Media
+  developer: "TheBigRoomXXL"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyfeed/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyfeed/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyfeed/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tinyfeed/screenshot-1.png
+  title:
+    en_US: tinyfeed
+  tagline:
+    en_US: Turns your RSS, Atom and JSON feeds into one simple web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/tinyfeed/](https://icesto
+      re.hsinghhira.me/app/tinyfeed/) for full details
+
+      tinyfeed reads a list of RSS, Atom and JSON feeds and turns the
+      latest posts into one fast, plain web page, refreshed on a timer. No
+      accounts, no database and no tracking: just a page with everything
+      you follow, newest first, that works on any device.
+
+
+      **Features**
+
+
+      - One page with the newest posts from all your feeds
+
+      - Reads RSS, Atom and JSON Feed
+
+      - Refreshes on its own every hour, or as often as you like
+
+      - Light and dark mode, works well on phones
+
+      - No database, no accounts, no JavaScript needed
+
+
+      **How to use?**
+
+
+      1. Open /DATA/AppData/tinyfeed/data/feeds.txt in the Files app.
+
+      2. Replace the example feeds with your own, one URL per line.
+
+      3. Restart the app, then open tinyfeed from the Zima OS dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your feed list is /DATA/AppData/tinyfeed/data/feeds.txt, one
+           URL per line. It starts with a few examples.
+
+        2. Restart the app after you change the list to see the new feeds
+           at once.
+
+        3. Set TINYFEED_NAME to give the page your own title.
+  index: /
+  port_map: "7619"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.5.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on tinyfeed v1.5.2
+      - nginx serves the page that tinyfeed rewrites in daemon mode
+      - A few example feeds on first start
+  repo: "https://github.com/TheBigRoomXXL/tinyfeed"
+  support: "https://github.com/TheBigRoomXXL/tinyfeed/issues"
+  docs: "https://feed.lovergne.dev/"
