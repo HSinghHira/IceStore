@@ -1,0 +1,150 @@
+name: davos
+
+services:
+  davos:
+    image: lscr.io/linuxserver/davos:2.2.2-ls221
+    container_name: davos
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "7643"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /download
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/icon.png
+    x-casaos:
+      id: com.icestore.davos
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user davos runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group davos runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              davos web app, published on host as 7643
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              davos' database with your hosts and schedules. Back this
+              folder up.
+        - container: /download
+          description:
+            en_US: >-
+              Where davos puts the files it fetches.
+
+x-casaos:
+  id: com.icestore.davos
+  architectures:
+    - amd64
+    - arm64
+  main: davos
+  author: HSinghHira
+  category: Networking
+  developer: "linuxserver.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davos/screenshot-1.png
+  title:
+    en_US: davos
+  tagline:
+    en_US: Fetches files from FTP and SFTP servers on a schedule.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/davos/](https://icestore.
+      hsinghhira.me/app/davos/) for full details
+
+      davos watches folders on your FTP, FTPS and SFTP servers, like a
+      seedbox, and downloads new files to your home server on a schedule.
+      Filters pick only the files you want, and it can delete them from
+      the server afterwards and tell Sonarr, Radarr or Pushbullet when
+      something arrives.
+
+
+      **Features**
+
+
+      - FTP, FTPS and SFTP hosts
+
+      - Schedules from every minute to once a day
+
+      - Filters to fetch only the files you want
+
+      - Can delete files from the server once they are downloaded
+
+      - Notifications and webhooks when files arrive
+
+
+      **How to use?**
+
+
+      1. Open davos from the Zima OS dashboard.
+
+      2. In Settings, Hosts, add your FTP or SFTP server.
+
+      3. Make a schedule with the server folder to watch and /download as
+         the local folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Add your server in Settings, Hosts and use Test Connection.
+
+        2. Files land in /DATA/Downloads, which is /download in davos.
+
+        3. davos has no login, so keep it on your home network.
+  index: /
+  port_map: "7643"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.2-ls221"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/davos 2.2.2
+  repo: "https://github.com/linuxserver/davos"
+  support: "https://github.com/linuxserver/davos/issues"
+  docs: "https://github.com/linuxserver/davos#readme"
