@@ -1,0 +1,160 @@
+name: blackcandy
+
+services:
+  blackcandy:
+    image: ghcr.io/hsinghhira/blackcandy:latest
+    container_name: blackcandy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MEDIA_PATH=/media
+    ports:
+      - target: 80
+        published: "7589"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /rails/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/sessions/new"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blackcandy/icon.png
+    x-casaos:
+      id: com.icestore.blackcandy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MEDIA_PATH
+          description:
+            en_US: >-
+              Where Black Candy looks for your music inside the container.
+              Keep /media, the folder below.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Black Candy web player and API for its apps, published on
+              host as 7589
+      volumes:
+        - container: /rails/storage
+          description:
+            en_US: >-
+              Black Candy's SQLite databases, its secret key and
+              .icestore-password with the first admin password. Back this
+              folder up.
+        - container: /media
+          description:
+            en_US: >-
+              Your music. Change it to the folder on your ZimaOS where
+              your music is.
+
+x-casaos:
+  id: com.icestore.blackcandy
+  architectures:
+    - amd64
+    - arm64
+  main: blackcandy
+  author: HSinghHira
+  category: Media
+  developer: "Black Candy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blackcandy/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blackcandy/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blackcandy/screenshot-1.png
+  title:
+    en_US: Black Candy
+  tagline:
+    en_US: Your own music streaming server, with apps for iPhone and Android.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/blackcandy/](https://ices
+      tore.hsinghhira.me/app/blackcandy/) for full details
+
+      Black Candy is a self-hosted music streaming server. Point it at
+      your music folder and listen in a clean web player or the iOS and
+      Android apps, with albums, artists, playlists, favourites and
+      several users.
+
+
+      **Features**
+
+
+      - Clean web player that keeps playing as you browse
+
+      - Browse and search albums, artists and songs
+
+      - Playlists, favourites and a play queue
+
+      - Several users, each with their own playlists and settings
+
+      - Album and artist art from Discogs (optional)
+
+      - Apps for iPhone and Android, and plays MP3, FLAC, OGG, WAV, M4A and more
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open Black Candy from the Zima OS dashboard and sign in with that
+         email and password.
+
+      3. Open Settings and click Sync to scan your music in /media.
+
+      4. Change the admin's email and password in Settings, Account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music first, or change that
+           folder in the app settings.
+
+        2. Start the installation. The first start takes a minute or two
+           while it makes the database.
+
+        3. Open the app's logs and find the box marked CREDENTIALS. Sign
+           in with that email and password.
+
+        4. In Settings, click Sync to scan your music, and change the
+           admin's email and password.
+  index: /
+  port_map: "7589"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.2.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/blackcandy-org/blackcandy 3.2.2
+      - Web player on port 7589; your music folder /DATA/Media/Music is mounted at /media
+      - The seeded admin gets a password of its own instead of upstream's foobar, shown in the CREDENTIALS box
+      - The secret key is kept in /rails/storage, so you stay signed in after a restart
+  repo: "https://github.com/blackcandy-org/blackcandy"
+  support: "https://github.com/blackcandy-org/blackcandy/issues"
+  docs: "https://github.com/blackcandy-org/blackcandy#readme"
