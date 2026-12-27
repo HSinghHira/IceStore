@@ -1,0 +1,54 @@
+# Crontab UI from IceStore (https://icestore.app/app/crontab-ui/).
+# Generated from Apps/crontab-ui/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "crontab-ui"
+description = "A web page to add, edit and back up cron jobs."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8307/"]
+file_contents = '''
+# Generated from Apps/crontab-ui/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/crontab-ui.yml.
+name: crontab-ui
+services:
+  crontab-ui:
+    image: alseambusher/crontab-ui:0.4.2
+    container_name: crontab-ui
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - BASIC_AUTH_USER=
+    - BASIC_AUTH_PWD=
+    ports:
+    - target: 8000
+      published: '8307'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /crontab-ui/crontabs
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cron
+      target: /etc/crontabs
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

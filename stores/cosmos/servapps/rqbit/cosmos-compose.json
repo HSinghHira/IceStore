@@ -1,0 +1,61 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "rqbit opens on port 8343 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/rqbit/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/rqbit:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "RQBIT_HTTP_BASIC_AUTH_USERPASS=",
+        "RQBIT_TCP_LISTEN_MIN_PORT=8344",
+        "RQBIT_TCP_LISTEN_MAX_PORT=8344"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rqbit/icon.png"
+      },
+      "ports": [
+        "8343:3030/tcp",
+        "8344:8344/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/db",
+          "Target": "/home/rqbit/db"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/cache",
+          "Target": "/home/rqbit/cache"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads",
+          "Target": "/home/rqbit/downloads"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3030",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

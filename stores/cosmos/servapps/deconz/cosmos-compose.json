@@ -1,0 +1,53 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "deCONZ opens on port 8296 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/deconz/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "deconzcommunity/deconz:2.33.2",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "DECONZ_WEB_PORT=8296",
+        "DECONZ_WS_PORT=8297",
+        "DECONZ_DEVICE=/dev/ttyACM0",
+        "DECONZ_VNC_MODE=0"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/deconz/icon.png"
+      },
+      "ports": [
+        "8296:8296/tcp",
+        "8297:8297/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/opt/deCONZ"
+        }
+      ],
+      "privileged": true,
+      "stop_grace_period": 40,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8296",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

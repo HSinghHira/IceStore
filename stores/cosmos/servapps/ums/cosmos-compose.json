@@ -1,0 +1,55 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Universal Media Server opens on port 8326 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/ums/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "universalmediaserver/ums:15.11.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ums/icon.png"
+      },
+      "ports": [
+        "8326:9001/tcp",
+        "8327:9002/tcp",
+        "8353:5001/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/profile",
+          "Target": "/profile"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media",
+          "Target": "/media",
+          "ReadOnly": true
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "2G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:9001",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

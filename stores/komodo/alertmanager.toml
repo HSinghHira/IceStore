@@ -1,0 +1,56 @@
+# Prometheus Alertmanager from IceStore (https://icestore.app/app/alertmanager/).
+# Generated from Apps/alertmanager/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "alertmanager"
+description = "Groups, silences and sends Prometheus alerts."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8328/"]
+file_contents = '''
+# Generated from Apps/alertmanager/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/alertmanager.yml.
+name: alertmanager
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    container_name: alertmanager
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    command:
+    - --config.file=/config/alertmanager.yml
+    - --storage.path=/alertmanager
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 9093
+      published: '8328'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /alertmanager
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

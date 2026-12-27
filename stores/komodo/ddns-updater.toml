@@ -1,0 +1,49 @@
+# DDNS Updater from IceStore (https://icestore.app/app/ddns-updater/).
+# Generated from Apps/ddns-updater/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ddns-updater"
+description = "Updates dynamic DNS records for 50 providers and shows them in a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8291/"]
+file_contents = '''
+# Generated from Apps/ddns-updater/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ddns-updater.yml.
+name: ddns-updater
+services:
+  ddns-updater:
+    image: qmcgaw/ddns-updater:v2.10.0
+    container_name: ddns-updater
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PERIOD=5m
+    ports:
+    - target: 8000
+      published: '8291'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /updater/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 64M
+        reservations:
+          cpus: '0.00'
+          memory: 8M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

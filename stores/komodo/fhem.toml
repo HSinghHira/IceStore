@@ -1,0 +1,47 @@
+# FHEM from IceStore (https://icestore.app/app/fhem/).
+# Generated from Apps/fhem/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "fhem"
+description = "A home automation server that talks to a long list of devices."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8268/"]
+file_contents = '''
+# Generated from Apps/fhem/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/fhem.yml.
+name: fhem
+services:
+  fhem:
+    image: ghcr.io/fhem/fhem-docker:5.6.4-bookworm
+    container_name: fhem
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8083
+      published: '8268'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/fhem
+      target: /opt/fhem
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,50 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "llama.cpp Server opens on port 8336 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/llama-cpp/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/ggml-org/llama.cpp:server-b13728",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "LLAMA_ARG_HF_REPO=ggml-org/gemma-3-1b-it-GGUF",
+        "LLAMA_ARG_CTX_SIZE=4096",
+        "LLAMA_CACHE=/models"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/llama-cpp/icon.png"
+      },
+      "ports": [
+        "8336:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/models",
+          "Target": "/models"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "4G",
+      "cpus": 2.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

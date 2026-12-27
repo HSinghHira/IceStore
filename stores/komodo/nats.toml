@@ -1,0 +1,56 @@
+# NATS Server from IceStore (https://icestore.app/app/nats/).
+# Generated from Apps/nats/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nats"
+description = "A fast, simple messaging server for apps, IoT and microservices."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8283/"]
+file_contents = '''
+# Generated from Apps/nats/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nats.yml.
+name: nats
+services:
+  nats:
+    image: nats:2.15.4-alpine
+    container_name: nats
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+    - --jetstream
+    - --store_dir
+    - /data
+    - --http_port
+    - '8222'
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8222
+      published: '8283'
+      protocol: tcp
+    - target: 4222
+      published: '8284'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

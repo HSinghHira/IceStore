@@ -1,0 +1,64 @@
+# rqbit from IceStore (https://icestore.app/app/rqbit/).
+# Generated from Apps/rqbit/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rqbit"
+description = "A very fast BitTorrent client written in Rust, with a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8343/web/"]
+file_contents = '''
+# Generated from Apps/rqbit/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rqbit.yml.
+name: rqbit
+services:
+  rqbit:
+    image: ghcr.io/hsinghhira/rqbit:latest
+    container_name: rqbit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - RQBIT_HTTP_BASIC_AUTH_USERPASS=
+    - RQBIT_TCP_LISTEN_MIN_PORT=8344
+    - RQBIT_TCP_LISTEN_MAX_PORT=8344
+    ports:
+    - target: 3030
+      published: '8343'
+      protocol: tcp
+    - target: 8344
+      published: '8344'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /home/rqbit/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /home/rqbit/cache
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /home/rqbit/downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+'''

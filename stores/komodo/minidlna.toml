@@ -1,0 +1,54 @@
+# MiniDLNA from IceStore (https://icestore.app/app/minidlna/).
+# Generated from Apps/minidlna/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "minidlna"
+description = "A light DLNA server that plays your media on TVs and consoles."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8325/"]
+file_contents = '''
+# Generated from Apps/minidlna/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/minidlna.yml.
+name: minidlna
+services:
+  minidlna:
+    image: vladgh/minidlna:1.4.0
+    container_name: minidlna
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    environment:
+    - TZ=$TZ
+    - MINIDLNA_PORT=8325
+    - MINIDLNA_MEDIA_DIR=/media
+    - MINIDLNA_FRIENDLY_NAME=ZimaOS
+    - MINIDLNA_INOTIFY=yes
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      read_only: true
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /minidlna
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

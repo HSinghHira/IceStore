@@ -1,0 +1,62 @@
+# HyperDX from IceStore (https://icestore.app/app/hyperdx/).
+# Generated from Apps/hyperdx/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "hyperdx"
+description = "Logs, traces, metrics and session replays in one search page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8276/"]
+file_contents = '''
+# Generated from Apps/hyperdx/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/hyperdx.yml.
+name: hyperdx
+services:
+  hyperdx:
+    image: hyperdx/hyperdx-local:2.49.0
+    container_name: hyperdx
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '8276'
+      protocol: tcp
+    - target: 4318
+      published: '8277'
+      protocol: tcp
+    - target: 4317
+      published: '8278'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/clickhouse
+      target: /var/lib/clickhouse
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/db
+      target: /data/db
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 1G
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

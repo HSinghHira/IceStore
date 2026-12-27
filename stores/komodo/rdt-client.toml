@@ -1,0 +1,57 @@
+# Real-Debrid Client from IceStore (https://icestore.app/app/rdt-client/).
+# Generated from Apps/rdt-client/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "rdt-client"
+description = "A torrent client that downloads through Real-Debrid, AllDebrid and others."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8294/"]
+file_contents = '''
+# Generated from Apps/rdt-client/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/rdt-client.yml.
+name: rdt-client
+services:
+  rdt-client:
+    image: rogerfar/rdtclient:2.0.149
+    container_name: rdt-client
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 6500
+      published: '8294'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /data/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /data/downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+'''

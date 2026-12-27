@@ -1,0 +1,60 @@
+# Tvheadend from IceStore (https://icestore.app/app/tvheadend/).
+# Generated from Apps/tvheadend/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tvheadend"
+description = "A TV streaming server and recorder for DVB, IPTV and SAT>IP."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8243/"]
+file_contents = '''
+# Generated from Apps/tvheadend/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tvheadend.yml.
+name: tvheadend
+services:
+  tvheadend:
+    image: lscr.io/linuxserver/tvheadend:91207826-ls43
+    container_name: tvheadend
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 9981
+      published: '8243'
+      protocol: tcp
+    - target: 9982
+      published: '8244'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Recordings
+      target: /recordings
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

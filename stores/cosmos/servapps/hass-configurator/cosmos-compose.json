@@ -1,0 +1,57 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "HASS Configurator opens on port 8299 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/hass-configurator/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "causticlab/hass-configurator-docker:0.6.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "HC_BASEPATH=/hass-config",
+        "HC_HASS_API=http://172.17.0.1:8123/api/",
+        "HC_HASS_API_PASSWORD=",
+        "HC_USERNAME=",
+        "HC_PASSWORD="
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hass-configurator/icon.png"
+      },
+      "ports": [
+        "8299:3218/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/hass-config",
+          "Target": "/hass-config"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "128M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3218",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

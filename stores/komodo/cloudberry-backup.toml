@@ -1,0 +1,53 @@
+# MSP360 Backup (CloudBerry) from IceStore (https://icestore.app/app/cloudberry-backup/).
+# Generated from Apps/cloudberry-backup/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "cloudberry-backup"
+description = "CloudBerry Backup on your home server, backing up to the cloud of your choice."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8234/"]
+file_contents = '''
+# Generated from Apps/cloudberry-backup/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/cloudberry-backup.yml.
+name: cloudberry-backup
+services:
+  cloudberry-backup:
+    image: ghcr.io/hsinghhira/cloudberry-backup:latest
+    container_name: cloudberry-backup
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_ID=0
+    - GROUP_ID=0
+    ports:
+    - target: 5800
+      published: '8234'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+DATA_PATH=/srv
+'''

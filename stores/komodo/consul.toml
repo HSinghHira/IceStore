@@ -1,0 +1,60 @@
+# Consul from IceStore (https://icestore.app/app/consul/).
+# Generated from Apps/consul/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "consul"
+description = "Service discovery, health checks and a key-value store, with a web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8352/"]
+file_contents = '''
+# Generated from Apps/consul/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/consul.yml.
+name: consul
+services:
+  consul:
+    image: hashicorp/consul:2.1.1
+    container_name: consul
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+    - agent
+    - -server
+    - -bootstrap-expect=1
+    - -ui
+    - -client=0.0.0.0
+    - -bind=0.0.0.0
+    - -advertise=127.0.0.1
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8500
+      published: '8352'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /consul/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /consul/config
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

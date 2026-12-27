@@ -1,0 +1,50 @@
+# llama.cpp Server from IceStore (https://icestore.app/app/llama-cpp/).
+# Generated from Apps/llama-cpp/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "llama-cpp"
+description = "Run local AI models with llama.cpp, with a chat page and an OpenAI-style API."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8336/"]
+file_contents = '''
+# Generated from Apps/llama-cpp/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/llama-cpp.yml.
+name: llama-cpp
+services:
+  llama-cpp:
+    image: ghcr.io/ggml-org/llama.cpp:server-b13728
+    container_name: llama-cpp
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - LLAMA_ARG_HF_REPO=ggml-org/gemma-3-1b-it-GGUF
+    - LLAMA_ARG_CTX_SIZE=4096
+    - LLAMA_CACHE=/models
+    ports:
+    - target: 8080
+      published: '8336'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/models
+      target: /models
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

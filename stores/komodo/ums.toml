@@ -1,0 +1,60 @@
+# Universal Media Server from IceStore (https://icestore.app/app/ums/).
+# Generated from Apps/ums/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "ums"
+description = "A DLNA media server that converts video for any TV, with a web player."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8326/"]
+file_contents = '''
+# Generated from Apps/ums/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/ums.yml.
+name: ums
+services:
+  ums:
+    image: universalmediaserver/ums:15.11.1
+    container_name: ums
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 9001
+      published: '8326'
+      protocol: tcp
+    - target: 9002
+      published: '8327'
+      protocol: tcp
+    - target: 5001
+      published: '8353'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/profile
+      target: /profile
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
