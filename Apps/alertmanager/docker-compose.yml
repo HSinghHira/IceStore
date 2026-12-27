@@ -1,0 +1,129 @@
+name: alertmanager
+
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    container_name: alertmanager
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command: ["--config.file=/config/alertmanager.yml", "--storage.path=/alertmanager"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9093
+        published: "8328"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /alertmanager
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/alertmanager/icon.png
+    x-casaos:
+      id: com.icestore.alertmanager
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "9093"
+          description:
+            en_US: >-
+              Prometheus Alertmanager web page (http), published
+              on host as 8328
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              alertmanager.yml. Back this folder up.
+        - container: /alertmanager
+          description:
+            en_US: >-
+              Silences and notification state.
+
+x-casaos:
+  id: com.icestore.alertmanager
+  architectures:
+    - amd64
+    - arm64
+  main: alertmanager
+  author: HSinghHira
+  category: Developer
+  developer: "Prometheus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/alertmanager/icon.png
+  title:
+    en_US: Prometheus Alertmanager
+  tagline:
+    en_US: Groups, silences and sends Prometheus alerts.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/alertmanager/](https://icestore.app/app/alertmanager/) for full details
+
+      Alertmanager receives alerts from Prometheus and other tools,
+      groups and removes duplicates, and sends them to email, Slack,
+      PagerDuty, webhooks and more. Its web page shows active alerts and
+      lets you silence them.
+
+
+      **Features**
+
+
+      - Grouping and de-duplication
+
+      - Email, Slack, PagerDuty and webhooks
+
+      - Silences and inhibition rules
+
+      - Web page for alerts
+
+      - High availability
+
+
+      **How to use?**
+
+
+      1. Edit alertmanager.yml in
+      /DATA/AppData/alertmanager/config with your receivers.
+
+      2. Point Prometheus at [ZIMAOS-IP-ADDRESS]:8328.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8328 to see alerts.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put alertmanager.yml in
+        /DATA/AppData/alertmanager/config before the first start;
+        the project's example works as a start.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8328 to see alerts. The
+        page has no login, so keep it on your home network.
+  index: /
+  port_map: "8328"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.35.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on prom/alertmanager v0.35.1
+  repo: "https://github.com/prometheus/alertmanager"
+  support: "https://github.com/prometheus/alertmanager/issues"
