@@ -1,0 +1,60 @@
+# Helium from IceStore (https://icestore.hsinghhira.me/app/helium/).
+# Generated from Apps/helium/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "helium"
+description = "The Helium privacy browser on your home server, used from any browser tab."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7867/"]
+file_contents = '''
+# Generated from Apps/helium/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/helium.yml.
+name: helium
+services:
+  helium:
+    image: ghcr.io/hsinghhira/helium:latest
+    container_name: helium
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: 1gb
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 3001
+      published: '7867'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
