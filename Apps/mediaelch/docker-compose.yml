@@ -1,0 +1,153 @@
+name: mediaelch
+
+services:
+  mediaelch:
+    image: ghcr.io/hsinghhira/mediaelch:latest
+    container_name: mediaelch
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7697"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaelch/icon.png
+    x-casaos:
+      id: com.icestore.mediaelch
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user MediaElch runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group MediaElch runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              MediaElch in your browser (https), published on host as 7697
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MediaElch's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so MediaElch can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.mediaelch
+  architectures:
+    - amd64
+  main: mediaelch
+  author: HSinghHira
+  category: Media
+  developer: "Komet"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaelch/icon.png
+  title:
+    en_US: MediaElch
+  tagline:
+    en_US: The MediaElch media manager, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mediaelch/](https://icest
+      ore.hsinghhira.me/app/mediaelch/) for full details
+
+      MediaElch is a media manager for Kodi, Jellyfin and Emby that
+      fetches posters and info for your films, TV shows and music and
+      writes NFO files. This app runs the desktop version of MediaElch on
+      your home server and shows it in a browser tab, so you can use it
+      from any computer or tablet.
+
+
+      **Features**
+
+
+      - Scrapes info and artwork for films, shows and music
+
+      - Writes Kodi NFO files
+
+      - Works on the media on your ZimaOS storage
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7697 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use MediaElch in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7697 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7697"
+  scheme: https
+  is_uncontrolled: false
+  version: "v2.12.0-ls162"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/mediaelch 2.12.0
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-mediaelch"
+  support: "https://github.com/linuxserver/docker-mediaelch/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
