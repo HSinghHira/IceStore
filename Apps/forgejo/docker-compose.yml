@@ -1,0 +1,170 @@
+name: forgejo
+
+services:
+  forgejo:
+    image: data.forgejo.org/forgejo/forgejo:17.0.5
+    container_name: forgejo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_UID=$PUID
+      - USER_GID=$PGID
+      - FORGEJO__server__SSH_PORT=7578
+    ports:
+      - target: 3000
+        published: "7577"
+        protocol: tcp
+      - target: 22
+        published: "7578"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/icon.png
+    x-casaos:
+      id: com.icestore.forgejo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: USER_UID
+          description:
+            en_US: >-
+              The user Forgejo keeps your repositories as. It is filled in
+              by ZimaOS.
+        - container: USER_GID
+          description:
+            en_US: >-
+              The group Forgejo keeps your repositories as. It is filled
+              in by ZimaOS.
+        - container: FORGEJO__server__SSH_PORT
+          description:
+            en_US: >-
+              The SSH port shown in clone addresses. Keep it the same as
+              the host port for SSH (7578).
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Forgejo web pages, API and git over HTTP, published on host
+              as 7577
+        - container: "22"
+          description:
+            en_US: >-
+              Git over SSH, published on host as 7578
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your repositories, the database (SQLite by default),
+              uploads, LFS files and app.ini with Forgejo's own secret
+              keys. Back it up.
+
+x-casaos:
+  id: com.icestore.forgejo
+  architectures:
+    - amd64
+    - arm64
+  main: forgejo
+  author: HSinghHira
+  category: Developer
+  developer: "Forgejo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/forgejo/screenshot-1.png
+  title:
+    en_US: Forgejo
+  tagline:
+    en_US: A community-run Git forge for your code, issues and CI.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/forgejo/](https://icestor
+      e.hsinghhira.me/app/forgejo/) for full details
+
+      Forgejo is a light, community-run Git server. Keep your code at home
+      with pull requests, issues, a wiki, package registries and Actions,
+      run by a non-profit and free of any company's control.
+
+
+      **Features**
+
+
+      - Git over HTTP and SSH, with LFS
+
+      - Pull requests with code review, issues, labels, milestones and projects
+
+      - Forgejo Actions, close to GitHub Actions workflows
+
+      - Package registry for Docker, npm, PyPI, Maven and more
+
+      - Mirror repositories from GitHub, GitLab and other forges
+
+      - Organizations, teams, wikis and webhooks
+
+
+      **How to use?**
+
+
+      1. Open Forgejo from the Zima OS dashboard. You see the setup page
+         first.
+
+      2. Keep SQLite as the database. Check that Server Domain and Forgejo
+         Base URL show your ZimaOS address.
+
+      3. Open Administrator account settings at the bottom, make the admin
+         and click Install Forgejo.
+
+      4. Click + and New repository, then push your code.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in under a minute.
+
+        2. Right away, open http://[ZIMAOS-IP-ADDRESS]:7577 and fill in
+           the setup page. Keep SQLite.
+
+        3. Set Server Domain to your ZimaOS IP and Forgejo Base URL to
+           http://[ZIMAOS-IP-ADDRESS]:7577/ so clone links work.
+
+        4. Make the admin account at the bottom of the page, then click
+           Install Forgejo. Until you do, anyone on your network can.
+  index: /
+  port_map: "7577"
+  scheme: http
+  is_uncontrolled: false
+  version: "17.0.5"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on the official data.forgejo.org/forgejo/forgejo 17.0.5 image
+      - Web on port 7577, git over SSH on 7578
+      - The setup page makes the admin and Forgejo's own secret keys
+  repo: "https://codeberg.org/forgejo/forgejo"
+  support: "https://codeberg.org/forgejo/forgejo/issues"
+  docs: "https://forgejo.org/docs/latest/"
