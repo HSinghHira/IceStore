@@ -1,0 +1,167 @@
+name: nanohive
+
+services:
+  nanohive:
+    image: ghcr.io/rodzalendo/nanohive-abs-theme:3.0.4
+    container_name: nanohive
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ABS_UPSTREAM=http://172.17.0.1:6811
+    ports:
+      - target: 80
+        published: "7621"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data/nh
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/_nh/core.js >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/icon.png
+    x-casaos:
+      id: com.icestore.nanohive
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ABS_UPSTREAM
+          description:
+            en_US: >-
+              Where your Audiobookshelf answers. The default,
+              http://172.17.0.1:6811, is the IceStore Audiobookshelf app on
+              this same ZimaOS box. If your Audiobookshelf uses another port
+              or another computer, put its address here, like
+              http://192.168.1.20:13378. Do not use localhost.
+      ports:
+        - container: "80"
+          description:
+            en_US: Audiobookshelf with the NanoHive theme, published on host as 7621
+      volumes:
+        - container: /data/nh
+          description:
+            en_US: >-
+              Ratings, reviews, reading notes, uploaded logo, series covers,
+              profile photos and theme settings. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nanohive
+  architectures:
+    - amd64
+    - arm64
+  main: nanohive
+  author: HSinghHira
+  category: Media
+  developer: rodzalendo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nanohive/screenshot-1.png
+  title:
+    en_US: NanoHive
+  tagline:
+    en_US: A modern theme, ratings and reviews for your Audiobookshelf, for every user.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/nanohive/](https://icestore.hsinghhira.me/app/nanohive/) for full details
+
+
+      NanoHive puts a warm, modern look on Audiobookshelf for everyone who
+      uses it. It sits in front of your Audiobookshelf as a small web proxy
+      and adds the theme to the pages on the way through. Your
+      Audiobookshelf itself is never changed: open its old port and it
+      looks the same as before. You need Audiobookshelf installed first.
+
+
+      **Features**
+
+
+      - 12 base themes, any accent colour, your own font and logo, light
+        mode on Audiobookshelf 3
+
+      - Goodreads-style stars and reviews on every book, shared on the server
+
+      - Import ratings from Goodreads, StoryGraph or Hardcover
+
+      - One filter and sort panel, and search across all libraries
+
+      - Server ranking, listening stats and Year in Review
+
+      - New ebook reader with bookmarks, highlights and notes
+
+      - Settings follow each person's account, in 40 languages
+
+      - Works with Audiobookshelf 2.x and 3
+
+
+      **How to use?**
+
+
+      1. Install Audiobookshelf first and make your account there.
+
+
+      2. Open NanoHive instead of Audiobookshelf and sign in with your
+         Audiobookshelf login.
+
+
+      3. Open the settings, then NanoHive Theme, to pick a look.
+  tips:
+    before_install:
+      en_US: >-
+        1. Install Audiobookshelf first. NanoHive only changes how it
+           looks.
+
+
+        2. Look at ABS_UPSTREAM. If you use the IceStore Audiobookshelf
+           app on this box, leave it as it is.
+
+
+        3. If your Audiobookshelf is somewhere else, put its address in
+           ABS_UPSTREAM, like http://192.168.1.20:13378 (not localhost).
+
+
+        4. Start the installation. It is ready in a few seconds.
+
+
+        5. Open http://[ZIMAOS-IP-ADDRESS]:7621 and sign in with your
+           Audiobookshelf name and password.
+
+
+        6. More settings, like the default theme, colour and Goodreads
+           ratings, are listed on the NanoHive page at
+           https://icestore.hsinghhira.me/app/nanohive/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7621"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.0.4"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rodzalendo/nanohive-abs-theme 3.0.4
+      - Web page on port 7621, points at the IceStore Audiobookshelf app (port 6811) by default
+  repo: "https://github.com/rodzalendo/nanohive-abs-theme"
+  support: "https://github.com/rodzalendo/nanohive-abs-theme/issues"
+  docs: "https://github.com/rodzalendo/nanohive-abs-theme#readme"
