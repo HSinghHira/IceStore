@@ -1,0 +1,149 @@
+name: mediainfo
+
+services:
+  mediainfo:
+    image: ghcr.io/hsinghhira/mediainfo:latest
+    container_name: mediainfo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8107"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediainfo/icon.png
+    x-casaos:
+      id: com.icestore.mediainfo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user MediaInfo runs as. 0 (root) lets it
+              read and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group MediaInfo runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              MediaInfo in your browser (https), published
+              on host as 8107
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MediaInfo's settings and
+              .icestore-secrets.env with the login. Back
+              this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your media folder, read only.
+
+x-casaos:
+  id: com.icestore.mediainfo
+  architectures:
+    - amd64
+    - arm64
+  main: mediainfo
+  author: HSinghHira
+  category: Media
+  developer: "MediaArea"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediainfo/icon.png
+  title:
+    en_US: MediaInfo
+  tagline:
+    en_US: See the codecs, bitrates and tags of your video and audio files with MediaInfo.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/mediainfo/](https://icestore.hsinghhira.me/app/mediainfo/) for full details
+
+      MediaInfo shows the technical details of video and audio
+      files: container, codecs, resolution, bitrate, frame rate,
+      audio channels, subtitles, chapters and tags. This app runs
+      it on your home server and shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Video audio and subtitle details
+
+      - Several views from basic to full
+
+      - Folders of files at once
+
+      - Export to text HTML and XML
+
+      - Read-only access to your media
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8107 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Open a file or a folder from /storage (your /DATA/Media
+      folder) and read its details.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked
+           CREDENTIALS with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8107 and accept the
+           browser's warning about the self-signed certificate.
+           Plain http does not work.
+  index: /
+  port_map: "8107"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/mediainfo v26.12.3
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-mediainfo"
+  support: "https://github.com/jlesage/docker-mediainfo/issues"
