@@ -1,0 +1,129 @@
+name: nats
+
+services:
+  nats:
+    image: nats:2.15.4-alpine
+    container_name: nats
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["--jetstream", "--store_dir", "/data", "--http_port", "8222"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8222
+        published: "8283"
+        protocol: tcp
+      - target: 4222
+        published: "8284"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nats/icon.png
+    x-casaos:
+      id: com.icestore.nats
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8222"
+          description:
+            en_US: >-
+              NATS monitoring page (http), published on host as
+              8283
+        - container: "4222"
+          description:
+            en_US: >-
+              NATS clients, published on host as 8284
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              JetStream streams and stores. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nats
+  architectures:
+    - amd64
+    - arm64
+  main: nats
+  author: HSinghHira
+  category: Developer
+  developer: "Synadia"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nats/icon.png
+  title:
+    en_US: NATS Server
+  tagline:
+    en_US: A fast, simple messaging server for apps, IoT and microservices.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nats/](https://icestore.app/app/nats/) for full details
+
+      NATS is a light, very fast messaging server. Apps publish and
+      subscribe to subjects, make requests and replies, and with
+      JetStream keep messages in streams, key-value buckets and object
+      stores. This app runs one NATS server with JetStream on and its
+      monitoring page.
+
+
+      **Features**
+
+
+      - Publish and subscribe, request and reply
+
+      - JetStream streams and replay
+
+      - Key-value and object stores
+
+      - Clients for 40+ languages
+
+      - Monitoring page
+
+
+      **How to use?**
+
+
+      1. Point your NATS clients at
+      nats://[ZIMAOS-IP-ADDRESS]:8284.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8283 for the monitoring
+      page.
+
+      3. Use the nats command-line tool to make streams.
+  tips:
+    before_install:
+      en_US: >-
+        1. Clients connect to nats://[ZIMAOS-IP-ADDRESS]:8284 and
+        the monitoring page is at http://[ZIMAOS-IP-ADDRESS]:8283
+        on your network.
+
+        2. There is no password at first, so keep it on your home
+        network or add a config file with users.
+  index: /
+  port_map: "8283"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.15.4-alpine"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on nats 2.15.4-alpine
+  repo: "https://github.com/nats-io/nats-server"
+  support: "https://github.com/nats-io/nats-server/issues"
+  docs: "https://docs.nats.io/"
