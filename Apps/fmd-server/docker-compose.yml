@@ -1,0 +1,127 @@
+name: fmd-server
+
+services:
+  fmd-server:
+    image: registry.gitlab.com/fmd-foss/fmd-server:0.17.1
+    container_name: fmd-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - FMD_METRICSADDRPORT=127.0.0.1:9100
+    ports:
+      - target: 8080
+        published: "8186"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/lib/fmd-server/db
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fmd-server/icon.png
+    x-casaos:
+      id: com.icestore.fmd-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: FMD_METRICSADDRPORT
+          description:
+            en_US: >-
+              Where the Prometheus metrics listen inside the
+              container. Leave it as it is.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              FMD Server in your browser (http), published on
+              host as 8186
+      volumes:
+        - container: /var/lib/fmd-server/db
+          description:
+            en_US: >-
+              FMD Server's database. Back this folder up.
+
+x-casaos:
+  id: com.icestore.fmd-server
+  architectures:
+    - amd64
+    - arm64
+  main: fmd-server
+  author: HSinghHira
+  category: Home
+  developer: "FMD FOSS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fmd-server/icon.png
+  title:
+    en_US: FMD Server
+  tagline:
+    en_US: Find your lost Android phone with your own server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/fmd-server/](https://icestore.hsinghhira.me/app/fmd-server/) for full details
+
+      FMD Server is the server for FMD (Find My Device), the open-
+      source Android app that helps you find a lost phone. The phone
+      sends its location to your own server, and from the web page you
+      can see it on a map, ring the phone, lock it or take a picture.
+
+
+      **Features**
+
+
+      - See your phone's location on a map
+
+      - Ring, lock or wipe the phone
+
+      - Take a picture with the phone's camera
+
+      - Data is end-to-end encrypted
+
+      - Your own server, no Google needed
+
+
+      **How to use?**
+
+
+      1. Install the FMD app on your Android phone (F-Droid).
+
+      2. In the app, register with the server http://[ZIMAOS-IP-
+      ADDRESS]:8186.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8186 and sign in with the
+      same id and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a second.
+
+        2. In the FMD Android app, use http://[ZIMAOS-IP-ADDRESS]:8186
+        as the server.
+
+        3. To reach it when the phone is away from home, put it behind a
+        reverse proxy with https.
+  index: /
+  port_map: "8186"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.17.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on registry.gitlab.com/fmd-foss/fmd-server 0.17.1
+  repo: "https://gitlab.com/fmd-foss/fmd-server"
+  support: "https://gitlab.com/fmd-foss/fmd-server/issues"
