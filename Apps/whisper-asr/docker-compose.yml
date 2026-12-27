@@ -1,0 +1,131 @@
+name: whisper-asr
+
+services:
+  whisper-asr:
+    image: onerahmet/openai-whisper-asr-webservice:v2.0.1
+    container_name: whisper-asr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ASR_MODEL=base
+      - ASR_ENGINE=faster_whisper
+    ports:
+      - target: 9000
+        published: "8194"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /root/.cache
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/whisper-asr/icon.png
+    x-casaos:
+      id: com.icestore.whisper-asr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: ASR_MODEL
+          description:
+            en_US: >-
+              Which Whisper model: tiny, base, small, medium,
+              large-v3 or turbo. Bigger is better but slower.
+        - container: ASR_ENGINE
+          description:
+            en_US: >-
+              faster_whisper, openai_whisper or whisperx.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              Whisper ASR Webservice in your browser (http),
+              published on host as 8194
+      volumes:
+        - container: /root/.cache
+          description:
+            en_US: >-
+              Downloaded models.
+
+x-casaos:
+  id: com.icestore.whisper-asr
+  architectures:
+    - amd64
+    - arm64
+  main: whisper-asr
+  author: HSinghHira
+  category: AI
+  developer: "Ahmet Öner"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/whisper-asr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/whisper-asr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/whisper-asr/screenshot-1.png
+  title:
+    en_US: Whisper ASR Webservice
+  tagline:
+    en_US: Speech to text with Whisper, as a web service.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/whisper-asr/](https://icestore.hsinghhira.me/app/whisper-asr/) for full details
+
+      Whisper ASR Webservice turns speech into text with OpenAI's
+      Whisper models, on your own server. Send audio or video files to
+      its API, or try it in the built-in API page, and get text,
+      subtitles (SRT, VTT) or JSON back. It also detects the language.
+
+
+      **Features**
+
+
+      - Speech to text with Whisper
+
+      - faster-whisper, openai-whisper and WhisperX engines
+
+      - Text, SRT, VTT, TSV and JSON output
+
+      - Language detection
+
+      - Works with Bazarr and other apps
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8194/docs.
+
+      2. Try the /asr call with an audio file.
+
+      3. Or point Bazarr's Whisper provider at http://[ZIMAOS-IP-
+      ADDRESS]:8194.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start downloads the model,
+        which can take a few minutes.
+
+        2. The base model is small and runs on the CPU. Set ASR_MODEL to
+        small or medium for better text, which needs more memory.
+  index: /docs
+  port_map: "8194"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.0.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on onerahmet/openai-whisper-asr-webservice v2.0.1
+  repo: "https://github.com/ahmetoner/whisper-asr-webservice"
+  support: "https://github.com/ahmetoner/whisper-asr-webservice/issues"
