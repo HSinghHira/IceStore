@@ -1,0 +1,151 @@
+name: puddletag
+
+services:
+  puddletag:
+    image: ghcr.io/hsinghhira/puddletag:latest
+    container_name: puddletag
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8131"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/puddletag/icon.png
+    x-casaos:
+      id: com.icestore.puddletag
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: USER_ID
+          description:
+            en_US: >-
+              The user puddletag runs as. 0 (root) lets it read
+              and write the folders ZimaOS makes.
+        - container: GROUP_ID
+          description:
+            en_US: >-
+              The group puddletag runs as.
+      ports:
+        - container: "5800"
+          description:
+            en_US: >-
+              puddletag in your browser (https), published on
+              host as 8131
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              puddletag's settings and .icestore-secrets.env
+              with the login. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Your /DATA/Media folder, shown in puddletag as
+              /storage.
+
+x-casaos:
+  id: com.icestore.puddletag
+  architectures:
+    - amd64
+    - arm64
+  main: puddletag
+  author: HSinghHira
+  category: Media
+  developer: "puddletag"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/puddletag/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/puddletag/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/puddletag/screenshot-1.png
+  title:
+    en_US: puddletag
+  tagline:
+    en_US: puddletag on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/puddletag/](https://icestore.hsinghhira.me/app/puddletag/) for full details
+
+      puddletag is an audio tag editor that shows your music as a
+      spreadsheet. Edit tags for many files at once, rename files from
+      tags or tags from file names, and fill in details from
+      MusicBrainz or Discogs. This app runs it on your home server and
+      shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Spreadsheet view of all your tags
+
+      - Edit many files at once
+
+      - Rename files from tags and back
+
+      - Lookups from MusicBrainz and Discogs
+
+      - MP3, FLAC, Ogg and MP4 tags
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8131 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Open a folder from /storage (your /DATA/Media folder) and
+      edit the tags.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8131 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+  index: /
+  port_map: "8131"
+  scheme: https
+  is_uncontrolled: false
+  version: "v26.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jlesage/puddletag v26.12.2
+      - https with a self-signed certificate and a per-install login for the web GUI, shown in the CREDENTIALS box
+      - Runs as root (USER_ID 0) so it can use the folders ZimaOS makes
+  repo: "https://github.com/jlesage/docker-puddletag"
+  support: "https://github.com/jlesage/docker-puddletag/issues"
