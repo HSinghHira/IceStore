@@ -1,0 +1,133 @@
+name: grafana
+
+services:
+  grafana:
+    image: ghcr.io/hsinghhira/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7997"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/grafana
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/grafana/icon.png
+    x-casaos:
+      id: com.icestore.grafana
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Grafana web page, published on host as 7997
+      volumes:
+        - container: /var/lib/grafana
+          description:
+            en_US: >-
+              Grafana's database with dashboards, data
+              sources and users, its plugins and
+              .icestore-secrets.env with the first admin
+              password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.grafana
+  architectures:
+    - amd64
+    - arm64
+  main: grafana
+  author: HSinghHira
+  category: Developer
+  developer: "Grafana Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/grafana/icon.png
+  title:
+    en_US: Grafana
+  tagline:
+    en_US: Beautiful dashboards and alerts for your metrics, logs and databases.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/grafana/](https://icestore.hsinghhira.me/app/grafana/) for full details
+
+      Grafana is the open-source platform for dashboards and
+      alerts. Connect Prometheus, InfluxDB, Loki, PostgreSQL,
+      MySQL and dozens of other data sources, build dashboards
+      with graphs and tables, and get alerts when something looks
+      wrong.
+
+
+      **Features**
+
+
+      - Dashboards with graphs gauges tables and maps
+
+      - Dozens of data sources
+
+      - Alerts to email Slack Discord and more
+
+      - Thousands of ready-made dashboards to import
+
+      - Users teams and folders
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:7997 and sign in as admin
+      with that password.
+
+      3. Add a data source, like Prometheus at
+      http://[ZIMAOS-IP-ADDRESS]:7999, and import a dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. The admin password is in the CREDENTIALS box in the
+           app's logs, and in
+           /DATA/AppData/grafana/data/.icestore-secrets.env.
+
+        2. Type data source addresses with your ZimaOS IP, not
+           localhost.
+  index: /
+  port_map: "7997"
+  scheme: http
+  is_uncontrolled: false
+  version: "13.4.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on grafana/grafana 13.4.1
+      - A per-install admin password
+      - shown in the CREDENTIALS box
+  repo: "https://github.com/grafana/grafana"
+  support: "https://github.com/grafana/grafana/issues"
+  docs: "https://grafana.com/docs/grafana/latest/"
