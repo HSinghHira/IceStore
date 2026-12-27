@@ -1,0 +1,147 @@
+name: youtube-dl-server
+
+services:
+  youtube-dl-server:
+    image: nbr23/youtube-dl-server:1.6.0-yt-dlp
+    container_name: youtube-dl-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7549"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app_config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads/youtube-dl-server
+        target: /youtube-dl
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/icon.png
+    x-casaos:
+      id: com.icestore.youtube-dl-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              youtube-dl-server web page and REST API, published on host
+              as 7549
+      volumes:
+        - container: /app_config
+          description:
+            en_US: >-
+              config.yml with the download folder, file name templates,
+              format profiles and yt-dlp options. Made on first start.
+        - container: /youtube-dl
+          description:
+            en_US: >-
+              Where downloaded videos and audio are saved, plus the job
+              history database (.ydl-metadata.db).
+
+x-casaos:
+  id: com.icestore.youtube-dl-server
+  architectures:
+    - amd64
+    - arm64
+  main: youtube-dl-server
+  author: HSinghHira
+  category: Media
+  developer: "nbr23"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/youtube-dl-server/screenshot-1.png
+  title:
+    en_US: youtube-dl-server
+  tagline:
+    en_US: Paste a video link and download it to your server with yt-dlp.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/youtube-dl-
+      server/](https://icestore.hsinghhira.me/app/youtube-dl-server/) for
+      full details
+
+      youtube-dl-server is a simple web page and REST API for yt-dlp.
+      Paste a link from YouTube or any of the thousands of sites yt-dlp
+      supports, pick a format, and the file is downloaded straight to a
+      folder on your server.
+
+
+      **Features**
+
+
+      - Download from YouTube and every site yt-dlp supports
+
+      - Video or audio only, with format profiles you can edit
+
+      - Playlists, with their own file name template
+
+      - Job list with progress, logs and retries
+
+      - REST API and a bookmarklet to send links from the browser
+
+      - Installs as an app on your phone (PWA)
+
+
+      **How to use?**
+
+
+      1. Open youtube-dl-server from the Zima OS dashboard.
+
+      2. Paste a video link, pick a format and click Download.
+
+      3. Find the file in /DATA/Downloads/youtube-dl-server with the Files
+         app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open youtube-dl-server from the Zima OS dashboard, paste a link
+           and click Download.
+
+        3. Your files are saved in /DATA/Downloads/youtube-dl-server.
+           Anyone on your network can use the page, as there is no login.
+  index: /
+  port_map: "7549"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.6.0-yt-dlp"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on nbr23/youtube-dl-server 1.6.0-yt-dlp
+      - Web page on port 7549, downloads saved in /DATA/Downloads/youtube-dl-server
+  repo: "https://github.com/nbr23/youtube-dl-server"
+  support: "https://github.com/nbr23/youtube-dl-server/issues"
+  docs: "https://github.com/nbr23/youtube-dl-server"
