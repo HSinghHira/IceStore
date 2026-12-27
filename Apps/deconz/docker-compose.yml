@@ -1,0 +1,149 @@
+name: deconz
+
+services:
+  deconz:
+    image: deconzcommunity/deconz:2.33.2
+    container_name: deconz
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - DECONZ_WEB_PORT=8296
+      - DECONZ_WS_PORT=8297
+      - DECONZ_DEVICE=/dev/ttyACM0
+      - DECONZ_VNC_MODE=0
+    ports:
+      - target: 8296
+        published: "8296"
+        protocol: tcp
+      - target: 8297
+        published: "8297"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/deCONZ
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/deconz/icon.png
+    x-casaos:
+      id: com.icestore.deconz
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: DECONZ_WEB_PORT
+          description:
+            en_US: >-
+              The web port. It is the same inside and outside,
+              because Phoscon gives it to apps.
+        - container: DECONZ_WS_PORT
+          description:
+            en_US: >-
+              The WebSocket port, the same inside and outside.
+        - container: DECONZ_DEVICE
+          description:
+            en_US: >-
+              The path of your Zigbee stick.
+        - container: DECONZ_VNC_MODE
+          description:
+            en_US: >-
+              Set to 1 to see the deCONZ desktop over VNC.
+      ports:
+        - container: "8296"
+          description:
+            en_US: >-
+              deCONZ web page (http), published on host as 8296
+        - container: "8297"
+          description:
+            en_US: >-
+              WebSocket events for apps, published on host as 8297
+      volumes:
+        - container: /opt/deCONZ
+          description:
+            en_US: >-
+              The Zigbee network and gateway settings. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.deconz
+  architectures:
+    - amd64
+    - arm64
+  main: deconz
+  author: HSinghHira
+  category: Home
+  developer: "dresden elektronik"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/deconz/icon.png
+  title:
+    en_US: deCONZ
+  tagline:
+    en_US: The Zigbee gateway for ConBee and RaspBee sticks, with the Phoscon app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/deconz/](https://icestore.app/app/deconz/) for full details
+
+      deCONZ runs a Zigbee network with a ConBee or RaspBee stick from
+      dresden elektronik. Pair lights, switches and sensors from many
+      brands, control them in the Phoscon web app, and link the gateway
+      to Home Assistant, ioBroker or openHAB.
+
+
+      **Features**
+
+
+      - Zigbee lights, plugs, sensors and switches
+
+      - Phoscon web app
+
+      - REST and WebSocket API
+
+      - Works with Home Assistant and others
+
+      - Firmware updates for the stick
+
+
+      **How to use?**
+
+
+      1. Plug in your ConBee or RaspBee stick. The app runs
+      privileged, so it can see the stick.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8296.
+
+      3. Set a gateway password in Phoscon and pair your devices.
+  tips:
+    before_install:
+      en_US: >-
+        1. Plug in your Zigbee stick first. If it is not
+        /dev/ttyACM0, set DECONZ_DEVICE to its path in the app
+        settings.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8296 and set the
+        gateway password, because the first person to open it does
+        that.
+  index: /
+  port_map: "8296"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.33.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on deconzcommunity/deconz 2.33.2
+  repo: "https://github.com/deconz-community/deconz-docker"
+  support: "https://github.com/deconz-community/deconz-docker/issues"
+  docs: "https://github.com/deconz-community/deconz-docker"
