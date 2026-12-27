@@ -1,0 +1,161 @@
+name: ubooquity
+
+services:
+  ubooquity:
+    image: lscr.io/linuxserver/ubooquity:3.1.0-ls104
+    container_name: ubooquity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 2202
+        published: "7640"
+        protocol: tcp
+      - target: 2203
+        published: "7641"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Comics
+        target: /comics
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:2202/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ubooquity/icon.png
+    x-casaos:
+      id: com.icestore.ubooquity
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Ubooquity runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Ubooquity runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "2202"
+          description:
+            en_US: >-
+              Ubooquity web app, published on host as 7640
+        - container: "2203"
+          description:
+            en_US: >-
+              Ubooquity admin page, published on host as 7641
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Ubooquity's settings, users and cache.
+        - container: /books
+          description:
+            en_US: >-
+              Your ebooks.
+        - container: /comics
+          description:
+            en_US: >-
+              Your comics (CBZ, CBR and PDF).
+
+x-casaos:
+  id: com.icestore.ubooquity
+  architectures:
+    - amd64
+    - arm64
+  main: ubooquity
+  author: HSinghHira
+  category: Media
+  developer: "Vaemendis"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ubooquity/icon.png
+  title:
+    en_US: Ubooquity
+  tagline:
+    en_US: A home server for your comics and ebooks, readable in the browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ubooquity/](https://icest
+      ore.hsinghhira.me/app/ubooquity/) for full details
+
+      Ubooquity serves your comics and ebooks to your browser, tablet and
+      reader apps. Read CBZ, CBR and PDF comics page by page in the
+      browser, download EPUBs, and add its OPDS feed to apps like Chunky,
+      Panels or KOReader.
+
+
+      **Features**
+
+
+      - Read comics in the browser, page by page
+
+      - Ebooks and comics in their folders, with covers
+
+      - OPDS feed for reader apps
+
+      - Several users with their own shared folders
+
+      - Themes and a simple admin page
+
+
+      **How to use?**
+
+
+      1. Open the admin page at http://[ZIMAOS-IP-
+         ADDRESS]:7641/ubooquity/admin and set the admin password.
+
+      2. Add /books and /comics as shared folders and scan.
+
+      3. Open Ubooquity from the Zima OS dashboard to read.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:7641/ubooquity/admin first and
+           set the admin password.
+
+        2. Add /comics and /books as shared folders in the admin page.
+
+        3. Ebooks go in /DATA/Media/Books and comics in
+           /DATA/Media/Comics.
+  index: /ubooquity/
+  port_map: "7640"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.1.0-ls104"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/ubooquity 3.1.0
+  repo: "https://github.com/linuxserver/docker-ubooquity"
+  support: "https://github.com/linuxserver/docker-ubooquity/issues"
+  docs: "https://vaemendis.github.io/ubooquity-doc/"
