@@ -825,6 +825,46 @@ def screenshots(apps, out):
     return meta
 
 
+def og_images(apps, out):
+    """The link preview images: app/<slug>/og.jpg for every app (see og.py) and img/og.png with
+    the live app count. Each app card is kept in .cache/site-og/ under a hash of what it shows,
+    so a build only draws new or changed ones. Sets a["og"] for the apps that have one."""
+    import og
+    cache = ROOT / ".cache" / "site-og"
+    cache.mkdir(parents=True, exist_ok=True)
+    todo, plan = [], {}
+    for a in apps:
+        shot = next((p for p in a["shots"] if p.suffix.lower() != ".svg"), None)
+        h = hashlib.sha1(og.VERSION.encode())
+        for part in (a["name"], a["desc"], a["category"]):
+            h.update(part.encode() + b"\0")
+        for f in (a["icon"], shot):
+            h.update(f.read_bytes() if f else b"-")
+        cached = cache / f"{h.hexdigest()}.jpg"
+        plan[a["slug"]] = cached
+        if not cached.exists():
+            todo.append((str(cached), a["name"], a["desc"], a["category"],
+                         str(a["icon"]) if a["icon"] else None, str(shot) if shot else None))
+    if todo:
+        print(f"Drawing {len(todo)} link preview image(s)")
+        with ProcessPoolExecutor() as pool:
+            list(pool.map(og.app_card, todo, chunksize=8))
+    for a in apps:
+        cached = plan[a["slug"]]
+        a["og"] = cached.exists()
+        if a["og"]:
+            shutil.copyfile(cached, out / "app" / a["slug"] / "og.jpg")
+        else:
+            warn(f'Apps/{a["folder"].name}: the link preview image could not be drawn')
+    used = {c.name for c in plan.values()}
+    for c in cache.glob("*.jpg"):   # drop cards no app uses any more
+        if c.name not in used:
+            c.unlink()
+    newest = sorted((a for a in apps if a["icon"]), key=lambda a: a.get("added") or 0, reverse=True)[:8]
+    (out / "img").mkdir(parents=True, exist_ok=True)
+    og.home_card(out / "img" / "og.png", len(apps), [(a["name"], a["icon"]) for a in newest])
+
+
 def roadmap_planned(apps):
     """The roadmap.json entries that are not in the store yet, in file order. An entry is in the
     store when its GitHub repo matches an app's source link, or its slug matches an app."""
@@ -956,8 +996,9 @@ def head_html(cfg, title, desc, url, ld, image=None, image_alt=None, noindex=Fal
     if cfg.get("twitter"):
         handle = "@" + cfg["twitter"].lstrip("@")
         tags += [f'<meta name="twitter:site" content="{e(handle)}">', f'<meta name="twitter:creator" content="{e(handle)}">']
-    if image.endswith("img/og.png"):
-        tags[10:10] = ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">']
+    if image.endswith(("img/og.png", "/og.jpg")):   # the images og.py draws
+        tags[10:10] = ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+                       f'<meta property="og:image:type" content="image/{"png" if image.endswith(".png") else "jpeg"}">']
     if ld:
         tags.append(f'<script type="application/ld+json">{js(ld)}</script>')
     return "\n".join(tags)
@@ -1047,10 +1088,13 @@ def write_pages(apps, bundles, cfg, out):
                    f"{d} Install it on ZimaOS, CasaOS and more from {site}.".strip(),
                    d or f"{name} in the {site} community app store.")
         day = parse_day(a["update_at"])
-        image = url + a["shots"][0].name if a["shots"] and a["shots"][0].suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else None
+        shot = url + a["shots"][0].name if a["shots"] and a["shots"][0].suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else None
+        # the app's own link preview card (og_images), else its first screenshot
+        image = url + "og.jpg" if a.get("og") else shot
         app_ld = {
             "@type": "SoftwareApplication", "name": name, "description": a["desc"] or desc, "url": url,
             "image": image or base + "img/og.png",
+            **({"screenshot": shot} if shot else {}),
             "applicationCategory": APP_TYPES.get(a["category"].lower(), "UtilitiesApplication"),
             "operatingSystem": "Linux (Docker)",
             **({"keywords": ", ".join(a["keywords"])} if a["keywords"] else {}),
@@ -1187,6 +1231,8 @@ def main():
         # the compose file as shown on the page (passwords already replaced), for the download button
         (dest / "docker-compose.yml").write_text(a["compose"] + "\n", encoding="utf-8", newline="\n")
     write_data(apps, bundles, out, have_pil)
+    if have_pil:
+        og_images(apps, out)
     write_pages(apps, bundles, cfg, out)
     # /app/ has no page of its own: send people to the homepage
     (out / "app" / "index.html").write_text(redirect_page("../", cfg["base_url"]), encoding="utf-8")
