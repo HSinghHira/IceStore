@@ -1,0 +1,145 @@
+name: sonarqube
+
+services:
+  sonarqube:
+    image: sonarqube:26.12.0.136340-community
+    container_name: sonarqube
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    ports:
+      - target: 9000
+        published: "8263"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/sonarqube/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /opt/sonarqube/extensions
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/sonarqube/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sonarqube/icon.png
+    x-casaos:
+      id: com.icestore.sonarqube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: SONAR_ES_BOOTSTRAP_CHECKS_DISABLE
+          description:
+            en_US: >-
+              Skips the search engine's memory check, which needs
+              a host setting ZimaOS does not have.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              SonarQube web page (http), published on host as 8263
+      volumes:
+        - container: /opt/sonarqube/data
+          description:
+            en_US: >-
+              SonarQube's database and search index. Back this
+              folder up.
+        - container: /opt/sonarqube/extensions
+          description:
+            en_US: >-
+              Installed plugins.
+        - container: /opt/sonarqube/logs
+          description:
+            en_US: >-
+              Log files.
+
+x-casaos:
+  id: com.icestore.sonarqube
+  architectures:
+    - amd64
+    - arm64
+  main: sonarqube
+  author: HSinghHira
+  category: Developer
+  developer: "SonarSource"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sonarqube/icon.png
+  title:
+    en_US: SonarQube
+  tagline:
+    en_US: Code quality and security checks for your projects.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/sonarqube/](https://icestore.app/app/sonarqube/) for full details
+
+      SonarQube Community Build checks your source code for bugs,
+      security problems and messy code in more than 20 languages, and
+      shows the results in a dashboard. Your build tools send each scan
+      to it.
+
+
+      **Features**
+
+
+      - Bug, vulnerability and code smell checks
+
+      - More than 20 languages
+
+      - Quality gates for each project
+
+      - Dashboards and history
+
+      - Works with GitHub Actions, GitLab and Jenkins
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8263 and wait for it to
+      start.
+
+      2. Sign in as admin with password admin. It asks you to set
+      a new password at once.
+
+      3. Make a project and follow the steps to run your first
+      scan.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start takes two or three minutes.
+
+        2. Open http://[ZIMAOS-IP-ADDRESS]:8263 right after that
+        and sign in as admin with the password admin. SonarQube
+        makes you set a new password.
+  index: /
+  port_map: "8263"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.12.0.136340-community"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on sonarqube 26.12.0.136340-community
+  repo: "https://github.com/SonarSource/sonarqube"
+  support: "https://github.com/SonarSource/sonarqube/issues"
+  docs: "https://docs.sonarsource.com/sonarqube-community-build/"
