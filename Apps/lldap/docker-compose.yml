@@ -1,0 +1,139 @@
+name: lldap
+
+services:
+  lldap:
+    image: ghcr.io/hsinghhira/lldap:latest
+    container_name: lldap
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 17170
+        published: "8109"
+        protocol: tcp
+      - target: 3890
+        published: "8110"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lldap/icon.png
+    x-casaos:
+      id: com.icestore.lldap
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "17170"
+          description:
+            en_US: >-
+              LLDAP web page, published on host as 8109
+        - container: "3890"
+          description:
+            en_US: >-
+              LDAP for your apps, published on host as
+              8110
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              LLDAP's database, lldap_config.toml and
+              .icestore-secrets.env with the secrets and
+              admin password. Back this folder up.
+
+x-casaos:
+  id: com.icestore.lldap
+  architectures:
+    - amd64
+    - arm64
+  main: lldap
+  author: HSinghHira
+  category: Networking
+  developer: "LLDAP"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lldap/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lldap/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lldap/screenshot-1.png
+  title:
+    en_US: LLDAP
+  tagline:
+    en_US: A light LDAP server with a simple web page for your users and groups.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lldap/](https://icestore.hsinghhira.me/app/lldap/) for full details
+
+      LLDAP is a light LDAP server for authentication. Manage
+      users and groups on its web page, and let apps like
+      Authelia, Nextcloud, Jellyfin, Gitea and many others check
+      logins against it.
+
+
+      **Features**
+
+
+      - Simple web page for users and groups
+
+      - LDAP for your apps to check logins
+
+      - Password reset by email
+
+      - Small and fast
+
+      - Example configs for many apps
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8109 and sign in as
+      admin.
+
+      3. Add users and groups, then point your apps at
+      ldap://[ZIMAOS-IP-ADDRESS]:8110 with base DN
+      dc=example,dc=com.
+  tips:
+    before_install:
+      en_US: >-
+        1. The admin password is in the CREDENTIALS box in the
+           app's logs.
+
+        2. Apps reach LDAP on port 8110 with base DN
+           dc=example,dc=com. Change LLDAP_LDAP_BASE_DN before
+           the first start if you want another.
+  index: /
+  port_map: "8109"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.6.4"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lldap/lldap v0.6.4
+      - Per-install JWT secret
+      - key seed and admin password (upstream's template ships a fixed key seed)
+      - Listens on 0.0.0.0 so it also starts on hosts without IPv6
+      - LDAP on host port 8110
+  repo: "https://github.com/lldap/lldap"
+  support: "https://github.com/lldap/lldap/issues"
+  docs: "https://github.com/lldap/lldap/tree/main/docs"
