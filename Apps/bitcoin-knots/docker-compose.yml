@@ -1,0 +1,151 @@
+name: bitcoin-knots
+
+services:
+  bitcoin-knots:
+    image: ghcr.io/hsinghhira/bitcoin-knots:latest
+    container_name: bitcoin-knots
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8174"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitcoin-knots/icon.png
+    x-casaos:
+      id: com.icestore.bitcoin-knots
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Bitcoin Knots runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Bitcoin Knots runs as. It is filled in
+              by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Bitcoin Knots in your browser (https), published
+              on host as 8174
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Bitcoin Knots's home folder in the container: its
+              settings and anything you save there. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.bitcoin-knots
+  architectures:
+    - amd64
+    - arm64
+  main: bitcoin-knots
+  author: HSinghHira
+  category: Finance
+  developer: "Bitcoin Knots"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitcoin-knots/icon.png
+  title:
+    en_US: Bitcoin Knots
+  tagline:
+    en_US: Bitcoin Knots on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/bitcoin-knots/](https://icestore.hsinghhira.me/app/bitcoin-knots/) for full details
+
+      Bitcoin Knots is a full Bitcoin node and wallet, based on
+      Bitcoin Core with extra features and policy options. This app
+      runs its desktop wallet on your home server, shown in a browser
+      tab. A full node downloads the whole block chain, which needs a
+      lot of disk space, or you can turn on pruning.
+
+
+      **Features**
+
+
+      - Full Bitcoin node
+
+      - Desktop wallet
+
+      - Pruning to save disk space
+
+      - Extra policy and spam-filter options
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8174 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the CREDENTIALS
+      box.
+
+      4. Choose where to keep the block chain (the default is in
+      /config) and let it sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8174 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+
+        3. Files you save stay in /DATA/AppData/bitcoin-knots/config.
+  index: /
+  port_map: "8174"
+  scheme: https
+  is_uncontrolled: false
+  version: "29.5.1knots20260508-resolute1-ls11"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/bitcoin-knots 29.5.1knots20260508-resolute1-ls11
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-bitcoin-knots"
+  support: "https://github.com/linuxserver/docker-bitcoin-knots/issues"
+  docs: "https://docs.linuxserver.io/images/docker-bitcoin-knots/"
