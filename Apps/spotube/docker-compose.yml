@@ -1,0 +1,153 @@
+name: spotube
+
+services:
+  spotube:
+    image: ghcr.io/hsinghhira/spotube:latest
+    container_name: spotube
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7846"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotube/icon.png
+    x-casaos:
+      id: com.icestore.spotube
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Spotube runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Spotube runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Spotube in your browser (https), published on host as 7846
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Spotube's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so Spotube can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.spotube
+  architectures:
+    - amd64
+    - arm64
+  main: spotube
+  author: HSinghHira
+  category: Media
+  developer: "Kingkor Roy Tirtho"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotube/icon.png
+  title:
+    en_US: Spotube
+  tagline:
+    en_US: The Spotube music app, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/spotube/](https://icestor
+      e.hsinghhira.me/app/spotube/) for full details
+
+      Spotube is an open-source music streaming app that uses plug-ins for
+      metadata and plays audio from free sources, with no ads. This app
+      runs the desktop version of Spotube on your home server and shows it
+      in a browser tab, so you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - Search and play music with no ads
+
+      - Playlists, lyrics and downloads
+
+      - Plug-ins for music sources
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7846 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use Spotube in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7846 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7846"
+  scheme: https
+  is_uncontrolled: false
+  version: "v6.3.0-ls36"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/spotube 6.3.0
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-spotube"
+  support: "https://github.com/linuxserver/docker-spotube/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
