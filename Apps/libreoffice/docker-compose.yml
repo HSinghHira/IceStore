@@ -1,0 +1,155 @@
+name: libreoffice
+
+services:
+  libreoffice:
+    image: ghcr.io/hsinghhira/libreoffice:latest
+    container_name: libreoffice
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7676"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/libreoffice/icon.png
+    x-casaos:
+      id: com.icestore.libreoffice
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user LibreOffice runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group LibreOffice runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              LibreOffice in your browser (https), published on host as
+              7676
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              LibreOffice's home folder in the container: its settings,
+              profiles and anything you save there. Back this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so LibreOffice can open and save files
+              anywhere under /DATA.
+
+x-casaos:
+  id: com.icestore.libreoffice
+  architectures:
+    - amd64
+    - arm64
+  main: libreoffice
+  author: HSinghHira
+  category: Productivity
+  developer: "The Document Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/libreoffice/icon.png
+  title:
+    en_US: LibreOffice
+  tagline:
+    en_US: The LibreOffice office suite, running on your home server and used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/libreoffice/](https://ice
+      store.hsinghhira.me/app/libreoffice/) for full details
+
+      LibreOffice is a free office suite with Writer for documents, Calc
+      for spreadsheets, Impress for slides, Draw and Base, and it opens
+      Microsoft Office files. This app runs the desktop version of
+      LibreOffice on your home server and shows it in a browser tab, so
+      you can use it from any computer or tablet.
+
+
+      **Features**
+
+
+      - Writer, Calc, Impress, Draw and Base
+
+      - Opens and saves Word, Excel and PowerPoint files
+
+      - Edit files that are already on your ZimaOS storage
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:7676 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Use LibreOffice in the browser tab.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:7676 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Your files are under /DATA in the file dialogs.
+  index: /
+  port_map: "7676"
+  scheme: https
+  is_uncontrolled: false
+  version: "25.8.7.3-r5-ls17"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/libreoffice 25.8.7.3-r5
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-libreoffice"
+  support: "https://github.com/linuxserver/docker-libreoffice/issues"
+  docs: "https://docs.linuxserver.io/selkies/"
