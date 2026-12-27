@@ -1,0 +1,158 @@
+name: hass-configurator
+
+services:
+  hass-configurator:
+    image: causticlab/hass-configurator-docker:0.6.0
+    container_name: hass-configurator
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HC_BASEPATH=/hass-config
+      - HC_HASS_API=http://172.17.0.1:8123/api/
+      - HC_HASS_API_PASSWORD=
+      - HC_USERNAME=
+      - HC_PASSWORD=
+    ports:
+      - target: 3218
+        published: "8299"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/hass-config
+        target: /hass-config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hass-configurator/icon.png
+    x-casaos:
+      id: com.icestore.hass-configurator
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: HC_BASEPATH
+          description:
+            en_US: >-
+              The folder the editor opens.
+        - container: HC_HASS_API
+          description:
+            en_US: >-
+              The address of Home Assistant's API. The default
+              reaches Home Assistant on this ZimaOS on its usual
+              port 8123.
+        - container: HC_HASS_API_PASSWORD
+          description:
+            en_US: >-
+              A long-lived access token from Home Assistant.
+        - container: HC_USERNAME
+          description:
+            en_US: >-
+              A username for the editor. Leave it blank for no
+              login.
+        - container: HC_PASSWORD
+          description:
+            en_US: >-
+              The password for that user.
+      ports:
+        - container: "3218"
+          description:
+            en_US: >-
+              HASS Configurator web page (http), published on host
+              as 8299
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The editor's own settings.
+        - container: /hass-config
+          description:
+            en_US: >-
+              The Home Assistant config folder to edit. Point it
+              at your Home Assistant's config folder.
+
+x-casaos:
+  id: com.icestore.hass-configurator
+  architectures:
+    - amd64
+    - arm64
+  main: hass-configurator
+  author: HSinghHira
+  category: Home
+  developer: "Daniel Perna"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hass-configurator/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hass-configurator/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hass-configurator/screenshot-1.png
+  title:
+    en_US: HASS Configurator
+  tagline:
+    en_US: A web file editor for Home Assistant's YAML files.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hass-configurator/](https://icestore.app/app/hass-configurator/) for full details
+
+      HASS Configurator is a browser file editor made for Home
+      Assistant. It edits your configuration YAML files with checks and
+      Home Assistant helpers, such as lists of entities, services and
+      triggers, and can restart Home Assistant or reload parts of it.
+
+
+      **Features**
+
+
+      - File browser and code editor
+
+      - Lists of entities, services and events
+
+      - Check config and restart Home Assistant
+
+      - Git support
+
+      - Login and IP allow list
+
+
+      **How to use?**
+
+
+      1. Point the hass-config folder at your Home Assistant
+      config folder in the app settings.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8299.
+
+      3. Edit a file and save.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, change the folder for /hass-config
+        to your Home Assistant config folder.
+
+        2. Set HC_USERNAME and HC_PASSWORD in the app settings to
+        turn on the login.
+  index: /
+  port_map: "8299"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.6.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on causticlab/hass-configurator-docker 0.6.0
+  repo: "https://github.com/danielperna84/hass-configurator"
+  support: "https://github.com/danielperna84/hass-configurator/issues"
