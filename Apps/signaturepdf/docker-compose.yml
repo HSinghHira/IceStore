@@ -1,0 +1,139 @@
+name: signaturepdf
+
+services:
+  signaturepdf:
+    image: ghcr.io/hsinghhira/signaturepdf:latest
+    container_name: signaturepdf
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DEFAULT_LANGUAGE=en_US.UTF-8
+    ports:
+      - target: 80
+        published: "7575"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signaturepdf/icon.png
+    x-casaos:
+      id: com.icestore.signaturepdf
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DEFAULT_LANGUAGE
+          description:
+            en_US: >-
+              The language of the pages, like en_US.UTF-8 or fr_FR.UTF-8.
+              Upstream's default is French.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Signature PDF web page, published on host as 7575
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              PDFs shared for signing by several people. Files you only
+              sign yourself are never stored.
+
+x-casaos:
+  id: com.icestore.signaturepdf
+  architectures:
+    - amd64
+  main: signaturepdf
+  author: HSinghHira
+  category: Productivity
+  developer: "24ème"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signaturepdf/icon.png
+  title:
+    en_US: Signature PDF
+  tagline:
+    en_US: Sign, fill, organize and compress PDF files in your browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/signaturepdf/](https://ic
+      estore.hsinghhira.me/app/signaturepdf/) for full details
+
+      Signature PDF lets you sign PDF documents and work with them in the
+      browser, without sending them to an outside service. Add a
+      signature, initials, text or a stamp, sign with several people
+      through a shared link, merge and reorder pages, edit metadata and
+      make files smaller.
+
+
+      **Features**
+
+
+      - Sign with a drawn, typed or uploaded signature, initials, text or checkmarks
+
+      - Shared signing with several people through one link
+
+      - Organize pages, merge PDFs, rotate and delete pages
+
+      - Edit a PDF's metadata
+
+      - Compress PDFs to make them smaller
+
+      - Files you sign alone stay in your browser and are not kept
+
+
+      **How to use?**
+
+
+      1. Open Signature PDF from the Zima OS dashboard.
+
+      2. Pick Sign, Organize, Metadata or Compress and choose a PDF.
+
+      3. Add your signature, then download the signed PDF, or share it for
+         others to sign.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open Signature PDF from the Zima OS dashboard and choose a PDF.
+
+        3. There is no login. Anyone on your network can use it. More
+           settings, like the largest file size, are listed on the
+           Signature PDF page at
+           https://icestore.hsinghhira.me/app/signaturepdf/ (Variables
+           tab).
+  index: /
+  port_map: "7575"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.11.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on xgaia/signaturepdf 1.11.0 (amd64 only)
+      - Web page on port 7575; shared signing files in /data
+      - Apache's stock default site is turned off, so the app answers on your ZimaOS IP and not only on localhost
+  repo: "https://github.com/24eme/signaturepdf"
+  support: "https://github.com/24eme/signaturepdf/issues"
+  docs: "https://github.com/24eme/signaturepdf/blob/master/installation.md"
