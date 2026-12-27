@@ -1,0 +1,66 @@
+# Kdenlive from IceStore (https://icestore.hsinghhira.me/app/kdenlive/).
+# Generated from Apps/kdenlive/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kdenlive"
+description = "The Kdenlive video editor, running on your home server and used from any browser tab."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:7680/"]
+file_contents = '''
+# Generated from Apps/kdenlive/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kdenlive.yml.
+name: kdenlive
+services:
+  kdenlive:
+    image: ghcr.io/hsinghhira/kdenlive:latest
+    container_name: kdenlive
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: 1gb
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 3001
+      published: '7680'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 8G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''
