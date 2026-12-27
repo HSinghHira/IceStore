@@ -1,0 +1,143 @@
+name: frps
+
+services:
+  frps:
+    image: ghcr.io/hsinghhira/frps:latest
+    container_name: frps
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DASHBOARD_PASSWORD=
+      - FRP_TOKEN=
+    ports:
+      - target: 7500
+        published: "8339"
+        protocol: tcp
+      - target: 7000
+        published: "8340"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frps/icon.png
+    x-casaos:
+      id: com.icestore.frps
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: DASHBOARD_PASSWORD
+          description:
+            en_US: >-
+              Leave it blank: a password is made on the first
+              start and shown in the CREDENTIALS box.
+        - container: FRP_TOKEN
+          description:
+            en_US: >-
+              Leave it blank: a client token is made on the first
+              start and shown in the CREDENTIALS box.
+      ports:
+        - container: "7500"
+          description:
+            en_US: >-
+              frps dashboard (http), published on host as 8339
+        - container: "7000"
+          description:
+            en_US: >-
+              Port frpc clients connect to, published on host as
+              8340
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              frps.toml and the secrets. Back this folder up.
+
+x-casaos:
+  id: com.icestore.frps
+  architectures:
+    - amd64
+    - arm64
+  main: frps
+  author: HSinghHira
+  category: Networking
+  developer: "fatedier"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/frps/icon.png
+  title:
+    en_US: frp Server
+  tagline:
+    en_US: Reach your home apps from outside through your own frp server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/frps/](https://icestore.app/app/frps/) for full details
+
+      frp is a fast reverse proxy that makes a service behind a NAT or
+      firewall reachable from the internet. frps is the server half: run
+      it on a machine with a public address, and frpc clients connect to
+      it and expose their local ports. This app has the frps dashboard
+      and a token made for you.
+
+
+      **Features**
+
+
+      - TCP, UDP, HTTP and HTTPS tunnels
+
+      - Token login for clients
+
+      - Web dashboard with traffic
+
+      - Virtual hosts for HTTP
+
+      - Very light
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box with the
+      token.
+
+      2. On the other machine, set serverAddr, serverPort = 8340
+      and auth.token in frpc.toml.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8339 to see the
+      dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. frps is useful on a server people can reach from the
+        internet. Forward port 8340 to it on your router.
+
+        2. Open the app's logs and find the box marked CREDENTIALS
+        with the dashboard password and the client token.
+
+        3. Each port you want to share needs adding in the app
+        settings too.
+  index: /
+  port_map: "8339"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.69.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on snowdreamtech/frps 0.69.1
+      - Writes frps.toml with a per-install dashboard password and client token
+  repo: "https://github.com/fatedier/frp"
+  support: "https://github.com/fatedier/frp/issues"
