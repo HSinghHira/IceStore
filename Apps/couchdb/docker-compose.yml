@@ -1,0 +1,132 @@
+name: couchdb
+
+services:
+  couchdb:
+    image: ghcr.io/hsinghhira/couchdb:latest
+    container_name: couchdb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5984
+        published: "8219"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/couchdb/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/couchdb/etc/local.d
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/couchdb/icon.png
+    x-casaos:
+      id: com.icestore.couchdb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "5984"
+          description:
+            en_US: >-
+              Apache CouchDB in your browser (http), published
+              on host as 8219
+      volumes:
+        - container: /opt/couchdb/data
+          description:
+            en_US: >-
+              Databases and .icestore-secrets.env with the admin
+              password. Back this folder up.
+        - container: /opt/couchdb/etc/local.d
+          description:
+            en_US: >-
+              CouchDB's own settings (local.ini changes).
+
+x-casaos:
+  id: com.icestore.couchdb
+  architectures:
+    - amd64
+    - arm64
+  main: couchdb
+  author: HSinghHira
+  category: Developer
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/couchdb/icon.png
+  title:
+    en_US: Apache CouchDB
+  tagline:
+    en_US: A JSON document database that syncs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/couchdb/](https://icestore.hsinghhira.me/app/couchdb/) for full details
+
+      Apache CouchDB is a document database that speaks JSON over
+      HTTP. It syncs and replicates between servers and with PouchDB
+      in browsers and phones, which makes it the back end for offline-
+      first apps and for Obsidian LiveSync. Fauxton, its web admin
+      page, lets you manage databases and documents.
+
+
+      **Features**
+
+
+      - JSON documents over a plain HTTP API
+
+      - Replication and sync, also with PouchDB
+
+      - Fauxton web admin
+
+      - MapReduce views and Mango queries
+
+      - Back end for Obsidian Self-hosted LiveSync
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8219/_utils and sign in as
+      admin.
+
+      3. Create a database, or point your app at http://[ZIMAOS-IP-
+      ADDRESS]:8219.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the admin password.
+
+        2. Fauxton, the web admin, is at http://[ZIMAOS-IP-
+        ADDRESS]:8219/_utils.
+  index: /_utils/
+  port_map: "8219"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.5.4"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on couchdb 3.5.4
+      - Makes its own login on first start and shows it in the CREDENTIALS box
+  repo: "https://github.com/apache/couchdb"
+  support: "https://github.com/apache/couchdb/issues"
+  docs: "https://docs.couchdb.org/"
