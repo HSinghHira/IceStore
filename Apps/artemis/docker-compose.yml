@@ -1,0 +1,139 @@
+name: artemis
+
+services:
+  artemis:
+    image: ghcr.io/hsinghhira/artemis:latest
+    container_name: artemis
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ARTEMIS_USER=artemis
+      - ARTEMIS_PASSWORD=
+    ports:
+      - target: 8161
+        published: "8345"
+        protocol: tcp
+      - target: 61616
+        published: "8346"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/instance
+        target: /var/lib/artemis-instance
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/artemis/icon.png
+    x-casaos:
+      id: com.icestore.artemis
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: ARTEMIS_USER
+          description:
+            en_US: >-
+              The broker's admin user.
+        - container: ARTEMIS_PASSWORD
+          description:
+            en_US: >-
+              Leave it blank: a password is made on the first
+              start and shown in the CREDENTIALS box.
+      ports:
+        - container: "8161"
+          description:
+            en_US: >-
+              Artemis web console (http), published on host as
+              8345
+        - container: "61616"
+          description:
+            en_US: >-
+              Broker (CORE, AMQP, OpenWire, MQTT, STOMP),
+              published on host as 8346
+      volumes:
+        - container: /var/lib/artemis-instance
+          description:
+            en_US: >-
+              The broker instance: settings, journal and messages.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.artemis
+  architectures:
+    - amd64
+    - arm64
+  main: artemis
+  author: HSinghHira
+  category: Developer
+  developer: "Apache Software Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/artemis/icon.png
+  title:
+    en_US: ActiveMQ Artemis
+  tagline:
+    en_US: A fast message broker that speaks AMQP, MQTT, STOMP and JMS.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/artemis/](https://icestore.app/app/artemis/) for full details
+
+      Apache ActiveMQ Artemis is a high-performance message broker. Apps
+      send and receive messages through queues and topics with AMQP,
+      MQTT, STOMP, OpenWire or JMS, all on one port, and a web console
+      shows queues, messages and connections.
+
+
+      **Features**
+
+
+      - AMQP, MQTT, STOMP, OpenWire and CORE
+
+      - Queues and topics
+
+      - Persistent journal
+
+      - Web console
+
+      - JMS 2 and Jakarta Messaging
+
+
+      **How to use?**
+
+
+      1. Open the app's logs and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8345/console and sign in.
+
+      3. Point your apps at [ZIMAOS-IP-ADDRESS] port 8346.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the username and password.
+
+        2. Then open http://[ZIMAOS-IP-ADDRESS]:8345/console and
+        sign in.
+  index: /console
+  port_map: "8345"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.44.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on apache/activemq-artemis 2.44.0
+      - A per-install broker password instead of artemis/artemis, shown in the CREDENTIALS box
+  repo: "https://github.com/apache/activemq-artemis"
+  support: "https://github.com/apache/activemq-artemis/issues"
+  docs: "https://activemq.apache.org/components/artemis/documentation/"
