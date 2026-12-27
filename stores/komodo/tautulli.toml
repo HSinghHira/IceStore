@@ -1,0 +1,63 @@
+# Tautulli from IceStore (https://icestore.hsinghhira.me/app/tautulli/).
+# Generated from Apps/tautulli/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "tautulli"
+description = "Watch history, stats and alerts for your Plex Media Server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7624/"]
+file_contents = '''
+# Generated from Apps/tautulli/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/tautulli.yml.
+name: tautulli
+services:
+  tautulli:
+    image: lscr.io/linuxserver/tautulli:v2.19.2-ls257
+    container_name: tautulli
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8181
+      published: '7624'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8181/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
