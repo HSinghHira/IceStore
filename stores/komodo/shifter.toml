@@ -1,0 +1,65 @@
+# Shifter from IceStore (https://icestore.hsinghhira.me/app/shifter/).
+# Generated from Apps/shifter/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "shifter"
+description = "Share files with expiring download links."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7590/"]
+file_contents = '''
+# Generated from Apps/shifter/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/shifter.yml.
+name: shifter
+services:
+  shifter:
+    image: ghcr.io/hsinghhira/shifter:latest
+    container_name: shifter
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SHIFTER_URL=
+    - TIMEZONE=$TZ
+    ports:
+    - target: 8000
+      published: '7590'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/db
+      target: /home/app/web/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/media
+      target: /home/app/web/media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - nc
+      - -z
+      - 127.0.0.1
+      - '8000'
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
