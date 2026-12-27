@@ -1,0 +1,137 @@
+name: parrot-os-desktop
+
+services:
+  parrot-os-desktop:
+    image: ghcr.io/hsinghhira/parrot-os-desktop:latest
+    container_name: parrot-os-desktop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8166"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parrot-os-desktop/icon.png
+    x-casaos:
+      id: com.icestore.parrot-os-desktop
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "6901"
+          description:
+            en_US: >-
+              Parrot OS Desktop in your browser (https),
+              published on host as 8166
+      volumes:
+        - container: /home/kasm-user
+          description:
+            en_US: >-
+              The desktop's home folder: settings, downloads and
+              .icestore-secrets.env with the login. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.parrot-os-desktop
+  architectures:
+    - amd64
+    - arm64
+  main: parrot-os-desktop
+  author: HSinghHira
+  category: Networking
+  developer: "Parrot Security"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parrot-os-desktop/icon.png
+  title:
+    en_US: Parrot OS Desktop
+  tagline:
+    en_US: Parrot OS Desktop on your home server, used from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/parrot-os-desktop/](https://icestore.hsinghhira.me/app/parrot-os-desktop/) for full details
+
+      Parrot OS is a Debian-based system for security, privacy and
+      development. This app runs a Parrot OS 7 desktop on your home
+      server and shows it in a browser tab.
+
+
+      **Features**
+
+
+      - Parrot OS 7 desktop
+
+      - Security and privacy tools from apt
+
+      - Terminal and browser
+
+      - Home folder kept between restarts
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8166 and accept the
+      certificate warning.
+
+      3. Sign in as kasm_user with the password from the CREDENTIALS
+      box.
+
+      4. Open a terminal and install the tools you need.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8166 and accept the
+        browser's warning about the self-signed certificate. Plain http
+        does not work.
+
+        3. Sign in as kasm_user with that password.
+  index: /
+  port_map: "8166"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.19.0"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kasmweb/parrotos-7-desktop 1.19.0
+      - A per-install password for the web desktop (user kasm_user), shown in the CREDENTIALS box; the image's default password is never used
+      - The home folder is kept in /DATA/AppData so settings stay after updates
+  repo: "https://github.com/kasmtech/workspaces-images"
+  support: "https://github.com/kasmtech/workspaces-images/issues"
+  docs: "https://hub.docker.com/r/kasmweb/parrotos-7-desktop"
