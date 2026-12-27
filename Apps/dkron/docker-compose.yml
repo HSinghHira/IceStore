@@ -1,0 +1,116 @@
+name: dkron
+
+services:
+  dkron:
+    image: dkron/dkron:v3.1.11
+    container_name: dkron
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["agent", "--server", "--bootstrap-expect=1", "--data-dir=/dkron.data", "--node-name=dkron"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8267"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /dkron.data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dkron/icon.png
+    x-casaos:
+      id: com.icestore.dkron
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Dkron web page (http), published on host as 8267
+      volumes:
+        - container: /dkron.data
+          description:
+            en_US: >-
+              Dkron's jobs and history. Back this folder up.
+
+x-casaos:
+  id: com.icestore.dkron
+  architectures:
+    - amd64
+    - arm64
+  main: dkron
+  author: HSinghHira
+  category: Developer
+  developer: "Distribworks"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/dkron/icon.png
+  title:
+    en_US: Dkron
+  tagline:
+    en_US: A job scheduler, like cron with a web page and an API.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/dkron/](https://icestore.app/app/dkron/) for full details
+
+      Dkron is a job scheduler: it runs your commands on a schedule like
+      cron, and shows every job, run and its output in a web page. It
+      has a REST API and can run as one server or as a cluster.
+
+
+      **Features**
+
+
+      - Cron schedules and fixed intervals
+
+      - Web page with job history and output
+
+      - REST API
+
+      - Retries and dependent jobs
+
+      - Shell, HTTP and other executors
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8267/ui.
+
+      2. Add a job with a schedule and a command.
+
+      3. Watch its runs in the job's history.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8267/ui after
+        installing.
+
+        2. The page has no password, so keep it on your home
+        network.
+  index: /ui
+  port_map: "8267"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.1.11"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on dkron/dkron v3.1.11
+  repo: "https://github.com/distribworks/dkron"
+  support: "https://github.com/distribworks/dkron/issues"
+  docs: "https://dkron.io/docs/"
