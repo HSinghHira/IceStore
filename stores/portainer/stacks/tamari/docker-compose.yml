@@ -1,0 +1,40 @@
+# Generated from Apps/tamari/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/tamari.yml.
+name: tamari
+services:
+  tamari:
+    image: alexbates/tamari:1.8.1
+    container_name: tamari
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 4888
+      published: '7580'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/appdata
+      target: /app/appdata
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:4888/')
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
