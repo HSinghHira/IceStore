@@ -1,0 +1,150 @@
+name: lazylibrarian
+
+services:
+  lazylibrarian:
+    image: lscr.io/linuxserver/lazylibrarian:87313122-ls431
+    container_name: lazylibrarian
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 5299
+        published: "7632"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5299/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lazylibrarian/icon.png
+    x-casaos:
+      id: com.icestore.lazylibrarian
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user LazyLibrarian runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group LazyLibrarian runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "5299"
+          description:
+            en_US: >-
+              LazyLibrarian web app, published on host as 7632
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              LazyLibrarian's database, settings and logs. Back this
+              folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS storage, so the app sees your media and download
+              folders at the same paths as Sonarr, Radarr and your
+              download client.
+
+x-casaos:
+  id: com.icestore.lazylibrarian
+  architectures:
+    - amd64
+    - arm64
+  main: lazylibrarian
+  author: HSinghHira
+  category: Media
+  developer: "LazyLibrarian team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lazylibrarian/icon.png
+  title:
+    en_US: LazyLibrarian
+  tagline:
+    en_US: Follows authors and fetches their ebooks, audiobooks and magazines.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/lazylibrarian/](https://i
+      cestore.hsinghhira.me/app/lazylibrarian/) for full details
+
+      LazyLibrarian keeps track of the authors and series you like, finds
+      new books, audiobooks, comics and magazines on your Usenet and
+      torrent providers, sends them to your download client and files them
+      in your library, ready for Calibre-Web or your reader.
+
+
+      **Features**
+
+
+      - Follows authors, series and magazines
+
+      - Ebooks, audiobooks, comics and magazines
+
+      - Works with torrent clients and Usenet downloaders
+
+      - Book data from Google Books, OpenLibrary and Goodreads
+
+      - Can send books into Calibre
+
+      - OPDS feed for reader apps
+
+
+      **How to use?**
+
+
+      1. Open LazyLibrarian from the Zima OS dashboard.
+
+      2. In Config, Downloaders, connect your download client.
+
+      3. In Config, Providers, add your providers.
+
+      4. Search for an author and add their books.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set the library folders in Config, Processing to folders under
+           /DATA, like /DATA/Media/Books.
+
+        2. Connect your download client and providers first.
+
+        3. Set a username and password in Config, Interface.
+  index: /
+  port_map: "7632"
+  scheme: http
+  is_uncontrolled: false
+  version: "87313122-ls431"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/lazylibrarian 87313122
+  repo: "https://gitlab.com/LazyLibrarian/LazyLibrarian"
+  support: "https://gitlab.com/LazyLibrarian/LazyLibrarian/issues"
+  docs: "https://lazylibrarian.gitlab.io/"
