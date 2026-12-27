@@ -1,0 +1,148 @@
+name: wireshark
+
+services:
+  wireshark:
+    image: ghcr.io/hsinghhira/wireshark:latest
+    container_name: wireshark
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    shm_size: "1gb"
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - CUSTOM_HTTPS_PORT=8238
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wireshark/icon.png
+    x-casaos:
+      id: com.icestore.wireshark
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Wireshark runs as. It is filled in by
+              ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Wireshark runs as. It is filled in by
+              ZimaOS.
+        - container: CUSTOM_HTTPS_PORT
+          description:
+            en_US: >-
+              The https port for the web desktop. On the host
+              network it must be a free port; 8238 is the one
+              IceStore set aside.
+      ports:
+        - container: "8238"
+          description:
+            en_US: >-
+              Wireshark in your browser (https), on the host
+              network, published on host as 8238
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The desktop's home folder: settings, saved captures
+              and .icestore-secrets.env with the login. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.wireshark
+  architectures:
+    - amd64
+    - arm64
+  main: wireshark
+  author: HSinghHira
+  category: Networking
+  developer: "Wireshark Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wireshark/icon.png
+  title:
+    en_US: Wireshark
+  tagline:
+    en_US: Wireshark's network packet analyser in a desktop in your browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/wireshark/](https://icestore.app/app/wireshark/) for full details
+
+      Wireshark captures network traffic and shows every packet, with
+      filters and decoders for hundreds of protocols. This app runs
+      Wireshark in a small Linux desktop on your home server and shows
+      it in your browser tab. It runs on the host network with the
+      capture rights it needs, so it sees the server's own traffic.
+
+
+      **Features**
+
+
+      - Live capture from the server's network cards
+
+      - Decoders for hundreds of protocols
+
+      - Display and capture filters
+
+      - Open and save pcap files
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8238 and accept the
+      certificate warning.
+
+      3. Sign in with the username and password from the
+      CREDENTIALS box.
+
+      4. Pick a network card and start a capture.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS
+        with the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8238 and accept the
+        browser's warning about the self-signed certificate. Plain
+        http does not work.
+
+        3. Files you save stay in /DATA/AppData/wireshark/config.
+  index: /
+  port_map: "8238"
+  scheme: https
+  is_uncontrolled: false
+  version: "4.6.11-r0-ls340"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/wireshark 4.6.11-r0-ls340
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+      - Host network and NET_ADMIN so Wireshark can capture the server's traffic
+  repo: "https://github.com/linuxserver/docker-wireshark"
+  support: "https://github.com/linuxserver/docker-wireshark/issues"
+  docs: "https://docs.linuxserver.io/images/docker-wireshark/"
