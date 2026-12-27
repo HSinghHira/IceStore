@@ -1,0 +1,122 @@
+name: cratedb
+
+services:
+  cratedb:
+    image: crate:6.5.3
+    container_name: cratedb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["crate", "-Cdiscovery.type=single-node"]
+    environment:
+      - TZ=$TZ
+      - CRATE_HEAP_SIZE=1g
+    ports:
+      - target: 4200
+        published: "8318"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cratedb/icon.png
+    x-casaos:
+      id: com.icestore.cratedb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: CRATE_HEAP_SIZE
+          description:
+            en_US: >-
+              Memory for CrateDB. About half of the app's memory
+              limit.
+      ports:
+        - container: "4200"
+          description:
+            en_US: >-
+              CrateDB web page (http), published on host as 8318
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              CrateDB's tables. Back this folder up.
+
+x-casaos:
+  id: com.icestore.cratedb
+  architectures:
+    - amd64
+    - arm64
+  main: cratedb
+  author: HSinghHira
+  category: Developer
+  developer: "Crate.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/cratedb/icon.png
+  title:
+    en_US: CrateDB
+  tagline:
+    en_US: A distributed SQL database for large amounts of data and search.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/cratedb/](https://icestore.app/app/cratedb/) for full details
+
+      CrateDB is a distributed SQL database for large data sets. It
+      stores tables, JSON objects, full-text search and vectors, answers
+      SQL fast, and has an admin web page for queries and the cluster.
+      This app runs one node.
+
+
+      **Features**
+
+
+      - SQL on large data sets
+
+      - JSON objects and full-text search
+
+      - Vector search
+
+      - PostgreSQL wire protocol
+
+      - Admin web page
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8318.
+
+      2. Use the console to make tables and run SQL.
+
+      3. Connect apps with the PostgreSQL protocol or HTTP.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8318 after installing.
+
+        2. The admin page has no password at first (user crate).
+        Keep it on your home network.
+  index: /
+  port_map: "8318"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.5.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on crate 6.5.3
+  repo: "https://github.com/crate/crate"
+  support: "https://github.com/crate/crate/issues"
+  docs: "https://cratedb.com/docs/"
