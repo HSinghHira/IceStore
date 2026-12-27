@@ -1,0 +1,64 @@
+# HiveDock from IceStore (https://icestore.hsinghhira.me/app/hivedock/).
+# Generated from Apps/hivedock/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "hivedock"
+description = "A Docker compose manager with an undo button and a dashboard that builds itself."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7859/"]
+file_contents = '''
+# Generated from Apps/hivedock/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/hivedock.yml.
+name: hivedock
+services:
+  hivedock:
+    image: ghcr.io/rodzalendo/hivedock:1.3.6
+    container_name: hivedock
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - STACKS_DIR=${APPDATA}/stacks
+    ports:
+    - target: 5001
+      published: '7859'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/stacks
+      target: ${APPDATA}/stacks
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1:5001/api/health >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

@@ -1,0 +1,39 @@
+# Generated from Apps/nanohive/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/nanohive.yml.
+name: nanohive
+services:
+  nanohive:
+    image: ghcr.io/rodzalendo/nanohive-abs-theme:3.0.4
+    container_name: nanohive
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ABS_UPSTREAM=http://172.17.0.1:6811
+    ports:
+    - target: 80
+      published: '7621'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data/nh
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1/_nh/core.js >/dev/null 2>&1 || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
