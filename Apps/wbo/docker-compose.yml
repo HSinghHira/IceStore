@@ -1,0 +1,130 @@
+name: wbo
+
+services:
+  wbo:
+    image: lovasoa/wbo:v2.18.67
+    container_name: wbo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7544"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/boards
+        target: /opt/app/server-data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wbo/icon.png
+    x-casaos:
+      id: com.icestore.wbo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              WBO whiteboard, published on host as 7544
+      volumes:
+        - container: /opt/app/server-data
+          description:
+            en_US: >-
+              Every board, saved as board-<name>.svg, plus
+              state/wbo.sqlite with moderation history. Back this folder
+              up while the app is stopped.
+
+x-casaos:
+  id: com.icestore.wbo
+  architectures:
+    - amd64
+    - arm64
+  main: wbo
+  author: HSinghHira
+  category: Productivity
+  developer: "lovasoa"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wbo/icon.png
+  title:
+    en_US: WBO
+  tagline:
+    en_US: A free online whiteboard you share with a link and draw on together.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/wbo/](https://icestore.hs
+      inghhira.me/app/wbo/) for full details
+
+      WBO is a collaborative whiteboard in the browser. Open a board, send
+      its link, and everyone can draw, write and add shapes on the same
+      board at the same time. Boards are saved on your server as SVG
+      files.
+
+
+      **Features**
+
+
+      - Draw together in real time with pencil, shapes, lines, arrows and text
+
+      - Unlimited board size, with zoom and pan
+
+      - Named boards you can share with a link, or a random new board
+
+      - Boards saved as SVG files you can download
+
+      - Optional sign-in with JWT tokens and moderators
+
+      - Works on phones and tablets with touch
+
+
+      **How to use?**
+
+
+      1. Open WBO from the Zima OS dashboard.
+
+      2. Type a board name, or click to make a random board.
+
+      3. Share the board's address, with your ZimaOS IP, so others can
+         join.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. It is ready in a few seconds.
+
+        2. Open WBO from the Zima OS dashboard and make a board.
+
+        3. To draw with others, send them the board's address, like
+           http://192.168.1.20:7544/boards/myboard.
+
+        4. Anyone on your network can open and draw on any board. More
+           settings, like board sign-in, are listed on the WBO page at
+           https://icestore.hsinghhira.me/app/wbo/ (Variables tab).
+  index: /
+  port_map: "7544"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.18.67"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on lovasoa/wbo v2.18.67
+      - Web page on port 7544, boards in /opt/app/server-data
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes
+  repo: "https://github.com/lovasoa/whitebophir"
+  support: "https://github.com/lovasoa/whitebophir/issues"
+  docs: "https://github.com/lovasoa/whitebophir/wiki"
