@@ -1,0 +1,141 @@
+name: vault
+
+services:
+  vault:
+    image: hashicorp/vault:2.2.3
+    container_name: vault
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command: ["server"]
+    environment:
+      - TZ=$TZ
+      - VAULT_LOCAL_CONFIG={"storage":{"file":{"path":"/vault/file"}},"listener":[{"tcp":{"address":"0.0.0.0:8200","tls_disable":true}}],"ui":true,"disable_mlock":true,"api_addr":"http://127.0.0.1:8200"}
+    ports:
+      - target: 8200
+        published: "8311"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/file
+        target: /vault/file
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /vault/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vault/icon.png
+    x-casaos:
+      id: com.icestore.vault
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+        - container: VAULT_LOCAL_CONFIG
+          description:
+            en_US: >-
+              Vault's settings: file storage in /vault/file, the
+              web page on, plain http.
+      ports:
+        - container: "8200"
+          description:
+            en_US: >-
+              HashiCorp Vault web page (http), published on host
+              as 8311
+      volumes:
+        - container: /vault/file
+          description:
+            en_US: >-
+              Vault's encrypted storage. Back this folder up, with
+              your unseal keys kept apart.
+        - container: /vault/logs
+          description:
+            en_US: >-
+              Audit logs.
+
+x-casaos:
+  id: com.icestore.vault
+  architectures:
+    - amd64
+    - arm64
+  main: vault
+  author: HSinghHira
+  category: Developer
+  developer: "HashiCorp"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vault/icon.png
+  title:
+    en_US: HashiCorp Vault
+  tagline:
+    en_US: Store and control access to secrets, keys and certificates.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/vault/](https://icestore.app/app/vault/) for full details
+
+      HashiCorp Vault keeps secrets such as passwords, API keys and
+      certificates safe, controls who can read them, and keeps an audit
+      log. It can also make short-lived database logins and act as a
+      certificate authority. This app runs one Vault server with file
+      storage and the web page on.
+
+
+      **Features**
+
+
+      - Encrypted key-value secrets
+
+      - Policies and many sign-in methods
+
+      - Dynamic database logins
+
+      - PKI certificate authority
+
+      - Web page and API
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8311.
+
+      2. Initialise Vault and save the unseal keys and root token
+      somewhere safe.
+
+      3. Unseal it with the keys and sign in with the root token.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8311 right after
+        installing and initialise Vault, because the first person
+        to do it gets the keys.
+
+        2. Save the unseal keys and root token. Without them
+        nobody can open the data.
+
+        3. After every restart, Vault is sealed again and needs
+        the unseal keys.
+  index: /
+  port_map: "8311"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.3"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on hashicorp/vault 2.2.3
+  repo: "https://github.com/hashicorp/vault"
+  support: "https://github.com/hashicorp/vault/issues"
+  docs: "https://developer.hashicorp.com/vault/docs"
