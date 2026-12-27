@@ -1,0 +1,62 @@
+# MLflow from IceStore (https://icestore.hsinghhira.me/app/mlflow/).
+# Generated from Apps/mlflow/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mlflow"
+description = "Track machine learning experiments and models."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8191/"]
+file_contents = '''
+# Generated from Apps/mlflow/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mlflow.yml.
+name: mlflow
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    container_name: mlflow
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+    - mlflow
+    - server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '5000'
+    - --backend-store-uri
+    - sqlite:////mlflow/mlflow.db
+    - --artifacts-destination
+    - /mlflow/artifacts
+    - --allowed-hosts
+    - '*'
+    - --workers
+    - '2'
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 5000
+      published: '8191'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /mlflow
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

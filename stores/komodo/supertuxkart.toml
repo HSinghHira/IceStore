@@ -1,0 +1,56 @@
+# SuperTuxKart from IceStore (https://icestore.hsinghhira.me/app/supertuxkart/).
+# Generated from Apps/supertuxkart/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "supertuxkart"
+description = "SuperTuxKart on your home server, used from any browser tab."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8151/"]
+file_contents = '''
+# Generated from Apps/supertuxkart/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/supertuxkart.yml.
+name: supertuxkart
+services:
+  supertuxkart:
+    image: ghcr.io/hsinghhira/supertuxkart:latest
+    container_name: supertuxkart
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: 1gb
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 6901
+      published: '8151'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/home
+      target: /home/kasm-user
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c '</dev/tcp/127.0.0.1/6901' || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

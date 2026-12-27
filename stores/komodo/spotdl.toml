@@ -1,0 +1,56 @@
+# spotDL from IceStore (https://icestore.hsinghhira.me/app/spotdl/).
+# Generated from Apps/spotdl/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "spotdl"
+description = "Download Spotify songs and playlists from YouTube Music."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8204/"]
+file_contents = '''
+# Generated from Apps/spotdl/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/spotdl.yml.
+name: spotdl
+services:
+  spotdl:
+    image: spotdl/spotify-downloader:v4.6.0
+    container_name: spotdl
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    command:
+    - web
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8800'
+    - --keep-alive
+    - --web-use-output-dir
+    - --output
+    - /music
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8800
+      published: '8204'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${MEDIA_PATH}/Music/spotDL
+      target: /music
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+MEDIA_PATH=/srv/media
+'''

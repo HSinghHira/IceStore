@@ -1,0 +1,53 @@
+# MusicBrainz Picard from IceStore (https://icestore.hsinghhira.me/app/musicbrainz-picard/).
+# Generated from Apps/musicbrainz-picard/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "musicbrainz-picard"
+description = "MusicBrainz Picard on your home server, used from any browser tab."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8129/"]
+file_contents = '''
+# Generated from Apps/musicbrainz-picard/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/musicbrainz-picard.yml.
+name: musicbrainz-picard
+services:
+  musicbrainz-picard:
+    image: ghcr.io/hsinghhira/musicbrainz-picard:latest
+    container_name: musicbrainz-picard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - USER_ID=0
+    - GROUP_ID=0
+    ports:
+    - target: 5800
+      published: '8129'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 128M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
