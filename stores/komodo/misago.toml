@@ -1,0 +1,62 @@
+# Misago from IceStore (https://icestore.hsinghhira.me/app/misago/).
+# Generated from Apps/misago/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "misago"
+description = "A modern, fast forum for your community."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:7537/"]
+file_contents = '''
+# Generated from Apps/misago/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/misago.yml.
+name: misago
+services:
+  misago:
+    image: ghcr.io/hsinghhira/misago:latest
+    container_name: misago
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:7537
+    - ADMIN_EMAIL=admin@example.com
+    ports:
+    - target: 8080
+      published: '7537'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fs
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
