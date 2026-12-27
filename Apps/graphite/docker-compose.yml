@@ -1,0 +1,130 @@
+name: graphite
+
+services:
+  graphite:
+    image: graphiteapp/graphite-statsd:1.1.10-5
+    container_name: graphite
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "8331"
+        protocol: tcp
+      - target: 2003
+        published: "8332"
+        protocol: tcp
+      - target: 8125
+        published: "8333"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /opt/graphite/storage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/graphite/icon.png
+    x-casaos:
+      id: com.icestore.graphite
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Graphite web page (http), published on host as 8331
+        - container: "2003"
+          description:
+            en_US: >-
+              Carbon plaintext, published on host as 8332
+        - container: "8125"
+          description:
+            en_US: >-
+              StatsD, published on host as 8333
+      volumes:
+        - container: /opt/graphite/storage
+          description:
+            en_US: >-
+              Stored metrics. Back this folder up.
+
+x-casaos:
+  id: com.icestore.graphite
+  architectures:
+    - amd64
+    - arm64
+  main: graphite
+  author: HSinghHira
+  category: Developer
+  developer: "Graphite Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/graphite/icon.png
+  title:
+    en_US: Graphite
+  tagline:
+    en_US: Stores numbers over time and draws graphs, with StatsD built in.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/graphite/](https://icestore.app/app/graphite/) for full details
+
+      Graphite stores numeric time-series data and draws graphs of it.
+      This image bundles Graphite-web, Carbon and StatsD, so your apps
+      can send metrics over the plaintext protocol or StatsD and you can
+      graph them, or use it as a Grafana data source.
+
+
+      **Features**
+
+
+      - Carbon plaintext and pickle protocols
+
+      - StatsD built in
+
+      - Graphite-web for graphs
+
+      - Functions for maths on series
+
+      - Grafana data source
+
+
+      **How to use?**
+
+
+      1. Send metrics to [ZIMAOS-IP-ADDRESS] port 8332, or StatsD
+      to UDP port 8333.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8331.
+
+      3. Add Graphite in Grafana with this address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8331 after installing.
+
+        2. Apps send metrics to port 8332 (Carbon) or UDP port
+        8333 (StatsD).
+  index: /
+  port_map: "8331"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.10-5"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on graphiteapp/graphite-statsd 1.1.10-5
+  repo: "https://github.com/graphite-project/docker-graphite-statsd"
+  support: "https://github.com/graphite-project/docker-graphite-statsd/issues"
+  docs: "https://graphite.readthedocs.io/"
