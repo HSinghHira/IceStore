@@ -1,0 +1,163 @@
+name: resilio-sync
+
+services:
+  resilio-sync:
+    image: lscr.io/linuxserver/resilio-sync:3.1.2.1076-1-ls272
+    container_name: resilio-sync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8888
+        published: "7635"
+        protocol: tcp
+      - target: 7642
+        published: "7642"
+        protocol: tcp
+      - target: 7642
+        published: "7642"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /sync
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8888/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/resilio-sync/icon.png
+    x-casaos:
+      id: com.icestore.resilio-sync
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Resilio Sync runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Resilio Sync runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              Resilio Sync web app, published on host as 7635
+        - container: "7642"
+          description:
+            en_US: >-
+              Sync connections from your other devices (TCP), published on
+              host as 7642. Set it as the listening port in Preferences.
+        - container: "7642"
+          description:
+            en_US: >-
+              Sync connections from your other devices (UDP), published on
+              host as 7642
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Resilio Sync's settings and the state of your folders. Back
+              this folder up.
+        - container: /sync
+          description:
+            en_US: >-
+              Your ZimaOS storage, so you can sync any folder under /DATA.
+
+x-casaos:
+  id: com.icestore.resilio-sync
+  architectures:
+    - amd64
+    - arm64
+  main: resilio-sync
+  author: HSinghHira
+  category: Productivity
+  developer: "Resilio Inc."
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/resilio-sync/icon.png
+  title:
+    en_US: Resilio Sync
+  tagline:
+    en_US: Peer-to-peer file sync between your devices, with no cloud in between.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/resilio-
+      sync/](https://icestore.hsinghhira.me/app/resilio-sync/) for full
+      details
+
+      Resilio Sync keeps folders the same on your computers, phones and
+      your home server, sending files straight between your devices over
+      the BitTorrent protocol. Share a folder with a key or link, choose
+      read-only or full access, and sync only what you need.
+
+
+      **Features**
+
+
+      - Syncs folders straight between your devices
+
+      - Apps for Windows, macOS, Linux, Android and iOS
+
+      - Share folders with keys or links, read-only or read and write
+
+      - Selective sync and encrypted folders
+
+      - Works across your home network and the internet
+
+
+      **How to use?**
+
+
+      1. Open Resilio Sync from the Zima OS dashboard and make your
+         username and password.
+
+      2. Add a folder under /sync, which is your /DATA storage.
+
+      3. Share its key with the Resilio Sync app on your other devices.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make your username and password on first visit.
+
+        2. Folders you sync live under /sync in the app, which is /DATA on
+           ZimaOS.
+
+        3. In Preferences, Advanced, set the listening port to 7642 so
+           your devices can connect straight to the server.
+  index: /gui/
+  port_map: "7635"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.1.2.1076-1-ls272"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/resilio-sync 3.1.2.1076-1
+  repo: "https://github.com/linuxserver/docker-resilio-sync"
+  support: "https://github.com/linuxserver/docker-resilio-sync/issues"
+  docs: "https://help.resilio.com/"
