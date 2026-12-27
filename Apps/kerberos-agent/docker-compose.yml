@@ -1,0 +1,132 @@
+name: kerberos-agent
+
+services:
+  kerberos-agent:
+    image: ghcr.io/hsinghhira/kerberos-agent:latest
+    container_name: kerberos-agent
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "8230"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/agent/data/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/recordings
+        target: /home/agent/data/recordings
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kerberos-agent/icon.png
+    x-casaos:
+      id: com.icestore.kerberos-agent
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS
+              time zone. Leave it unless you need another.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Kerberos Agent in your browser (http), published
+              on host as 8230
+      volumes:
+        - container: /home/agent/data/config
+          description:
+            en_US: >-
+              Camera settings and .icestore-secrets.env with the
+              login. Back this folder up.
+        - container: /home/agent/data/recordings
+          description:
+            en_US: >-
+              Recordings.
+
+x-casaos:
+  id: com.icestore.kerberos-agent
+  architectures:
+    - amd64
+    - arm64
+  main: kerberos-agent
+  author: HSinghHira
+  category: Home
+  developer: "Kerberos.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kerberos-agent/icon.png
+  title:
+    en_US: Kerberos Agent
+  tagline:
+    en_US: Video surveillance for one IP camera.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/kerberos-agent/](https://icestore.hsinghhira.me/app/kerberos-agent/) for full details
+
+      Kerberos Agent is open-source video surveillance for one camera.
+      Connect an IP camera over RTSP or ONVIF, record on motion or all
+      the time, watch live in the browser and send recordings to
+      Kerberos Hub, Vault or cloud storage. Install the app once per
+      camera.
+
+
+      **Features**
+
+
+      - Live view in the browser
+
+      - Motion or continuous recording
+
+      - RTSP and ONVIF cameras
+
+      - MQTT and webhooks
+
+      - Upload to Kerberos Hub, Vault or cloud storage
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+      CREDENTIALS.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8230 and sign in.
+
+      3. Enter your camera's RTSP address in Settings, Camera.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+        the login.
+
+        2. Recordings are saved in /DATA/AppData/kerberos-
+        agent/recordings.
+
+        3. Use one app per camera.
+  index: /
+  port_map: "8230"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.16.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kerberos/agent v3.16.2
+      - Makes its own login on first start and shows it in the CREDENTIALS box
+  repo: "https://github.com/kerberos-io/agent"
+  support: "https://github.com/kerberos-io/agent/issues"
+  docs: "https://doc.kerberos.io/agent/"
