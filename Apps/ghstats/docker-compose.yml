@@ -1,0 +1,153 @@
+name: ghstats
+
+services:
+  ghstats:
+    image: ghcr.io/vladkens/ghstats:v0.12.2
+    container_name: ghstats
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - GITHUB_TOKEN=
+    ports:
+      - target: 8080
+        published: "7582"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ghstats/icon.png
+    x-casaos:
+      id: com.icestore.ghstats
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: GITHUB_TOKEN
+          description:
+            en_US: >-
+              Required. A GitHub personal access token (classic, with the
+              public_repo scope, or repo for private repos too). ghstats
+              won't start without it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              ghstats dashboard, badges and API, published on host as 7582
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The ghstats database (ghstats.db) with all the traffic
+              history it has collected. Back this folder up.
+
+x-casaos:
+  id: com.icestore.ghstats
+  architectures:
+    - amd64
+    - arm64
+  main: ghstats
+  author: HSinghHira
+  category: Developer
+  developer: "vladkens"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ghstats/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ghstats/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ghstats/screenshot-1.png
+  title:
+    en_US: ghstats
+  tagline:
+    en_US: Keep your GitHub traffic stats for longer than 14 days.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/ghstats/](https://icestor
+      e.hsinghhira.me/app/ghstats/) for full details
+
+      ghstats saves the views, clones, stars and downloads of your GitHub
+      repositories every hour, so the history GitHub drops after 14 days
+      stays with you. Browse it on a dashboard with charts per repo, or
+      show it off with badges.
+
+
+      **Features**
+
+
+      - Hourly sync of views, clones, referrers, popular paths, stars and forks
+
+      - Release download counts and star history
+
+      - Charts for 7 days, 30 days, 90 days, a year or all time
+
+      - Filters to pick which repos are collected and which are shown
+
+      - SVG badges and cards for your READMEs and website
+
+      - One small app with a single SQLite database
+
+
+      **How to use?**
+
+
+      1. On GitHub, open Settings, Developer settings, Personal access
+         tokens, Tokens (classic) and make a token with the public_repo
+         scope.
+
+      2. Put it in GITHUB_TOKEN in the app settings and start ghstats.
+
+      3. Open ghstats from the Zima OS dashboard. The first sync runs at
+         start, then every hour.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make a GitHub token (classic) with the public_repo scope, or
+           repo for private repos too.
+
+        2. Paste it into GITHUB_TOKEN before you install. ghstats won't
+           start without it.
+
+        3. Start the installation. It is ready in a few seconds and syncs
+           your repos right away.
+
+        4. The dashboard has no sign-in. Anyone on your network can see
+           it, so don't put it on the internet if your stats are private.
+
+        5. More settings, like filters and the sync schedule, are listed
+           on the ghstats page at
+           https://icestore.hsinghhira.me/app/ghstats/ (Variables tab).
+           You can add them now or later in the app settings.
+  index: /
+  port_map: "7582"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.12.2"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/vladkens/ghstats v0.12.2
+      - Dashboard on port 7582, database in /app/data
+      - Runs as root (user 0:0) so it can write to the folder ZimaOS makes
+  repo: "https://github.com/vladkens/ghstats"
+  support: "https://github.com/vladkens/ghstats/issues"
+  docs: "https://github.com/vladkens/ghstats#readme"
