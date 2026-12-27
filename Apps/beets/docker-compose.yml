@@ -1,0 +1,157 @@
+name: beets
+
+services:
+  beets:
+    image: lscr.io/linuxserver/beets:2.15.0-ls367
+    container_name: beets
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8337
+        published: "7633"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8337/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beets/icon.png
+    x-casaos:
+      id: com.icestore.beets
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user beets runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group beets runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8337"
+          description:
+            en_US: >-
+              beets web app, published on host as 7633
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              beets' config.yaml, its music library database and logs.
+              Back this folder up.
+        - container: /music
+          description:
+            en_US: >-
+              Your music library, where beets keeps the sorted files.
+        - container: /downloads
+          description:
+            en_US: >-
+              Where beets finds new music to import.
+
+x-casaos:
+  id: com.icestore.beets
+  architectures:
+    - amd64
+    - arm64
+  main: beets
+  author: HSinghHira
+  category: Media
+  developer: "beets team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beets/icon.png
+  title:
+    en_US: beets
+  tagline:
+    en_US: The music geek's library manager, with a simple web player.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/beets/](https://icestore.
+      hsinghhira.me/app/beets/) for full details
+
+      beets sorts and tags your music collection. It matches your files
+      against MusicBrainz, fixes tags, fetches album art and lyrics and
+      renames everything into a tidy library. Its web plugin lets you
+      browse and play the library in your browser.
+
+
+      **Features**
+
+
+      - Matches albums against MusicBrainz and fixes tags
+
+      - Album art, lyrics, ReplayGain and many more plugins
+
+      - Renames and sorts files into one tidy library
+
+      - Search your library and play it in the browser
+
+      - Imports new music from your downloads folder
+
+
+      **How to use?**
+
+
+      1. Open beets from the Zima OS dashboard to browse your library.
+
+      2. Open a terminal for the beets container in ZimaOS.
+
+      3. Run beet import /downloads to sort new music into /music.
+
+      4. Edit config.yaml in /DATA/AppData/beets/config to add plugins.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your library is /DATA/Media/Music and new music goes in
+           /DATA/Downloads.
+
+        2. Import music by running beet import /downloads in the
+           container's terminal.
+
+        3. Plugins and settings are in
+           /DATA/AppData/beets/config/config.yaml.
+  index: /
+  port_map: "7633"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.15.0-ls367"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/beets 2.15.0
+  repo: "https://github.com/beetbox/beets"
+  support: "https://github.com/beetbox/beets/issues"
+  docs: "https://beets.readthedocs.io/"
