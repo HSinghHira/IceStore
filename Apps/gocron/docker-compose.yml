@@ -1,0 +1,151 @@
+name: gocron
+
+services:
+  gocron:
+    image: ghcr.io/flohoss/gocron:2026.12.1
+    container_name: gocron
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GC_TIME_ZONE=$TZ
+    ports:
+      - target: 8156
+        published: "7586"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8156/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/icon.png
+    x-casaos:
+      id: com.icestore.gocron
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: GC_TIME_ZONE
+          description:
+            en_US: >-
+              The time zone schedules run in. It is filled in from your
+              ZimaOS time zone.
+      ports:
+        - container: "8156"
+          description:
+            en_US: >-
+              GoCron web page and API, published on host as 7586
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              GoCron's config.yaml with your jobs (made with examples on
+              first start) and the SQLite database of runs and logs. Back
+              this folder up.
+
+x-casaos:
+  id: com.icestore.gocron
+  architectures:
+    - amd64
+    - arm64
+  main: gocron
+  author: HSinghHira
+  category: Developer
+  developer: "Florian Hoss"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gocron/screenshot-1.png
+  title:
+    en_US: GoCron
+  tagline:
+    en_US: Run scheduled jobs from one YAML file and watch them in a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.hsinghhira.me/app/gocron/](https://icestore
+      .hsinghhira.me/app/gocron/) for full details
+
+      GoCron is a small task scheduler. Write your jobs and their cron
+      schedules in one YAML file, and GoCron runs them, retries failures,
+      keeps their logs and lets you start any job by hand from a clean web
+      page. It can install backup tools like restic, borg and rclone for
+      you.
+
+
+      **Features**
+
+
+      - Jobs, schedules and environment variables in one YAML file, reloaded live
+
+      - Standard cron schedules, timeouts, retries and pre and post commands
+
+      - Web page to see jobs, run them by hand and read their logs live
+
+      - A terminal in the web page, limited to commands you allow
+
+      - Health check callbacks when a job starts, ends or fails
+
+      - Optional restic, borgbackup, rclone and other tools, and OIDC sign-in
+
+
+      **How to use?**
+
+
+      1. Open GoCron from the Zima OS dashboard. You see the example jobs.
+
+      2. Open /DATA/AppData/gocron/config/config.yaml in the Files app and
+         write your own jobs.
+
+      3. Save the file. GoCron picks up the changes by itself.
+
+      4. Click a job to run it now and read its log.
+  tips:
+    before_install:
+      en_US: >-
+        1. Start the installation. The first start takes a minute or two
+           while GoCron installs the tools listed in its config.
+
+        2. Open GoCron from the Zima OS dashboard. Your jobs are in
+           /DATA/AppData/gocron/config/config.yaml.
+
+        3. The web page has no sign-in. Anyone on your network can run
+           your jobs, so keep it off the internet or turn on OIDC.
+
+        4. Jobs run inside the GoCron container. To back up a folder, add
+           it as a volume in the app settings first.
+  index: /
+  port_map: "7586"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12.1"
+  update_at: "2026-12-27"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/flohoss/gocron 2026.12.1
+      - Web page on port 7586, config and database in /app/config
+      - The time zone comes from ZimaOS through GC_TIME_ZONE
+  repo: "https://github.com/flohoss/gocron"
+  support: "https://github.com/flohoss/gocron/issues"
+  docs: "https://github.com/flohoss/gocron#configuration"
