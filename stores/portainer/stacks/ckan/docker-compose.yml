@@ -1,0 +1,53 @@
+# Generated from Apps/ckan/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/ckan.yml.
+name: ckan
+services:
+  ckan:
+    image: ghcr.io/hsinghhira/ckan:latest
+    container_name: ckan
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - CKAN_SITE_URL=http://${SERVER_IP}:8488
+    - CKAN_SYSADMIN_NAME=ckan_admin
+    - CKAN_SYSADMIN_EMAIL=admin@example.com
+    ports:
+    - target: 5000
+      published: '8488'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  solr:
+    image: ckan/ckan-solr:2.12-solr9.9
+    container_name: ckan-solr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data/solr
+      target: /var/solr
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 16M
