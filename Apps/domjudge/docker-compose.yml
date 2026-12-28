@@ -1,0 +1,167 @@
+name: domjudge
+
+services:
+  domjudge:
+    image: ghcr.io/hsinghhira/domjudge:latest
+    container_name: domjudge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - CONTAINER_TIMEZONE=$TZ
+    ports:
+      - target: 80
+        published: "8483"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/icon.png
+    x-casaos:
+      id: com.icestore.domjudge
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: CONTAINER_TIMEZONE
+          description:
+            en_US: >-
+              Time zone for contest times.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              DOMjudge web site (jury, teams and scoreboard), published on
+              host as 8483
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, DOMjudge's secrets (admin and judgehost
+              passwords) and the secrets file.
+
+  domjudge-judgehost:
+    image: domjudge/judgehost:9.0.3
+    container_name: domjudge-judgehost
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      - domjudge
+    environment:
+      - TZ=$TZ
+      - DOMSERVER_BASEURL=http://domjudge/
+      - JUDGEDAEMON_PASSWORD_FILE=/shared/password
+      - DAEMON_ID=0
+      - CONTAINER_TIMEZONE=$TZ
+    privileged: true
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data/judgehost
+        target: /shared
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /sys/fs/cgroup
+        target: /sys/fs/cgroup
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.domjudge
+  architectures:
+    - amd64
+    - arm64
+  main: domjudge
+  author: HSinghHira
+  category: Others
+  developer: "DOMjudge"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/domjudge/screenshot-1.png
+  title:
+    en_US: DOMjudge
+  tagline:
+    en_US: Programming contest system used at the ICPC, with a judge built in.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/domjudge/](https://icestore.app/app/domjudge/) for full details
+
+      DOMjudge runs programming contests. Teams submit solutions in C,
+      C++, Java, Python, Kotlin and more, a judgehost compiles and
+      runs them in a sandbox against your test data, and the live
+      scoreboard shows the standings. The jury manages problems,
+      teams, clarifications and rejudging in the web interface. It is
+      the system used at the ICPC World Finals. This app runs the
+      domserver (with MariaDB inside) and one judgehost next to it.
+
+
+      **Features**
+
+
+      - Web interface for jury, teams and the public scoreboard
+
+      - Judgehost that compiles and runs submissions in a sandbox
+
+      - Many languages, custom validators and interactive problems
+
+      - Clarifications, balloons and rejudging
+
+      - Import problems in the Kattis/ICPC problem package format
+
+      - REST API compatible with the CCS specification
+
+
+      **How to use?**
+
+
+      1. Open DOMjudge and sign in as admin with the password from the app's log or the data folder.
+
+      2. Add a contest, problems with test data, and teams.
+
+      3. Teams sign in and submit; the judgehost judges them and the scoreboard updates.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign in as admin. The first password is made on the first
+        start, shown in the app's log and saved in
+        /DATA/AppData/domjudge/data/etc/initial_admin_password.secret
+        (open it with the Files app).
+
+        2. The judgehost runs privileged with access to the host's
+        cgroups, as DOMjudge needs to limit each submission's time and
+        memory.
+  index: /
+  port_map: "8483"
+  scheme: http
+  is_uncontrolled: false
+  version: "9.0.3"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on domjudge/domserver 9.0.3
+  repo: "https://github.com/DOMjudge/domjudge"
+  support: "https://github.com/DOMjudge/domjudge/issues"
+  docs: "https://www.domjudge.org/docs/manual/main/"
