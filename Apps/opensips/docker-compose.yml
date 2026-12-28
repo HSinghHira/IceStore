@@ -1,0 +1,121 @@
+name: opensips
+
+services:
+  opensips:
+    image: ghcr.io/hsinghhira/opensips:latest
+    container_name: opensips
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8423
+        published: "8423"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensips/icon.png
+    x-casaos:
+      id: com.icestore.opensips
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8423"
+          description:
+            en_US: >-
+              SIP over UDP, published on host as 8423
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              opensips.cfg and the other OpenSIPS config files.
+
+x-casaos:
+  id: com.icestore.opensips
+  architectures:
+    - amd64
+  main: opensips
+  author: HSinghHira
+  category: Social
+  developer: "OpenSIPS Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opensips/icon.png
+  title:
+    en_US: OpenSIPS
+  tagline:
+    en_US: Multi-functional SIP server for VoIP providers, carriers and PBX setups.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/opensips/](https://icestore.app/app/opensips/) for full details
+
+      OpenSIPS is an open-source SIP server that works as a proxy,
+      registrar, load balancer, session border controller and router
+      for voice, video and messaging. Carriers, VoIP providers and
+      businesses use it in front of their PBXs. This app runs it with
+      the upstream sample configuration, so SIP phones on your network
+      can register and call each other, and keeps opensips.cfg in the
+      data folder for your own routing.
+
+
+      **Features**
+
+
+      - SIP proxy, registrar and router
+
+      - Load balancing and dispatching to PBXs
+
+      - NAT traversal and topology hiding
+
+      - Authentication and database modules
+
+      - Scripted routing in opensips.cfg
+
+      - High call rates on little hardware
+
+
+      **How to use?**
+
+
+      1. Set up two SIP softphones with domain [ZIMAOS-IP-ADDRESS] and port 8423 (UDP).
+
+      2. Register them and call one from the other by user name.
+
+      3. Edit /DATA/AppData/opensips/data/opensips.cfg for authentication, a database or routing to your PBX, then restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. OpenSIPS has no web page. Phones connect with SIP over UDP to
+        port 8423 on your ZimaOS.
+
+        2. The sample setup lets any phone on your network register
+        without a password. Keep the port closed on your router until
+        you add authentication.
+  index: /
+  port_map: "8423"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on opensips/opensips 4.0
+  repo: "https://github.com/OpenSIPS/opensips"
+  support: "https://github.com/OpenSIPS/opensips/issues"
+  docs: "https://www.opensips.org/Documentation/Manuals"
