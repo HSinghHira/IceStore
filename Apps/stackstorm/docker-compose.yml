@@ -1,0 +1,137 @@
+name: stackstorm
+
+services:
+  stackstorm:
+    image: ghcr.io/hsinghhira/stackstorm:latest
+    container_name: stackstorm
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ST2_ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "8505"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stackstorm/icon.png
+    x-casaos:
+      id: com.icestore.stackstorm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ST2_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Password for the st2admin account. Blank makes one on the first
+              start and shows it in the log.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              StackStorm web UI, API and auth, published on host as 8505
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MongoDB database, installed packs and their Python
+              environments, pack configs, the datastore key, the stanley SSH
+              key, st2.user.conf and the secrets file.
+
+x-casaos:
+  id: com.icestore.stackstorm
+  architectures:
+    - amd64
+  main: stackstorm
+  author: HSinghHira
+  category: Developer
+  developer: "StackStorm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stackstorm/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stackstorm/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stackstorm/screenshot-1.png
+  title:
+    en_US: StackStorm
+  tagline:
+    en_US: Event-driven automation, the IFTTT for operations.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/stackstorm/](https://icestore.app/app/stackstorm/) for full details
+
+      StackStorm connects your tools and runs automation when things
+      happen. Sensors watch for events (a webhook, a monitoring alert,
+      a timer, a new file), rules decide what to do, and actions or
+      multi-step workflows do it, from shell commands and Python
+      scripts to calls into hundreds of services through packs from
+      StackStorm Exchange. Every run is logged with its input and
+      output, and you can run anything by hand from the web UI or the
+      st2 command line.
+
+
+      **Features**
+
+
+      - Sensors, triggers and rules for event-driven automation
+
+      - Workflows with branches, retries and parallel steps (Orquesta)
+
+      - Hundreds of integration packs from StackStorm Exchange
+
+      - Web UI to run actions and read every execution
+
+      - Encrypted key-value store for secrets
+
+      - ChatOps aliases and a full REST API and CLI
+
+
+      **How to use?**
+
+
+      1. Open StackStorm and sign in as st2admin with the password from the app's log.
+
+      2. Under Actions, run core.local with a shell command to try it.
+
+      3. Install packs with st2 pack install from the command line, then add rules that tie triggers to actions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign in as st2admin with the password shown in the app's log.
+        It is also saved in /DATA/AppData/stackstorm/data/secrets.env
+        with Ice- in front.
+
+        2. StackStorm runs many services and needs about 1.5 GB of
+        memory while idle.
+
+        3. Actions run inside this app's container as the user stanley.
+        Its SSH key is in /DATA/AppData/stackstorm/data/ssh if you want
+        actions to reach other machines.
+  index: /
+  port_map: "8505"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.9.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on stackstorm/st2actionrunner 3.9.0
+  repo: "https://github.com/StackStorm/st2"
+  support: "https://github.com/StackStorm/st2/issues"
+  docs: "https://docs.stackstorm.com"
