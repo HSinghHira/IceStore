@@ -1,0 +1,63 @@
+# NetBox from IceStore (https://icestore.app/app/netbox/).
+# Generated from Apps/netbox/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "netbox"
+description = "Keep track of your network: devices, racks, cables, IP addresses and VLANs."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8536/"]
+file_contents = '''
+# Generated from Apps/netbox/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/netbox.yml.
+name: netbox
+services:
+  netbox:
+    image: ghcr.io/hsinghhira/netbox:latest
+    container_name: netbox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8000
+      published: '8536'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8000/login/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

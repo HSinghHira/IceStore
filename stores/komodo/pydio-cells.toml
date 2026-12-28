@@ -1,0 +1,65 @@
+# Pydio Cells from IceStore (https://icestore.app/app/pydio-cells/).
+# Generated from Apps/pydio-cells/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "pydio-cells"
+description = "File sharing and sync for teams, with workspaces, links and permissions."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8537/"]
+file_contents = '''
+# Generated from Apps/pydio-cells/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/pydio-cells.yml.
+name: pydio-cells
+services:
+  pydio-cells:
+    image: ghcr.io/hsinghhira/pydio-cells:latest
+    container_name: pydio-cells
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - EXTERNALURL=https://${SERVER_IP}:8537
+    ports:
+    - target: 8080
+      published: '8537'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsSk
+      - -o
+      - /dev/null
+      - https://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
