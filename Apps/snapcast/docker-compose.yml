@@ -1,0 +1,142 @@
+name: snapcast
+
+services:
+  snapcast:
+    image: ghcr.io/hsinghhira/snapcast:latest
+    container_name: snapcast
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 1780
+        published: "8417"
+        protocol: tcp
+      - target: 1704
+        published: "8418"
+        protocol: tcp
+      - target: 1705
+        published: "8419"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapcast/icon.png
+    x-casaos:
+      id: com.icestore.snapcast
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "1780"
+          description:
+            en_US: >-
+              Snapweb page and JSON-RPC over HTTP, published on host as 8417
+        - container: "1704"
+          description:
+            en_US: >-
+              Audio stream port that Snapclients connect to
+        - container: "1705"
+          description:
+            en_US: >-
+              Control port (JSON-RPC over TCP)
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Server state (groups, clients, volumes) and the snapfifo audio
+              pipe.
+
+x-casaos:
+  id: com.icestore.snapcast
+  architectures:
+    - amd64
+    - arm64
+  main: snapcast
+  author: HSinghHira
+  category: Media
+  developer: "Johannes Pohl (badaix)"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapcast/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapcast/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapcast/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/snapcast/screenshot-1.png
+  title:
+    en_US: Snapcast
+  tagline:
+    en_US: Multiroom audio server that plays the same music in sync in every room.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/snapcast/](https://icestore.app/app/snapcast/) for full details
+
+      Snapcast is a synchronous multiroom audio server. Music players
+      such as Mopidy, MPD, librespot or AirPlay write audio into
+      Snapcast, and every Snapclient (Raspberry Pis, phones, PCs, the
+      browser) plays it perfectly in sync. Snapweb, the web page
+      included here, lets you change the volume of each room, mute and
+      group speakers, and pick the stream each group plays.
+
+
+      **Features**
+
+
+      - Perfectly synced playback on every client
+
+      - Snapweb page to control rooms and volumes
+
+      - Groups of clients with their own stream
+
+      - Pipe, TCP, librespot, AirPlay and file sources
+
+      - Clients for Linux, Android, Windows, macOS and the browser
+
+      - JSON-RPC API for home automation
+
+
+      **How to use?**
+
+
+      1. Install snapclient on each speaker device and point it at [ZIMAOS-IP-ADDRESS] port 8418.
+
+      2. Send audio to the server, for example from Mopidy or MPD writing to /DATA/AppData/snapcast/data/snapfifo, or set SNAPSERVER_SOURCE to a TCP or librespot source.
+
+      3. Open the app (Snapweb) to set the volume of each room and group speakers.
+  tips:
+    before_install:
+      en_US: >-
+        1. Snapclients connect to port 8418 instead of the usual port
+        1704, so on each speaker run snapclient with --host set to your
+        ZimaOS IP address and --port set to 8418 (replace [ZIMAOS-IP-
+        ADDRESS] in the examples with that IP).
+
+        2. The default source is a pipe at
+        /DATA/AppData/snapcast/data/snapfifo for music players on this
+        ZimaOS.
+  index: /
+  port_map: "8417"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.31.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on debian 0.31.0
+  repo: "https://github.com/snapcast/snapcast"
+  support: "https://github.com/snapcast/snapcast/issues"
+  docs: "https://github.com/snapcast/snapcast/blob/develop/doc/configuration.md"
