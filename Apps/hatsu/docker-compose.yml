@@ -1,0 +1,138 @@
+name: hatsu
+
+services:
+  hatsu:
+    image: ghcr.io/hsinghhira/hatsu:latest
+    container_name: hatsu
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HATSU_DOMAIN=[HATSU-DOMAIN]
+      - HATSU_PRIMARY_ACCOUNT=[YOUR-SITE-DOMAIN]
+    ports:
+      - target: 3939
+        published: "8390"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatsu/icon.png
+    x-casaos:
+      id: com.icestore.hatsu
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: HATSU_DOMAIN
+          description:
+            en_US: >-
+              The domain that points at this app over https, for example
+              hatsu.example.com
+        - container: HATSU_PRIMARY_ACCOUNT
+          description:
+            en_US: >-
+              Domain of your static site, for example blog.example.com. It
+              must have an RSS, Atom or JSON feed.
+      ports:
+        - container: "3939"
+          description:
+            en_US: >-
+              Hatsu ActivityPub server, published on host as 8390
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The SQLite database and the access token.
+
+x-casaos:
+  id: com.icestore.hatsu
+  architectures:
+    - amd64
+    - arm64
+  main: hatsu
+  author: HSinghHira
+  category: Social
+  developer: "importantimport"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatsu/icon.png
+  title:
+    en_US: Hatsu
+  tagline:
+    en_US: Brings your static site or blog to the fediverse.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hatsu/](https://icestore.app/app/hatsu/) for full details
+
+      Hatsu is a self-hosted bridge between a static website and the
+      fediverse. It reads your site's feed and publishes every new
+      post as an ActivityPub account, so people on Mastodon, Misskey
+      and other servers can follow your blog, and their replies and
+      likes come back to your site. Nothing on the site itself needs
+      to change beyond a few redirects.
+
+
+      **Features**
+
+
+      - Turns a site feed (RSS, Atom or JSON Feed) into an ActivityPub account
+
+      - Fediverse followers get every new post
+
+      - Replies, likes and boosts collected for your site
+
+      - Works with any static site generator
+
+      - Small Rust server with a SQLite database
+
+      - Admin API to add more sites
+
+
+      **How to use?**
+
+
+      1. Point a domain with https (reverse proxy or tunnel) at port 8390.
+
+      2. Set HATSU_DOMAIN to that domain and HATSU_PRIMARY_ACCOUNT to your site's domain.
+
+      3. Add the .well-known redirects from the Hatsu docs to your site.
+
+      4. Search for @your-site-domain@your-site-domain on Mastodon and follow it.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set HATSU_DOMAIN to the domain that
+        points at this app with https, and HATSU_PRIMARY_ACCOUNT to your
+        blog's domain. The app waits until both are set.
+
+        2. The fediverse only talks to https addresses, so a reverse
+        proxy or tunnel with your domain is needed.
+
+        3. The Admin API token is in the CREDENTIALS box of the app's
+        log.
+  index: /
+  port_map: "8390"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.3.6"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/importantimport/hatsu 0.3.6
+  repo: "https://github.com/importantimport/hatsu"
+  support: "https://github.com/importantimport/hatsu/issues"
+  docs: "https://hatsu.cli.rs/admins/install-docker.html"
