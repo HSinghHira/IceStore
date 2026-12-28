@@ -1,0 +1,150 @@
+name: d8a
+
+services:
+  d8a:
+    image: ghcr.io/d8a-tech/d8a:1.10.8
+    container_name: d8a
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - WAREHOUSE_DRIVER=files
+      - WAREHOUSE_FILES_STORAGE=filesystem
+      - WAREHOUSE_FILES_FILESYSTEM_PATH=/storage/warehouse
+      - WAREHOUSE_FILES_FORMAT=csv
+      - PROTOCOL=ga4
+    ports:
+      - target: 8080
+        published: "8391"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /storage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/d8a/icon.png
+    x-casaos:
+      id: com.icestore.d8a
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: WAREHOUSE_DRIVER
+          description:
+            en_US: >-
+              Where events go: files, clickhouse, bigquery, console or noop
+        - container: WAREHOUSE_FILES_STORAGE
+          description:
+            en_US: >-
+              Where the files go: filesystem, s3 or gcs
+        - container: WAREHOUSE_FILES_FILESYSTEM_PATH
+          description:
+            en_US: >-
+              Folder for the CSV or Parquet files (in the app's data folder)
+        - container: WAREHOUSE_FILES_FORMAT
+          description:
+            en_US: >-
+              File format: csv or parquet
+        - container: PROTOCOL
+          description:
+            en_US: >-
+              Tracking protocol: ga4, matomo or d8a
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              d8a tracking endpoint (GA4 /g/collect, Matomo and d8a tracker),
+              published on host as 8391
+      volumes:
+        - container: /storage
+          description:
+            en_US: >-
+              Sessions state, queue and the event files.
+
+x-casaos:
+  id: com.icestore.d8a
+  architectures:
+    - amd64
+    - arm64
+  main: d8a
+  author: HSinghHira
+  category: Developer
+  developer: "d8a.tech"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/d8a/icon.png
+  title:
+    en_US: d8a
+  tagline:
+    en_US: Open-source GA4-compatible web analytics pipeline that writes to your own warehouse.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/d8a/](https://icestore.app/app/d8a/) for full details
+
+      d8a receives the same tracking requests that Google Analytics 4
+      (and Matomo) tags send, builds sessions and attribution on your
+      server and writes clean, flat tables to files, ClickHouse or
+      BigQuery. Keep your existing GA4 tags and point them at d8a, or
+      send copies of the hits to both. This app writes CSV files into
+      its data folder by default, ready for any BI tool.
+
+
+      **Features**
+
+
+      - Speaks the GA4 gtag and Matomo tracking protocols
+
+      - Sessions, source, medium and attribution built on the server
+
+      - Flat, documented event schema with no nested arrays
+
+      - Writes CSV or Parquet files, ClickHouse or BigQuery
+
+      - Traffic filters and excluded URL parameters
+
+      - No cookies banner needed when used with the d8a tracker
+
+
+      **How to use?**
+
+
+      1. Add the d8a server to your GA4 tag, or send gtag hits to http://[ZIMAOS-IP-ADDRESS]:8391/g/collect.
+
+      2. Visit your site to send some page views.
+
+      3. Open the Files app and look in /DATA/AppData/d8a/data/warehouse for the CSV files (written once an hour).
+
+      4. Load them into your BI tool, or switch WAREHOUSE_DRIVER to clickhouse.
+  tips:
+    before_install:
+      en_US: >-
+        1. d8a has no dashboard. It collects tracking hits and writes
+        them as files to /DATA/AppData/d8a/data/warehouse, or to
+        ClickHouse or BigQuery.
+
+        2. Websites must reach the app over https, so put a reverse
+        proxy or tunnel with your domain in front of port 8391.
+  index: /healthz
+  port_map: "8391"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.10.8"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/d8a-tech/d8a 1.10.8
+  repo: "https://github.com/d8a-tech/d8a"
+  support: "https://github.com/d8a-tech/d8a/issues"
+  docs: "https://docs.d8a.tech/oss/getting-started"
