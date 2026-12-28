@@ -1,0 +1,23 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Waits for MongoDB (svc-mongo), then makes the unifi user (once) with the
+# rights UniFi needs, with this install's password. UniFi's own init only
+# waits 30 seconds for the database, so this runs first.
+mongo() { /usr/local/bin/mongo-run mongo --quiet --host 127.0.0.1 --port 27017 "$@"; }
+for _ in $(seq 1 180); do
+    if mongo --eval 'db.adminCommand("ping").ok' admin 2>/dev/null | grep -q 1; then
+        mongo admin --eval "
+          var u = '${MONGO_USER}', p = '${MONGO_PASS}', d = '${MONGO_DBNAME}';
+          var roles = [{role: 'dbOwner', db: d}, {role: 'dbOwner', db: d + '_stat'},
+                       {role: 'dbOwner', db: d + '_audit'}, {role: 'dbOwner', db: d + '_restore'},
+                       {role: 'clusterMonitor', db: 'admin'}];
+          if (db.getUser(u) === null) { db.createUser({user: u, pwd: p, roles: roles}); print('[icestore] made the unifi database user'); }
+          else { db.updateUser(u, {pwd: p, roles: roles}); }
+        " || exit 1
+        echo "[icestore] MongoDB is ready"
+        exit 0
+    fi
+    sleep 1
+done
+echo "[icestore] MongoDB did not start within 3 minutes; see the lines above"
+exit 1

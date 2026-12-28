@@ -1,0 +1,12 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# MongoDB 4.4 for the UniFi Network Application, on 127.0.0.1:27017 only,
+# data in /config/mongo, run as abc. 4.4 is the newest MongoDB that runs on
+# processors without AVX (ZimaBoard, many Celeron and Atom boxes), and UniFi
+# supports 3.6 to 8.0.
+DATADIR=/config/mongo
+mkdir -p "$DATADIR"
+lsiown -R abc:abc "$DATADIR"
+exec s6-setuidgid abc /usr/local/bin/mongo-run mongod \
+    --dbpath "$DATADIR" --bind_ip 127.0.0.1 --port 27017 \
+    --wiredTigerCacheSizeGB 0.25 --quiet --logpath /dev/stdout

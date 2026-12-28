@@ -1,0 +1,14 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# UniFi tells devices and browsers its own port numbers, so the container
+# listens on the same numbers ZimaOS publishes (see the compose file):
+# web 8538, device inform 8539, STUN 8540. Set on every start.
+f=/config/data/system.properties
+[[ -f $f ]] || exit 0
+set_prop() {
+    if grep -q "^$1=" "$f"; then sed -i "s|^$1=.*|$1=$2|" "$f"; else echo "$1=$2" >> "$f"; fi
+}
+set_prop unifi.https.port 8538
+set_prop unifi.http.port 8539
+set_prop unifi.stun.port 8540
+lsiown abc:abc "$f"
