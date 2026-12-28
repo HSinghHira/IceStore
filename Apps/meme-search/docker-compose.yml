@@ -1,0 +1,190 @@
+name: meme-search
+
+services:
+  meme-search:
+    image: ghcr.io/hsinghhira/meme-search:latest
+    container_name: meme-search
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - MEME_SEARCH_ALLOWED_HOSTS=[ZIMAOS-IP-ADDRESS]
+      - IMAGE_DESCRIPTION_PROVIDER=local
+    ports:
+      - target: 3000
+        published: "8475"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/memes
+        target: /rails/public/memes
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/icon.png
+    x-casaos:
+      id: com.icestore.meme-search
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MEME_SEARCH_ALLOWED_HOSTS
+          description:
+            en_US: >-
+              The address you open Meme Search at (your ZimaOS IP address or
+              host name, without http:// or a port). Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP address; Meme Search
+              refuses other addresses.
+        - container: IMAGE_DESCRIPTION_PROVIDER
+          description:
+            en_US: >-
+              local describes memes with the bundled image-to-text service;
+              openai uses an OpenAI-compatible vision API instead (set
+              OPENAI_API_KEY too).
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Meme Search web page, published on host as 8475
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and the secrets file.
+        - container: /rails/public/memes
+          description:
+            en_US: >-
+              Your memes. Uploads go to direct-uploads; put other folders of
+              memes here too.
+
+  image_to_text_generator:
+    image: ghcr.io/neonwatty/image_to_text_generator:v2.3.2
+    container_name: meme-search-generator
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      - TZ=$TZ
+      - GEN_URL=http://meme-search:3000
+      - APP_PORT=3000
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/memes
+        target: /app/public/memes
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/generator-db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/models
+        target: /root/.cache/huggingface
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.meme-search
+  architectures:
+    - amd64
+    - arm64
+  main: meme-search
+  author: HSinghHira
+  category: Media
+  developer: "neonwatty"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/meme-search/screenshot-1.png
+  title:
+    en_US: Meme Search
+  tagline:
+    en_US: Find your memes by what they say, with local AI.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/meme-search/](https://icestore.app/app/meme-search/) for full details
+
+      Meme Search indexes your meme collection and lets you search it
+      by the text and description of each image. A local image-to-text
+      model writes a description of every meme, and vector search
+      finds the right one even when you only remember the gist. Upload
+      memes by drag and drop, tag them, edit descriptions and browse
+      by folder. Everything runs on your own server; an
+      OpenAI-compatible vision API can be used instead of the local
+      model.
+
+
+      **Features**
+
+
+      - Search memes by text and meaning (vector search)
+
+      - Local image-to-text descriptions, or an OpenAI-compatible API
+
+      - Drag-and-drop and paste uploads
+
+      - Tags, folders and filters
+
+      - Edit descriptions and re-scan folders
+
+      - Dark mode
+
+
+      **How to use?**
+
+
+      1. Set MEME_SEARCH_ALLOWED_HOSTS to your ZimaOS IP address, then open Meme Search.
+
+      2. Upload memes, or copy folders of memes into the memes folder and add them under Settings, then Directory paths.
+
+      3. Press Generate to describe your memes, then search for them.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set MEME_SEARCH_ALLOWED_HOSTS to your ZimaOS IP address
+        before you open the page. Replace [ZIMAOS-IP-ADDRESS] with your
+        ZimaOS IP address.
+
+        2. The local image-to-text service downloads its AI model on
+        first use and needs several GB of memory. With little memory,
+        set IMAGE_DESCRIPTION_PROVIDER to openai and add an API key.
+
+        3. Meme Search has no sign-in. Anyone who can reach the port can
+        use it.
+  index: /
+  port_map: "8475"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.3.2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/neonwatty/meme_search v2.3.2
+  repo: "https://github.com/meme-search/meme-search"
+  support: "https://github.com/meme-search/meme-search/issues"
+  docs: "https://github.com/meme-search/meme-search#readme"
