@@ -102,8 +102,8 @@ for _ in $(seq 1 30); do [ -S /run/mysqld/mysqld.sock ] || break; sleep 1; done
 
 cred_reset
 cred_add URL "${SYLIUS_PUBLIC_URL}/admin"
-cred_add USER "admin (or ${ADMIN_EMAIL})"
+cred_add USER admin
 cred_add PASSWORD "$ADMIN_PASSWORD"
-cred_note "Also saved in /DATA/AppData/sylius/data/secrets.env (ADMIN_PASSWORD, with Ice- in front). It is used only when the administrator is made on the first start."
+cred_note "You can also sign in with ${ADMIN_EMAIL}. The password is also saved in /DATA/AppData/sylius/data/secrets.env (ADMIN_PASSWORD, with Ice- in front). It is used only when the administrator is made on the first start."
 
 exec "$@"
