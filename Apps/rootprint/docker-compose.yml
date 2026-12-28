@@ -1,0 +1,162 @@
+name: rootprint
+
+services:
+  rootprint:
+    image: ghcr.io/hsinghhira/rootprint:latest
+    container_name: rootprint
+    depends_on:
+      - rootprint-quickwit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - ORIGIN=http://[ZIMAOS-IP-ADDRESS]:8459
+    ports:
+      - target: 8282
+        published: "8459"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/icon.png
+    x-casaos:
+      id: com.icestore.rootprint
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ORIGIN
+          description:
+            en_US: >-
+              The address you open Rootprint at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP address. Sign-in, invite links and cookies
+              use it.
+      ports:
+        - container: "8282"
+          description:
+            en_US: >-
+              Rootprint web interface and ingest API (OTLP over HTTP, NDJSON),
+              published on host as 8459
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database and the database password.
+
+  rootprint-quickwit:
+    image: quickwit/quickwit:v0.9.3
+    container_name: rootprint-quickwit
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: ["run"]
+    environment:
+      - TZ=$TZ
+      - QW_LISTEN_ADDRESS=0.0.0.0
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/quickwit
+        target: /quickwit/qwdata
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.rootprint
+  architectures:
+    - amd64
+    - arm64
+  main: rootprint
+  author: HSinghHira
+  category: Developer
+  developer: "Rootprint"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rootprint/screenshot-1.png
+  title:
+    en_US: Rootprint
+  tagline:
+    en_US: Logs and traces with full-text search, stored by Quickwit.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rootprint/](https://icestore.app/app/rootprint/) for full details
+
+      Rootprint collects logs and traces from your services and makes
+      them searchable in a fast web interface. Send data with
+      OpenTelemetry (OTLP), NDJSON over HTTP, or from Kafka, Kinesis
+      and SQS, then search every line by text or field, follow a trace
+      across services, build histograms and share saved searches. This
+      app runs Rootprint with its PostgreSQL database inside and the
+      Quickwit search engine as a second container that keeps its
+      indexes in the app's data folder (or in S3-compatible storage if
+      you point it there).
+
+
+      **Features**
+
+
+      - Full-text search over logs and traces
+
+      - OpenTelemetry OTLP, NDJSON, Kafka, Kinesis and SQS ingest
+
+      - Trace view across services
+
+      - Histograms, field values and saved searches
+
+      - Users, roles, ingest keys and OpenID Connect sign-in
+
+      - Indexes kept by Quickwit, locally or on S3
+
+
+      **How to use?**
+
+
+      1. Open the app and create the first admin account.
+
+      2. Open Send data and follow the guide for your source; its first step makes an ingest key.
+
+      3. Search your logs and traces from the Search page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in ORIGIN with your ZimaOS IP
+        address before you install. Sign-in does not work when ORIGIN
+        does not match the address in your browser.
+
+        2. Create the first admin account right after installing. The
+        first person to open the app gets it.
+  index: /
+  port_map: "8459"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.4.7"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/rootprint/rootprint 0.4.7
+  repo: "https://github.com/rootprint/rootprint"
+  support: "https://github.com/rootprint/rootprint/issues"
+  docs: "https://github.com/rootprint/rootprint#readme"
