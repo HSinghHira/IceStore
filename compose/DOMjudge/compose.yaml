@@ -1,0 +1,61 @@
+# Generated from Apps/domjudge/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/mos/overrides/domjudge.yml.
+name: domjudge
+services:
+  domjudge:
+    image: ghcr.io/hsinghhira/domjudge:latest
+    container_name: domjudge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - CONTAINER_TIMEZONE=$TZ
+    ports:
+    - target: 80
+      published: '8483'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  domjudge-judgehost:
+    image: domjudge/judgehost:9.0.3
+    container_name: domjudge-judgehost
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+    - domjudge
+    environment:
+    - TZ=$TZ
+    - DOMSERVER_BASEURL=http://domjudge/
+    - JUDGEDAEMON_PASSWORD_FILE=/shared/password
+    - DAEMON_ID=0
+    - CONTAINER_TIMEZONE=$TZ
+    privileged: true
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data/judgehost
+      target: /shared
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /sys/fs/cgroup
+      target: /sys/fs/cgroup
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 16M
