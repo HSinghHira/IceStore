@@ -1,0 +1,53 @@
+# Securo from IceStore (https://icestore.app/app/securo/).
+# Generated from Apps/securo/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "securo"
+description = "Personal finance manager for accounts, budgets and investments."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8464/"]
+file_contents = '''
+# Generated from Apps/securo/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/securo.yml.
+name: securo
+services:
+  securo:
+    image: ghcr.io/hsinghhira/securo:latest
+    container_name: securo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - FRONTEND_URL=http://${SERVER_IP}:8464
+    ports:
+    - target: 8080
+      published: '8464'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/files
+      target: /app/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1536M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
