@@ -1,0 +1,130 @@
+name: vllm
+
+services:
+  vllm:
+    image: ghcr.io/hsinghhira/vllm:latest
+    container_name: vllm
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "4gb"
+    environment:
+      - TZ=$TZ
+      - VLLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct
+    ports:
+      - target: 8000
+        published: "8426"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /root/.cache/huggingface
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 12G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vllm/icon.png
+    x-casaos:
+      id: com.icestore.vllm
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: VLLM_MODEL
+          description:
+            en_US: >-
+              Hugging Face model to serve
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              OpenAI-compatible API (/v1), published on host as 8426
+      volumes:
+        - container: /root/.cache/huggingface
+          description:
+            en_US: >-
+              Downloaded models and the API key.
+
+x-casaos:
+  id: com.icestore.vllm
+  architectures:
+    - amd64
+    - arm64
+  main: vllm
+  author: HSinghHira
+  category: AI
+  developer: "vLLM project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vllm/icon.png
+  title:
+    en_US: vLLM (CPU)
+  tagline:
+    en_US: High-throughput LLM inference server with an OpenAI-compatible API, CPU build.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/vllm/](https://icestore.app/app/vllm/) for full details
+
+      vLLM is the fast inference and serving engine used to run large
+      language models in production. It downloads a model from Hugging
+      Face and serves it behind an OpenAI-compatible API (chat,
+      completions, embeddings), with continuous batching so several
+      apps can use it at once. This is the official CPU build, for
+      ZimaOS machines without an NVIDIA GPU; small models work best.
+
+
+      **Features**
+
+
+      - OpenAI-compatible chat, completions and embeddings API
+
+      - Any supported Hugging Face model
+
+      - Continuous batching for many requests at once
+
+      - Tool calling and structured output
+
+      - Official CPU build for x86 and ARM
+
+      - API key made for each install
+
+
+      **How to use?**
+
+
+      1. Pick a small model in VLLM_MODEL (the default Qwen2.5 0.5B is a good first test).
+
+      2. Start the app and wait for the model download (watch the app log).
+
+      3. Copy the API key from the CREDENTIALS box.
+
+      4. Point Open WebUI or any OpenAI client at http://[ZIMAOS-IP-ADDRESS]:8426/v1 with that key.
+  tips:
+    before_install:
+      en_US: >-
+        1. This is the CPU build, so use small models (up to a few
+        billion parameters). Large models need a GPU and much more
+        memory.
+
+        2. Gated models need a Hugging Face token in HF_TOKEN.
+
+        3. The API key is in the CREDENTIALS box of the app log.
+  index: /docs
+  port_map: "8426"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.36.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on vllm/vllm-openai-cpu v0.36.0
+  repo: "https://github.com/vllm-project/vllm"
+  support: "https://github.com/vllm-project/vllm/issues"
+  docs: "https://docs.vllm.ai/en/latest/getting_started/installation/cpu.html"
