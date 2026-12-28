@@ -1,8 +1,8 @@
 name: Update README pictures
 
-# Redraw the SVGs at the top of README.md (readme/) when an app is added, renamed
-# or gets a new icon, and once a week for the OS logos. Commits only when
-# something changed.
+# Redraw the picture at the top of README.md (readme/readme.svg) when an app is
+# added, renamed or gets a new icon, when the bundles or the site's look change,
+# and once a week for the "Just added" row. Commits only when something changed.
 
 on:
   push:
@@ -11,6 +11,9 @@ on:
       - "Apps/**"
       - "site/site.json"
       - "site/build.py"
+      - "site/bundles.json"
+      - "site/fonts/**"
+      - "site/static/img/os/**"
       - ".github/scripts/readme_svgs.py"
   schedule:
     - cron: "0 4 * * 1"
@@ -28,12 +31,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the "Just added" row reads when each app was first committed
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Draw the SVGs
+      - name: Draw the picture
         run: |
           pip install -r site/requirements.txt pillow==13.0.0 fonttools==4.67.0
           python .github/scripts/readme_svgs.py
