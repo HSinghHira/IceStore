@@ -1,0 +1,166 @@
+name: ckan
+
+services:
+  ckan:
+    image: ghcr.io/hsinghhira/ckan:latest
+    container_name: ckan
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - CKAN_SITE_URL=http://[ZIMAOS-IP-ADDRESS]:8488
+      - CKAN_SYSADMIN_NAME=ckan_admin
+      - CKAN_SYSADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 5000
+        published: "8488"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/icon.png
+    x-casaos:
+      id: com.icestore.ckan
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: CKAN_SITE_URL
+          description:
+            en_US: >-
+              The address you open CKAN at. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP address. CKAN uses it for links and for sending
+              you back after you sign in.
+        - container: CKAN_SYSADMIN_NAME
+          description:
+            en_US: >-
+              User name of the first administrator, made on the first start.
+        - container: CKAN_SYSADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address of the first administrator.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              CKAN web page and API, published on host as 8488
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL databases, Redis data, uploaded files, the search
+              index, CKAN's settings file and the secrets file.
+
+  solr:
+    image: ckan/ckan-solr:2.12-solr9.9
+    container_name: ckan-solr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data/solr
+        target: /var/solr
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.ckan
+  architectures:
+    - amd64
+  main: ckan
+  author: HSinghHira
+  category: Developer
+  developer: "CKAN"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ckan/screenshot-1.png
+  title:
+    en_US: CKAN
+  tagline:
+    en_US: Open data portal for publishing and finding datasets.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ckan/](https://icestore.app/app/ckan/) for full details
+
+      CKAN is the open source data management system behind many
+      government and research open data portals. Publish datasets with
+      their files and metadata, group them by organization and topic,
+      search and preview them in the browser, and give other programs
+      access through a full API. The DataStore keeps table data so
+      people can query and filter it online.
+
+
+      **Features**
+
+
+      - Publish datasets with files, links and metadata
+
+      - Organizations, groups, tags and licenses
+
+      - Full text search with filters
+
+      - Table, text and image previews in the browser
+
+      - DataStore with a query API for table data
+
+      - Full API for every action
+
+
+      **How to use?**
+
+
+      1. Set CKAN_SITE_URL to http://<your ZimaOS IP>:8488 in the app settings.
+
+      2. Sign in with ckan_admin and the password from the log.
+
+      3. Create an organization, then add your first dataset.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in CKAN_SITE_URL with your ZimaOS
+        IP address before you install, or sign-in sends you to a wrong
+        address.
+
+        2. Sign in with the user ckan_admin. The password is made on the
+        first start, shown in the app's log and saved in
+        /DATA/AppData/ckan/data/secrets.env as SYSADMIN_PASSWORD (put
+        Ice- in front of it).
+  index: /
+  port_map: "8488"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.12.2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ckan/ckan-base 2.12.2
+  repo: "https://github.com/ckan/ckan"
+  support: "https://github.com/ckan/ckan/issues"
+  docs: "https://docs.ckan.org"
