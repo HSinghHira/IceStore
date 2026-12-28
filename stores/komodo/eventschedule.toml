@@ -1,0 +1,54 @@
+# Event Schedule from IceStore (https://icestore.app/app/eventschedule/).
+# Generated from Apps/eventschedule/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "eventschedule"
+description = "Share your events on a public schedule and sell tickets."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8465/"]
+file_contents = '''
+# Generated from Apps/eventschedule/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/eventschedule.yml.
+name: eventschedule
+services:
+  eventschedule:
+    image: ghcr.io/hsinghhira/eventschedule:latest
+    container_name: eventschedule
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - APP_URL=http://${SERVER_IP}:8465
+    ports:
+    - target: 80
+      published: '8465'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /var/www/html/storage
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
