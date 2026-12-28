@@ -1,0 +1,173 @@
+name: discopanel
+
+services:
+  discopanel:
+    image: ghcr.io/discohaus/discopanel:v3.0.0
+    container_name: discopanel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DISCOPANEL_DATA_DIR=/app/data
+      - DISCOPANEL_HOST_DATA_PATH=/DATA/AppData/$AppID/data
+    ports:
+      - target: 8080
+        published: "8364"
+        protocol: tcp
+      - target: 25565
+        published: "8365"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /app/backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/tmp
+        target: /app/tmp
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/icon.png
+    x-casaos:
+      id: com.icestore.discopanel
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: DISCOPANEL_DATA_DIR
+          description:
+            en_US: >-
+              Where the panel keeps its data inside the container. Leave it.
+        - container: DISCOPANEL_HOST_DATA_PATH
+          description:
+            en_US: >-
+              The same data folder as seen by ZimaOS. The Minecraft servers
+              the panel starts mount their files from here, so it must match
+              the data folder below.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              DiscoPanel web page (http), published on host as 8364
+        - container: "25565"
+          description:
+            en_US: >-
+              Minecraft proxy port (25565 inside). Players join on this port,
+              and the proxy sends them to the right server by host name.
+      volumes:
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket. DiscoPanel starts each Minecraft server as
+              its own container.
+        - container: /app/data
+          description:
+            en_US: >-
+              The panel database and every Minecraft server's world, mods and
+              settings. Back this folder up.
+        - container: /app/backups
+          description:
+            en_US: >-
+              Server backups made by the panel.
+        - container: /app/tmp
+          description:
+            en_US: >-
+              Temporary files for uploads and modpack installs.
+
+x-casaos:
+  id: com.icestore.discopanel
+  architectures:
+    - amd64
+    - arm64
+  main: discopanel
+  author: HSinghHira
+  category: Media
+  developer: "Discohaus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/discopanel/screenshot-1.png
+  title:
+    en_US: DiscoPanel
+  tagline:
+    en_US: Minecraft server panel that runs each server in its own container.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/discopanel/](https://icestore.app/app/discopanel/) for full details
+
+      DiscoPanel is a web panel for Minecraft servers. Pick a
+      Minecraft version or a modpack from CurseForge or Modrinth and
+      it makes the server for you, with the right Java, as its own
+      container. You get a live console, file editor, backups, user
+      accounts and a proxy that sends players to the right server by
+      host name.
+
+
+      **Features**
+
+
+      - Any Minecraft version, Paper, Forge, Fabric and more
+
+      - CurseForge and Modrinth modpacks
+
+      - Live console, RCON and log streaming
+
+      - Hostname proxy for many servers on one port
+
+      - Users, roles and a recovery key
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8364 and make the admin account.
+
+      2. Save the recovery key it shows.
+
+      3. Click Create Server, pick a version or modpack and start it.
+
+      4. Players join on the port the server page shows.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8364 right after installing.
+        The first person to open it makes the admin account.
+
+        2. DiscoPanel uses Docker on your box to start Minecraft
+        servers, so each server shows as its own container.
+  index: /
+  port_map: "8364"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.0.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/discohaus/discopanel v3.0.0
+  repo: "https://github.com/discohaus/discopanel"
+  support: "https://github.com/discohaus/discopanel/issues"
+  docs: "https://github.com/discohaus/discopanel"
