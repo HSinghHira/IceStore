@@ -7,7 +7,7 @@ and <out>/app-badge/light/<slug>.svg (light, for light READMEs).
     python .github/scripts/app_badges.py --out dist   # into the Pages bundle (release-store.yml)
 
 Each badge looks like an app card on the site: the icon, the app name and "Get it on IceStore".
-It is drawn the same way as the README pictures (readme_svgs.py): text as outlines and the icon
+It is drawn with the helpers in badge_kit.py: text as outlines and the icon
 embedded, so it shows anywhere an image can, including a GitHub README:
 
     [![AFFiNE on IceStore](https://icestore.app/app-badge/affine.svg)](https://icestore.app/app/affine/)
@@ -20,9 +20,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from readme_svgs import (AC, CARD, LINE, MUT, ROOT, SITE, app_icon, clip_round, e, face,  # noqa: E402
+from badge_kit import (AC, CARD, LINE, MUT, ROOT, SITE, app_icon, clip_round, e, face,  # noqa: E402
                          picture, rect, svg, text)
-from build import DEFAULTS, load_app  # noqa: E402  (readme_svgs put site/ on the path)
+from build import DEFAULTS, load_app  # noqa: E402  (badge_kit put site/ on the path)
 
 H = 80            # badge height
 S = 48            # icon size

@@ -30,15 +30,15 @@ justfile                 `just deploy ["message"]` (alias `just d`) = MOS templa
                          GitHub Actions runs it). `just check` / `just check-all` = optional local checker runs.
                          `just track <app>` / `just track-all` = let the bumper keep third-party apps current
 .gitattributes           forces LF line endings on shell, Dockerfile, nginx and compose files
-README.md                intro + a generated block of SVG pictures (store, app list)
-readme/*.svg             the pictures, drawn by .github/scripts/readme_svgs.py
+README.md                title, the generated README picture, store links and how to ask for an app
+readme/readme.svg        the one README picture, drawn by .github/scripts/readme_svgs.py
 ```
 
 The root `README.md` has no hand-written app table any more. Everything
 between `<!-- README-SVGS:START -->` and `<!-- README-SVGS:END -->` is written
-by `.github/scripts/readme_svgs.py`: the app count, the "All N apps: ..." list
-(each app's title, alphabetical) and the pictures in `readme/` (hero, icon
-marquee, store tabs, app cards, help panel). Never edit that block by hand.
+by `.github/scripts/readme_svgs.py`: one linked picture, `readme/readme.svg`
+(hero with the app count, apps people love, features, categories, just added,
+bundles and the footer), and its alt text. Never edit that block by hand.
 
 You don't run it. `update-readme-svgs.yml` runs it on every push to `main` that
 touches `Apps/**` (so also when a PR is merged), weekly and on demand, and
@@ -47,7 +47,7 @@ commits "Update README pictures" itself. App commits and PRs never include
 
 ```bash
 pip install -r site/requirements.txt pillow fonttools
-python .github/scripts/readme_svgs.py
+python .github/scripts/readme_svgs.py --out /tmp/readme --no-readme
 ```
 
 "no ports found" warnings are normal for host-network apps.
