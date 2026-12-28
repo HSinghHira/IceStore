@@ -1,0 +1,144 @@
+name: openrouteservice
+
+services:
+  openrouteservice:
+    image: openrouteservice/openrouteservice:v10.2.0
+    container_name: openrouteservice
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ors.engine.profile_default.build.source_file=/home/ors/files/example-heidelberg.test.pbf
+      - REBUILD_GRAPHS=False
+      - XMX=2g
+    ports:
+      - target: 8082
+        published: "8376"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/ors
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openrouteservice/icon.png
+    x-casaos:
+      id: com.icestore.openrouteservice
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ors.engine.profile_default.build.source_file
+          description:
+            en_US: >-
+              The OpenStreetMap file to route on. Put your region's .osm.pbf
+              in the files folder of the app's data folder and set its name
+              here, like /home/ors/files/germany-latest.osm.pbf. The default
+              is a small test map of Heidelberg.
+        - container: REBUILD_GRAPHS
+          description:
+            en_US: >-
+              Set True once to build the routing graphs again after you change
+              the map file.
+        - container: XMX
+          description:
+            en_US: >-
+              Most memory Java may use, like 2g or 8g. Big regions need much
+              more.
+      ports:
+        - container: "8082"
+          description:
+            en_US: >-
+              openrouteservice API (http), published on host as 8376
+      volumes:
+        - container: /home/ors
+          description:
+            en_US: >-
+              Settings (config/ors-config.yml), map files (files), built
+              graphs (graphs), elevation cache and logs.
+
+x-casaos:
+  id: com.icestore.openrouteservice
+  architectures:
+    - amd64
+    - arm64
+  main: openrouteservice
+  author: HSinghHira
+  category: Others
+  developer: "HeiGIT"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/openrouteservice/icon.png
+  title:
+    en_US: openrouteservice
+  tagline:
+    en_US: Routing, isochrone and matrix API on OpenStreetMap for cars, bikes, walking and more.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/openrouteservice/](https://icestore.app/app/openrouteservice/) for full details
+
+      openrouteservice is the routing engine from HeiGIT at Heidelberg
+      University. It answers directions, isochrones (how far you get
+      in a given time), time and distance matrices, snapping and
+      elevation questions on OpenStreetMap data, for cars, trucks,
+      bikes, wheelchairs and walking, through a web API. It starts
+      with a small test map of Heidelberg; add your own region's map
+      file.
+
+
+      **Features**
+
+
+      - Directions for car, truck, bike, foot and wheelchair
+
+      - Isochrones and reachability
+
+      - Time and distance matrices
+
+      - Snapping and elevation
+
+      - Swagger API docs
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8376/ors/v2/health and wait for ready.
+
+      2. Copy your region's .osm.pbf into the files folder of the app's data folder with the Files app.
+
+      3. Set ors.engine.profile_default.build.source_file to that file and REBUILD_GRAPHS to True, then restart.
+
+      4. Ask for routes at /ors/v2/directions/driving-car.
+  tips:
+    before_install:
+      en_US: >-
+        1. The app starts with a small test map of Heidelberg in
+        Germany. To route in your area, add your own .osm.pbf map file
+        from download.geofabrik.de.
+
+        2. Building graphs for a big region takes a long time and a lot
+        of memory.
+  index: /ors/v2/health
+  port_map: "8376"
+  scheme: http
+  is_uncontrolled: false
+  version: "v10.2.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on openrouteservice/openrouteservice v10.2.0
+  repo: "https://github.com/GIScience/openrouteservice"
+  support: "https://github.com/GIScience/openrouteservice/issues"
+  docs: "https://giscience.github.io/openrouteservice/"
