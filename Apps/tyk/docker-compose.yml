@@ -1,0 +1,146 @@
+name: tyk
+
+services:
+  tyk:
+    image: ghcr.io/hsinghhira/tyk:latest
+    container_name: tyk
+    depends_on:
+      - tyk-redis
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8463"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tyk/icon.png
+    x-casaos:
+      id: com.icestore.tyk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Tyk Gateway (your APIs and the /tyk management API), published
+              on host as 8463
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              API definitions, policies and the gateway secret.
+
+  tyk-redis:
+    image: redis:8.12.2-alpine
+    container_name: tyk-redis
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/redis
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.tyk
+  architectures:
+    - amd64
+    - arm64
+  main: tyk
+  author: HSinghHira
+  category: Networking
+  developer: "Tyk Technologies"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tyk/icon.png
+  title:
+    en_US: Tyk Gateway
+  tagline:
+    en_US: Open source API gateway with auth, rate limits and quotas.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/tyk/](https://icestore.app/app/tyk/) for full details
+
+      Tyk Gateway is a fast open source API gateway written in Go. Put
+      it in front of your REST, GraphQL, gRPC and TCP services to add
+      API keys, JWT, OAuth 2.0 and mutual TLS, rate limits and quotas,
+      caching, request and response transforms, versioning and
+      analytics. You define APIs and policies as JSON (or OpenAPI)
+      through the gateway's own management API, and Tyk keeps keys and
+      counters in Redis, which runs as a second container.
+
+
+      **Features**
+
+
+      - Auth with API keys, JWT, OAuth 2.0, OIDC and mTLS
+
+      - Rate limits, quotas and caching
+
+      - REST, GraphQL, gRPC and TCP proxying
+
+      - Request and response transforms and plugins
+
+      - OpenAPI-based API definitions and versioning
+
+      - Management API for APIs, keys and policies
+
+
+      **How to use?**
+
+
+      1. Read the gateway secret in the app's data folder (TYK_GW_SECRET in .icestore-secrets.env).
+
+      2. Create an API with POST http://[ZIMAOS-IP-ADDRESS]:8463/tyk/apis and the header x-tyk-authorization set to the secret, then call /tyk/reload.
+
+      3. Call your API through http://[ZIMAOS-IP-ADDRESS]:8463/your-listen-path/.
+  tips:
+    before_install:
+      en_US: >-
+        1. Tyk Gateway has no web page. You manage it with its REST API
+        at /tyk/ using the gateway secret, which is made on the first
+        start and kept in the data folder (TYK_GW_SECRET in
+        .icestore-secrets.env). /hello shows if it is healthy.
+  index: /
+  port_map: "8463"
+  scheme: http
+  is_uncontrolled: false
+  version: "v5.17.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on tykio/tyk-gateway v5.17.0
+  repo: "https://github.com/TykTechnologies/tyk"
+  support: "https://github.com/TykTechnologies/tyk/issues"
+  docs: "https://tyk.io/docs/"
