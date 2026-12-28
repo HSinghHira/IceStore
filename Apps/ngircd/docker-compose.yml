@@ -1,0 +1,130 @@
+name: ngircd
+
+services:
+  ngircd:
+    image: lscr.io/linuxserver/ngircd:27-r1-ls173
+    container_name: ngircd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6667
+        published: "8526"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6667' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ngircd/icon.png
+    x-casaos:
+      id: com.icestore.ngircd
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ngIRCd runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ngIRCd runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "6667"
+          description:
+            en_US: >-
+              IRC, published on host as 8526
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              ngircd.conf, made on first start.
+
+x-casaos:
+  id: com.icestore.ngircd
+  architectures:
+    - amd64
+    - arm64
+  main: ngircd
+  author: HSinghHira
+  category: Social
+  developer: "Alexander Barton"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ngircd/icon.png
+  title:
+    en_US: "ngIRCd"
+  tagline:
+    en_US: "A small, simple IRC server for your own chat network."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ngircd/](https://icestore.app/app/ngircd/) for full details
+
+      ngIRCd is a light IRC server for small or private networks. Run your
+      own IRC network at home or for a group, and connect with any IRC
+      app, like The Lounge, HexChat or Pidgin.
+
+
+      **Features**
+
+
+      - Your own IRC server
+
+      - Works with any IRC app
+
+      - Very light on the server
+
+      - Settings in one ngircd.conf file
+
+
+      **How to use?**
+
+
+      1. Install the app.
+
+      2. Edit /DATA/AppData/ngircd/config/ngircd.conf (server name,
+         operators, channels) and restart the app.
+
+      3. Connect your IRC app to [ZIMAOS-IP-ADDRESS] port 8526.
+  tips:
+    before_install:
+      en_US: >-
+        1. It is not a web page: connect IRC apps to port 8526 on your
+           server.
+
+        2. Change the server name and passwords in ngircd.conf, then
+           restart the app.
+  index: /
+  port_map: "8526"
+  scheme: http
+  is_uncontrolled: false
+  version: "27-r1-ls173"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/ngircd 27-r1-ls173
+  repo: "https://github.com/linuxserver/docker-ngircd"
+  support: "https://github.com/linuxserver/docker-ngircd/issues"
+  docs: "https://docs.linuxserver.io/images/docker-ngircd/"

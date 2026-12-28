@@ -1,0 +1,140 @@
+name: adguardhome-sync
+
+services:
+  adguardhome-sync:
+    image: lscr.io/linuxserver/adguardhome-sync:v0.10.4-ls187
+    container_name: adguardhome-sync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8511"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguardhome-sync/icon.png
+    x-casaos:
+      id: com.icestore.adguardhome-sync
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user AdGuard Home Sync runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group AdGuard Home Sync runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The sync web page, published on host as 8511
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The settings file adguardhome-sync.yaml.
+
+x-casaos:
+  id: com.icestore.adguardhome-sync
+  architectures:
+    - amd64
+    - arm64
+  main: adguardhome-sync
+  author: HSinghHira
+  category: Networking
+  developer: "bakito"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguardhome-sync/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguardhome-sync/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/adguardhome-sync/screenshot-1.png
+  title:
+    en_US: "AdGuard Home Sync"
+  tagline:
+    en_US: "Copy one AdGuard Home setup to your other AdGuard Home servers, on a schedule."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/adguardhome-sync/](https://icestore.app/app/adguardhome-sync/) for full details
+
+      AdGuard Home Sync copies the settings of one AdGuard Home (the
+      origin) to one or more others (the replicas): filter lists, custom
+      rules, DNS rewrites, clients, DHCP and more. Run two AdGuard Homes
+      for backup and keep them the same without doing it twice. A small
+      web page shows each sync and its log.
+
+
+      **Features**
+
+
+      - Syncs filters, rules, rewrites, clients, services and DNS settings
+
+      - One origin to any number of replicas
+
+      - Runs on a schedule you choose
+
+      - Web page with the sync log
+
+
+      **How to use?**
+
+
+      1. Install the app. It makes a settings file on first start.
+
+      2. Open /DATA/AppData/adguardhome-sync/config/adguardhome-sync.yaml
+         in the Files app and fill in the origin (your main AdGuard Home)
+         and the replica (the one to copy to), with their addresses,
+         usernames and passwords.
+
+      3. Restart the app and open it to see each sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. After the first start, fill in your AdGuard Home addresses and
+           logins in /DATA/AppData/adguardhome-sync/config/adguardhome-
+           sync.yaml, then restart the app.
+
+        2. Until then the sync fails, which is expected.
+
+        3. The sync page has no password unless you set API_USERNAME and
+           API_PASSWORD.
+  index: /
+  port_map: "8511"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.10.4-ls187"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/adguardhome-sync v0.10.4-ls187
+  repo: "https://github.com/linuxserver/docker-adguardhome-sync"
+  support: "https://github.com/linuxserver/docker-adguardhome-sync/issues"
+  docs: "https://docs.linuxserver.io/images/docker-adguardhome-sync/"

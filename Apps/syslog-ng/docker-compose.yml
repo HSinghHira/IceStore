@@ -1,0 +1,160 @@
+name: syslog-ng
+
+services:
+  syslog-ng:
+    image: lscr.io/linuxserver/syslog-ng:4.11.0-r1-ls222
+    container_name: syslog-ng
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - LOG_TO_STDOUT=
+    ports:
+      - target: 6601
+        published: "8530"
+        protocol: tcp
+      - target: 5514
+        published: "8529"
+        protocol: udp
+      - target: 6514
+        published: "8531"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6601' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/syslog-ng/icon.png
+    x-casaos:
+      id: com.icestore.syslog-ng
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user syslog-ng runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group syslog-ng runs as. It is filled in by ZimaOS.
+        - container: LOG_TO_STDOUT
+          description:
+            en_US: >-
+              Set to true to show syslog-ng's own messages in the app log.
+      ports:
+        - container: "6601"
+          description:
+            en_US: >-
+              Syslog over TCP, published on host as 8530
+        - container: "5514"
+          protocol: udp
+          description:
+            en_US: >-
+              Syslog over UDP, published on host as 8529
+        - container: "6514"
+          description:
+            en_US: >-
+              Syslog over TLS, published on host as 8531
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              syslog-ng.conf and its own log.
+        - container: /var/log
+          description:
+            en_US: >-
+              The logs it collects.
+
+x-casaos:
+  id: com.icestore.syslog-ng
+  architectures:
+    - amd64
+    - arm64
+  main: syslog-ng
+  author: HSinghHira
+  category: Networking
+  developer: "One Identity"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/syslog-ng/icon.png
+  title:
+    en_US: "syslog-ng"
+  tagline:
+    en_US: "Collect the logs of your router, switches and servers in one place."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/syslog-ng/](https://icestore.app/app/syslog-ng/) for full details
+
+      syslog-ng collects log messages sent over the network by routers,
+      firewalls, switches, NAS boxes and servers, and saves, filters or
+      forwards them. Point your devices at it to keep their logs on your
+      home server.
+
+
+      **Features**
+
+
+      - Takes syslog over UDP, TCP and TLS
+
+      - Filters, rewrites and routes logs
+
+      - Writes to files or forwards to other tools
+
+      - Settings in one syslog-ng.conf file
+
+
+      **How to use?**
+
+
+      1. Point your devices' remote syslog at [ZIMAOS-IP-ADDRESS], UDP
+         port 8529 or TCP port 8530.
+
+      2. Read the logs in /DATA/AppData/syslog-ng/logs.
+
+      3. Edit syslog-ng.conf to filter or forward them, then restart the
+         app.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no web page. Devices send logs to UDP 8529 or TCP
+           8530.
+
+        2. Collected logs are in /DATA/AppData/syslog-ng/logs.
+  index: /
+  port_map: "8530"
+  scheme: http
+  is_uncontrolled: false
+  version: "4.11.0-r1-ls222"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/syslog-ng 4.11.0-r1-ls222
+  repo: "https://github.com/linuxserver/docker-syslog-ng"
+  support: "https://github.com/linuxserver/docker-syslog-ng/issues"
+  docs: "https://docs.linuxserver.io/images/docker-syslog-ng/"

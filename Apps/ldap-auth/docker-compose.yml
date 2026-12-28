@@ -1,0 +1,139 @@
+name: ldap-auth
+
+services:
+  ldap-auth:
+    image: lscr.io/linuxserver/ldap-auth:3.4.8-ls21
+    container_name: ldap-auth
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9000
+        published: "8521"
+        protocol: tcp
+      - target: 8888
+        published: "8522"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8888' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ldap-auth/icon.png
+    x-casaos:
+      id: com.icestore.ldap-auth
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user LDAP Auth runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group LDAP Auth runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "9000"
+          description:
+            en_US: >-
+              The login page, published on host as 8521
+        - container: "8888"
+          description:
+            en_US: >-
+              The auth check that nginx asks, published on host as 8522
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Kept for upstream; the app has no settings files.
+
+x-casaos:
+  id: com.icestore.ldap-auth
+  architectures:
+    - amd64
+    - arm64
+  main: ldap-auth
+  author: HSinghHira
+  category: Networking
+  developer: "NGINX"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ldap-auth/icon.png
+  title:
+    en_US: "LDAP Auth"
+  tagline:
+    en_US: "Put an LDAP or Active Directory login in front of any site behind nginx."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ldap-auth/](https://icestore.app/app/ldap-auth/) for full details
+
+      LDAP Auth lets nginx check people against an LDAP server, like
+      Active Directory, LLDAP or OpenLDAP, before they reach an app. nginx
+      asks this app with auth_request; it shows a login page and checks
+      the username and password with LDAP. The LDAP details come from
+      headers in your nginx settings.
+
+
+      **Features**
+
+
+      - Login page for any app behind nginx
+
+      - Works with Active Directory, LLDAP, OpenLDAP and others
+
+      - Cookie encrypted with a key made per install
+
+      - Works with SWAG and Nginx Proxy Manager
+
+
+      **How to use?**
+
+
+      1. Point an nginx auth_request at http://[ZIMAOS-IP-
+         ADDRESS]:8522/auth with your LDAP details in headers.
+
+      2. Send people who are not signed in to the login page at port 8521.
+
+      3. SWAG has ready-made ldap.conf files for this.
+  tips:
+    before_install:
+      en_US: >-
+        1. LDAP Auth does nothing on its own: it works with nginx (SWAG,
+           Nginx Proxy Manager or your own).
+
+        2. The nginx example is at github.com/nginxinc/nginx-ldap-auth in
+           nginx-ldap-auth.conf.
+  index: /ldaplogin
+  port_map: "8521"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.4.8-ls21"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/ldap-auth 3.4.8-ls21
+  repo: "https://github.com/linuxserver/docker-ldap-auth"
+  support: "https://github.com/linuxserver/docker-ldap-auth/issues"
+  docs: "https://docs.linuxserver.io/images/docker-ldap-auth/"

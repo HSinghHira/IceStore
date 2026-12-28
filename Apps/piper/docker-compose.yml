@@ -1,0 +1,136 @@
+name: piper
+
+services:
+  piper:
+    image: lscr.io/linuxserver/piper:2.5.7-ls149
+    container_name: piper
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PIPER_VOICE=en_US-lessac-medium
+    ports:
+      - target: 10200
+        published: "8524"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10200' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piper/icon.png
+    x-casaos:
+      id: com.icestore.piper
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Piper runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Piper runs as. It is filled in by ZimaOS.
+        - container: PIPER_VOICE
+          description:
+            en_US: >-
+              The voice, like en_US-lessac-medium or de_DE-thorsten-high.
+              The list is at huggingface.co/rhasspy/piper-voices.
+      ports:
+        - container: "10200"
+          description:
+            en_US: >-
+              Wyoming text-to-speech connection, published on host as 8524
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Downloaded voices.
+
+x-casaos:
+  id: com.icestore.piper
+  architectures:
+    - amd64
+    - arm64
+  main: piper
+  author: HSinghHira
+  category: AI
+  developer: "Rhasspy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/piper/icon.png
+  title:
+    en_US: "Piper"
+  tagline:
+    en_US: "Local text-to-speech voices for Home Assistant, fast even on small machines."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/piper/](https://icestore.app/app/piper/) for full details
+
+      Piper is a fast neural text-to-speech system with natural voices in
+      many languages. This app serves it over the Wyoming protocol, so
+      Home Assistant's voice assistant and announcements can speak from
+      your own server, with nothing sent to the cloud.
+
+
+      **Features**
+
+
+      - Text-to-speech on your own server
+
+      - Wyoming protocol for Home Assistant
+
+      - Dozens of voices in many languages
+
+      - Fast enough for a Raspberry Pi
+
+
+      **How to use?**
+
+
+      1. Install the app and wait for it to download the voice.
+
+      2. In Home Assistant, add the Wyoming Protocol integration with host
+         [ZIMAOS-IP-ADDRESS] and port 8524.
+
+      3. Pick it as text-to-speech in your voice assistant.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no web page. Home Assistant connects to it on port
+           8524.
+
+        2. Change PIPER_VOICE to use another voice or language.
+  index: /
+  port_map: "8524"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.5.7-ls149"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/piper 2.5.7-ls149
+  repo: "https://github.com/linuxserver/docker-piper"
+  support: "https://github.com/linuxserver/docker-piper/issues"
+  docs: "https://docs.linuxserver.io/images/docker-piper/"

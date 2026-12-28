@@ -1,0 +1,137 @@
+name: hishtory-server
+
+services:
+  hishtory-server:
+    image: lscr.io/linuxserver/hishtory-server:v0.335-ls172
+    container_name: hishtory-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HISHTORY_SQLITE_DB=/config/hishtory.db
+    ports:
+      - target: 8080
+        published: "8520"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hishtory-server/icon.png
+    x-casaos:
+      id: com.icestore.hishtory-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user hiSHtory Server runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group hiSHtory Server runs as. It is filled in by ZimaOS.
+        - container: HISHTORY_SQLITE_DB
+          description:
+            en_US: >-
+              Where the history database is kept.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The hiSHtory sync API, published on host as 8520
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The history database.
+
+x-casaos:
+  id: com.icestore.hishtory-server
+  architectures:
+    - amd64
+    - arm64
+  main: hishtory-server
+  author: HSinghHira
+  category: Developer
+  developer: "David Dworken"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hishtory-server/icon.png
+  title:
+    en_US: "hiSHtory Server"
+  tagline:
+    en_US: "Your own sync server for hiSHtory, the searchable, synced shell history."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hishtory-server/](https://icestore.app/app/hishtory-server/) for full details
+
+      hiSHtory is a better shell history. It saves each command with its
+      folder, exit code, run time and machine, lets you search it all in a
+      fast text interface, and syncs it, end-to-end encrypted, between
+      your computers. This app is the sync server, so your history goes to
+      your home server instead of hiSHtory's.
+
+
+      **Features**
+
+
+      - Self-hosted sync for hiSHtory
+
+      - History is encrypted on each computer before it is sent
+
+      - Works for bash, zsh and fish
+
+      - Stores everything in one SQLite file
+
+
+      **How to use?**
+
+
+      1. Install hiSHtory on your computer from hishtory.dev.
+
+      2. Add export HISHTORY_SERVER=http://[ZIMAOS-IP-ADDRESS]:8520 to
+         your shell start file.
+
+      3. Run hishtory init, and do the same on each computer with the same
+         secret key.
+  tips:
+    before_install:
+      en_US: >-
+        1. This is the server only. There is no web page to open.
+
+        2. On each computer, set HISHTORY_SERVER to http://[ZIMAOS-IP-
+           ADDRESS]:8520 before you run hishtory init.
+  index: /
+  port_map: "8520"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.335-ls172"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/hishtory-server v0.335-ls172
+  repo: "https://github.com/linuxserver/docker-hishtory-server"
+  support: "https://github.com/linuxserver/docker-hishtory-server/issues"
+  docs: "https://docs.linuxserver.io/images/docker-hishtory-server/"

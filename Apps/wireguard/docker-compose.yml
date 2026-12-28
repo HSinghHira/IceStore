@@ -1,0 +1,161 @@
+name: wireguard
+
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135
+    container_name: wireguard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SERVERURL=auto
+      - SERVERPORT=8527
+      - PEERS=phone,laptop
+    ports:
+      - target: 51820
+        published: "8527"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /lib/modules
+        target: /lib/modules
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wireguard/icon.png
+    x-casaos:
+      id: com.icestore.wireguard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user WireGuard runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group WireGuard runs as. It is filled in by ZimaOS.
+        - container: SERVERURL
+          description:
+            en_US: >-
+              Your public address or domain name that devices connect to.
+              auto finds your public IP.
+        - container: SERVERPORT
+          description:
+            en_US: >-
+              The port devices connect to. Forward this UDP port on your
+              router to the server.
+        - container: PEERS
+          description:
+            en_US: >-
+              How many device configs to make, or a list of names.
+      ports:
+        - container: "51820"
+          protocol: udp
+          description:
+            en_US: >-
+              WireGuard VPN (UDP), published on host as 8527
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The server keys and one folder per device with its config
+              and QR code.
+        - container: /lib/modules
+          description:
+            en_US: >-
+              The host kernel modules, read so WireGuard can load if
+              needed.
+
+x-casaos:
+  id: com.icestore.wireguard
+  architectures:
+    - amd64
+    - arm64
+  main: wireguard
+  author: HSinghHira
+  category: Networking
+  developer: "Jason A. Donenfeld"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wireguard/icon.png
+  title:
+    en_US: "WireGuard"
+  tagline:
+    en_US: "A fast, modern VPN server that makes phone and laptop configs for you."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/wireguard/](https://icestore.app/app/wireguard/) for full details
+
+      WireGuard is a fast, simple and modern VPN. This app runs a
+      WireGuard server on your home server and makes a config and QR code
+      for each device, so your phone and laptop can reach your home
+      network, and browse through it, from anywhere.
+
+
+      **Features**
+
+
+      - A config and QR code for each device
+
+      - Fast and light
+
+      - Reach your home network from anywhere
+
+      - Use your home DNS, like AdGuard Home, on the go
+
+
+      **How to use?**
+
+
+      1. Forward UDP port 8527 on your router to your ZimaOS server.
+
+      2. Install the app, then open its logs to see a QR code for each
+         device.
+
+      3. Scan the QR code with the WireGuard app on your phone, or use the
+         file in /DATA/AppData/wireguard/config/peer_laptop.
+  tips:
+    before_install:
+      en_US: >-
+        1. Forward UDP port 8527 on your router to this server, or devices
+           cannot connect from outside.
+
+        2. Each device gets a QR code in the app logs and a config file in
+           /DATA/AppData/wireguard/config.
+
+        3. This is a VPN port, not a web page. For a web page to manage
+           devices, use the wg-easy app instead.
+  index: /
+  port_map: "8527"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.20260223-r0-ls135"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/wireguard 1.0.20260223-r0-ls135
+  repo: "https://github.com/linuxserver/docker-wireguard"
+  support: "https://github.com/linuxserver/docker-wireguard/issues"
+  docs: "https://docs.linuxserver.io/images/docker-wireguard/"

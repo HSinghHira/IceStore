@@ -1,0 +1,148 @@
+name: faster-whisper
+
+services:
+  faster-whisper:
+    image: lscr.io/linuxserver/faster-whisper:v3.13.0-ls27
+    container_name: faster-whisper
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - WHISPER_MODEL=auto
+      - WHISPER_LANG=auto
+      - WHISPER_BEAM=1
+    ports:
+      - target: 10300
+        published: "8523"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10300' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/faster-whisper/icon.png
+    x-casaos:
+      id: com.icestore.faster-whisper
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Faster Whisper runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Faster Whisper runs as. It is filled in by ZimaOS.
+        - container: WHISPER_MODEL
+          description:
+            en_US: >-
+              The Whisper model, like tiny-int8, base, small-int8, medium-
+              int8 or large-v3. auto picks one for your machine.
+        - container: WHISPER_LANG
+          description:
+            en_US: >-
+              The two-letter language you speak, like en or de, or auto.
+        - container: WHISPER_BEAM
+          description:
+            en_US: >-
+              How many guesses to weigh at once. Higher is more accurate
+              and slower.
+      ports:
+        - container: "10300"
+          description:
+            en_US: >-
+              Wyoming speech-to-text connection, published on host as 8523
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Downloaded Whisper models.
+
+x-casaos:
+  id: com.icestore.faster-whisper
+  architectures:
+    - amd64
+    - arm64
+  main: faster-whisper
+  author: HSinghHira
+  category: AI
+  developer: "SYSTRAN"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/faster-whisper/icon.png
+  title:
+    en_US: "Faster Whisper"
+  tagline:
+    en_US: "Local speech-to-text for Home Assistant's voice assistant, with Whisper."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/faster-whisper/](https://icestore.app/app/faster-whisper/) for full details
+
+      Faster Whisper is a quicker version of OpenAI's Whisper speech
+      recognition. This app serves it over the Wyoming protocol, so Home
+      Assistant's voice assistant can turn what you say into text on your
+      own server, with nothing sent to the cloud.
+
+
+      **Features**
+
+
+      - Speech-to-text on your own server
+
+      - Wyoming protocol for Home Assistant Assist
+
+      - Many languages, or detect the language
+
+      - Choose a small fast model or a large accurate one
+
+
+      **How to use?**
+
+
+      1. Install the app and wait for it to download the model (see the
+         logs).
+
+      2. In Home Assistant, add the Wyoming Protocol integration with host
+         [ZIMAOS-IP-ADDRESS] and port 8523.
+
+      3. Pick it as speech-to-text in your voice assistant.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no web page. Home Assistant connects to it on port
+           8523.
+
+        2. The first start downloads the model, which can take a while.
+  index: /
+  port_map: "8523"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.13.0-ls27"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/faster-whisper v3.13.0-ls27
+  repo: "https://github.com/linuxserver/docker-faster-whisper"
+  support: "https://github.com/linuxserver/docker-faster-whisper/issues"
+  docs: "https://docs.linuxserver.io/images/docker-faster-whisper/"

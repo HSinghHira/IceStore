@@ -1,0 +1,143 @@
+name: mariadb
+
+services:
+  mariadb:
+    image: ghcr.io/hsinghhira/mariadb:latest
+    container_name: mariadb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - MYSQL_DATABASE=
+      - MYSQL_USER=
+    ports:
+      - target: 3306
+        published: "8528"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/3306' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mariadb/icon.png
+    x-casaos:
+      id: com.icestore.mariadb
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user MariaDB runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group MariaDB runs as. It is filled in by ZimaOS.
+        - container: MYSQL_DATABASE
+          description:
+            en_US: >-
+              Optional. A database to make on first start.
+        - container: MYSQL_USER
+          description:
+            en_US: >-
+              Optional. A user with full access to that database. Its
+              password is made for you.
+      ports:
+        - container: "3306"
+          description:
+            en_US: >-
+              MariaDB, published on host as 8528
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The databases and my.cnf.
+
+x-casaos:
+  id: com.icestore.mariadb
+  architectures:
+    - amd64
+    - arm64
+  main: mariadb
+  author: HSinghHira
+  category: Developer
+  developer: "MariaDB Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mariadb/icon.png
+  title:
+    en_US: "MariaDB"
+  tagline:
+    en_US: "A MySQL-compatible database server for your apps and projects."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/mariadb/](https://icestore.app/app/mariadb/) for full details
+
+      MariaDB is one of the most popular database servers, made by the
+      original developers of MySQL. Use it as the database for your own
+      projects or for apps that need MySQL or MariaDB, and manage it with
+      phpMyAdmin, Adminer or MySQL Workbench.
+
+
+      **Features**
+
+
+      - Works with anything that speaks MySQL
+
+      - Root password made for you on first start
+
+      - Can make a database and user on first start
+
+      - Data kept in one folder
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Connect your app or tool to [ZIMAOS-IP-ADDRESS] port 8528 as root
+         with that password.
+
+      3. Make databases and users as you need them.
+  tips:
+    before_install:
+      en_US: >-
+        1. The root password is in the app's logs, in the box marked
+           CREDENTIALS.
+
+        2. It is not a web page: apps connect to port 8528 on your server.
+  index: /
+  port_map: "8528"
+  scheme: http
+  is_uncontrolled: false
+  version: "11.8.10-r0-ls245"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/mariadb 11.8.10-r0-ls245
+      - A per-install root password, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-mariadb"
+  support: "https://github.com/linuxserver/docker-mariadb/issues"
+  docs: "https://docs.linuxserver.io/images/docker-mariadb/"
