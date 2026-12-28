@@ -1,0 +1,157 @@
+name: diskover
+
+services:
+  diskover:
+    image: ghcr.io/hsinghhira/diskover:latest
+    container_name: diskover
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "8543"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/login.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/diskover/icon.png
+    x-casaos:
+      id: com.icestore.diskover
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user diskover runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group diskover runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              diskover web app, published on host as 8543
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              diskover settings, its crontab and the Elasticsearch index.
+        - container: /data
+          description:
+            en_US: >-
+              Your ZimaOS /DATA folder, which diskover scans.
+
+x-casaos:
+  id: com.icestore.diskover
+  architectures:
+    - amd64
+    - arm64
+  main: diskover
+  author: HSinghHira
+  category: Others
+  developer: "Diskover Data"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/diskover/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/diskover/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/diskover/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/diskover/screenshot-1.png
+  title:
+    en_US: "diskover"
+  tagline:
+    en_US: "See what fills your disks: search, sort and chart every file on your server."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/diskover/](https://icestore.app/app/diskover/) for full details
+
+      diskover scans your folders into a search index and shows what takes
+      up space: the biggest folders and files, old files, duplicates by
+      name, file types and who owns what. Search across millions of files
+      in a second. This app runs diskover with its Elasticsearch inside,
+      so it is one app with one folder, and it can read your ZimaOS /DATA
+      folder.
+
+
+      **Features**
+
+
+      - Find the biggest folders and files fast
+
+      - Search every file by name, type, size or date
+
+      - Charts of space by file type, age and owner
+
+      - Scheduled scans with cron
+
+      - Elasticsearch built in
+
+
+      **How to use?**
+
+
+      1. Install the app and wait a minute for Elasticsearch to start.
+
+      2. Make the first scan: open a terminal and run docker exec -u abc
+         -d diskover python3 /app/diskover/diskover.py -i diskover-data
+         /data
+
+      3. Open diskover, sign in with diskover / darkdata and pick a new
+         password.
+
+      4. For scans on a schedule, edit the crontab in
+         /DATA/AppData/diskover/config and restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign in with diskover and darkdata. diskover asks you for a new
+           password on that first login.
+
+        2. The pages stay empty until the first scan. Start one in a
+           terminal: docker exec -u abc -d diskover python3
+           /app/diskover/diskover.py -i diskover-data /data
+
+        3. diskover can read all of /DATA but does not change anything
+           there.
+  index: /
+  port_map: "8543"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.3.5-ls259"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/diskover v2.3.5-ls259
+      - Elasticsearch 7.17 runs inside the container
+  repo: "https://github.com/linuxserver/docker-diskover"
+  support: "https://github.com/linuxserver/docker-diskover/issues"
+  docs: "https://docs.linuxserver.io/images/docker-diskover/"

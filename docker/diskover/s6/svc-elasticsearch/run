@@ -1,0 +1,25 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Elasticsearch 7.17 for diskover, on 127.0.0.1:9200 only, run as abc with
+# Alpine's OpenJDK 17 (the image's own JDK is built for glibc). Single node,
+# no security (nothing outside the container can reach it), no machine
+# learning (its native controller is glibc-only). Its settings folder is
+# copied to /config/elasticsearch/config on first start; data and logs are
+# in /config/elasticsearch too.
+ES=/opt/elasticsearch
+BASE=/config/elasticsearch
+mkdir -p "$BASE/data" "$BASE/logs"
+if [[ ! -f "$BASE/config/elasticsearch.yml" ]]; then
+    mkdir -p "$BASE/config"
+    cp -a "$ES/config/." "$BASE/config/"
+fi
+lsiown -R abc:abc "$BASE"
+export ES_JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export ES_PATH_CONF="$BASE/config"
+export ES_JAVA_OPTS="-Xms${ES_HEAP:-512m} -Xmx${ES_HEAP:-512m} ${ES_EXTRA_JAVA_OPTS:-}"
+exec s6-setuidgid abc "$ES/bin/elasticsearch" \
+    -Ediscovery.type=single-node \
+    -Enetwork.host=127.0.0.1 -Ehttp.port=9200 \
+    -Expack.security.enabled=false -Expack.ml.enabled=false \
+    -Eingest.geoip.downloader.enabled=false \
+    -Epath.data="$BASE/data" -Epath.logs="$BASE/logs"
