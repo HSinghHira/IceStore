@@ -9,7 +9,9 @@
 
 ARG GARLIC_VERSION=1.3.0
 
-FROM php:8.6.1-apache
+# PHP 8.6 dropped PECL, which this build uses for imagick: stay on 8.4.
+# auto-update: keep-minor
+FROM php:8.4.29-apache
 ARG GARLIC_VERSION
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
