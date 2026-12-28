@@ -1,0 +1,148 @@
+name: colanode
+
+services:
+  colanode:
+    image: ghcr.io/hsinghhira/colanode:latest
+    container_name: colanode
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COLANODE_VERIFICATION=automatic
+    ports:
+      - target: 3000
+        published: "8503"
+        protocol: tcp
+      - target: 80
+        published: "8504"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/icon.png
+    x-casaos:
+      id: com.icestore.colanode
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: COLANODE_VERIFICATION
+          description:
+            en_US: >-
+              How new accounts are approved. automatic lets anyone who reaches
+              the server sign up; manual waits until an admin approves them;
+              email sends a code (needs the SMTP settings).
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Colanode server, the address you add in the Colanode apps,
+              published on host as 8503
+        - container: "80"
+          description:
+            en_US: >-
+              Colanode web app (works only over https, behind a reverse
+              proxy), published on host as 8504
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, the Valkey data, every uploaded file,
+              config.json and the secrets file.
+
+x-casaos:
+  id: com.icestore.colanode
+  architectures:
+    - amd64
+    - arm64
+  main: colanode
+  author: HSinghHira
+  category: Productivity
+  developer: "Colanode"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/colanode/screenshot-1.png
+  title:
+    en_US: Colanode
+  tagline:
+    en_US: Local-first workspace for chat, pages, databases and files.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/colanode/](https://icestore.app/app/colanode/) for full details
+
+      Colanode is an open alternative to Slack and Notion that keeps
+      working offline. In one workspace your team chats in channels
+      and direct messages, writes pages with a rich editor, builds
+      databases with views, and shares files. The apps keep a full
+      copy on your device and sync with this server when they are
+      online, with real-time edits merged without conflicts.
+
+
+      **Features**
+
+
+      - Channels and direct messages
+
+      - Pages with a rich, collaborative editor
+
+      - Databases with table, board and calendar views
+
+      - File sharing and folders
+
+      - Works offline and syncs when back online
+
+      - Desktop apps for Windows, macOS and Linux
+
+
+      **How to use?**
+
+
+      1. Install the Colanode desktop app from colanode.com on your computer.
+
+      2. In the app, add a server with the address http://[ZIMAOS-IP-ADDRESS]:8503.
+
+      3. Create your account on that server and invite your team to your workspace.
+  tips:
+    before_install:
+      en_US: >-
+        1. Use the Colanode desktop app and add the server address
+        http://[ZIMAOS-IP-ADDRESS]:8503 in it.
+
+        2. The web app on port 8504 works only over https, because
+        browsers block what it needs on plain http. Put a reverse proxy
+        with your domain in front of it to use it.
+
+        3. New accounts are approved automatically, so anyone who can
+        reach the server can sign up. Set COLANODE_VERIFICATION to
+        manual to approve them yourself.
+  index: /
+  port_map: "8503"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.4.7"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/colanode/server 0.4.7
+  repo: "https://github.com/colanode/colanode"
+  support: "https://github.com/colanode/colanode/issues"
+  docs: "https://colanode.com/docs/self-hosting/overview/"
