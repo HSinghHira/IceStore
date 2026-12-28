@@ -1,0 +1,69 @@
+# Generated from Apps/shellhub/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/shellhub.yml.
+name: shellhub
+services:
+  shellhub:
+    image: ghcr.io/hsinghhira/shellhub:latest
+    container_name: shellhub
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+    - redis
+    - ui
+    environment:
+    - TZ=$TZ
+    - SHELLHUB_DOMAIN=${SERVER_IP}
+    ports:
+    - target: 80
+      published: '8484'
+      protocol: tcp
+    - target: 2222
+      published: '8485'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  ui:
+    image: shellhubio/ui:v0.33.0
+    container_name: shellhub-ui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+    - TZ=$TZ
+    - SHELLHUB_EDITION=community
+    - SHELLHUB_VERSION=v0.33.0
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+  redis:
+    image: valkey/valkey:9.2.2-alpine
+    container_name: shellhub-redis
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: valkey-server --appendonly no --save ""
+    environment:
+    - TZ=$TZ
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
