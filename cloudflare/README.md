@@ -1,14 +1,10 @@
 # icestore.app on Cloudflare
 
-One Worker serves the website and builds custom bundle stores.
+icestore.app's DNS records point at GitHub Pages and go through Cloudflare's
+proxy (SSL mode Full). The website and the full store are still served by
+GitHub Pages. One Worker, `icestore`, runs on the route
+`icestore.app/custom/*` and builds custom bundle stores:
 
-- **The website** is the site build (`dist/` from `release-store.yml`) as the
-  Worker's static assets, without the app store copy (`apps/`, `store/`,
-  `store.zip`, `latest.zip`). That keeps it near 12,500 files, under the
-  20,000-file limit, and every file under 25 MiB.
-- **Store files** that are not assets are passed through from the `cdn` branch:
-  `/apps/...` and `/store/...` from jsDelivr, `/store.zip` and `/latest.zip`
-  from raw.githubusercontent.com (they are over jsDelivr's 20 MB limit).
 - **Custom bundles**: `/custom/<a,b,c>/` is a store holding only those apps
   (Apps/ folder names, any order, up to `MAX_APPS`):
 
@@ -32,17 +28,19 @@ The website's Saved apps page and `custom/?apps=a,b` show these links when
 
 ## Deploying
 
-`release-store.yml`'s `deploy-cloudflare` job runs `wrangler deploy` here after
-every site build. It needs two repository secrets, and skips without them:
+The Worker is deployed as it is in this folder (`npx wrangler@4 deploy`, or the
+`deploy-cloudflare` job in `release-store.yml` once the `CLOUDFLARE_API_TOKEN`
+and `CLOUDFLARE_ACCOUNT_ID` secrets exist). Without a route match nothing
+changes: GitHub Pages answers every other address.
 
-- `CLOUDFLARE_ACCOUNT_ID`: the account that holds the icestore.app zone.
-- `CLOUDFLARE_API_TOKEN`: a token with Account / Workers Scripts: Edit and,
-  for the icestore.app zone, Zone / Workers Routes: Edit and DNS: Edit.
+`src/index.js` can also serve the site itself as static assets (the
+`cf-site` artifact the build makes, apps/ and the zips passed through from the
+cdn branch), if the site ever moves off GitHub Pages: add an `assets` block
+(`directory: ./site`, `binding: ASSETS`) to `wrangler.jsonc`.
 
-`wrangler.jsonc` attaches the Worker to `icestore.app` as a custom domain.
-Cloudflare refuses that while the zone still has the GitHub Pages A records
-for the apex, so those go first. To go back to GitHub Pages, remove the custom
-domain and put the four A records (185.199.108.153 to 185.199.111.153) back.
+To turn custom bundles off, delete the route in the Cloudflare dashboard (or
+set the DNS records back to DNS only) and set `custom_bundles` to `false` in
+`site/site.json`.
 
 ## Testing
 

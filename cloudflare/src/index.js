@@ -50,8 +50,9 @@ export default {
     }
     const url = new URL(request.url);
     try {
-      if ((url.pathname === "/custom/" || url.pathname === "/custom/index.html") && env.ASSETS) {
-        return env.ASSETS.fetch(request); // the builder page
+      if (url.pathname === "/custom/" || url.pathname === "/custom/index.html") {
+        // the website's custom bundle page: an asset here, or the origin (GitHub Pages) behind a route
+        return env.ASSETS ? env.ASSETS.fetch(request) : fetch(request);
       }
       if (url.pathname.startsWith("/custom/")) return await custom(request, url, env, ctx);
       if (url.pathname.startsWith("/apps/") || url.pathname.startsWith("/store/")) {
