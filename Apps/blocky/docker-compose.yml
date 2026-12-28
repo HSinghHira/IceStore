@@ -1,0 +1,134 @@
+name: blocky
+
+services:
+  blocky:
+    image: ghcr.io/hsinghhira/blocky:latest
+    container_name: blocky
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4000
+        published: "8387"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blocky/icon.png
+    x-casaos:
+      id: com.icestore.blocky
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "4000"
+          description:
+            en_US: >-
+              Blocky API, metrics and health page (http), published on host as
+              8387
+        - container: "53"
+          description:
+            en_US: >-
+              DNS (UDP). Point your router or devices at your ZimaOS IP for
+              DNS.
+        - container: "53"
+          description:
+            en_US: >-
+              DNS (TCP).
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Blocky's config.yml. Edit it to change upstream DNS servers,
+              block lists and more.
+
+x-casaos:
+  id: com.icestore.blocky
+  architectures:
+    - amd64
+    - arm64
+  main: blocky
+  author: HSinghHira
+  category: Networking
+  developer: "Dimitri Herzog"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/blocky/icon.png
+  title:
+    en_US: Blocky
+  tagline:
+    en_US: Fast DNS proxy and ad blocker for your whole network.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/blocky/](https://icestore.app/app/blocky/) for full details
+
+      Blocky is a small, fast DNS server for your home network. It
+      blocks ads, trackers and other unwanted domains for every
+      device, sends the rest to private upstream DNS over HTTPS,
+      caches answers and can give different devices different rules.
+      All settings live in one YAML file.
+
+
+      **Features**
+
+
+      - Ad and tracker blocking with block lists
+
+      - DNS over HTTPS and TLS to your upstream servers
+
+      - Caching and prefetching
+
+      - Rules per client group
+
+      - Prometheus metrics and an API
+
+
+      **How to use?**
+
+
+      1. Install the app, then set your router's DNS server to your ZimaOS IP address.
+
+      2. Or set the DNS server on one device to try it first.
+
+      3. Change block lists and upstream servers in config.yml in the app's data folder, then restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Blocky uses port 53 on your box for DNS. Stop any other DNS
+        app (like AdGuard Home or Pi-hole) first.
+
+        2. Blocky has no web page. Its settings are in config.yml in the
+        app's data folder.
+  index: /
+  port_map: "8387"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.39.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on spx01/blocky v0.39.0
+  repo: "https://github.com/0xERR0R/blocky"
+  support: "https://github.com/0xERR0R/blocky/issues"
+  docs: "https://0xerr0r.github.io/blocky/latest/configuration/"
