@@ -1,0 +1,159 @@
+name: mkvpriority
+
+services:
+  mkvpriority:
+    image: ghcr.io/kennethsible/mkvpriority:2.4.0
+    container_name: mkvpriority
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MKVPRIORITY_WEBHOOK_PORT=8080
+      - MKVPRIORITY_CRON_SCHEDULE=@daily
+      - MKVPRIORITY_CRON_TARGET_PATHS=/media
+      - MKVPRIORITY_CRON_TIMEZONE=$TZ
+      - MKVPRIORITY_ARGUMENTS=--archive /config/archive.db
+    ports:
+      - target: 8080
+        published: "8406"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkvpriority/icon.png
+    x-casaos:
+      id: com.icestore.mkvpriority
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MKVPRIORITY_WEBHOOK_PORT
+          description:
+            en_US: >-
+              Port the webhook listens on inside the container
+        - container: MKVPRIORITY_CRON_SCHEDULE
+          description:
+            en_US: >-
+              When to scan the media folder (cron expression, @daily or
+              @hourly)
+        - container: MKVPRIORITY_CRON_TARGET_PATHS
+          description:
+            en_US: >-
+              Folder to scan on the schedule
+        - container: MKVPRIORITY_CRON_TIMEZONE
+          description:
+            en_US: >-
+              Time zone for the schedule
+        - container: MKVPRIORITY_ARGUMENTS
+          description:
+            en_US: >-
+              Extra arguments; the archive remembers files already done
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Webhook that Radarr and Sonarr call (POST /process), published
+              on host as 8406
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              config.toml, the archive database, the log and the Radarr/Sonarr
+              script.
+        - container: /media
+          description:
+            en_US: >-
+              Your media library with the MKV files.
+
+x-casaos:
+  id: com.icestore.mkvpriority
+  architectures:
+    - amd64
+    - arm64
+  main: mkvpriority
+  author: HSinghHira
+  category: Media
+  developer: "Kenneth Sible"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkvpriority/icon.png
+  title:
+    en_US: MKVPriority
+  tagline:
+    en_US: Sets the default audio and subtitle tracks in your MKV files automatically.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/mkvpriority/](https://icestore.app/app/mkvpriority/) for full details
+
+      MKVPriority sets the default and forced flags on audio and
+      subtitle tracks in MKV files, using scores you set for language,
+      codec, channels and track names. Your player then picks the
+      right dub, the original audio or the signs-and-songs subtitles
+      by itself. It edits the flags in place without remuxing, scans
+      your library on a schedule and can be called by Radarr and
+      Sonarr when they import a file.
+
+
+      **Features**
+
+
+      - Scores tracks by language, codec, channels and name
+
+      - Sets default and forced flags without remuxing
+
+      - Scans the library on a cron schedule
+
+      - Webhook for Radarr and Sonarr imports
+
+      - Archive so each file is done only once
+
+      - Separate configs per Radarr/Sonarr tag
+
+
+      **How to use?**
+
+
+      1. Put your MKV files under /DATA/Media, or change the media folder in the app settings.
+
+      2. Edit /DATA/AppData/mkvpriority/config/config.toml in the Files app to choose your languages.
+
+      3. The library is scanned every day. Restart the app after config changes.
+
+      4. For Radarr or Sonarr, add mkvpriority.sh from the config folder as a custom script and set its host to [ZIMAOS-IP-ADDRESS] and port 8406.
+  tips:
+    before_install:
+      en_US: >-
+        1. MKVPriority has no web page. It works in the background;
+        watch the app log to see which files it changed.
+
+        2. It changes your MKV files in place. Try it on a copy of a few
+        files first.
+  index: /
+  port_map: "8406"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/kennethsible/mkvpriority 2.4.0
+  repo: "https://github.com/kennethsible/mkvpriority"
+  support: "https://github.com/kennethsible/mkvpriority/issues"
+  docs: "https://github.com/kennethsible/mkvpriority#readme"
