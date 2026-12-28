@@ -1,0 +1,74 @@
+# Bencher from IceStore (https://icestore.app/app/bencher/).
+# Generated from Apps/bencher/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "bencher"
+description = "Continuous benchmarking that catches performance regressions in CI."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8457/"]
+file_contents = '''
+# Generated from Apps/bencher/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/bencher.yml.
+name: bencher
+services:
+  bencher:
+    image: ghcr.io/bencherdev/bencher-console:v0.6.24
+    container_name: bencher
+    depends_on:
+    - bencher-api
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - INTERNAL_API_URL=http://bencher-api:6610
+    ports:
+    - target: 3000
+      published: '8457'
+      protocol: tcp
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  bencher-api:
+    image: ghcr.io/bencherdev/bencher-api:v0.6.24
+    container_name: bencher-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+    - TZ=$TZ
+    - INTERNAL_CONSOLE_URL=http://bencher:3000
+    ports:
+    - target: 6610
+      published: '8458'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /etc/bencher
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/bencher/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
