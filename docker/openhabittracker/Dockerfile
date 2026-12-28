@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM jinjinov/openhabittracker:1.2.7
+FROM jinjinov/openhabittracker:1.2.8
 USER root
 
 COPY icestore-init.sh /usr/local/bin/icestore-init

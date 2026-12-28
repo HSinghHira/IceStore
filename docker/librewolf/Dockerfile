@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/librewolf:162.0.1-1-ls216
+FROM lscr.io/linuxserver/librewolf:162.0.1-1-ls217
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

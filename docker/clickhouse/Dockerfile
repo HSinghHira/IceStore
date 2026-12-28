@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM clickhouse/clickhouse-server:26.12.9.19
+FROM clickhouse/clickhouse-server:26.12.10.4
 
 # The upstream image has no shell, so a static busybox is added for the
 # start script (sh, sed, awk, wget for the CREDENTIALS banner).

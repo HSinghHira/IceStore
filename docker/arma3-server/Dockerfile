@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/brettmayson/arma3server/arma3server:v2
+FROM ghcr.io/brettmayson/arma3server/arma3server:v3
 
 USER 0:0
 COPY icestore-init.sh /usr/local/bin/icestore-init

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/retroarch:1.22.2ppa1.1-1ubuntu24.04.1-ls103
+FROM lscr.io/linuxserver/retroarch:1.22.2ppa1.1-1ubuntu24.04.1-ls104
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

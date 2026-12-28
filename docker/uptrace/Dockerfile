@@ -11,7 +11,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 # auto-update: keep-minor
-FROM clickhouse/clickhouse-server:26.3.85.2-alpine AS img-clickhouse
+FROM clickhouse/clickhouse-server:26.3.86.10-alpine AS img-clickhouse
 FROM uptrace/uptrace:2.2.0 AS img-uptrace
 
 FROM debian:trixie-slim

@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/relaticle/relaticle:3.24.0
+FROM ghcr.io/relaticle/relaticle:3.25.1
 
 USER root
 RUN set -eux; \

@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tags below.
 
-FROM titraio/titra:v1.3.1 AS img-titra
+FROM titraio/titra:v1.3.2 AS img-titra
 FROM node:26.15.1-trixie-slim AS img-node
 
 # auto-update: keep-minor (upstream's compose uses mongo:8.0)

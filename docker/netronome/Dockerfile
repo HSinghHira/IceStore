@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/autobrr/netronome:v0.17.0
+FROM ghcr.io/autobrr/netronome:v0.17.1
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 

@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM notifuse/notifuse:v45.1
+FROM notifuse/notifuse:v46.0
 
 USER root
 RUN apk add --no-cache postgresql18 postgresql18-contrib postgresql18-client supervisor setpriv openssl bash tzdata curl

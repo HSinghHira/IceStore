@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM turodev/snowshare:2.0.0
+FROM turodev/snowshare:2.0.1
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client postgresql17-contrib supervisor setpriv openssl curl tzdata

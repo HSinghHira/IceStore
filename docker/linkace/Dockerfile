@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM linkace/linkace:v2.6.5
+FROM linkace/linkace:v2.7.0
 
 USER root
 # util-linux setpriv (BusyBox's cannot change users); openssl for the key.

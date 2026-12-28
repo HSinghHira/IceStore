@@ -11,7 +11,7 @@
 
 FROM debian:trixie-20261218-slim AS img-debian
 
-FROM flintsh/flare:3.2.2
+FROM flintsh/flare:3.3.0
 
 USER root
 # Flare's image has no package manager; upstream's way to add Debian

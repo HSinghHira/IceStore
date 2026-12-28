@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM seafileltd/seafile-mc:14.0.12
+FROM seafileltd/seafile-mc:14.0.13
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mariadb-server redis-server openssl \

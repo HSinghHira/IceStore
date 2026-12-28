@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kantorge/yaffa:v4.10.0
+FROM kantorge/yaffa:v4.11.0
 
 RUN set -eux; \
     apt-get update; \

@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/danielbrendel/hortusfox-web:v6.5
+FROM ghcr.io/danielbrendel/hortusfox-web:v6.6
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends mariadb-server supervisor openssl curl && \

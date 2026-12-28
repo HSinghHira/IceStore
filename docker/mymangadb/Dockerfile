@@ -9,7 +9,7 @@
 
 ARG MMDB_VERSION=2.9.0
 
-FROM node:24.24.0-trixie-slim AS img-node
+FROM node:26.15.1-trixie-slim AS img-node
 
 FROM img-node AS img-build
 ARG MMDB_VERSION
@@ -18,7 +18,7 @@ RUN mkdir -p /src && tar -xzf /tmp/src.tgz -C /src --strip-components=1
 WORKDIR /src/frontend
 RUN rm -f .env && npm ci --no-audit --no-fund && VITE_API_URL="" npm run build
 
-FROM python:3.13.18-slim-trixie
+FROM python:3.15.3-slim-trixie
 ARG MMDB_VERSION
 RUN apt-get update && apt-get install -y --no-install-recommends nginx \
  && rm -rf /var/lib/apt/lists/* /etc/nginx/sites-enabled/default

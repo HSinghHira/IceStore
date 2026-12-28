@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/teableio/teable:release.2026-12-23T13-42-39Z.4470
+FROM ghcr.io/teableio/teable:release.2026-12-27T12-44-51Z.4511
 
 USER root
 RUN set -eux; \

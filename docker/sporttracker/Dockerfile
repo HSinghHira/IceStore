@@ -21,7 +21,7 @@ RUN mkdir -p /opt/SportTracker \
  && npm run build
 
 # auto-update: keep-minor
-FROM python:3.14.10-slim-trixie
+FROM python:3.14.11-slim-trixie
 
 USER 0:0
 RUN mkdir -p /etc/postgresql-common/createcluster.d \

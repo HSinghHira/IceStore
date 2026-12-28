@@ -9,7 +9,7 @@
 
 ARG GARLIC_VERSION=1.3.0
 
-FROM php:8.4.29-apache
+FROM php:8.6.1-apache
 ARG GARLIC_VERSION
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

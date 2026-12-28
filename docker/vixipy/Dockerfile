@@ -6,7 +6,7 @@
 
 ARG VIXIPY_VERSION=3.6.1
 
-FROM python:3.13.18-alpine3.23
+FROM python:3.15.3-alpine3.25
 ARG VIXIPY_VERSION
 
 ADD https://codeload.github.com/searinminecraft/Vixipy/tar.gz/refs/tags/v${VIXIPY_VERSION} /tmp/vixipy.tgz

@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM drytrix/timetracker:5.25.0
+FROM drytrix/timetracker:5.25.2
 
 USER root
 # PostgreSQL's major version is pinned (16), so a newer Debian under the

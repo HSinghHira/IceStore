@@ -11,9 +11,9 @@
 #
 # The daily bumper (update-upstream.yml) moves the tags below.
 
-FROM jhumanj/opnform-client:2.9.0 AS img-client
+FROM jhumanj/opnform-client:2.10.0 AS img-client
 
-FROM jhumanj/opnform-api:2.9.0
+FROM jhumanj/opnform-api:2.10.0
 
 USER root
 RUN apk add --no-cache nginx postgresql18 postgresql18-contrib postgresql18-client redis supervisor setpriv openssl tzdata libstdc++ libgcc

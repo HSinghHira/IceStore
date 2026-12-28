@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/golmenero/ratelog:v2.7.0
+FROM ghcr.io/golmenero/ratelog:v2.8.0
 
 USER root
 RUN apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client supervisor setpriv openssl bash tzdata curl

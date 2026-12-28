@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/cooklang/cookcli:0.43.1
+FROM ghcr.io/cooklang/cookcli:0.44.0
 
 USER root
 # setpriv drops back to the image's user; Debian slim may lack it.

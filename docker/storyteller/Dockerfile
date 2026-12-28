@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM registry.gitlab.com/storyteller-platform/storyteller:web-v2.9.3
+FROM registry.gitlab.com/storyteller-platform/storyteller:web-v2.14.28
 
 USER 0:0
 COPY icestore-init.sh /usr/local/bin/icestore-init
