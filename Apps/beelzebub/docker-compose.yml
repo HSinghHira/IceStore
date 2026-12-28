@@ -1,0 +1,144 @@
+name: beelzebub
+
+services:
+  beelzebub:
+    image: ghcr.io/hsinghhira/beelzebub:latest
+    container_name: beelzebub
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8392"
+        protocol: tcp
+      - target: 22
+        published: "8393"
+        protocol: tcp
+      - target: 23
+        published: "8394"
+        protocol: tcp
+      - target: 3306
+        published: "8395"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beelzebub/icon.png
+    x-casaos:
+      id: com.icestore.beelzebub
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Decoy web server (answers 401 like Apache), published on host as
+              8392
+        - container: "22"
+          description:
+            en_US: >-
+              Decoy SSH server
+        - container: "23"
+          description:
+            en_US: >-
+              Decoy Telnet server
+        - container: "3306"
+          description:
+            en_US: >-
+              Decoy MySQL server
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Decoy settings and the interaction logs.
+
+x-casaos:
+  id: com.icestore.beelzebub
+  architectures:
+    - amd64
+    - arm64
+  main: beelzebub
+  author: HSinghHira
+  category: Networking
+  developer: "Beelzebub Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/beelzebub/icon.png
+  title:
+    en_US: Beelzebub
+  tagline:
+    en_US: Honeypot that runs fake SSH, web, Telnet and database servers to catch attackers.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/beelzebub/](https://icestore.app/app/beelzebub/) for full details
+
+      Beelzebub is a honeypot framework. It runs decoy services that
+      look like real SSH, web, Telnet, MySQL and other servers,
+      answers attackers with the responses you write in YAML (or with
+      an AI model), and records every login try and command. This app
+      starts four example decoys from upstream: a web server that asks
+      for a password, an SSH shell, a Telnet shell and a MySQL banner.
+
+
+      **Features**
+
+
+      - Decoy SSH, HTTP, Telnet, TCP and MCP services
+
+      - Responses defined in YAML with regular expressions
+
+      - AI-written answers from OpenAI or Ollama (set in a decoy file)
+
+      - Logs every login try, command and request
+
+      - Prometheus metrics and RabbitMQ events
+
+      - Low memory use
+
+
+      **How to use?**
+
+
+      1. Open the app to see the decoy web server answer 401.
+
+      2. Try ssh -p 8393 root@[ZIMAOS-IP-ADDRESS] with the password root to see the fake shell.
+
+      3. Read what was recorded in the app log or in /DATA/AppData/beelzebub/data/logs.
+
+      4. Edit or add decoys in /DATA/AppData/beelzebub/data/configurations/services and restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Beelzebub is a trap for attackers. Only expose its ports to
+        the internet if you know what a honeypot is, and never reuse
+        real passwords in its settings.
+
+        2. A new decoy needs its port published in the app settings too.
+  index: /
+  port_map: "8392"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.10.3"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on m4r10/beelzebub v3.10.3
+  repo: "https://github.com/beelzebub-labs/beelzebub"
+  support: "https://github.com/beelzebub-labs/beelzebub/issues"
+  docs: "https://docs.beelzebub.ai/"
