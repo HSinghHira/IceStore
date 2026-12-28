@@ -1,0 +1,87 @@
+# Meme Search from IceStore (https://icestore.app/app/meme-search/).
+# Generated from Apps/meme-search/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "meme-search"
+description = "Find your memes by what they say, with local AI."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8475/"]
+file_contents = '''
+# Generated from Apps/meme-search/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/meme-search.yml.
+name: meme-search
+services:
+  meme-search:
+    image: ghcr.io/hsinghhira/meme-search:latest
+    container_name: meme-search
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - MEME_SEARCH_ALLOWED_HOSTS=${SERVER_IP}
+    - IMAGE_DESCRIPTION_PROVIDER=local
+    ports:
+    - target: 3000
+      published: '8475'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/memes
+      target: /rails/public/memes
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  image_to_text_generator:
+    image: ghcr.io/neonwatty/image_to_text_generator:v2.3.2
+    container_name: meme-search-generator
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+    - TZ=$TZ
+    - GEN_URL=http://meme-search:3000
+    - APP_PORT=3000
+    volumes:
+    - type: bind
+      source: ${APPDATA}/memes
+      target: /app/public/memes
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/generator-db
+      target: /app/db
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/models
+      target: /root/.cache/huggingface
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 8G
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
