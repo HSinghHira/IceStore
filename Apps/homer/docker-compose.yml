@@ -2,42 +2,36 @@ name: homer
 
 services:
   homer:
-    image: ghcr.io/sipcapture/homer:11.0.394
+    image: ghcr.io/hsinghhira/homer:latest
     container_name: homer
     restart: unless-stopped
-    stop_grace_period: 40s
+    stop_grace_period: 10s
     network_mode: bridge
-    user: "0:0"
     environment:
       - TZ=$TZ
-      - HOMER_COORDINATOR_ENABLE=true
+      - INIT_ASSETS=1
     ports:
       - target: 8080
-        published: "8444"
-        protocol: tcp
-      - target: 9060
-        published: "8445"
-        protocol: udp
-      - target: 9060
-        published: "8445"
-        protocol: tcp
-      - target: 9080
-        published: "8446"
+        published: "6884"
         protocol: tcp
     volumes:
       - type: bind
-        source: /DATA/AppData/$AppID/data
-        target: /var/lib/homer
+        source: /DATA/AppData/$AppID/assets
+        target: /www/assets
         bind:
           create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-Y", "off", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     deploy:
       resources:
         limits:
-          cpus: "1.00"
-          memory: 4G
+          memory: 128M
         reservations:
-          cpus: "0.00"
-          memory: 64M
+          memory: 16M
     labels:
       icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homer/icon.png
     x-casaos:
@@ -46,37 +40,25 @@ services:
         - container: TZ
           description:
             en_US: >-
-              Your time zone. It is filled in from your ZimaOS time zone.
-              Leave it unless you need another.
-        - container: HOMER_COORDINATOR_ENABLE
+              Your time zone. It is filled in from your ZimaOS
+              time zone.
+        - container: INIT_ASSETS
           description:
             en_US: >-
-              Turns on the web interface and API (the coordinator). Keep it
-              true.
+              1 copies the example config.yml and icons into the
+              assets folder on first start, when there is no
+              config.yml yet. 0 leaves the folder alone.
       ports:
         - container: "8080"
           description:
             en_US: >-
-              HOMER web interface and API, published on host as 8444
-        - container: "9060"
-          description:
-            en_US: >-
-              HEP capture over UDP from heplify, Kamailio, OpenSIPS,
-              FreeSWITCH or Asterisk
-        - container: "9060"
-          description:
-            en_US: >-
-              HEP capture over TCP
-        - container: "9080"
-          description:
-            en_US: >-
-              HTTP ingest (HEP over HTTP, logs, line protocol and OTLP)
+              Homer dashboard, published on host as 6884
       volumes:
-        - container: /var/lib/homer
+        - container: /www/assets
           description:
             en_US: >-
-              Captured packets (Parquet files in a DuckLake), settings
-              database and the generated JWT secret.
+              config.yml, your icons and any custom CSS. Edit
+              config.yml here to change the dashboard.
 
 x-casaos:
   id: com.icestore.homer
@@ -85,70 +67,74 @@ x-casaos:
     - arm64
   main: homer
   author: HSinghHira
-  category: Networking
-  developer: "SIPCAPTURE"
+  category: Productivity
+  developer: "Bastien Wirtz"
   icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homer/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homer/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/homer/screenshot-1.png
   title:
-    en_US: HOMER
+    en_US: Homer
   tagline:
-    en_US: SIP and VoIP capture and troubleshooting, with call flows, quality reports and search.
+    en_US: A simple static start page for your server, set up with one YAML file
   description:
     en_US: >-
       Visit: [https://icestore.app/app/homer/](https://icestore.app/app/homer/) for full details
 
-      HOMER is the open-source capture system telecom and VoIP teams
-      use to troubleshoot calls. Capture agents such as heplify,
-      Kamailio, OpenSIPS, FreeSWITCH and Asterisk send every SIP
-      message, RTCP quality report, log line and DNS query to HOMER
-      over the HEP protocol, and HOMER 11 stores it in a compact
-      DuckDB lake. The web interface finds any call by number, Call-ID
-      or time, draws the SIP ladder diagram, shows quality statistics
-      and exports PCAPs.
+
+      Homer is a very simple static home page for your server. You list
+      your apps and links in one config.yml file and Homer shows them as
+      tidy cards, grouped the way you like.
 
 
       **Features**
 
 
-      - Search calls and registrations by number, Call-ID or time
+      - One YAML file, no database and no sign-in
 
-      - SIP ladder diagrams and full message details
+      - Groups, tags, icons and Font Awesome logos
 
-      - RTCP and RTP quality statistics
+      - Quick search and keyboard shortcuts
 
-      - PCAP and text export
+      - Light and dark themes, custom colors and CSS
 
-      - HEP from heplify, Kamailio, OpenSIPS, FreeSWITCH and Asterisk
-
-      - Embedded DuckDB storage, no external database
+      - Smart cards that show live status for many apps
 
 
       **How to use?**
 
 
-      1. Open the app logs and copy the bootstrap admin password from the first start (bootstrap_password).
+      1. Open the Files app and go to AppData/homer/assets.
 
-      2. Open the app and sign in as admin, then change the password.
+      2. Edit config.yml: change the title and add your apps under
+         services.
 
-      3. Point a capture agent (for example heplify on your PBX) at [ZIMAOS-IP-ADDRESS] port 8445 and make a call.
+      3. Reload Homer in your browser to see the changes.
   tips:
     before_install:
       en_US: >-
-        1. HOMER makes an admin password on its very first start and
-        prints it once in the app logs, in a line with
-        bootstrap_password. Sign in as admin with it and change it right
-        away.
+        1. Start the installation. Homer is ready in a few seconds.
 
-        2. Capture agents send HEP to port 8445 (UDP or TCP) of your
-        ZimaOS.
+
+        2. You change Homer by editing config.yml in the Files app, in
+           AppData/homer/assets. There is no settings page.
+
+
+        3. Homer has no sign-in, so anyone on your network can see the
+           page. Don't put passwords in config.yml.
   index: /
-  port_map: "8444"
+  port_map: "6884"
   scheme: http
   is_uncontrolled: false
-  version: "11.0.394"
-  update_at: "2026-12-28"
+  version: "v26.12.3"
+  update_at: "2026-12-22"
   release_notes:
     en_US: |-
-      - First IceStore version, on ghcr.io/sipcapture/homer 11.0.394
-  repo: "https://github.com/sipcapture/homer"
-  support: "https://github.com/sipcapture/homer/issues"
-  docs: "https://github.com/sipcapture/homer/wiki"
+      - Updated homer v26.12.2 to v26.12.3
+      - Updated homer v26.12.1 to v26.12.2
+      - Updated homer v26.11.4 to v26.12.1
+      - Fix: Homer stopped at start with "opening log '/dev/fd/3' failed: Permission denied". The IceStore image now gives the assets folder and the log to Homer's own user and runs Homer as that user, not root.
+      - First IceStore release: b4bz/homer v26.12.3 on port 6884
+  repo: "https://github.com/bastienwirtz/homer"
+  support: "https://github.com/bastienwirtz/homer/issues"
+  docs: "https://github.com/bastienwirtz/homer/tree/main/docs"

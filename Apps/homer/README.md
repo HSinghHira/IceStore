@@ -1,60 +1,41 @@
 ---
-site: https://sipcapture.org
-source: https://github.com/sipcapture/homer
-keywords: [SIP, VoIP, capture, HEP, troubleshooting, call quality, PCAP, Wireshark]
-variables:
-  - name: HOMER_COORDINATOR_JWT_SECRET
-    group: Security
-    default: ""
-    description: >-
-      Session signing secret. Blank uses the one HOMER made on the first start.
-  - name: HOMER_INGEST_HEP_DEDUPLICATE
-    group: Capture
-    default: "false"
-    description: >-
-      Drop duplicate HEP packets.
-  - name: HOMER_STORAGE_DUCKLAKE_TUNING_MEMORY_LIMIT
-    group: Performance
-    default: "4GB"
-    description: >-
-      Memory DuckDB may use when writing.
-  - name: HOMER_STORAGE_DUCKLAKE_TUNING_THREADS
-    group: Performance
-    default: "2"
-    description: >-
-      DuckDB writer threads.
-  - name: HOMER_PROMETHEUS_ENABLE
-    group: Monitoring
-    default: "false"
-    description: >-
-      Prometheus metrics endpoint.
-  - name: HOMER_MCP_ENABLE
-    group: AI
-    default: "false"
-    description: >-
-      MCP server for AI assistants.
+site: https://homer-demo.netlify.app
+source: https://github.com/bastienwirtz/homer
+keywords: [dashboard, start page, homepage, homelab, links]
 screenshots: [Demo dashboard]
+services:
+  - { name: Dashboard, path: /, icon: globe }
+variables:
+  - name: SUBFOLDER
+    group: Web
+    default: "/_"
+    description: >-
+      Serve Homer under a sub path, like /homer, when it sits behind a reverse proxy.
+  - name: IPV6_DISABLE
+    group: Web
+    default: "0"
+    description: >-
+      1 turns off IPv6 listening, for hosts without IPv6.
 ---
 
-# HOMER
+# Homer
 
-HOMER is the open-source capture system telecom and VoIP teams use to troubleshoot calls. Capture agents such as heplify, Kamailio, OpenSIPS, FreeSWITCH and Asterisk send every SIP message, RTCP quality report, log line and DNS query to HOMER over the HEP protocol, and HOMER 11 stores it in a compact DuckDB lake. The web interface finds any call by number, Call-ID or time, draws the SIP ladder diagram, shows quality statistics and exports PCAPs.
+Homer is a very simple static home page for your server. You list your apps and links in one config.yml file and Homer shows them as tidy cards, grouped the way you like.
 
 ## Features
 
-- Search calls and registrations by number, Call-ID or time
-- SIP ladder diagrams and full message details
-- RTCP and RTP quality statistics
-- PCAP and text export
-- HEP from heplify, Kamailio, OpenSIPS, FreeSWITCH and Asterisk
-- Embedded DuckDB storage, no external database
+- One YAML file, no database and no sign-in
+- Groups, tags, icons and Font Awesome logos
+- Quick search and keyboard shortcuts
+- Light and dark themes, custom colors and CSS
+- Smart cards that show live status for many apps
 
 ## How to use
 
-1. Open the app logs and copy the bootstrap admin password from the first start (bootstrap_password).
-2. Open the app and sign in as admin, then change the password.
-3. Point a capture agent (for example heplify on your PBX) at [ZIMAOS-IP-ADDRESS] port 8445 and make a call.
+1. Open the Files app and go to AppData/homer/assets.
+2. Edit config.yml: change the title and add your apps under services.
+3. Reload Homer in your browser to see the changes.
 
 ## Before you install
 
-HOMER makes an admin password on its very first start and prints it once in the app logs, in a line with bootstrap_password. Sign in as admin with it and change it right away. Capture agents send HEP to port 8445 (UDP or TCP) of your ZimaOS.
+Homer has no settings page and no sign-in. This IceStore image only adds one step to upstream's: it gives the assets folder to Homer's own user so the example config can be copied there. On first start it copies an example config.yml and some icons into AppData/homer/assets; you change the dashboard by editing that file. Anyone on your network who opens http://[ZIMAOS-IP-ADDRESS]:6884 can see the page, so keep passwords out of it. Use your ZimaOS IP address in links, not localhost, so they work from other devices.
