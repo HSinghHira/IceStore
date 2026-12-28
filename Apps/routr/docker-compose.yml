@@ -1,0 +1,168 @@
+name: routr
+
+services:
+  routr:
+    image: ghcr.io/hsinghhira/routr:latest
+    container_name: routr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - EXTERNAL_ADDRESS=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 8080
+        published: "8501"
+        protocol: tcp
+      - target: 8499
+        published: "8499"
+        protocol: tcp
+      - target: 8499
+        published: "8499"
+        protocol: udp
+      - target: 51907
+        published: "8500"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/routr/icon.png
+    x-casaos:
+      id: com.icestore.routr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: EXTERNAL_ADDRESS
+          description:
+            en_US: >-
+              The address phones and carriers reach this server at. Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP address, or your public
+              IP or domain if phones connect from outside.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Health check page (the Open button), published on host as 8501
+        - container: "8499"
+          description:
+            en_US: >-
+              SIP (TCP) for phones, softphones and carriers, published on host
+              as 8499
+        - container: "8499"
+          description:
+            en_US: >-
+              SIP (UDP), the transport most phones use, published on host as
+              8499
+        - container: "51907"
+          description:
+            en_US: >-
+              Routr Data API for rctl and the SDK (needs the API key),
+              published on host as 8500
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database with your domains, agents, numbers and
+              trunks, routr.yaml, the TLS certificates and the secrets file
+              with the API key.
+
+x-casaos:
+  id: com.icestore.routr
+  architectures:
+    - amd64
+    - arm64
+  main: routr
+  author: HSinghHira
+  category: Networking
+  developer: "Fonoster"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/routr/icon.png
+  title:
+    en_US: Routr
+  tagline:
+    en_US: Programmable SIP server for VoIP phones, trunks and numbers.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/routr/](https://icestore.app/app/routr/) for full details
+
+      Routr is a modern SIP server. Phones and softphones register
+      with it, it routes calls between them, and it connects them to
+      SIP trunks from VoIP carriers so you can call regular phone
+      numbers. You manage domains, agents, numbers, trunks and access
+      rules with the rctl command line tool or the Node SDK, over the
+      Data API. This app runs RoutrOne, the single-process build, with
+      PostgreSQL inside.
+
+
+      **Features**
+
+
+      - SIP registrar and proxy for phones and softphones
+
+      - SIP trunks to VoIP carriers, with numbers and routing
+
+      - Domains, agents, peers and access control lists
+
+      - Data API for the rctl tool and the Node SDK
+
+      - Passwords stored encrypted with a key made for this install
+
+      - PostgreSQL inside, nothing else to run
+
+
+      **How to use?**
+
+
+      1. Before installing, set EXTERNAL_ADDRESS to your ZimaOS IP address.
+
+      2. On your computer, install the tool with npm install -g @routr/ctl.
+
+      3. Set ROUTR_API_KEY to the API key from the app's log, and add --endpoint [ZIMAOS-IP-ADDRESS]:8500 --insecure to every rctl command.
+
+      4. Create a domain, then credentials and agents, with rctl domains create, rctl credentials create and rctl agents create.
+
+      5. Point your softphone at [ZIMAOS-IP-ADDRESS] and port 8499 with the agent's user name and password.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, open the settings and replace
+        [ZIMAOS-IP-ADDRESS] in EXTERNAL_ADDRESS with your ZimaOS IP
+        address. Routr writes it into every call it routes.
+
+        2. Routr has no web page. The Open button shows only its health
+        check (port 8501). You set it up with the rctl tool on your
+        computer, and phones connect on SIP port 8499.
+
+        3. The Data API key is in the app's log and in
+        /DATA/AppData/routr/data/secrets.env. Keep it secret, because
+        anyone with it can read and change your setup.
+
+        4. Routr only carries the call setup. The sound flows straight
+        between the phones, so phones outside your home need your router
+        to allow it, or a trunk or relay in between.
+  index: /healthz
+  port_map: "8501"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.1.4"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on fonoster/routr-one 3.1.4
+  repo: "https://github.com/fonoster/routr"
+  support: "https://github.com/fonoster/routr/issues"
+  docs: "https://docs.routr.io"
