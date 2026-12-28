@@ -1,0 +1,157 @@
+name: bitwarden-lite
+
+services:
+  bitwarden-lite:
+    image: ghcr.io/bitwarden/lite:2026.11.3
+    container_name: bitwarden-lite
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BW_DOMAIN=[ZIMAOS-IP-ADDRESS]
+      - BW_INSTALLATION_ID=
+      - BW_INSTALLATION_KEY=
+      - BW_DB_PROVIDER=sqlite
+      - BW_ENABLE_SSL=true
+    ports:
+      - target: 8443
+        published: "8368"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /etc/bitwarden
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitwarden-lite/icon.png
+    x-casaos:
+      id: com.icestore.bitwarden-lite
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: BW_DOMAIN
+          description:
+            en_US: >-
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP address, or your
+              own domain. It goes into the self-signed certificate and the
+              links Bitwarden makes.
+        - container: BW_INSTALLATION_ID
+          description:
+            en_US: >-
+              Required. Get a free installation ID and key at
+              https://bitwarden.com/host and paste the ID here.
+        - container: BW_INSTALLATION_KEY
+          description:
+            en_US: >-
+              Required. The installation key from https://bitwarden.com/host.
+        - container: BW_DB_PROVIDER
+          description:
+            en_US: >-
+              sqlite keeps everything in the data folder. Use postgresql,
+              mysql or sqlserver with the database settings for an outside
+              database.
+        - container: BW_ENABLE_SSL
+          description:
+            en_US: >-
+              Keep true. Browsers only run the web vault on https, so
+              Bitwarden makes a self-signed certificate.
+      ports:
+        - container: "8443"
+          description:
+            en_US: >-
+              Bitwarden web vault (https, self-signed), published on host as
+              8368
+      volumes:
+        - container: /etc/bitwarden
+          description:
+            en_US: >-
+              The vault database, attachments, keys and certificate. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.bitwarden-lite
+  architectures:
+    - amd64
+    - arm64
+  main: bitwarden-lite
+  author: HSinghHira
+  category: Others
+  developer: "Bitwarden"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bitwarden-lite/icon.png
+  title:
+    en_US: Bitwarden Lite
+  tagline:
+    en_US: The official Bitwarden password manager server, light edition in one container.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/bitwarden-lite/](https://icestore.app/app/bitwarden-lite/) for full details
+
+      Bitwarden Lite is the official Bitwarden server in one small
+      container, for personal and home use. It runs the web vault and
+      the server that the Bitwarden apps and browser extensions sync
+      with, and keeps your encrypted vault in a SQLite file on your
+      own box.
+
+
+      **Features**
+
+
+      - Official Bitwarden server code
+
+      - Works with every Bitwarden app and browser extension
+
+      - Web vault with password generator and Send
+
+      - Organizations and sharing
+
+      - SQLite, PostgreSQL, MySQL or SQL Server
+
+
+      **How to use?**
+
+
+      1. Get a free installation ID and key at https://bitwarden.com/host and put them in the app settings.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8368 and accept the browser warning.
+
+      3. Create your account.
+
+      4. In the Bitwarden apps, pick Self-hosted and enter the same address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, get a free installation ID and key at
+        https://bitwarden.com/host. The app does not start without them.
+
+        2. In BW_DOMAIN, replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+        address or your domain.
+
+        3. The page uses a self-signed certificate, so your browser
+        shows a warning you can pass. The Bitwarden apps need a trusted
+        certificate, so for them use a reverse proxy with your own
+        domain.
+  index: /
+  port_map: "8368"
+  scheme: https
+  is_uncontrolled: false
+  version: "2026.11.3"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/bitwarden/lite 2026.11.3
+  repo: "https://github.com/bitwarden/server"
+  support: "https://github.com/bitwarden/server/issues"
+  docs: "https://bitwarden.com/help/install-and-deploy-lite/"
