@@ -1,0 +1,48 @@
+# Generated from Apps/discopanel/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/discopanel.yml.
+name: discopanel
+services:
+  discopanel:
+    image: ghcr.io/discohaus/discopanel:v3.0.0
+    container_name: discopanel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DISCOPANEL_DATA_DIR=/app/data
+    - DISCOPANEL_HOST_DATA_PATH=${APPDATA}/data
+    ports:
+    - target: 8080
+      published: '8364'
+      protocol: tcp
+    - target: 25565
+      published: '8365'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /app/backups
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/tmp
+      target: /app/tmp
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
