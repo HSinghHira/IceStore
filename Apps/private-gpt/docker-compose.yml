@@ -1,0 +1,136 @@
+name: private-gpt
+
+services:
+  private-gpt:
+    image: zylonai/private-gpt:1.0.1
+    container_name: private-gpt
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENAI_API_BASE=http://172.17.0.1:11434/v1
+      - OPENAI_EMBEDDING_API_BASE=http://172.17.0.1:11434/v1
+    ports:
+      - target: 8080
+        published: "8377"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/worker/app/local_data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/private-gpt/icon.png
+    x-casaos:
+      id: com.icestore.private-gpt
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: OPENAI_API_BASE
+          description:
+            en_US: >-
+              The address of your OpenAI-style model server, ending in /v1.
+              The default points at Ollama on this box (172.17.0.1 is your
+              ZimaOS box as the app sees it, 11434 is Ollama's port).
+        - container: OPENAI_EMBEDDING_API_BASE
+          description:
+            en_US: >-
+              The address of the server that makes embeddings for your
+              documents. Usually the same as OPENAI_API_BASE.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              PrivateGPT page and API (http), published on host as 8377
+      volumes:
+        - container: /home/worker/app/local_data
+          description:
+            en_US: >-
+              Your chats, uploaded documents and their search index. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.private-gpt
+  architectures:
+    - amd64
+    - arm64
+  main: private-gpt
+  author: HSinghHira
+  category: AI
+  developer: "Zylon"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/private-gpt/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/private-gpt/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/private-gpt/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/private-gpt/screenshot-1.png
+  title:
+    en_US: PrivateGPT
+  tagline:
+    en_US: Chat with your documents privately, on your own model server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/private-gpt/](https://icestore.app/app/private-gpt/) for full details
+
+      PrivateGPT is an API and chat page for asking questions about
+      your own documents with AI, without sending them to the cloud.
+      Upload files and it indexes them, finds the right passages and
+      answers with citations, using a model server you run, like
+      Ollama or llama.cpp. It also supports tools, MCP connectors and
+      databases.
+
+
+      **Features**
+
+
+      - Upload documents and ask questions about them
+
+      - Answers with citations
+
+      - Works with Ollama, llama.cpp, vLLM and other OpenAI-style servers
+
+      - Tools, MCP connectors and skills
+
+      - API with Swagger docs
+
+
+      **How to use?**
+
+
+      1. Install Ollama (or another model server) and pull a chat model and an embedding model.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8377/ui.
+
+      3. Pick a model, upload documents and ask about them.
+  tips:
+    before_install:
+      en_US: >-
+        1. PrivateGPT needs a model server. By default it uses Ollama on
+        this box. Pull a chat model and an embedding model, like mxbai-
+        embed-large, in Ollama first.
+
+        2. There is no login, so keep it on your home network.
+  index: /ui
+  port_map: "8377"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.1"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on zylonai/private-gpt 1.0.1
+  repo: "https://github.com/zylon-ai/private-gpt"
+  support: "https://github.com/zylon-ai/private-gpt/issues"
+  docs: "https://docs.privategpt.dev/"
