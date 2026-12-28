@@ -1,7 +1,7 @@
 ---
 site: https://stalw.art/
 source: https://github.com/stalwartlabs/stalwart
-screenshots: [Dashboard, Dashboard, dark theme, Security, Storage]
+screenshots: [Dashboard, Dark theme, Security, Storage]
 keywords: [mail server, email, imap, smtp, jmap, caldav, carddav, spam filter, Gmail, Exchange]
 variables:
   - name: STALWART_RECOVERY_ADMIN
