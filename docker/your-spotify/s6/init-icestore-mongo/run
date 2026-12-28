@@ -1,0 +1,13 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Waits for MongoDB (svc-mongo) to take connections before Your Spotify's
+# own start, which migrates the database first.
+for _ in $(seq 1 180); do
+    if nc -z 127.0.0.1 27017 >/dev/null 2>&1; then
+        echo "[icestore] MongoDB is ready"
+        exit 0
+    fi
+    sleep 1
+done
+echo "[icestore] MongoDB did not start within 3 minutes; on x86 it needs a processor with AVX"
+exit 1

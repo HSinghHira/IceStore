@@ -1,0 +1,10 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# MongoDB 8.0 for Your Spotify, on 127.0.0.1:27017 only (no other app can
+# reach it, so it runs without accounts), data in /config/mongo, run as abc.
+DATADIR=/config/mongo
+mkdir -p "$DATADIR"
+lsiown -R abc:abc "$DATADIR"
+exec s6-setuidgid abc /usr/local/bin/mongo-run mongod \
+    --dbpath "$DATADIR" --bind_ip 127.0.0.1 --port 27017 \
+    --wiredTigerCacheSizeGB 0.25 --quiet --logpath /dev/stdout

@@ -1,0 +1,168 @@
+name: your-spotify
+
+services:
+  your-spotify:
+    image: ghcr.io/hsinghhira/your-spotify:latest
+    container_name: your-spotify
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:8541
+      - SPOTIFY_PUBLIC=
+      - SPOTIFY_SECRET=
+    ports:
+      - target: 80
+        published: "8541"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/your-spotify/icon.png
+    x-casaos:
+      id: com.icestore.your-spotify
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Your Spotify runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Your Spotify runs as. It is filled in by ZimaOS.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address you open Your Spotify at. Replace
+              [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, or better your
+              https domain: Spotify only allows https addresses for
+              sign-in, so use your https domain, like
+              https://music.example.com.
+        - container: SPOTIFY_PUBLIC
+          description:
+            en_US: >-
+              The Client ID of your app in the Spotify developer
+              dashboard.
+        - container: SPOTIFY_SECRET
+          description:
+            en_US: >-
+              The Client secret of that Spotify app.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Your Spotify web app, published on host as 8541
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The MongoDB database with your listening history. Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.your-spotify
+  architectures:
+    - amd64
+    - arm64
+  main: your-spotify
+  author: HSinghHira
+  category: Media
+  developer: "Yooooomi"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/your-spotify/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/your-spotify/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/your-spotify/screenshot-1.png
+  title:
+    en_US: "Your Spotify"
+  tagline:
+    en_US: "Your own Spotify Wrapped, all year: see what you listen to, when and how much."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/your-spotify/](https://icestore.app/app/your-spotify/) for full details
+
+      Your Spotify follows what you play on Spotify and turns it into
+      statistics: top artists, songs and albums, listening time by day and
+      hour, and how your taste changes over time. Import your full history
+      from Spotify's privacy export to go back years. This app runs it
+      with its MongoDB database inside, so it is one app with one folder.
+
+
+      **Features**
+
+
+      - Top songs, artists and albums for any time range
+
+      - Listening time by day, hour and month
+
+      - Import your full history from Spotify
+
+      - Several users and shared statistics
+
+      - MongoDB built in
+
+
+      **How to use?**
+
+
+      1. Make an app in the Spotify developer dashboard
+         (developer.spotify.com).
+
+      2. Give it the Redirect URI APP_URL/api/oauth/spotify/callback, like
+         https://music.example.com/api/oauth/spotify/callback.
+
+      3. Set APP_URL, SPOTIFY_PUBLIC and SPOTIFY_SECRET, then install and
+         sign in with Spotify.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, replace [ZIMAOS-IP-ADDRESS] in APP_URL.
+           Spotify only accepts https addresses for sign-in, so point a
+           reverse proxy or tunnel with your domain at port 8541 and use
+           that https address.
+
+        2. Make an app at developer.spotify.com and copy its Client ID and
+           secret into SPOTIFY_PUBLIC and SPOTIFY_SECRET.
+
+        3. In that Spotify app, add the Redirect URI
+           APP_URL/api/oauth/spotify/callback.
+
+        4. On x86 servers the built-in MongoDB needs a processor with AVX.
+  index: /
+  port_map: "8541"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.20.0-ls178"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/your_spotify 1.20.0-ls178
+      - MongoDB 8.0 runs inside the container
+  repo: "https://github.com/linuxserver/docker-your_spotify"
+  support: "https://github.com/linuxserver/docker-your_spotify/issues"
+  docs: "https://docs.linuxserver.io/images/docker-your_spotify/"
