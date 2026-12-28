@@ -1,0 +1,145 @@
+name: spacedrive
+
+services:
+  spacedrive:
+    image: ghcr.io/hsinghhira/spacedrive:latest
+    container_name: spacedrive
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SD_AUTH=
+    ports:
+      - target: 8080
+        published: "8435"
+        protocol: tcp
+      - target: 7373
+        published: "8436"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spacedrive/icon.png
+    x-casaos:
+      id: com.icestore.spacedrive
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SD_AUTH
+          description:
+            en_US: >-
+              Sign-in as user:password (several separated by commas). Blank
+              makes admin with a random password on the first start; disabled
+              turns sign-in off.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Spacedrive web interface, published on host as 8435
+        - container: "7373"
+          description:
+            en_US: >-
+              Peer-to-peer port for syncing with other Spacedrive devices
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Spacedrive libraries, indexes and settings.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS files, so Spacedrive can index them as locations.
+
+x-casaos:
+  id: com.icestore.spacedrive
+  architectures:
+    - amd64
+  main: spacedrive
+  author: HSinghHira
+  category: Productivity
+  developer: "Spacedrive Technology"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spacedrive/icon.png
+  title:
+    en_US: Spacedrive
+  tagline:
+    en_US: Cross-platform file explorer that indexes files from all your drives and devices into one library.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/spacedrive/](https://icestore.app/app/spacedrive/) for full details
+
+      Spacedrive is a file manager built on a virtual distributed
+      filesystem. It indexes the folders you add as locations into a
+      library, shows thumbnails and media data, finds duplicates, tags
+      and searches across everything, and syncs the library peer to
+      peer with Spacedrive on your other devices. This app runs the
+      Spacedrive server, the headless version with the full web
+      interface, so your ZimaOS files can be browsed from any browser.
+
+
+      **Features**
+
+
+      - One library across drives, folders and devices
+
+      - Thumbnails, media data and quick preview
+
+      - Tags, saved searches and duplicate finder
+
+      - Peer-to-peer sync with other Spacedrive devices
+
+      - Web interface served by the headless server
+
+      - Password sign-in
+
+
+      **How to use?**
+
+
+      1. Open the app logs and copy the user name and password from the CREDENTIALS box.
+
+      2. Open the app and sign in.
+
+      3. Create a library, then add /DATA (or a folder in it) as a location to index your files.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app logs and copy the password from the CREDENTIALS
+        box. You need it to sign in.
+
+        2. This is the Spacedrive 0.4 server, the newest version
+        upstream publishes as a Docker image. The 2.0 rewrite is still
+        alpha and has no server image yet.
+
+        3. Your ZimaOS /DATA folder is available inside the app as
+        /DATA, so you can add it as a location.
+  index: /
+  port_map: "8435"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.4.2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/spacedriveapp/spacedrive/server 0.4.2
+  repo: "https://github.com/spacedriveapp/spacedrive"
+  support: "https://github.com/spacedriveapp/spacedrive/issues"
+  docs: "https://www.spacedrive.com/docs"
