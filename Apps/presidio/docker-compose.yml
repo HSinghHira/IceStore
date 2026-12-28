@@ -1,0 +1,139 @@
+name: presidio
+
+services:
+  presidio:
+    image: mcr.microsoft.com/presidio-analyzer:2.2.362
+    container_name: presidio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "8439"
+        protocol: tcp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/presidio/icon.png
+    x-casaos:
+      id: com.icestore.presidio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Presidio Analyzer REST API, published on host as 8439
+
+  presidio-anonymizer:
+    image: mcr.microsoft.com/presidio-anonymizer:2.2.362
+    container_name: presidio-anonymizer
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "8440"
+        protocol: tcp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    x-casaos:
+      id: com.icestore.presidio
+      ports:
+        - container: "3000"
+          description:
+            en_US: Presidio Anonymizer REST API, published on host as 8440
+
+x-casaos:
+  id: com.icestore.presidio
+  architectures:
+    - amd64
+    - arm64
+  main: presidio
+  author: HSinghHira
+  category: AI
+  developer: "Microsoft"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/presidio/icon.png
+  title:
+    en_US: Presidio
+  tagline:
+    en_US: Find and anonymize personal data (PII) in text through two small REST APIs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/presidio/](https://icestore.app/app/presidio/) for full details
+
+      Presidio detects personal information in text, such as names,
+      phone numbers, emails, credit cards, addresses and national ID
+      numbers, using named-entity recognition, regular expressions and
+      checksums, and then masks, replaces, hashes or encrypts it. This
+      app runs the two Presidio services from Microsoft's official
+      images. The Analyzer on port 8439 finds the entities and the
+      Anonymizer on port 8440 removes them, so you can clean data
+      before sending it to an AI model or sharing logs.
+
+
+      **Features**
+
+
+      - Detects names, phone numbers, emails, cards, IBANs, IDs and more
+
+      - Over 50 built-in recognizers plus your own patterns
+
+      - Replace, mask, redact, hash or encrypt what it finds
+
+      - Reversible encryption with a key you choose
+
+      - English NLP model included
+
+      - Plain REST APIs, easy to call from scripts and AI pipelines
+
+
+      **How to use?**
+
+
+      1. Send text to the Analyzer at http://[ZIMAOS-IP-ADDRESS]:8439/analyze with a JSON body like text and language en.
+
+      2. Send the text and the Analyzer's results to the Anonymizer at http://[ZIMAOS-IP-ADDRESS]:8440/anonymize.
+
+      3. Use the returned text, with the personal data replaced.
+  tips:
+    before_install:
+      en_US: >-
+        1. Presidio has no web page. It is two REST APIs, the Analyzer
+        on port 8439 and the Anonymizer on port 8440, for your scripts,
+        n8n flows or AI tools.
+
+        2. Anyone who can reach the ports can use the APIs, so keep them
+        on your home network.
+  index: /
+  port_map: "8439"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.2.362"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on mcr.microsoft.com/presidio-analyzer 2.2.362
+  repo: "https://github.com/data-privacy-stack/presidio"
+  support: "https://github.com/data-privacy-stack/presidio/issues"
+  docs: "https://microsoft.github.io/presidio/api-docs/api-docs.html"
