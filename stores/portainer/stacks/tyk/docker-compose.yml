@@ -1,0 +1,57 @@
+# Generated from Apps/tyk/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/tyk.yml.
+name: tyk
+services:
+  tyk:
+    image: ghcr.io/hsinghhira/tyk:latest
+    container_name: tyk
+    depends_on:
+    - tyk-redis
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '8463'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  tyk-redis:
+    image: redis:8.12.2-alpine
+    container_name: tyk-redis
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/redis
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 16M
