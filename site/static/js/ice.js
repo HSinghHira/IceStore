@@ -275,11 +275,13 @@ function emptyHTML(q) {
   <a class="more" href="${REPO}/issues/new?template=app-request.yml&amp;title=%5BApp+request%5D+">Ask for it on GitHub ${ic('arrow-up-right')}</a></li>`;
 }
 function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {}) {
-  let list = [], cur = -1;
+  let list = [], cur = -1, moved = false, nApps = 0;
   const draw = () => {
     const q = input.value;
+    moved = false;
     const all = find(q, APPS, APPS.length), r = all && all.slice(0, limit), x = more && r ? findExtra(q, 3) : [];
     list = r ? [...r, ...x] : base();
+    nApps = r ? r.length : 0;
     cur = r && list.length ? 0 : -1;
     if (label) label.textContent = r ? (r.length ? (all.length > r.length ? `Top ${r.length} of ${all.length} matches` : `${r.length} match${r.length === 1 ? '' : 'es'}`) : 'No matches') : 'Picked by the maintainer';
     onCount && onCount(q.trim(), all ? all.length : APPS.length);
@@ -293,8 +295,11 @@ function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {
       e.preventDefault();
       if (!list.length) return;
       cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+      moved = true;
       mark();
     } else if (e.key === 'Enter') {
+      /* Enter on a typed search opens All apps with every match; after picking a row with the arrows it opens that row */
+      if (input.value.trim() && nApps && !moved) { e.preventDefault(); onDone && onDone(); showResults(input.value); return; }
       const a = list[Math.max(cur, 0)];
       if (a) { e.preventDefault(); onDone && onDone(); location.hash = a.s ? 'app-' + a.s : a.h.slice(1); }
     }
@@ -302,6 +307,12 @@ function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {
   ul.addEventListener('click', e => { if (e.target.closest('a')) onDone && onDone(); });
   draw();
   return { draw };
+}
+
+/* All apps, filtered by q */
+function showResults(q) {
+  list.startQ = q.trim();
+  if (location.hash === '#apps') route(curKey); else location.hash = 'apps';
 }
 
 /* ---------- views ---------- */
@@ -508,7 +519,7 @@ ${addHTML()}`;
   const hva = $('#hva');
   finder(hq, $('#hl'), { limit: 6, base: () => APPS.filter(a => a.f).slice(0, 6), label: $('#hfm'),
     onCount: (q, n) => hva.setAttribute('aria-label', q ? `View all ${n} apps that match “${q}”` : `View all ${n} apps`) });
-  hva.addEventListener('click', () => { list.startQ = hq.value.trim(); });
+  hva.addEventListener('click', e => { if (hq.value.trim()) { e.preventDefault(); showResults(hq.value); } });
   $('.hk').addEventListener('click', () => hq.focus());
   const ball = $('#ball');
   if (ball) ball.addEventListener('click', () => {
@@ -542,8 +553,8 @@ function list(cat) {
   if (list.sortNext) { if (!LS.temp) LS.keep = [LS.sort, [...LS.f], LS.mem]; LS.sort = list.sortNext; LS.f = new Set(); LS.mem = 0; LS.temp = true; list.sortNext = null; } /* a "See all" link never overwrites the saved filter */
   else if (LS.temp && !route.back) { LS.sort = LS.keep[0]; LS.f = new Set(LS.keep[1]); LS.mem = LS.keep[2] || 0; LS.temp = false; }
   view.innerHTML = `<div class="page"><div class="wrap">
-  <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em">${esc(title)}</h1>
-  <p class="lead" style="margin-top:8px">${cat ? `${pool.length} apps in ${esc(cat[0])}.` : `Every app in IceStore, ready to install from your system's App Store.`}</p>
+  <h1 id="lh" style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;overflow-wrap:anywhere"></h1>
+  <p class="lead" id="ll" style="margin-top:8px"></p>
   <nav class="tapes" aria-label="Categories"><a href="#apps" ${!cat ? 'aria-current="page"' : ''}>All <span>${APPS.length}</span></a>${CATS.map(([c, n]) => `<a href="#c-${slugC(c)}" ${cat && cat[0] === c ? 'aria-current="page"' : ''}>${cic(c)}${esc(c)} <span>${n}</span></a>`).join('')}</nav>
   <div class="tools">
     <label class="lsearch">${ic('search')}<span class="sr">Filter ${esc(title)}</span><input id="lq" type="search" placeholder="Filter ${cat ? esc(cat[0]).toLowerCase() : 'apps'}" autocomplete="off" spellcheck="false" value="${esc(LS.q)}"></label>
@@ -555,6 +566,13 @@ function list(cat) {
   <div class="pager" id="pg"></div>
 </div></div>`;
   const ul = $('#rows'), cnt = $('#cnt'), pg = $('#pg');
+  /* with words in the filter box the heading is the search itself, not "All apps" */
+  const head = n => {
+    const q = LS.q.trim();
+    $('#lh').textContent = q ? `“${q}”` : title;
+    $('#ll').textContent = q ? `${n} ${n === 1 ? 'app matches' : 'apps match'} your search${cat ? ` in ${cat[0]}` : ''}.` : cat ? `${pool.length} apps in ${cat[0]}.` : `Every app in IceStore, ready to install from your system's App Store.`;
+    document.title = (q ? `“${q}”` + (cat ? ` in ${cat[0]}` : '') + ' · IceStore' : pageTitle(curKey));
+  };
   const draw = flip => {
     const on = FLT.filter(x => LS.f.has(x[0]));
     const so = lsort();
@@ -566,6 +584,7 @@ function list(cat) {
     else if (so === 'n') r.sort((a, b) => a.n.localeCompare(b.n, 'en', { sensitivity: 'base' }));
     const show = r.slice(0, LS.shown);
     const st = flip && motion() && FL && ul.children.length && ul.children.length <= 120 && show.length <= 120 ? FL.getState('#rows li') : null;
+    head(r.length);
     cnt.textContent = LS.q.trim() ? `${r.length} ${r.length === 1 ? 'match' : 'matches'} for “${LS.q.trim()}”${so === 'r' ? '' : SAY[so] || ''}` : `${r.length} ${r.length === 1 ? 'app' : 'apps'}${SAY[so] || ''}`;
     savedNote();
     ul.innerHTML = r.length ? show.map(a => `<li data-flip-id="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b>${!cat ? `<span class="in">${esc(a.c)}</span>` : ""}<small>${esc(a.d)}</small></span><span class="r">${so === 'ad' || so === 'ud' ? `<span class="meta">${when(a[so])}</span>` : so === 'm' ? (a.m ? `<span class="st">${ic('memory-stick')}${bytes(a.m)}</span>` : '') : so === 'fk' ? forks(a) : stars(a)}${!cat ? `<span class="tape cat">${esc(a.c)}</span>` : ''}${port(a)}</span></a></li>`).join('')
