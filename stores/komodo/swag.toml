@@ -1,0 +1,60 @@
+# SWAG from IceStore (https://icestore.app/app/swag/).
+# Generated from Apps/swag/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "swag"
+description = "nginx reverse proxy with free Let's Encrypt certificates and fail2ban, from linuxserver.io."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8532/"]
+file_contents = '''
+# Generated from Apps/swag/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/swag.yml.
+name: swag
+services:
+  swag:
+    image: lscr.io/linuxserver/swag:5.12.1-ls511
+    container_name: swag
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+    - NET_ADMIN
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - URL=example.com
+    - SUBDOMAINS=wildcard
+    - VALIDATION=dns
+    - DNSPLUGIN=cloudflare
+    ports:
+    - target: 443
+      published: '8532'
+      protocol: tcp
+    - target: 80
+      published: '8533'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

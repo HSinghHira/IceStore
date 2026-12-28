@@ -1,0 +1,52 @@
+# Generated from Apps/syslog-ng/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/syslog-ng.yml.
+name: syslog-ng
+services:
+  syslog-ng:
+    image: lscr.io/linuxserver/syslog-ng:4.11.0-r1-ls222
+    container_name: syslog-ng
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - LOG_TO_STDOUT=
+    ports:
+    - target: 6601
+      published: '8530'
+      protocol: tcp
+    - target: 5514
+      published: '8529'
+      protocol: udp
+    - target: 6514
+      published: '8531'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/logs
+      target: /var/log
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c 'exec 3<>/dev/tcp/127.0.0.1/6601' || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

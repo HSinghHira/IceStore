@@ -1,0 +1,61 @@
+# OpenSSH Server from IceStore (https://icestore.app/app/openssh-server/).
+# Generated from Apps/openssh-server/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "openssh-server"
+description = "A separate, sandboxed SSH login, without giving access to the whole server."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8525/"]
+file_contents = '''
+# Generated from Apps/openssh-server/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/openssh-server.yml.
+name: openssh-server
+services:
+  openssh-server:
+    image: ghcr.io/hsinghhira/openssh-server:latest
+    container_name: openssh-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - PUBLIC_KEY=
+    - PASSWORD_ACCESS=
+    ports:
+    - target: 2222
+      published: '8525'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c 'exec 3<>/dev/tcp/127.0.0.1/2222' || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 128M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

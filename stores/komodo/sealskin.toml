@@ -1,0 +1,62 @@
+# SealSkin from IceStore (https://icestore.app/app/sealskin/).
+# Generated from Apps/sealskin/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "sealskin"
+description = "Open risky links and run desktop apps in throwaway containers, streamed to your browser."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8534/"]
+file_contents = '''
+# Generated from Apps/sealskin/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/sealskin.yml.
+name: sealskin
+services:
+  sealskin:
+    image: lscr.io/linuxserver/sealskin:0.5.3-ls81
+    container_name: sealskin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8443
+      published: '8534'
+      protocol: tcp
+    - target: 8000
+      published: '8535'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/storage
+      target: /storage
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

@@ -1,0 +1,64 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "WireGuard opens on port 8527 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/wireguard/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "SERVERURL=auto",
+        "SERVERPORT=8527",
+        "PEERS=phone,laptop"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wireguard/icon.png"
+      },
+      "ports": [
+        "8527:51820/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "/lib/modules",
+          "Target": "/lib/modules"
+        }
+      ],
+      "cap_add": [
+        "NET_ADMIN",
+        "SYS_MODULE"
+      ],
+      "sysctls": {
+        "net.ipv4.conf.all.src_valid_mark": "1"
+      },
+      "stop_grace_period": 40,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:51820",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

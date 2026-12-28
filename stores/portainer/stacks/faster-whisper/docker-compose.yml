@@ -1,0 +1,43 @@
+# Generated from Apps/faster-whisper/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/faster-whisper.yml.
+name: faster-whisper
+services:
+  faster-whisper:
+    image: lscr.io/linuxserver/faster-whisper:v3.13.0-ls27
+    container_name: faster-whisper
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - WHISPER_MODEL=auto
+    - WHISPER_LANG=auto
+    - WHISPER_BEAM=1
+    ports:
+    - target: 10300
+      published: '8523'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c 'exec 3<>/dev/tcp/127.0.0.1/10300' || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
