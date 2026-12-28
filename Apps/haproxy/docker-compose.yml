@@ -1,0 +1,136 @@
+name: haproxy
+
+services:
+  haproxy:
+    image: ghcr.io/hsinghhira/haproxy:latest
+    container_name: haproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BACKEND_ADDRESS=[ZIMAOS-IP-ADDRESS]:80
+    ports:
+      - target: 8404
+        published: "8398"
+        protocol: tcp
+      - target: 8080
+        published: "8399"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/haproxy/icon.png
+    x-casaos:
+      id: com.icestore.haproxy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: BACKEND_ADDRESS
+          description:
+            en_US: >-
+              host:port that the example front end on port 8399 forwards to
+      ports:
+        - container: "8404"
+          description:
+            en_US: >-
+              HAProxy statistics page, published on host as 8398
+        - container: "8080"
+          description:
+            en_US: >-
+              Example front end that forwards to BACKEND_ADDRESS
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              haproxy.cfg and the statistics password.
+
+x-casaos:
+  id: com.icestore.haproxy
+  architectures:
+    - amd64
+    - arm64
+  main: haproxy
+  author: HSinghHira
+  category: Networking
+  developer: "HAProxy Technologies"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/haproxy/icon.png
+  title:
+    en_US: HAProxy
+  tagline:
+    en_US: Fast, reliable load balancer and reverse proxy for TCP and HTTP.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/haproxy/](https://icestore.app/app/haproxy/) for full details
+
+      HAProxy is the load balancer and proxy that runs in front of
+      many of the busiest sites on the internet. It spreads TCP and
+      HTTP traffic across servers, checks their health, rewrites
+      requests, limits rates and terminates TLS. This app starts it
+      with a statistics page and one example front end, and reads its
+      settings from a haproxy.cfg file in the data folder that you can
+      change.
+
+
+      **Features**
+
+
+      - HTTP and TCP load balancing
+
+      - Health checks and automatic failover
+
+      - Live statistics page
+
+      - ACLs, header rewrites and rate limits
+
+      - TLS termination and HTTP/2
+
+      - Very low memory and CPU use
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in to the statistics page with the login from the CREDENTIALS box in the app log.
+
+      2. Set BACKEND_ADDRESS to a service on your network to try the example front end on port 8399.
+
+      3. Edit /DATA/AppData/haproxy/data/haproxy.cfg in the Files app for your own front ends and back ends.
+
+      4. Publish any new ports in the app settings and restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. The statistics page login is in the CREDENTIALS box of the
+        app log.
+
+        2. In BACKEND_ADDRESS replace [ZIMAOS-IP-ADDRESS] with the IP
+        address of the server you want to reach. Until then the example
+        front end shows the statistics page.
+  index: /
+  port_map: "8398"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.5.1"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on haproxy 3.5.1
+  repo: "https://github.com/haproxy/haproxy"
+  support: "https://github.com/haproxy/haproxy/issues"
+  docs: "https://docs.haproxy.org/"
