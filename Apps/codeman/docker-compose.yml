@@ -1,0 +1,148 @@
+name: codeman
+
+services:
+  codeman:
+    image: ghcr.io/hsinghhira/codeman:latest
+    container_name: codeman
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - CODEMAN_USERNAME=admin
+      - CODEMAN_PASSWORD=
+    ports:
+      - target: 3000
+        published: "8487"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/codeman
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cases
+        target: /cases
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/icon.png
+    x-casaos:
+      id: com.icestore.codeman
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: CODEMAN_USERNAME
+          description:
+            en_US: >-
+              User name for signing in to the dashboard.
+        - container: CODEMAN_PASSWORD
+          description:
+            en_US: >-
+              Password for the dashboard. Blank uses the one made on the first
+              start (shown in the log and saved in the data folder).
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Codeman web dashboard, published on host as 8487
+      volumes:
+        - container: /home/codeman
+          description:
+            en_US: >-
+              Codeman's settings and sessions, the AI tools' sign-ins and
+              settings, and the dashboard password file.
+        - container: /cases
+          description:
+            en_US: >-
+              Your projects (cases) that the coding agents work in.
+
+x-casaos:
+  id: com.icestore.codeman
+  architectures:
+    - amd64
+    - arm64
+  main: codeman
+  author: HSinghHira
+  category: AI
+  developer: "Ark0N"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/codeman/screenshot-1.png
+  title:
+    en_US: Codeman
+  tagline:
+    en_US: Web dashboard for running AI coding agents in tmux.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/codeman/](https://icestore.app/app/codeman/) for full details
+
+      Codeman is a self-hosted mission control for AI coding agents.
+      It starts Claude Code, Codex, Gemini CLI or OpenCode in tmux
+      sessions and shows them in a web dashboard you can reach from
+      any browser or phone, with live terminals, many sessions side by
+      side, respawn loops for long tasks and history that survives
+      restarts.
+
+
+      **Features**
+
+
+      - Run Claude Code, Codex, Gemini CLI and OpenCode from a browser
+
+      - Many agent sessions side by side with live terminals
+
+      - Sessions keep running in tmux across restarts and dropped connections
+
+      - Respawn loops and token tracking for long tasks
+
+      - Works well on phones, with QR code sign-in
+
+      - Password protected dashboard
+
+
+      **How to use?**
+
+
+      1. Open Codeman and sign in with admin and the password from the log.
+
+      2. Create a case (a project folder) and start a session with the agent you want.
+
+      3. Sign in to the agent the first time it asks, in the session's terminal.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign in with the user admin. The password is made on the
+        first start, shown in the app's log and saved in
+        /DATA/AppData/codeman/home/.icestore-secrets.env as
+        CODEMAN_PASSWORD.
+
+        2. Each agent asks you to sign in or for an API key the first
+        time you start it.
+  index: /
+  port_map: "8487"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.53.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on node 1.53.0
+  repo: "https://github.com/Ark0N/Codeman"
+  support: "https://github.com/Ark0N/Codeman/issues"
+  docs: "https://github.com/Ark0N/Codeman#readme"
