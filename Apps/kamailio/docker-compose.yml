@@ -1,0 +1,130 @@
+name: kamailio
+
+services:
+  kamailio:
+    image: ghcr.io/hsinghhira/kamailio:latest
+    container_name: kamailio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8422
+        published: "8422"
+        protocol: udp
+      - target: 8422
+        published: "8422"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kamailio/icon.png
+    x-casaos:
+      id: com.icestore.kamailio
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8422"
+          description:
+            en_US: >-
+              SIP over UDP, published on host as 8422
+        - container: "8422"
+          description:
+            en_US: >-
+              SIP over TCP
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              kamailio.cfg and the other Kamailio config files.
+
+x-casaos:
+  id: com.icestore.kamailio
+  architectures:
+    - amd64
+    - arm64
+  main: kamailio
+  author: HSinghHira
+  category: Social
+  developer: "Kamailio project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kamailio/icon.png
+  title:
+    en_US: Kamailio
+  tagline:
+    en_US: Fast, flexible open-source SIP server for VoIP and real-time communication.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/kamailio/](https://icestore.app/app/kamailio/) for full details
+
+      Kamailio is a SIP server used by telecom carriers and VoIP
+      providers to route millions of calls. It works as a registrar,
+      proxy, load balancer and router for SIP phones, softphones and
+      PBXs like Asterisk and FreeSWITCH. This app starts it with the
+      upstream default configuration, which lets SIP phones on your
+      network register and call each other, and keeps kamailio.cfg in
+      the data folder so you can turn on authentication, a database,
+      NAT handling or TLS.
+
+
+      **Features**
+
+
+      - SIP registrar, proxy and router
+
+      - Handles thousands of calls per second
+
+      - Load balancing and failover to PBXs
+
+      - Authentication, presence and NAT traversal modules
+
+      - Scripted routing in kamailio.cfg
+
+      - UDP and TCP on one port
+
+
+      **How to use?**
+
+
+      1. Set up two SIP softphones (for example Linphone or Zoiper) with any user name, domain [ZIMAOS-IP-ADDRESS] and port 8422.
+
+      2. Call one from the other by user name.
+
+      3. To require passwords, turn on WITH_AUTH and a database in /DATA/AppData/kamailio/data/kamailio.cfg, then restart the app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Kamailio has no web page. Phones connect with SIP to port
+        8422 on your ZimaOS.
+
+        2. The default setup lets any phone on your network register
+        without a password. Keep the port closed on your router unless
+        you turn on authentication.
+  index: /
+  port_map: "8422"
+  scheme: http
+  is_uncontrolled: false
+  version: "6.1.6-trixie"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/kamailio/kamailio 6.1.6-trixie
+  repo: "https://github.com/kamailio/kamailio"
+  support: "https://github.com/kamailio/kamailio/issues"
+  docs: "https://www.kamailio.org/w/documentation/"
