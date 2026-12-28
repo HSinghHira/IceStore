@@ -1,0 +1,148 @@
+name: netbox
+
+services:
+  netbox:
+    image: ghcr.io/hsinghhira/netbox:latest
+    container_name: netbox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8536"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/icon.png
+    x-casaos:
+      id: com.icestore.netbox
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user NetBox runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group NetBox runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              NetBox web app, published on host as 8536
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              configuration.py, the PostgreSQL database, Redis, media and
+              scripts. Back this folder up.
+
+x-casaos:
+  id: com.icestore.netbox
+  architectures:
+    - amd64
+    - arm64
+  main: netbox
+  author: HSinghHira
+  category: Networking
+  developer: "NetBox Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbox/screenshot-1.png
+  title:
+    en_US: "NetBox"
+  tagline:
+    en_US: "Keep track of your network: devices, racks, cables, IP addresses and VLANs."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/netbox/](https://icestore.app/app/netbox/) for full details
+
+      NetBox is the source of truth for your network. Write down every
+      device, rack, cable, circuit, IP address, prefix, VLAN and virtual
+      machine in one place, see how they connect, and use its API to drive
+      automation. This app runs NetBox with its PostgreSQL database and
+      Redis inside, so it is one app with one folder.
+
+
+      **Features**
+
+
+      - Devices, racks, cables and power
+
+      - IP addresses, prefixes, VLANs and VRFs
+
+      - Virtual machines and clusters
+
+      - A full REST and GraphQL API
+
+      - PostgreSQL and Redis built in
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Wait for the first start to finish (a few minutes) and open the
+         app's logs.
+
+      2. Find the box marked CREDENTIALS.
+
+      3. Sign in as admin with that password and start adding sites and
+         devices.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start sets up the database and can take several
+           minutes.
+
+        2. The login is in the app's logs, in the box marked CREDENTIALS.
+           The username is admin.
+
+        3. Settings are in /DATA/AppData/netbox/config/configuration.py.
+           Restart the app after you change it.
+  index: /
+  port_map: "8536"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.7.8-ls402"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/netbox v4.7.8-ls402
+      - PostgreSQL 17 and Redis run inside the container
+      - A per-install admin password, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-netbox"
+  support: "https://github.com/linuxserver/docker-netbox/issues"
+  docs: "https://docs.linuxserver.io/images/docker-netbox/"

@@ -1,0 +1,22 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# PostgreSQL for NetBox, on 127.0.0.1:5432 and a socket in /run/postgresql.
+# It runs as abc, the user that owns /config (NetBox's own init chowns all of
+# /config to abc on every start), with its data in /config/postgres.
+set -e
+PGBIN=/usr/libexec/postgresql17
+DATADIR=/config/postgres
+mkdir -p "$DATADIR" /run/postgresql
+chmod 700 "$DATADIR"
+lsiown -R abc:abc "$DATADIR" /run/postgresql
+
+if [[ ! -s "$DATADIR/PG_VERSION" ]]; then
+    echo "[icestore] first start: making the PostgreSQL database in /config/postgres"
+    s6-setuidgid abc "$PGBIN/initdb" -D "$DATADIR" -U postgres -E UTF8 \
+        --auth-local=trust --auth-host=scram-sha-256 >/dev/null
+fi
+
+exec s6-setuidgid abc "$PGBIN/postgres" -D "$DATADIR" \
+    -c listen_addresses=127.0.0.1 -c port=5432 \
+    -c unix_socket_directories=/run/postgresql \
+    -c shared_buffers=64MB -c max_connections=60

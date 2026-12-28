@@ -1,0 +1,20 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+# Waits for PostgreSQL (svc-postgres), then makes the netbox role and
+# database and sets the role's password to this install's one, so NetBox's
+# own init (init-netbox-prepare) can run its migrations.
+PSQL=(psql -h /run/postgresql -U postgres -v ON_ERROR_STOP=1 -qtA)
+for _ in $(seq 1 180); do
+    if pg_isready -h /run/postgresql -U postgres >/dev/null 2>&1; then
+        "${PSQL[@]}" -d postgres <<SQL || exit 1
+SELECT 'CREATE ROLE ${DB_USER} LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${DB_USER}')\gexec
+ALTER ROLE ${DB_USER} WITH LOGIN PASSWORD '${DB_PASSWORD}';
+SELECT 'CREATE DATABASE ${DB_NAME} OWNER ${DB_USER}' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${DB_NAME}')\gexec
+SQL
+        echo "[icestore] PostgreSQL is ready"
+        exit 0
+    fi
+    sleep 1
+done
+echo "[icestore] PostgreSQL did not start within 3 minutes; see the lines above"
+exit 1
