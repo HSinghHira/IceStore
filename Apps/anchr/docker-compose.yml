@@ -1,0 +1,155 @@
+name: anchr
+
+services:
+  anchr:
+    image: ghcr.io/hsinghhira/anchr:latest
+    container_name: anchr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - ANCHR_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8489
+      - ANCHR_ALLOW_SIGNUP=true
+    ports:
+      - target: 3000
+        published: "8489"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anchr/icon.png
+    x-casaos:
+      id: com.icestore.anchr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ANCHR_PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Anchr at. Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP address. Short links and image links are made
+              with it.
+        - container: ANCHR_ALLOW_SIGNUP
+          description:
+            en_US: >-
+              false stops new people from making accounts. Make your own
+              account first.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Anchr web page and API, published on host as 8489
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Uploaded images and the secrets file.
+
+  mongo:
+    image: mongo:8.0.40
+    container_name: anchr-mongo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: mongod --bind_ip_all
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/mongo
+        target: /data/db
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.anchr
+  architectures:
+    - amd64
+    - arm64
+  main: anchr
+  author: HSinghHira
+  category: Productivity
+  developer: "Ferdinand Mütsch"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anchr/icon.png
+  title:
+    en_US: Anchr
+  tagline:
+    en_US: Bookmarks, short links and image uploads in one small app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/anchr/](https://icestore.app/app/anchr/) for full details
+
+      Anchr is a small toolbox for everyday web work. Keep bookmarks
+      in collections and search them, make short links, and upload
+      images to share them, from the web page, the browser extension
+      or the Telegram bot. Images can be encrypted in the browser
+      before upload, so only people with the link can see them.
+
+
+      **Features**
+
+
+      - Bookmark collections with search
+
+      - Short links
+
+      - Image uploads with optional browser-side encryption
+
+      - Browser extension and Telegram bot
+
+      - Checks bookmarks for dead links
+
+      - Accounts with email and password
+
+
+      **How to use?**
+
+
+      1. Set ANCHR_PUBLIC_URL to http://<your ZimaOS IP>:8489 in the app settings.
+
+      2. Open Anchr and sign up with your email and a password.
+
+      3. Add bookmarks to a collection, make short links or upload images.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in ANCHR_PUBLIC_URL with your
+        ZimaOS IP address before you install, or short links and image
+        links point to a wrong address.
+
+        2. Make your own account first, then set ANCHR_ALLOW_SIGNUP to
+        false if nobody else should sign up.
+  index: /
+  port_map: "8489"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.7.3"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on node 3.7.3
+  repo: "https://github.com/muety/anchr"
+  support: "https://github.com/muety/anchr/issues"
+  docs: "https://github.com/muety/anchr#readme"
