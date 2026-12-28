@@ -1,0 +1,145 @@
+name: nullclaw
+
+services:
+  nullclaw:
+    image: ghcr.io/hsinghhira/nullclaw:latest
+    container_name: nullclaw
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - NULLCLAW_PROVIDER=openrouter
+      - NULLCLAW_API_KEY=
+      - NULLCLAW_MODEL=
+    ports:
+      - target: 3000
+        published: "8473"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /nullclaw-data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nullclaw/icon.png
+    x-casaos:
+      id: com.icestore.nullclaw
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: NULLCLAW_PROVIDER
+          description:
+            en_US: >-
+              AI provider (openrouter, openai, anthropic, ollama, or
+              custom:https://your-server/v1).
+        - container: NULLCLAW_API_KEY
+          description:
+            en_US: >-
+              API key for the provider. The gateway waits until a key or your
+              own config.json is set.
+        - container: NULLCLAW_MODEL
+          description:
+            en_US: >-
+              Model to use, for example openai/gpt-4o-mini on OpenRouter.
+              Blank uses the provider's default.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              NullClaw gateway (webhooks, pairing and the API), published on
+              host as 8473
+      volumes:
+        - container: /nullclaw-data
+          description:
+            en_US: >-
+              NullClaw's config, memory, workspace files and the gateway
+              token.
+
+x-casaos:
+  id: com.icestore.nullclaw
+  architectures:
+    - amd64
+    - arm64
+  main: nullclaw
+  author: HSinghHira
+  category: AI
+  developer: "NullClaw"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nullclaw/icon.png
+  title:
+    en_US: NullClaw
+  tagline:
+    en_US: Tiny self-hosted AI assistant gateway written in Zig.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nullclaw/](https://icestore.app/app/nullclaw/) for full details
+
+      NullClaw is a small, fast AI assistant runtime in a single
+      static binary. It connects an AI model of your choice
+      (OpenRouter, OpenAI, Anthropic, Ollama or any OpenAI-compatible
+      server) to chat channels like Telegram, Discord, Slack, Signal
+      and Matrix, to webhooks and to a scheduler, with tools, memory
+      and sandboxing built in. The gateway asks for pairing or a
+      token, so only your own devices and scripts can talk to it.
+
+
+      **Features**
+
+
+      - Single small binary, low memory use
+
+      - Works with OpenRouter, OpenAI, Anthropic, Ollama and more
+
+      - Channels for Telegram, Discord, Slack, Signal and Matrix
+
+      - Webhooks, scheduler and heartbeat tasks
+
+      - Tools, memory backends and sandboxing
+
+      - Pairing and token auth on the gateway
+
+
+      **How to use?**
+
+
+      1. Set NULLCLAW_API_KEY (and NULLCLAW_PROVIDER and NULLCLAW_MODEL) in the app settings.
+
+      2. Open the container's terminal and run nullclaw onboard --channels-only to connect Telegram, Discord, Slack or another chat app.
+
+      3. Chat with your assistant there, or run nullclaw agent in the terminal.
+  tips:
+    before_install:
+      en_US: >-
+        1. The gateway waits until you set NULLCLAW_API_KEY in the app
+        settings, or make a config.json with nullclaw onboard in the
+        container's terminal.
+
+        2. The gateway token for the web channel is made on the first
+        start and kept in the data folder as NULLCLAW_GATEWAY_TOKEN in
+        .icestore-secrets.env. Webhook callers pair first with the /pair
+        flow.
+  index: /
+  port_map: "8473"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2026.5.29"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/nullclaw/nullclaw v2026.5.29
+  repo: "https://github.com/nullclaw/nullclaw"
+  support: "https://github.com/nullclaw/nullclaw/issues"
+  docs: "https://github.com/nullclaw/nullclaw#readme"
