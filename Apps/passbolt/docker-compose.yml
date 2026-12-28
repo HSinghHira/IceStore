@@ -1,0 +1,173 @@
+name: passbolt
+
+services:
+  passbolt:
+    image: ghcr.io/hsinghhira/passbolt:latest
+    container_name: passbolt
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_FULL_BASE_URL=http://[ZIMAOS-IP-ADDRESS]:8469
+      - PASSBOLT_ADMIN_EMAIL=
+    ports:
+      - target: 80
+        published: "8469"
+        protocol: tcp
+      - target: 443
+        published: "8470"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/gpg
+        target: /etc/passbolt/gpg
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/jwt
+        target: /etc/passbolt/jwt
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/passbolt/icon.png
+    x-casaos:
+      id: com.icestore.passbolt
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: APP_FULL_BASE_URL
+          description:
+            en_US: >-
+              The address you open Passbolt at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP address. Use https://... with port 8470 or
+              your own domain to require HTTPS.
+        - container: PASSBOLT_ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email address of the first admin, made on the first start. It is
+              your Passbolt user name; set your own before installing (blank means
+              admin@example.com).
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              Passbolt web app (http), published on host as 8469
+        - container: "443"
+          description:
+            en_US: >-
+              Passbolt web app (https with a self-signed certificate),
+              published on host as 8470
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The MariaDB database, the database password and the admin
+              sign-up link.
+        - container: /etc/passbolt/gpg
+          description:
+            en_US: >-
+              The server's GPG key pair, made on the first start. Back it up.
+        - container: /etc/passbolt/jwt
+          description:
+            en_US: >-
+              The JWT key pair for the mobile and desktop apps.
+
+x-casaos:
+  id: com.icestore.passbolt
+  architectures:
+    - amd64
+    - arm64
+  main: passbolt
+  author: HSinghHira
+  category: Productivity
+  developer: "Passbolt"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/passbolt/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/passbolt/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/passbolt/screenshot-1.png
+  title:
+    en_US: Passbolt
+  tagline:
+    en_US: Open source password manager for teams, built on OpenPGP.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/passbolt/](https://icestore.app/app/passbolt/) for full details
+
+      Passbolt is a password manager made for teams. Every password is
+      encrypted in your browser with OpenPGP before it reaches the
+      server, and you share passwords and folders with people and
+      groups with fine-grained permissions. It works through a browser
+      extension for Chrome, Firefox, Edge and Brave, plus mobile and
+      desktop apps, and keeps an activity log of who did what.
+
+
+      **Features**
+
+
+      - End-to-end encryption with OpenPGP
+
+      - Share passwords and folders with users and groups
+
+      - Browser extension with autofill
+
+      - Mobile and desktop apps
+
+      - TOTP codes, tags and comments
+
+      - Import from KeePass, LastPass, 1Password and CSV
+
+
+      **How to use?**
+
+
+      1. Copy the admin sign-up link from the app's log (or admin-invite.txt in the data folder).
+
+      2. Open it, install the Passbolt browser extension, and choose your passphrase.
+
+      3. Add passwords and invite your team from the Users page.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, replace [ZIMAOS-IP-ADDRESS] in
+        APP_FULL_BASE_URL with your ZimaOS IP address and set
+        PASSBOLT_ADMIN_EMAIL to your email address.
+
+        2. The first admin's sign-up link is printed in the app's log on
+        the first start and saved as admin-invite.txt in the data
+        folder.
+
+        3. Back up the gpg folder with the data folder. Without the
+        server key, Passbolt cannot be restored.
+
+        4. Passbolt works over http on your home network. For use
+        outside it, put an HTTPS reverse proxy or tunnel in front and
+        set APP_FULL_BASE_URL to that https address.
+  index: /
+  port_map: "8469"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.19.0-1-ce"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on passbolt/passbolt 5.19.0-1-ce
+  repo: "https://github.com/passbolt/passbolt_api"
+  support: "https://github.com/passbolt/passbolt_api/issues"
+  docs: "https://www.passbolt.com/docs/"
