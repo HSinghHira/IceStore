@@ -1,0 +1,124 @@
+name: anycable
+
+services:
+  anycable:
+    image: ghcr.io/hsinghhira/anycable:latest
+    container_name: anycable
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8389"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anycable/icon.png
+    x-casaos:
+      id: com.icestore.anycable
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              AnyCable WebSocket (/cable), broadcast (/_broadcast) and health
+              (/health) endpoints, published on host as 8389
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The application secret made on the first start.
+
+x-casaos:
+  id: com.icestore.anycable
+  architectures:
+    - amd64
+    - arm64
+  main: anycable
+  author: HSinghHira
+  category: Developer
+  developer: "Evil Martians"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anycable/icon.png
+  title:
+    en_US: AnyCable
+  tagline:
+    en_US: Fast real-time WebSocket server for Rails, Laravel, Node.js and more.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/anycable/](https://icestore.app/app/anycable/) for full details
+
+      AnyCable is a real-time server written in Go that handles
+      WebSocket and server-sent event connections for your web apps.
+      It speaks the Action Cable protocol, so Rails, Laravel (via
+      Echo), Node.js and plain JavaScript clients can subscribe to
+      streams while your app publishes messages over HTTP. This app
+      runs it in standalone mode with signed streams and JWT sign-in,
+      using its own secret.
+
+
+      **Features**
+
+
+      - Action Cable compatible WebSocket server
+
+      - Signed and public streams with no RPC needed
+
+      - JWT authentication from the shared secret
+
+      - HTTP broadcast endpoint for publishing messages
+
+      - Server-sent events and long polling fallbacks
+
+      - Stream history and reliable delivery
+
+
+      **How to use?**
+
+
+      1. Open the app's log and copy the secret from the CREDENTIALS box.
+
+      2. Set the same secret as ANYCABLE_SECRET in your web app.
+
+      3. Point your clients at ws://[ZIMAOS-IP-ADDRESS]:8389/cable.
+
+      4. Publish messages from your app to http://[ZIMAOS-IP-ADDRESS]:8389/_broadcast.
+  tips:
+    before_install:
+      en_US: >-
+        1. AnyCable has no web page. The secret your web app needs is in
+        the CREDENTIALS box of the app's log.
+
+        2. To use an RPC server (for example a Rails app), set
+        ANYCABLE_NORPC to false and ANYCABLE_RPC_HOST to its address.
+  index: /health
+  port_map: "8389"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.6.23-alpine"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on anycable/anycable-go 1.6.23-alpine
+  repo: "https://github.com/anycable/anycable"
+  support: "https://github.com/anycable/anycable/issues"
+  docs: "https://docs.anycable.io/"
