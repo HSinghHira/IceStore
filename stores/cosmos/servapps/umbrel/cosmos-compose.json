@@ -1,0 +1,55 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "umbrelOS opens on port 8370 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/umbrel/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "dockurr/umbrel:2.0.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/umbrel/icon.png"
+      },
+      "ports": [
+        "8370:80/tcp",
+        "8371:443/tcp",
+        "8372:2000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "/var/run/docker.sock",
+          "Target": "/var/run/docker.sock"
+        }
+      ],
+      "privileged": true,
+      "stop_grace_period": 60,
+      "mem_limit": "2G",
+      "cpus": 2.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

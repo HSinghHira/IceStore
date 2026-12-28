@@ -1,0 +1,58 @@
+# umbrelOS from IceStore (https://icestore.app/app/umbrel/).
+# Generated from Apps/umbrel/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "umbrel"
+description = "The umbrelOS home server and its app store, running inside one container."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8370/"]
+file_contents = '''
+# Generated from Apps/umbrel/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/umbrel.yml.
+name: umbrel
+services:
+  umbrel:
+    image: dockurr/umbrel:2.0.1
+    container_name: umbrel
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    pid: host
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 80
+      published: '8370'
+      protocol: tcp
+    - target: 443
+      published: '8371'
+      protocol: tcp
+    - target: 2000
+      published: '8372'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
