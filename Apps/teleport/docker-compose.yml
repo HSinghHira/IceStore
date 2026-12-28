@@ -1,0 +1,137 @@
+name: teleport
+
+services:
+  teleport:
+    image: ghcr.io/hsinghhira/teleport:latest
+    container_name: teleport
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_ADDR=[ZIMAOS-IP-ADDRESS]:8466
+    ports:
+      - target: 3080
+        published: "8466"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teleport/icon.png
+    x-casaos:
+      id: com.icestore.teleport
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_ADDR
+          description:
+            en_US: >-
+              The address (host and port, no https://) that browsers, tsh and
+              agents use. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+              address, or set your domain.
+      ports:
+        - container: "3080"
+          description:
+            en_US: >-
+              Teleport web UI and proxy (https, with SSH, Kubernetes, database
+              and app access over TLS routing), published on host as 8466
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Teleport's state (certificates, users, audit log), the admin
+              invite and an optional teleport.yaml of your own.
+
+x-casaos:
+  id: com.icestore.teleport
+  architectures:
+    - amd64
+    - arm64
+  main: teleport
+  author: HSinghHira
+  category: Networking
+  developer: "Gravitational"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/teleport/icon.png
+  title:
+    en_US: Teleport
+  tagline:
+    en_US: Identity-based access to your servers, Kubernetes, databases and web apps.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/teleport/](https://icestore.app/app/teleport/) for full details
+
+      Teleport is an access platform that replaces shared SSH keys,
+      VPNs and database passwords with short-lived certificates tied
+      to a user. Add your Linux servers, Kubernetes clusters,
+      databases, Windows desktops and internal web apps to one
+      cluster, sign in once with a password and second factor, and
+      reach them from the browser or the tsh command line. Every
+      session is recorded and every action goes into an audit log,
+      with roles and access requests deciding who can reach what.
+
+
+      **Features**
+
+
+      - SSH, Kubernetes, database, desktop and web app access
+
+      - Short-lived certificates instead of shared keys
+
+      - Session recording and audit log
+
+      - Roles, access requests and just-in-time access
+
+      - Web terminal and the tsh command line
+
+      - One port for everything with TLS routing
+
+
+      **How to use?**
+
+
+      1. Copy the admin invite link from the app's log (or admin-invite.txt in the data folder) and open it within an hour.
+
+      2. Accept the browser warning (the certificate is self-signed), set a password and add the one-time-code app.
+
+      3. Add a server or app from Enroll New Resource; agents connect to [ZIMAOS-IP-ADDRESS]:8466.
+  tips:
+    before_install:
+      en_US: >-
+        1. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_ADDR with your ZimaOS
+        IP address before you install. Agents, tsh and invite links use
+        that address.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8466 (https, not http). The
+        certificate is self-signed, so the browser warns once.
+
+        3. On the first start the log shows an invite link for the admin
+        user, valid one hour. It is also saved as admin-invite.txt in
+        the data folder. If it expired, run tctl users reset admin in
+        the container's terminal.
+  index: /
+  port_map: "8466"
+  scheme: https
+  is_uncontrolled: false
+  version: "19.1.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on public.ecr.aws/gravitational/teleport-distroless 19.1.0
+  repo: "https://github.com/gravitational/teleport"
+  support: "https://github.com/gravitational/teleport/issues"
+  docs: "https://goteleport.com/docs/"
