@@ -1,0 +1,65 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Arma 3 Server opens on port 8401 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/arma3-server/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/arma3-server:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "STEAM_USER=[STEAM-USER]",
+        "STEAM_PASSWORD=[STEAM-PASSWORD]",
+        "ARMA_WORLD=empty",
+        "PORT=8401"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arma3-server/icon.png"
+      },
+      "ports": [
+        "8401:8401/udp",
+        "8402:8402/udp",
+        "8403:8403/udp",
+        "8404:8404/udp",
+        "8405:8405/udp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/server",
+          "Target": "/arma3/server"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/mods",
+          "Target": "/arma3/mods"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/servermods",
+          "Target": "/arma3/servermods"
+        }
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "4G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8401",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

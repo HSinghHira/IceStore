@@ -1,0 +1,57 @@
+# MKVPriority from IceStore (https://icestore.app/app/mkvpriority/).
+# Generated from Apps/mkvpriority/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mkvpriority"
+description = "Sets the default audio and subtitle tracks in your MKV files automatically."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8406/"]
+file_contents = '''
+# Generated from Apps/mkvpriority/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mkvpriority.yml.
+name: mkvpriority
+services:
+  mkvpriority:
+    image: ghcr.io/kennethsible/mkvpriority:2.4.0
+    container_name: mkvpriority
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - MKVPRIORITY_WEBHOOK_PORT=8080
+    - MKVPRIORITY_CRON_SCHEDULE=@daily
+    - MKVPRIORITY_CRON_TARGET_PATHS=/media
+    - MKVPRIORITY_CRON_TIMEZONE=$TZ
+    - MKVPRIORITY_ARGUMENTS=--archive /config/archive.db
+    ports:
+    - target: 8080
+      published: '8406'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''
