@@ -1,0 +1,157 @@
+name: davmail
+
+services:
+  davmail:
+    image: ghcr.io/mguessan/davmail:7.2.0
+    container_name: davmail
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 1080
+        published: "8407"
+        protocol: tcp
+      - target: 1143
+        published: "8408"
+        protocol: tcp
+      - target: 1025
+        published: "8409"
+        protocol: tcp
+      - target: 1110
+        published: "8410"
+        protocol: tcp
+      - target: 1389
+        published: "8411"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davmail/icon.png
+    x-casaos:
+      id: com.icestore.davmail
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "1080"
+          description:
+            en_US: >-
+              CalDAV and CardDAV (calendar and contacts), published on host as
+              8407
+        - container: "1143"
+          description:
+            en_US: >-
+              IMAP (mail)
+        - container: "1025"
+          description:
+            en_US: >-
+              SMTP (send mail)
+        - container: "1110"
+          description:
+            en_US: >-
+              POP3
+        - container: "1389"
+          description:
+            en_US: >-
+              LDAP (address book)
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              davmail.properties settings and the saved Microsoft 365 sign-in
+              token.
+
+x-casaos:
+  id: com.icestore.davmail
+  architectures:
+    - amd64
+  main: davmail
+  author: HSinghHira
+  category: Productivity
+  developer: "Mickael Guessant"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/davmail/icon.png
+  title:
+    en_US: DavMail
+  tagline:
+    en_US: Use Exchange and Microsoft 365 mail, calendar and contacts with any standard app.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/davmail/](https://icestore.app/app/davmail/) for full details
+
+      DavMail is a gateway between Microsoft Exchange or Office 365
+      and standard protocols. Point Thunderbird, Apple Mail, Evolution
+      or a phone at it and read mail over IMAP, send over SMTP, sync
+      calendars and contacts over CalDAV and CardDAV, and search the
+      global address list over LDAP, all while DavMail talks to
+      Exchange (EWS) for you. Running it on ZimaOS gives every device
+      at home one shared gateway.
+
+
+      **Features**
+
+
+      - IMAP and POP3 mail from Exchange and Microsoft 365
+
+      - SMTP sending with a copy in Sent
+
+      - CalDAV calendars and CardDAV contacts
+
+      - LDAP access to the global address list
+
+      - Exchange Web Services and Office 365 sign-in modes
+
+      - Settings in one davmail.properties file
+
+
+      **How to use?**
+
+
+      1. Start the app once so it writes /DATA/AppData/davmail/config/davmail.properties.
+
+      2. Edit that file in the Files app: set davmail.mode and davmail.url for your Exchange or Microsoft 365 server, then restart the app.
+
+      3. In your mail app add an IMAP account at [ZIMAOS-IP-ADDRESS] port 8408 and SMTP port 8409, with your work email and password.
+
+      4. Add a CalDAV account at http://[ZIMAOS-IP-ADDRESS]:8407/users/you@company.com/calendar.
+  tips:
+    before_install:
+      en_US: >-
+        1. DavMail has no web page. Opening port 8407 in a browser asks
+        for your Exchange login, which is normal.
+
+        2. Settings live in
+        /DATA/AppData/davmail/config/davmail.properties. For Microsoft
+        365 read the DavMail docs on sign-in modes, because the default
+        interactive mode needs a desktop.
+
+        3. Connections from your mail apps to DavMail are not encrypted,
+        so use it only on your home network.
+  index: /
+  port_map: "8407"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.2.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/mguessan/davmail 7.2.0
+  repo: "https://github.com/mguessan/davmail"
+  support: "https://github.com/mguessan/davmail/issues"
+  docs: "https://davmail.sourceforge.net/serversetup.html"
