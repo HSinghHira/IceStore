@@ -1,0 +1,64 @@
+# Mastodon from IceStore (https://icestore.app/app/mastodon/).
+# Generated from Apps/mastodon/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mastodon"
+description = "Run your own Mastodon server and join the fediverse with your own domain."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8542/"]
+file_contents = '''
+# Generated from Apps/mastodon/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mastodon.yml.
+name: mastodon
+services:
+  mastodon:
+    image: ghcr.io/hsinghhira/mastodon:latest
+    container_name: mastodon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - LOCAL_DOMAIN=
+    ports:
+    - target: 443
+      published: '8542'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 4G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
