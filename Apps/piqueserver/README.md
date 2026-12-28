@@ -1,6 +1,7 @@
 ---
 site: https://piqueserver.org/
 source: https://github.com/piqueserver/piqueserver
+screenshots: [Playing on a piqueserver map, Building in the game, Server settings in config.toml]
 keywords: [ace of spades, openspades, game server, voxel, fps, multiplayer, betterspades]
 variables:
   - name: ADMIN_PASSWORD
