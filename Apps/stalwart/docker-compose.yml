@@ -1,0 +1,191 @@
+name: stalwart
+
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:v1.3.2
+    container_name: stalwart
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8355"
+        protocol: tcp
+      - target: 25
+        published: "8356"
+        protocol: tcp
+      - target: 465
+        published: "8357"
+        protocol: tcp
+      - target: 587
+        published: "8358"
+        protocol: tcp
+      - target: 993
+        published: "8359"
+        protocol: tcp
+      - target: 143
+        published: "8360"
+        protocol: tcp
+      - target: 4190
+        published: "8361"
+        protocol: tcp
+      - target: 443
+        published: "8362"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/stalwart
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/stalwart
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/icon.png
+    x-casaos:
+      id: com.icestore.stalwart
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Stalwart admin and setup page (http), published on host as 8355
+        - container: "25"
+          description:
+            en_US: >-
+              SMTP (port 25 inside), published on host as 8356
+        - container: "465"
+          description:
+            en_US: >-
+              SMTP submission over TLS (port 465 inside), published on host as
+              8357
+        - container: "587"
+          description:
+            en_US: >-
+              SMTP submission with STARTTLS (port 587 inside), published on
+              host as 8358
+        - container: "993"
+          description:
+            en_US: >-
+              IMAP over TLS (port 993 inside), published on host as 8359
+        - container: "143"
+          description:
+            en_US: >-
+              IMAP with STARTTLS (port 143 inside), published on host as 8360
+        - container: "4190"
+          description:
+            en_US: >-
+              ManageSieve (port 4190 inside), published on host as 8361
+        - container: "443"
+          description:
+            en_US: >-
+              HTTPS: JMAP, CalDAV, CardDAV, WebDAV and the admin page over TLS
+              (port 443 inside), published on host as 8362
+      volumes:
+        - container: /etc/stalwart
+          description:
+            en_US: >-
+              Stalwart's settings file. Back this folder up.
+        - container: /var/lib/stalwart
+          description:
+            en_US: >-
+              Mail, accounts and the database. Back this folder up.
+
+x-casaos:
+  id: com.icestore.stalwart
+  architectures:
+    - amd64
+    - arm64
+  main: stalwart
+  author: HSinghHira
+  category: Networking
+  developer: "Stalwart Labs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/stalwart/screenshot-1.png
+  title:
+    en_US: Stalwart Mail Server
+  tagline:
+    en_US: All-in-one mail and collaboration server with IMAP, JMAP, SMTP, CalDAV and CardDAV.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/stalwart/](https://icestore.app/app/stalwart/) for full details
+
+      Stalwart is a complete mail server in one program. It sends and
+      receives mail (SMTP), lets mail apps read it (IMAP, POP3 and the
+      newer JMAP), keeps calendars and contacts (CalDAV, CardDAV) and
+      files (WebDAV), and filters spam. Everything is set up from its
+      web admin page.
+
+
+      **Features**
+
+
+      - SMTP, IMAP, POP3 and JMAP
+
+      - Calendars, contacts and file storage
+
+      - Built-in spam and phishing filter
+
+      - DKIM, SPF, DMARC and MTA-STS
+
+      - Web admin page
+
+
+      **How to use?**
+
+
+      1. Right after installing, open the app's log and copy the temporary admin password.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8355/admin and sign in as admin with it.
+
+      3. Follow the setup steps to add your domain and first mailbox.
+
+      4. Add the DNS records the admin page lists at your domain registrar.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's log right after installing. It shows a
+        temporary admin password once.
+
+        2. Then open http://[ZIMAOS-IP-ADDRESS]:8355/admin and sign in
+        as admin.
+
+        3. To get mail from the internet you need your own domain, and
+        your router must send port 25 to port 8356 on this box. Many
+        home internet providers block port 25.
+  index: /
+  port_map: "8355"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.3.2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on stalwartlabs/stalwart v1.3.2
+  repo: "https://github.com/stalwartlabs/stalwart"
+  support: "https://github.com/stalwartlabs/stalwart/issues"
+  docs: "https://stalw.art/docs/"
