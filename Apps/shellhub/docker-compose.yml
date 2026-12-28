@@ -1,0 +1,174 @@
+name: shellhub
+
+services:
+  shellhub:
+    image: ghcr.io/hsinghhira/shellhub:latest
+    container_name: shellhub
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on:
+      - redis
+      - ui
+    environment:
+      - TZ=$TZ
+      - SHELLHUB_DOMAIN=[ZIMAOS-IP-ADDRESS]
+    ports:
+      - target: 80
+        published: "8484"
+        protocol: tcp
+      - target: 2222
+        published: "8485"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shellhub/icon.png
+    x-casaos:
+      id: com.icestore.shellhub
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SHELLHUB_DOMAIN
+          description:
+            en_US: >-
+              The address your devices and browser reach ShellHub at (IP or
+              host name, without http://). Replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP address.
+      ports:
+        - container: "80"
+          description:
+            en_US: >-
+              ShellHub web console and the agents' connection, published on
+              host as 8484
+        - container: "2222"
+          description:
+            en_US: >-
+              SSH into your devices through ShellHub, published on host as
+              8485
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, the keys, the gateway's files and the
+              secrets file.
+
+  ui:
+    image: shellhubio/ui:v0.33.0
+    container_name: shellhub-ui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      - TZ=$TZ
+      - SHELLHUB_EDITION=community
+      - SHELLHUB_VERSION=v0.33.0
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+  redis:
+    image: valkey/valkey:9.2.2-alpine
+    container_name: shellhub-redis
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: valkey-server --appendonly no --save ""
+    environment:
+      - TZ=$TZ
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.shellhub
+  architectures:
+    - amd64
+  main: shellhub
+  author: HSinghHira
+  category: Networking
+  developer: "ShellHub"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shellhub/icon.png
+  title:
+    en_US: ShellHub
+  tagline:
+    en_US: Reach your devices over SSH from anywhere, through one server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/shellhub/](https://icestore.app/app/shellhub/) for full details
+
+      ShellHub is a central SSH gateway for remote access to Linux
+      devices, servers and IoT boxes, even behind NAT and firewalls.
+      Install the small ShellHub agent on each device; it connects out
+      to your ShellHub server, and you open a shell in the browser or
+      with any SSH client. Manage devices in namespaces, share them
+      with your team, and record and replay sessions.
+
+
+      **Features**
+
+
+      - SSH to devices behind NAT and firewalls
+
+      - Web terminal in the browser
+
+      - Any SSH client, with public keys
+
+      - Namespaces and team members
+
+      - Session recording and playback
+
+      - Firewall rules and device tags
+
+
+      **How to use?**
+
+
+      1. Set SHELLHUB_DOMAIN to your ZimaOS IP address, then open /setup and create the admin account.
+
+      2. Add a device with the install command the console shows, run on that device.
+
+      3. Accept the device and open a terminal, or SSH to it on port 8485.
+  tips:
+    before_install:
+      en_US: >-
+        1. Set SHELLHUB_DOMAIN to your ZimaOS IP address before you add
+        devices. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP
+        address.
+
+        2. Open /setup right after you install to create the admin
+        account.
+  index: /setup
+  port_map: "8484"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.33.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on shellhubio/server v0.33.0
+  repo: "https://github.com/shellhub-io/shellhub"
+  support: "https://github.com/shellhub-io/shellhub/issues"
+  docs: "https://docs.shellhub.io"
