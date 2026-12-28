@@ -1,0 +1,151 @@
+name: hatchet
+
+services:
+  hatchet:
+    image: ghcr.io/hsinghhira/hatchet:latest
+    container_name: hatchet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SERVER_URL=http://[ZIMAOS-IP-ADDRESS]:8427
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 8888
+        published: "8427"
+        protocol: tcp
+      - target: 8428
+        published: "8428"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/icon.png
+    x-casaos:
+      id: com.icestore.hatchet
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SERVER_URL
+          description:
+            en_US: >-
+              Address you open Hatchet at; replace [ZIMAOS-IP-ADDRESS] with
+              your ZimaOS IP
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              Email of the first admin user
+      ports:
+        - container: "8888"
+          description:
+            en_US: >-
+              Hatchet dashboard and REST API, published on host as 8427
+        - container: "8428"
+          description:
+            en_US: >-
+              gRPC port that your Hatchet workers connect to
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              PostgreSQL database, Hatchet keys and config, and the admin
+              password.
+
+x-casaos:
+  id: com.icestore.hatchet
+  architectures:
+    - amd64
+    - arm64
+  main: hatchet
+  author: HSinghHira
+  category: Developer
+  developer: "Hatchet Technologies"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hatchet/screenshot-1.png
+  title:
+    en_US: Hatchet
+  tagline:
+    en_US: Durable task queue and workflow engine for background jobs, with a dashboard.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hatchet/](https://icestore.app/app/hatchet/) for full details
+
+      Hatchet runs background tasks and durable workflows for your
+      apps. Your code defines tasks in Python, TypeScript or Go and
+      runs them in workers; Hatchet queues them, retries failures,
+      enforces rate and concurrency limits, schedules cron jobs and
+      shows every run in its dashboard. This app is Hatchet Lite
+      (engine, API and dashboard in one image) with its PostgreSQL
+      database inside.
+
+
+      **Features**
+
+
+      - Durable tasks and DAG workflows
+
+      - Retries, timeouts and dead-letter handling
+
+      - Cron and scheduled runs
+
+      - Concurrency, rate limits and priorities
+
+      - Live dashboard of runs, logs and workers
+
+      - SDKs for Python, TypeScript and Go
+
+
+      **How to use?**
+
+
+      1. Set SERVER_URL to http://[ZIMAOS-IP-ADDRESS]:8427 with your ZimaOS IP, then start the app.
+
+      2. Open the app and sign in with the email and password from the CREDENTIALS box in the app log.
+
+      3. Create an API token in Settings, then start a worker with HATCHET_CLIENT_TOKEN set to it and HATCHET_CLIENT_TLS_STRATEGY=none.
+
+      4. Workers connect to [ZIMAOS-IP-ADDRESS]:8428 and show up in the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, in SERVER_URL replace [ZIMAOS-IP-ADDRESS]
+        with your ZimaOS IP address. Sign-in cookies and the worker
+        address come from it.
+
+        2. The first admin login is in the CREDENTIALS box of the app
+        log.
+
+        3. Workers need HATCHET_CLIENT_TLS_STRATEGY=none because this
+        app serves gRPC without TLS.
+  index: /
+  port_map: "8427"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.126.7"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/hatchet-dev/hatchet/hatchet-lite v0.126.7
+  repo: "https://github.com/hatchet-dev/hatchet"
+  support: "https://github.com/hatchet-dev/hatchet/issues"
+  docs: "https://docs.hatchet.run/self-hosting/hatchet-lite"
