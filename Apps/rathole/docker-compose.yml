@@ -1,0 +1,137 @@
+name: rathole
+
+services:
+  rathole:
+    image: ghcr.io/hsinghhira/rathole:latest
+    container_name: rathole
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8431
+        published: "8431"
+        protocol: tcp
+      - target: 8432
+        published: "8432"
+        protocol: tcp
+      - target: 8433
+        published: "8433"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rathole/icon.png
+    x-casaos:
+      id: com.icestore.rathole
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8431"
+          description:
+            en_US: >-
+              Control port that rathole clients connect to, published on host
+              as 8431
+        - container: "8432"
+          description:
+            en_US: >-
+              Public port of service1
+        - container: "8433"
+          description:
+            en_US: >-
+              Public port of service2
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              server.toml with the tunnel services and their tokens.
+
+x-casaos:
+  id: com.icestore.rathole
+  architectures:
+    - amd64
+  main: rathole
+  author: HSinghHira
+  category: Networking
+  developer: "rathole-org"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rathole/icon.png
+  title:
+    en_US: rathole
+  tagline:
+    en_US: Lightweight, fast reverse proxy that exposes services behind NAT, like frp or ngrok.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rathole/](https://icestore.app/app/rathole/) for full details
+
+      rathole is a small, fast reverse tunnel written in Rust. Run
+      this server on a machine people can reach, run the rathole
+      client next to a service behind NAT or a firewall, and the
+      service shows up on a public port of the server. It uses far
+      less memory than frp, needs a token for every service, and can
+      add Noise or TLS encryption. This app writes a ready server.toml
+      with two services and a token made for this install.
+
+
+      **Features**
+
+
+      - Exposes services behind NAT through one control port
+
+      - Very low memory use and high throughput
+
+      - Mandatory per-service tokens
+
+      - Optional Noise protocol or TLS encryption
+
+      - Hot reload of services when server.toml changes
+
+      - TCP and UDP services
+
+
+      **How to use?**
+
+
+      1. Open the app logs and copy the token from the CREDENTIALS box.
+
+      2. On the machine behind NAT, write a client.toml with remote_addr set to [ZIMAOS-IP-ADDRESS] and port 8431, a service named service1, the token and the local address to expose.
+
+      3. Run the rathole client with that file. service1 is now reachable on port 8432 of your ZimaOS.
+  tips:
+    before_install:
+      en_US: >-
+        1. rathole has no web page. Clients connect to the control port
+        8431 and each service is published on its own port (service1 on
+        8432 and service2 on 8433).
+
+        2. The token for both services is in the CREDENTIALS box in the
+        app logs and in /DATA/AppData/rathole/data/server.toml, which
+        you can edit to add services.
+  index: /
+  port_map: "8431"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.5.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rapiz1/rathole v0.5.0
+  repo: "https://github.com/rathole-org/rathole"
+  support: "https://github.com/rathole-org/rathole/issues"
+  docs: "https://github.com/rathole-org/rathole#configuration"
