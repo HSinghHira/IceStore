@@ -1,0 +1,69 @@
+# UniFi Network Application from IceStore (https://icestore.app/app/unifi-network-application/).
+# Generated from Apps/unifi-network-application/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "unifi-network-application"
+description = "Set up and manage your UniFi access points, switches and gateways from your home server."
+
+[stack.config]
+server = ""
+links = ["https://YOUR-SERVER-IP:8538/"]
+file_contents = '''
+# Generated from Apps/unifi-network-application/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/unifi-network-application.yml.
+name: unifi-network-application
+services:
+  unifi-network-application:
+    image: ghcr.io/hsinghhira/unifi-network-application:latest
+    container_name: unifi-network-application
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8538
+      published: '8538'
+      protocol: tcp
+    - target: 8539
+      published: '8539'
+      protocol: tcp
+    - target: 8540
+      published: '8540'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsSk
+      - -o
+      - /dev/null
+      - https://127.0.0.1:8538/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 512M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
