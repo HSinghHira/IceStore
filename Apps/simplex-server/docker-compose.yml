@@ -1,0 +1,156 @@
+name: simplex-server
+
+services:
+  simplex-server:
+    image: simplexchat/smp-server:v7.2.1
+    container_name: simplex-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADDR=[ZIMAOS-IP-ADDRESS]
+      - PASS=
+      - WEB_MANUAL=1
+    ports:
+      - target: 5223
+        published: "8452"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/opt/simplex
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/opt/simplex
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/simplex-server/icon.png
+    x-casaos:
+      id: com.icestore.simplex-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ADDR
+          description:
+            en_US: >-
+              The IP address or domain SimpleX apps use to reach this server.
+              Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP or your domain
+              before the first start; it is written into the server's
+              certificate.
+        - container: PASS
+          description:
+            en_US: >-
+              Optional password people need to create new message queues on
+              this server. Blank lets anyone who knows the address use it.
+        - container: WEB_MANUAL
+          description:
+            en_US: >-
+              Keeps the server's built-in https info page off, since it needs
+              a domain certificate. Leave it at 1.
+      ports:
+        - container: "5223"
+          description:
+            en_US: >-
+              SMP messaging relay (TLS), published on host as 8452
+      volumes:
+        - container: /etc/opt/simplex
+          description:
+            en_US: >-
+              Server keys, certificate and smp-server.ini.
+        - container: /var/opt/simplex
+          description:
+            en_US: >-
+              Message store and statistics.
+
+x-casaos:
+  id: com.icestore.simplex-server
+  architectures:
+    - amd64
+    - arm64
+  main: simplex-server
+  author: HSinghHira
+  category: Social
+  developer: "SimpleX Chat"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/simplex-server/icon.png
+  title:
+    en_US: SimpleX SMP Server
+  tagline:
+    en_US: Run your own SimpleX Chat messaging relay for private, ID-free messaging.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/simplex-server/](https://icestore.app/app/simplex-server/) for full details
+
+      SimpleX Chat is a private messenger with no user IDs at all, not
+      even random numbers. Messages travel through SMP relay servers
+      that only see encrypted packets and never know who talks to
+      whom. This app runs your own SMP relay, so you and your contacts
+      can send messages through a server you control instead of the
+      public preset servers. On the first start it makes its own keys
+      and prints the server address with its fingerprint.
+
+
+      **Features**
+
+
+      - Your own relay for SimpleX Chat messages
+
+      - No user IDs, end-to-end encrypted, metadata-light
+
+      - Keys and certificate made on the first start
+
+      - Optional password for creating new queues
+
+      - Daily statistics and message expiry
+
+      - Works with the SimpleX apps on phone and desktop
+
+
+      **How to use?**
+
+
+      1. Before installing, set ADDR to your ZimaOS IP address or your domain.
+
+      2. Open the app logs and copy the Server address line (it starts with smp://).
+
+      3. In the SimpleX app, open Settings, Network and servers, SMP servers, add the address with :8452 after the IP or domain, test it and turn it on.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, open the settings and replace
+        [ZIMAOS-IP-ADDRESS] in ADDR with your ZimaOS IP address (or your
+        domain). The server writes it into its certificate on the first
+        start.
+
+        2. The server address is in the app logs, in the line that
+        starts with Server address: smp:// . Add :8452 after the IP or
+        domain when you enter it in the SimpleX app.
+
+        3. To use the server from outside your home, forward port 8452
+        on your router and use your public IP or domain in ADDR.
+  index: /
+  port_map: "8452"
+  scheme: http
+  is_uncontrolled: false
+  version: "v7.2.1"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on simplexchat/smp-server v7.2.1
+  repo: "https://github.com/simplex-chat/simplexmq"
+  support: "https://github.com/simplex-chat/simplexmq/issues"
+  docs: "https://simplex.chat/docs/server.html"
