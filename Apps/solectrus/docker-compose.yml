@@ -1,0 +1,147 @@
+name: solectrus
+
+services:
+  solectrus:
+    image: ghcr.io/hsinghhira/solectrus:latest
+    container_name: solectrus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - INSTALLATION_DATE=2026-01-01
+      - CURRENCY=EUR
+    ports:
+      - target: 3000
+        published: "8497"
+        protocol: tcp
+      - target: 8086
+        published: "8498"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solectrus/icon.png
+    x-casaos:
+      id: com.icestore.solectrus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: INSTALLATION_DATE
+          description:
+            en_US: >-
+              The day your solar system started, as YYYY-MM-DD. Charts start
+              there.
+        - container: CURRENCY
+          description:
+            en_US: >-
+              Currency for prices and savings, for example EUR, USD or CHF.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              SOLECTRUS dashboard, published on host as 8497
+        - container: "8086"
+          description:
+            en_US: >-
+              InfluxDB for the SOLECTRUS collectors (needs the token),
+              published on host as 8498
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database, Redis data, the InfluxDB measurements
+              and the secrets file with the passwords and the InfluxDB token.
+
+x-casaos:
+  id: com.icestore.solectrus
+  architectures:
+    - amd64
+    - arm64
+  main: solectrus
+  author: HSinghHira
+  category: Home
+  developer: "Georg Ledermann"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solectrus/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solectrus/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/solectrus/screenshot-1.png
+  title:
+    en_US: SOLECTRUS
+  tagline:
+    en_US: Solar power dashboard for your home, with costs and savings.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/solectrus/](https://icestore.app/app/solectrus/) for full details
+
+      SOLECTRUS is a dashboard for home solar systems. It shows what
+      your panels make, what your home, heat pump, car charger and
+      battery use, what goes to and comes from the grid, and what all
+      of that costs or saves you, live and over days, months and
+      years. Data comes from SOLECTRUS collectors for many inverters,
+      smart meters, wallboxes, MQTT and Shelly devices, which write to
+      the InfluxDB built into this app.
+
+
+      **Features**
+
+
+      - Live power flow of solar, home, battery, grid and car
+
+      - Daily, monthly and yearly charts
+
+      - Costs, savings and self-consumption figures
+
+      - Heat pump and wallbox views
+
+      - Collectors for many inverters, MQTT and Shelly
+
+      - Built-in InfluxDB for the measurements
+
+
+      **How to use?**
+
+
+      1. Open SOLECTRUS. It stays empty until a collector sends data.
+
+      2. Run a SOLECTRUS collector for your inverter or meter (or the MQTT collector) and point it at InfluxDB on port 8498 with the token from the log.
+
+      3. Sign in to the settings with the admin password from the log to set prices and names.
+  tips:
+    before_install:
+      en_US: >-
+        1. SOLECTRUS shows data only after a collector writes to its
+        InfluxDB. Collectors run as their own containers; they need the
+        address http://<your ZimaOS IP>:8498, the org and bucket
+        solectrus, and the InfluxDB token from the app's log.
+
+        2. The admin password (for settings) and the InfluxDB token are
+        made on the first start, shown in the app's log and saved in
+        /DATA/AppData/solectrus/data/secrets.env.
+  index: /
+  port_map: "8497"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.1"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/solectrus/solectrus 1.4.1
+  repo: "https://github.com/solectrus/solectrus"
+  support: "https://github.com/solectrus/solectrus/issues"
+  docs: "https://docs.solectrus.de"
