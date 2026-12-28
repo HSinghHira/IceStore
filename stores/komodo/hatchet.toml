@@ -1,0 +1,53 @@
+# Hatchet from IceStore (https://icestore.app/app/hatchet/).
+# Generated from Apps/hatchet/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "hatchet"
+description = "Durable task queue and workflow engine for background jobs, with a dashboard."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8427/"]
+file_contents = '''
+# Generated from Apps/hatchet/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/hatchet.yml.
+name: hatchet
+services:
+  hatchet:
+    image: ghcr.io/hsinghhira/hatchet:latest
+    container_name: hatchet
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SERVER_URL=http://${SERVER_IP}:8427
+    - ADMIN_EMAIL=admin@example.com
+    ports:
+    - target: 8888
+      published: '8427'
+      protocol: tcp
+    - target: 8428
+      published: '8428'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
