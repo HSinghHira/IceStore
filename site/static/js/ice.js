@@ -112,11 +112,21 @@ ck.addEventListener('click', e => {
   consent = b.dataset.ck;
   jar.set('ice_consent', consent);
   if (consent === 'yes') save({}); else ['ice_prefs', 'ice2-os', 'ice2-theme'].forEach(jar.del);
+  analytics(consent === 'yes');
   ck.hidden = true;
   savedNote();
   hostNote();
   toast(consent === 'yes' ? 'Your choices will be remembered' : 'Only your answer is saved');
 });
+/* Google Tag Manager loads on every page; Google Analytics may set its cookies only after Accept */
+function analytics(on) {
+  try { window.gtag && gtag('consent', 'update', { analytics_storage: on ? 'granted' : 'denied' }); } catch (e) {}
+  if (on) return;
+  const dom = location.hostname.split('.').slice(-2).join('.');
+  document.cookie.split('; ').map(c => c.split('=')[0]).filter(n => n === '_ga' || n.startsWith('_ga_') || n === '_gid').forEach(n => {
+    [``, `; domain=${location.hostname}`, `; domain=.${dom}`].forEach(d => { document.cookie = `${n}=; path=/; max-age=0${d}`; });
+  });
+}
 function openCk() { ck.hidden = false; if (motion()) G.fromTo(ck, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }); }
 $('#cks').onclick = () => { openCk(); $('button', ck).focus(); };
 function savedNote() {
@@ -1263,17 +1273,19 @@ const FAQ = [
 ];
 
 const PRIV = [
-  ['short', 'The short version', `<p>IceStore has no accounts, no ads and no tracking. It saves your choices and your saved apps on your device, and only if you allow cookies. The services that deliver the site see the usual details any website request carries, such as your IP address.</p>`],
-  ['collect', 'What IceStore collects', `<p>Nothing about you. There's no sign-in, no forms and no analytics. What you type or pick here, such as a search, your server's address or your saved apps, stays in your browser and is never sent to IceStore.</p>`],
-  ['cookies', 'Cookies on this site', `<p>IceStore asks before it saves anything. It uses two cookies, both on this site only:</p>
+  ['short', 'The short version', `<p>IceStore has no accounts and no ads. It saves your choices and your saved apps on your device, only if you allow cookies. Google Analytics counts visits, and keeps its ID cookie only if you allow cookies too. The services that deliver the site see the usual details any website request carries, such as your IP address.</p>`],
+  ['collect', 'What IceStore collects', `<p>Nothing that names you. There's no sign-in and no forms. What you type or pick here, such as a search, your server's address or your saved apps, stays in your browser and is never sent to IceStore.</p>
+    <p>Every page loads Google Tag Manager. It runs Google Analytics, which counts visits, the pages seen, the rough location and the kind of device and browser, so we can tell which pages help. If you accept cookies, Google Analytics keeps a random ID that ties your visits together. Until then, or if you choose Only essential, it sets no cookies and sends only a page count with no ID. Google's own <a href="https://policies.google.com/privacy">privacy policy</a> applies to what it receives.</p>`],
+  ['cookies', 'Cookies on this site', `<p>IceStore asks before it saves anything. It uses these cookies, all on this site only:</p>
     <table><thead><tr><th>Name</th><th>What it holds</th><th>Kept for</th></tr></thead><tbody>
     <tr><td><code>ice_consent</code></td><td>Your answer to the cookie question</td><td>180 days</td></tr>
     <tr><td><code>ice_prefs</code></td><td>Sort, filters, memory limit, saved apps, system, server address, theme, badge style and whether the background moves. Only if you accept.</td><td>180 days</td></tr>
+    <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics, loaded by Google Tag Manager: a random ID that tells one visit from the next. Only if you accept.</td><td>Up to 2 years</td></tr>
     </tbody></table>
-    <p>If your browser blocks cookies in a frame, the same values go in its local storage instead. Without cookies, your choices and saved apps last until you leave or reload the page. Choosing Only essential later, or clearing your browser's data, removes them for good, and IceStore has no copy to restore. You can change your answer at any time.</p>
+    <p>If your browser blocks cookies in a frame, the same values go in its local storage instead. Without cookies, your choices and saved apps last until you leave or reload the page. Choosing Only essential later, or clearing your browser's data, removes them for good, Google Analytics cookies included, and IceStore has no copy to restore. You can change your answer at any time.</p>
     <p><button class="btn sm sec" type="button" data-ckopen>Change cookie settings</button></p>`],
-  ['services', 'Services that deliver the site', `<p>Three services carry the site to your browser. Each one receives your IP address and browser details when your browser asks it for a file, as with any website, and each has its own privacy policy:</p>
-    <ul><li><b>Cloudflare</b> sits in front of the website.</li><li><b>GitHub Pages</b> hosts the website's files.</li><li><b>jsDelivr</b> serves the fonts and scripts, and the store mirror.</li></ul>`],
+  ['services', 'Services that deliver the site', `<p>Four services carry the site to your browser. Each one receives your IP address and browser details when your browser asks it for a file, as with any website, and each has its own privacy policy:</p>
+    <ul><li><b>Cloudflare</b> sits in front of the website.</li><li><b>GitHub Pages</b> hosts the website's files.</li><li><b>jsDelivr</b> serves the fonts and scripts, and the store mirror.</li><li><b>Google Tag Manager</b> loads on every page and runs Google Analytics, which sets its cookies only if you accept.</li></ul>`],
   ['store', 'Your App Store and your apps', `<p>When you add IceStore, your system downloads the store file from this website or from the jsDelivr mirror. When you install an app, your system downloads its image from where its maker publishes it, mostly GitHub Container Registry and Docker Hub.</p>
     <p>Apps run on your own server. IceStore receives nothing from them. Each app handles your data in its own way, so check its maker's own privacy terms.</p>`],
   ['github', 'Requests and reports on GitHub', `<p>App requests and problem reports happen on GitHub, under your GitHub account, and they're public. GitHub's own terms and privacy policy apply there.</p>`],
