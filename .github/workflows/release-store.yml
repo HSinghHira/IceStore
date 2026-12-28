@@ -62,6 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       cdn: ${{ steps.cdn_upload.outcome }}   # publish-cdn publishes only a "success"
+      cf: ${{ steps.cf_upload.outcome }}     # deploy-cloudflare deploys only a "success"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -241,6 +242,36 @@ jobs:
       - name: Draw the app badges (app-badge/<app>.svg)
         run: python .github/scripts/app_badges.py --out dist
 
+      # The same site for Cloudflare (cloudflare/, the Worker on icestore.app),
+      # without the app store copy: apps/, store/ and the zips come from the
+      # cdn branch through the Worker, so the site stays under Cloudflare's
+      # 20,000-file and 25 MiB-per-file limits. continue-on-error: a problem
+      # here must not stop GitHub Pages; deploy-cloudflare sees the outcome.
+      - name: Keep the site for Cloudflare
+        id: cf
+        continue-on-error: true
+        run: |
+          out="$RUNNER_TEMP/cf-site"
+          rsync -a --exclude '/apps/' --exclude '/store/' --exclude '/store.zip' --exclude '/latest.zip' \
+            --exclude '/CNAME' --exclude '/.nojekyll' dist/ "$out/"
+          big=$(find "$out" -type f -size +25M)
+          if [ -n "$big" ]; then echo "::error::Over Cloudflare's 25 MiB file limit: $big"; exit 1; fi
+          n=$(find "$out" -type f | wc -l)
+          echo "$n files for Cloudflare"
+          if [ "$n" -gt 20000 ]; then echo "::error::$n files, over Cloudflare's 20,000-file limit"; exit 1; fi
+
+      - name: Keep the Cloudflare copy for the deploy-cloudflare job
+        if: steps.cf.outcome == 'success'
+        id: cf_upload
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-site
+          path: ${{ runner.temp }}/cf-site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -293,3 +324,43 @@ jobs:
 
       - name: Refresh and check jsDelivr
         run: python3 .github/scripts/cdn_refresh.py "$RUNNER_TEMP/cdn" "$RUNNER_TEMP/cdn-changed.txt"
+
+  # Deploys cloudflare/ (the custom bundle Worker, with the site as its static
+  # assets) to Cloudflare Workers. Needs the CLOUDFLARE_API_TOKEN (Workers
+  # Scripts: Edit, plus Zone: Workers Routes and DNS: Edit for icestore.app)
+  # and CLOUDFLARE_ACCOUNT_ID repository secrets; without them it skips.
+  # See cloudflare/README.md.
+  deploy-cloudflare:
+    needs: [check, build]
+    if: needs.build.outputs.cf == 'success'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare
+      cancel-in-progress: false
+    steps:
+      - name: Checkout the Worker
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: cloudflare
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: cf-site
+          path: cloudflare/site
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Deploy to Cloudflare
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the site was not deployed to Cloudflare."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy

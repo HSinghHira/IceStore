@@ -28,7 +28,8 @@ README front matter (all optional):
 
 Site files:
 
-  site.json                  site name, tagline, home page title/description, links
+  site.json                  site name, tagline, home page title/description, links; custom_bundles
+                             turns on custom bundle links (custom/, Saved apps; see cloudflare/README.md)
   templates/shell.html       the page: header, footer, search, cookie notice. Every address below is
                              this one page, opened at its own view, with its own title, description
                              and structured data in <head>
@@ -1009,7 +1010,7 @@ def shell_page(shell, cfg, apps, route, head, noscript):
     """One page of the site: the same app (templates/shell.html, js/ice.js) opened at a route."""
     base = cfg["base_url"]
     boot = {"base": base, "path": urlparse(base).path or "/", "repo": cfg["repo"], "route": route,
-            "title": cfg["title"]}
+            "title": cfg["title"], "custom": bool(cfg.get("custom_bundles"))}
     return (shell.replace("<!--BASEPATH-->", e(urlparse(base).path or "/"))
                  .replace("<!--HEAD-->", head)
                  .replace("<!--COUNT-->", str(len(apps)))
@@ -1142,6 +1143,13 @@ def write_pages(apps, bundles, cfg, out):
                 {"@type": "WebPage", "name": name, "url": f"{base}{path}/",
                  "isPartOf": {"@id": base + "#website"}}, crumbs((site, ""), (name, path + "/"))]}),
               f"<h1>{e(name)}</h1><p>{e(desc)}</p>")
+
+    # custom bundles (cloudflare/src/index.js): custom/?apps=a,b shows that store's links
+    if cfg.get("custom_bundles"):
+        desc = f"Pick any {site} apps and add just those as one store in ZimaOS, CasaOS, ReCasaOS or Homeio."
+        write("custom/index.html", "custom", head_html(cfg, f"Custom bundle | {site}", desc, base + "custom/", None,
+                                                       noindex=True),
+              f"<h1>Custom bundle</h1><p>{e(desc)}</p>")
 
     write("404.html", "404", head_html(cfg, f"Page not found | {site}", "This page does not exist.", base + "404.html",
                                        None, noindex=True))

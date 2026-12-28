@@ -644,6 +644,42 @@ function onePanel(a) {
     ${storeLinks(SMALL + 'one/' + a.s + '/')}
   </section>`;
 }
+/* custom stores: cloudflare/src/index.js on icestore.app builds a store of any apps at
+   custom/<a,b,c>/ (store.json for ZimaOS, store.zip for CasaOS); site.json custom_bundles turns it on */
+const CUSTOM_MAX = 40;
+const customBase = slugs => ICE.base + 'custom/' + [...new Set(slugs)].sort().join(',') + '/';
+function customPanel(slugs, what) {
+  const n = slugs.length;
+  if (!ICE.custom || !n) return '';
+  if (n > CUSTOM_MAX) return `<section class="onep" id="cusp"><div class="oneh"><h2>Add these as one store</h2><p class="meta">One store holds up to ${CUSTOM_MAX} apps, and ${what} has ${n}. Remove ${n - CUSTOM_MAX} to get a link.</p></div></section>`;
+  return `<section class="onep" id="cusp" aria-labelledby="cush">
+    <div class="oneh"><h2 id="cush">Add ${n === 1 ? 'this app' : `these ${n} apps`} as one store</h2><p class="meta">A store with just ${what}. Paste its link into your App Store.</p></div>
+    ${storeLinks(customBase(slugs))}
+  </section>`;
+}
+function customView() {
+  const raw = (location.hash.match(/^#custom-(.*)$/) || [])[1] || '';
+  const asked = [...new Set(decodeURIComponent(raw).split(/[,+\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean))];
+  const a = asked.map(s => BY[s]).filter(Boolean), miss = asked.filter(s => !BY[s]);
+  view.innerHTML = `<div class="page"><div class="wrap"><a class="crumb" href="#saved">${ic('arrow-left')}Saved apps</a>
+  <div class="bhead"><span class="fan">${a.slice(0, 6).map(x => icon(x)).join('')}</span>
+  <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">Custom bundle</h1><p class="lead" style="margin-top:8px;font-size:18px">${a.length ? `${a.length} ${a.length === 1 ? 'app' : 'apps'} in one store link.` : 'Save apps, then add them as one store from Saved apps.'}</p></div>
+  ${customPanel(a.map(x => x.s), 'these apps')}
+  ${miss.length ? `<p class="count">Not in IceStore: ${esc(miss.join(', '))}</p>` : ''}
+  <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
+  ${a.length ? `<div class="pager" style="justify-content:flex-start"><button class="btn sec" type="button" id="cusv">${ic('bookmark')}Save all of these</button></div>` : ''}
+  </div></div>`;
+  fillLogos();
+  bindFans(view);
+  const cp = $('#cusp'); if (cp) copyIn(cp);
+  const sv = $('#cusv');
+  if (sv) sv.onclick = () => {
+    const add = a.map(x => x.s).filter(s => !SV.includes(s));
+    if (SV.length + add.length > SV_MAX) { toast('Remove some first.', `You can save up to ${SV_MAX} apps.`); return; }
+    svSet([...add, ...SV]);
+    toast('Saved.', add.length ? `${add.length} ${add.length === 1 ? 'app' : 'apps'} added to Saved apps.` : 'They were saved already.');
+  };
+}
 function bundlePanel(b, n) {
   return `<section class="onep" id="bunp" aria-labelledby="bunh">
     <div class="oneh"><h2 id="bunh">Add this bundle as a store</h2><p class="meta">A store with just these ${n} apps. Paste its link into your App Store.</p></div>
@@ -1417,6 +1453,7 @@ function savedView() {
   <div class="sub"><div class="wrap">
     <div class="svh"><p class="count" id="svc" aria-live="polite"></p><span class="saved" id="svnote"></span></div>
     <ul class="rows two svr" id="svr"></ul>
+    <div id="svcu"></div>
   </div></div>`;
   const ul = $('#svr');
   const row = a => `<li data-s="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b><span class="in">${esc(a.c)}</span><small>${esc(a.d)}</small></span><span class="r"><span class="tape cat">${esc(a.c)}</span>${port(a)}</span></a><button class="ib rm" type="button" data-rm="${a.s}" aria-label="Remove ${esc(a.n)} from saved apps">${ic('x')}</button></li>`;
@@ -1424,6 +1461,8 @@ function savedView() {
     const n = SV.length;
     $('#svc').textContent = n ? `${n} saved ${n === 1 ? 'app' : 'apps'}` : '';
     $('#svnote').innerHTML = n ? svNote() : '';
+    $('#svcu').innerHTML = customPanel(SV.filter(s => BY[s]), 'your saved apps');
+    fillLogos();
   };
   const draw = () => {
     const list = SV.map(s => BY[s]).filter(Boolean);
@@ -1451,6 +1490,7 @@ function savedView() {
       head();
     }
   });
+  copyIn($('#svcu'));
   $('#svnote').addEventListener('click', e => { if (e.target.closest('[data-ckopen]')) { openCk(); $('button', ck).focus(); } });
   draw();
   startField();
@@ -1575,11 +1615,11 @@ function findExtra(q, n = 3) {
 const xrow = (x, k, cur) => `<li role="option" aria-selected="${k === cur}"><a href="${x.h}" class="xr${k === cur ? ' cur' : ''}" data-k="${k}"><span class="xi" aria-hidden="true">${ic(x.i)}</span><span class="t"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span><span class="tape">${x.q ? 'Answer' : x.cat ? 'Category' : 'Page'}</span></a></li>`;
 
 /* ---------- router ---------- */
-const PAGE_T = { apps: 'All apps', roadmap: 'Roadmap', faq: 'Questions and answers', 'whats-new': "What's new", saved: 'Saved apps', privacy: 'Privacy', terms: 'Terms of use', badge: 'App badges' };
+const PAGE_T = { apps: 'All apps', roadmap: 'Roadmap', faq: 'Questions and answers', 'whats-new': "What's new", saved: 'Saved apps', custom: 'Custom bundle', privacy: 'Privacy', terms: 'Terms of use', badge: 'App badges' };
 function pageTitle(k) {
   if (k === 'home') return ICE.title || 'IceStore';
   const c = k.startsWith('c-') && catBy(k.slice(2));
-  const t = c ? c[0] + ' apps' : k.startsWith('faq-') ? PAGE_T.faq : PAGE_T[k];
+  const t = c ? c[0] + ' apps' : k.startsWith('faq-') ? PAGE_T.faq : k.startsWith('custom-') ? PAGE_T.custom : PAGE_T[k];
   return t ? t + ' · IceStore' : 'IceStore';
 }
 let firstKey = null;
@@ -1593,6 +1633,7 @@ function startRoute() {
   if (r === '404') { if (!location.hash) firstKey = '404'; return; }
   let to = r;
   if (r === 'badge' && BY[qs.get('')]) to = 'badge-' + qs.get('');
+  if (r === 'custom' && qs.get('apps')) to = 'custom-' + qs.get('apps');
   if (r === 'apps') {
     const c = CATS.find(x => x[0].toLowerCase() === (qs.get('cat') || '').toLowerCase());
     if (c) to = 'c-' + slugC(c[0]);
@@ -1623,6 +1664,7 @@ function route(prev) {
   else if (k.startsWith('faq-')) faq(k.slice(4));
   else if (k === 'whats-new') whatsNew();
   else if (k === 'saved') savedView();
+  else if (k === 'custom' || k.startsWith('custom-')) customView();
   else if (k === 'privacy') privacy();
   else if (k === 'terms') terms();
   else if (isBadge(k) && (k === 'badge' || BY[k.slice(6)])) badges(BY[k.slice(6)]);
