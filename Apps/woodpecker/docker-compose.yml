@@ -1,0 +1,152 @@
+name: woodpecker
+
+services:
+  woodpecker:
+    image: ghcr.io/hsinghhira/woodpecker:latest
+    container_name: woodpecker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WOODPECKER_HOST=http://[ZIMAOS-IP-ADDRESS]:8441
+      - WOODPECKER_ADMIN=
+    ports:
+      - target: 8000
+        published: "8441"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/woodpecker
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/woodpecker/icon.png
+    x-casaos:
+      id: com.icestore.woodpecker
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: WOODPECKER_HOST
+          description:
+            en_US: >-
+              The address you open Woodpecker at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP; your forge sends you back here after sign-
+              in.
+        - container: WOODPECKER_ADMIN
+          description:
+            en_US: >-
+              Forge user names that become Woodpecker admins, separated by
+              commas.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Woodpecker web interface and API, published on host as 8441
+      volumes:
+        - container: /var/lib/woodpecker
+          description:
+            en_US: >-
+              SQLite database, the agent secret and the agent settings.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              Docker socket, so the built-in agent can run pipeline steps as
+              containers.
+
+x-casaos:
+  id: com.icestore.woodpecker
+  architectures:
+    - amd64
+    - arm64
+  main: woodpecker
+  author: HSinghHira
+  category: Developer
+  developer: "Woodpecker CI"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/woodpecker/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/woodpecker/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/woodpecker/screenshot-1.png
+  title:
+    en_US: Woodpecker CI
+  tagline:
+    en_US: Simple, container-based CI and CD engine that works with Gitea, Forgejo, GitHub and GitLab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/woodpecker/](https://icestore.app/app/woodpecker/) for full details
+
+      Woodpecker is a lightweight continuous integration engine. Add a
+      .woodpecker.yaml to a repository and every push, pull request or
+      tag runs its steps in containers, with matrix builds, services,
+      secrets, cron jobs and plugins for deploying and publishing.
+      This app runs the Woodpecker server with one built-in agent that
+      runs pipelines on this machine's Docker, and a secret between
+      them made for this install.
+
+
+      **Features**
+
+
+      - Pipelines as YAML in your repository
+
+      - Every step runs in its own container
+
+      - Works with Gitea, Forgejo, GitHub, GitLab and Bitbucket
+
+      - Secrets, cron jobs, matrix builds and services
+
+      - Large plugin catalogue for deploys and notifications
+
+      - Server and agent in one app, tiny resource use
+
+
+      **How to use?**
+
+
+      1. In your forge (for example Gitea or Forgejo), create an OAuth app with the redirect URL http://[ZIMAOS-IP-ADDRESS]:8441/authorize.
+
+      2. In the app settings, replace [ZIMAOS-IP-ADDRESS] in WOODPECKER_HOST, add the forge variables (for Gitea WOODPECKER_GITEA=true, WOODPECKER_GITEA_URL, WOODPECKER_GITEA_CLIENT and WOODPECKER_GITEA_SECRET) and your user name in WOODPECKER_ADMIN, then restart.
+
+      3. Open the app, sign in with your forge account and enable a repository.
+  tips:
+    before_install:
+      en_US: >-
+        1. Woodpecker needs a forge to sign in: Gitea, Forgejo, GitHub,
+        GitLab or Bitbucket. Create an OAuth app there first, with the
+        redirect URL http://[ZIMAOS-IP-ADDRESS]:8441/authorize.
+
+        2. Open the app settings. In WOODPECKER_HOST replace [ZIMAOS-IP-
+        ADDRESS] with your ZimaOS IP, and add your forge settings (see
+        the Variables tab, for example WOODPECKER_GITEA=true,
+        WOODPECKER_GITEA_URL, WOODPECKER_GITEA_CLIENT and
+        WOODPECKER_GITEA_SECRET).
+
+        3. The built-in agent runs pipeline steps as containers on this
+        machine's Docker, so only enable repositories you trust.
+  index: /
+  port_map: "8441"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.21.0-alpine"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on woodpeckerci/woodpecker-server v3.21.0-alpine
+  repo: "https://github.com/woodpecker-ci/woodpecker"
+  support: "https://github.com/woodpecker-ci/woodpecker/issues"
+  docs: "https://woodpecker-ci.org/docs/intro"
