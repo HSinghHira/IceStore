@@ -1,0 +1,141 @@
+name: vibe-kanban
+
+services:
+  vibe-kanban:
+    image: ghcr.io/hsinghhira/vibe-kanban:latest
+    container_name: vibe-kanban
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - VK_PASSWORD=
+    ports:
+      - target: 8080
+        published: "8507"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/icon.png
+    x-casaos:
+      id: com.icestore.vibe-kanban
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: VK_PASSWORD
+          description:
+            en_US: >-
+              Password for the sign-in in front of Vibe Kanban (user admin).
+              Blank makes one on the first start and shows it in the log.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Vibe Kanban board (asks for the sign-in), published on host as
+              8507
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Vibe Kanban's database and settings, the coding agents' sign-ins
+              (in home), your git repositories (in repos) and the secrets
+              file.
+
+x-casaos:
+  id: com.icestore.vibe-kanban
+  architectures:
+    - amd64
+    - arm64
+  main: vibe-kanban
+  author: HSinghHira
+  category: AI
+  developer: "Bloop AI"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/vibe-kanban/screenshot-1.png
+  title:
+    en_US: Vibe Kanban
+  tagline:
+    en_US: Kanban board for planning and running AI coding agents.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/vibe-kanban/](https://icestore.app/app/vibe-kanban/) for full details
+
+      Vibe Kanban is a board for working with AI coding agents. You
+      write tasks as cards, start Claude Code, Codex, Gemini CLI,
+      OpenCode or another agent on a card, and each one works in its
+      own git worktree so several can run at once. You follow each
+      agent live, read its diff, leave review comments, and merge or
+      open a pull request when it is done. This app runs the board on
+      your server with the agents installed and a sign-in in front of
+      it.
+
+
+      **Features**
+
+
+      - Tasks on a kanban board, each run by a coding agent
+
+      - Claude Code, Codex, Gemini CLI and OpenCode included
+
+      - Each attempt in its own git worktree and branch
+
+      - Live agent logs and a diff view with review comments
+
+      - Merge, rebase or open a GitHub pull request
+
+      - MCP server so agents can create and update tasks
+
+
+      **How to use?**
+
+
+      1. Open Vibe Kanban and sign in as admin with the password from the app's log.
+
+      2. Give an agent its key: add ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY in the app settings.
+
+      3. Clone or create a git repository under /data/repos, add it as a project and start a task.
+  tips:
+    before_install:
+      en_US: >-
+        1. A sign-in protects the board, because the agents can run any
+        command in this app's container. The password is in the app's
+        log and in /DATA/AppData/vibe-kanban/data/secrets.env.
+
+        2. Agents run in this container with full permissions inside it.
+        Only give them repositories you are happy for them to change.
+
+        3. Put your repositories in
+        /DATA/AppData/vibe-kanban/data/repos, which is /data/repos
+        inside the app.
+  index: /
+  port_map: "8507"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.48"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on node 0.1.48
+  repo: "https://github.com/BloopAI/vibe-kanban"
+  support: "https://github.com/BloopAI/vibe-kanban/issues"
+  docs: "https://vibekanban.com/docs"
