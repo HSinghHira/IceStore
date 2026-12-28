@@ -1,0 +1,71 @@
+# Anchr from IceStore (https://icestore.app/app/anchr/).
+# Generated from Apps/anchr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "anchr"
+description = "Bookmarks, short links and image uploads in one small app."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8489/"]
+file_contents = '''
+# Generated from Apps/anchr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/anchr.yml.
+name: anchr
+services:
+  anchr:
+    image: ghcr.io/hsinghhira/anchr:latest
+    container_name: anchr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - ANCHR_PUBLIC_URL=http://${SERVER_IP}:8489
+    - ANCHR_ALLOW_SIGNUP=true
+    ports:
+    - target: 3000
+      published: '8489'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  mongo:
+    image: mongo:8.0.40
+    container_name: anchr-mongo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: mongod --bind_ip_all
+    environment:
+    - TZ=$TZ
+    volumes:
+    - type: bind
+      source: ${APPDATA}/mongo
+      target: /data/db
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 16M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
