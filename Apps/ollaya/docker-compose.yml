@@ -1,0 +1,125 @@
+name: ollaya
+
+services:
+  ollaya:
+    image: ghcr.io/hsinghhira/ollaya:latest
+    container_name: ollaya
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 11435
+        published: "8400"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/ollaya/.ollaya
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ollaya/icon.png
+    x-casaos:
+      id: com.icestore.ollaya
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "11435"
+          description:
+            en_US: >-
+              Ollaya API (native, TypeSafe-compatible and MCP), published on
+              host as 8400
+      volumes:
+        - container: /home/ollaya/.ollaya
+          description:
+            en_US: >-
+              Downloaded models, presets and the API key.
+
+x-casaos:
+  id: com.icestore.ollaya
+  architectures:
+    - amd64
+    - arm64
+  main: ollaya
+  author: HSinghHira
+  category: AI
+  developer: "Ollaya"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ollaya/icon.png
+  title:
+    en_US: Ollaya
+  tagline:
+    en_US: Runs open decision models on your own hardware, the way Ollama runs LLMs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ollaya/](https://icestore.app/app/ollaya/) for full details
+
+      Ollaya serves open decision models: you send a state (a message,
+      an email, a ticket or any JSON) with typed questions, and get
+      calibrated yes/no, choice or number answers back in
+      milliseconds, without generating text. Use it for routing,
+      guardrails, triage and tool approval in your own apps and
+      agents. It pulls models by name like Ollama and speaks the
+      TypeSafe (Jev) API, so existing SDK code can point at it.
+
+
+      **Features**
+
+
+      - Typed questions in, calibrated answers out
+
+      - Pull open decision models by name
+
+      - TypeSafe-compatible /v1/decisions API
+
+      - MCP server for AI coding tools
+
+      - CPU with ONNX Runtime or llama.cpp
+
+      - Modelfiles and calibration on your data
+
+
+      **How to use?**
+
+
+      1. Open the app log and copy the API key from the CREDENTIALS box.
+
+      2. Download the recommended model: curl -H "Authorization: Bearer YOUR-KEY" -d '{"model": "winnow:e4b"}' http://[ZIMAOS-IP-ADDRESS]:8400/api/pull
+
+      3. Point your SDK at http://[ZIMAOS-IP-ADDRESS]:8400 with the key as a Bearer token.
+
+      4. Send states and questions to /api/decide or /v1/decisions.
+  tips:
+    before_install:
+      en_US: >-
+        1. Ollaya has no web page; it is an API. The API key is in the
+        CREDENTIALS box of the app log.
+
+        2. This image runs on the CPU. The recommended model is a
+        4B-class model, so give it at least 8 GB of free memory.
+  index: /
+  port_map: "8400"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.18.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/ollaya-dev/ollaya 0.18.0
+  repo: "https://github.com/ollaya-dev/ollaya"
+  support: "https://github.com/ollaya-dev/ollaya/issues"
+  docs: "https://github.com/ollaya-dev/ollaya/blob/main/docs/api.md"
