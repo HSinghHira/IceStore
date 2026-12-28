@@ -1,0 +1,172 @@
+name: swag
+
+services:
+  swag:
+    image: lscr.io/linuxserver/swag:5.12.1-ls511
+    container_name: swag
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - URL=example.com
+      - SUBDOMAINS=wildcard
+      - VALIDATION=dns
+      - DNSPLUGIN=cloudflare
+    ports:
+      - target: 443
+        published: "8532"
+        protocol: tcp
+      - target: 80
+        published: "8533"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/swag/icon.png
+    x-casaos:
+      id: com.icestore.swag
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user SWAG runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group SWAG runs as. It is filled in by ZimaOS.
+        - container: URL
+          description:
+            en_US: >-
+              Your domain, like example.com or a dynamic DNS name. Change
+              this before you start the app.
+        - container: SUBDOMAINS
+          description:
+            en_US: >-
+              The subdomains for the certificate, like www,cloud, or
+              wildcard for all (wildcard needs DNS validation).
+        - container: VALIDATION
+          description:
+            en_US: >-
+              How to prove you own the domain: http (needs port 80 open to
+              the internet) or dns (needs DNSPLUGIN and its token file).
+        - container: DNSPLUGIN
+          description:
+            en_US: >-
+              The DNS provider for dns validation, like cloudflare,
+              duckdns or route53. Put its token in /config/dns-
+              conf/<provider>.ini.
+      ports:
+        - container: "443"
+          description:
+            en_US: >-
+              HTTPS, published on host as 8532
+        - container: "80"
+          description:
+            en_US: >-
+              HTTP, for http validation and the https redirect, published
+              on host as 8533
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              nginx settings, proxy files, certificates, DNS tokens,
+              fail2ban and logs. Back this folder up.
+
+x-casaos:
+  id: com.icestore.swag
+  architectures:
+    - amd64
+    - arm64
+  main: swag
+  author: HSinghHira
+  category: Networking
+  developer: "linuxserver.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/swag/icon.png
+  title:
+    en_US: "SWAG"
+  tagline:
+    en_US: "nginx reverse proxy with free Let's Encrypt certificates and fail2ban, from linuxserver.io."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/swag/](https://icestore.app/app/swag/) for full details
+
+      SWAG (Secure Web Application Gateway) is linuxserver.io's nginx web
+      server and reverse proxy. It gets and renews free HTTPS certificates
+      from Let's Encrypt or ZeroSSL for your domain, blocks repeated bad
+      logins with fail2ban, and comes with hundreds of ready-made proxy
+      files for popular apps.
+
+
+      **Features**
+
+
+      - Free HTTPS certificates that renew themselves
+
+      - Hundreds of ready-made proxy files for apps
+
+      - fail2ban blocks repeated bad logins
+
+      - PHP for simple websites
+
+      - HTTP or DNS validation, with wildcard certificates
+
+
+      **How to use?**
+
+
+      1. Set URL to your domain and pick VALIDATION and DNSPLUGIN.
+
+      2. For dns, put your DNS provider's token in
+         /DATA/AppData/swag/config/dns-conf, then restart the app.
+
+      3. On your router, forward ports 443 and 80 to 8532 and 8533 on your
+         server.
+
+      4. Turn on proxy files in /config/nginx/proxy-confs by removing
+         .sample from their names.
+  tips:
+    before_install:
+      en_US: >-
+        1. You need your own domain. Set URL before you start the app.
+
+        2. With dns validation, add your DNS provider's token to the file
+           for it in /DATA/AppData/swag/config/dns-conf and restart.
+
+        3. Forward ports 443 and 80 on your router to 8532 and 8533 on
+           this server.
+
+        4. ZimaOS already uses 80 and 443, so SWAG uses 8532 and 8533.
+  index: /
+  port_map: "8532"
+  scheme: https
+  is_uncontrolled: false
+  version: "5.12.1-ls511"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/swag 5.12.1-ls511
+  repo: "https://github.com/linuxserver/docker-swag"
+  support: "https://github.com/linuxserver/docker-swag/issues"
+  docs: "https://docs.linuxserver.io/images/docker-swag/"

@@ -1,0 +1,161 @@
+name: sealskin
+
+services:
+  sealskin:
+    image: lscr.io/linuxserver/sealskin:0.5.3-ls81
+    container_name: sealskin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8443
+        published: "8534"
+        protocol: tcp
+      - target: 8000
+        published: "8535"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sealskin/icon.png
+    x-casaos:
+      id: com.icestore.sealskin
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user SealSkin runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group SealSkin runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8443"
+          description:
+            en_US: >-
+              SealSkin web app and API (https), published on host as 8534
+        - container: "8000"
+          description:
+            en_US: >-
+              HTTP fallback for the Chrome extension with the self-signed
+              certificate, published on host as 8535
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Settings, keys and the admin key files. Back this folder up.
+        - container: /storage
+          description:
+            en_US: >-
+              Home folders and files for sessions.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so SealSkin can start a container for
+              each session.
+
+x-casaos:
+  id: com.icestore.sealskin
+  architectures:
+    - amd64
+    - arm64
+  main: sealskin
+  author: HSinghHira
+  category: Networking
+  developer: "Selkies Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sealskin/icon.png
+  title:
+    en_US: "SealSkin"
+  tagline:
+    en_US: "Open risky links and run desktop apps in throwaway containers, streamed to your browser."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/sealskin/](https://icestore.app/app/sealskin/) for full details
+
+      SealSkin is a self-hosted browser isolation and app streaming
+      platform. It starts browsers and desktop apps in their own
+      containers on your server and streams them to a browser tab, the
+      browser extension or the phone apps. Open a strange link or file in
+      a throwaway browser, or give people apps without installing anything
+      on their devices.
+
+
+      **Features**
+
+
+      - Open links and files in throwaway browsers
+
+      - An app store of desktop apps to stream
+
+      - Users, groups and limits
+
+      - Browser extension for Chrome and Firefox, and iOS and Android apps
+
+
+      **How to use?**
+
+
+      1. Install the app, then open /DATA/AppData/sealskin/config in the
+         Files app.
+
+      2. For the web app, open https://[ZIMAOS-IP-ADDRESS]:8534 and paste
+         the key from the file root_key.
+
+      3. For the Chrome extension, open admin.json, replace HOST_URL in it
+         with your server address, and import it.
+
+      4. Copy both files somewhere safe and delete them from the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your admin keys are in /DATA/AppData/sealskin/config: root_key
+           for the web app and admin.json for the extension and phone
+           apps.
+
+        2. SealSkin starts other containers through Docker, so it has full
+           control of Docker on this server.
+
+        3. With the built-in self-signed certificate only the Chrome
+           extension works. The web app, Firefox and phone apps need a
+           trusted certificate from a reverse proxy.
+  index: /
+  port_map: "8534"
+  scheme: https
+  is_uncontrolled: false
+  version: "0.5.3-ls81"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/sealskin 0.5.3-ls81
+  repo: "https://github.com/linuxserver/docker-sealskin"
+  support: "https://github.com/linuxserver/docker-sealskin/issues"
+  docs: "https://docs.linuxserver.io/images/docker-sealskin/"
