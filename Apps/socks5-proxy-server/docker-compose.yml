@@ -1,0 +1,129 @@
+name: socks5-proxy-server
+
+services:
+  socks5-proxy-server:
+    image: ghcr.io/hsinghhira/socks5-proxy-server:latest
+    container_name: socks5-proxy-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PROXY_USER=proxy
+    ports:
+      - target: 1080
+        published: "8449"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/socks5-proxy-server/icon.png
+    x-casaos:
+      id: com.icestore.socks5-proxy-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PROXY_USER
+          description:
+            en_US: >-
+              User name of the first proxy user, made on the first start. Its
+              password is in the app logs.
+      ports:
+        - container: "1080"
+          description:
+            en_US: >-
+              SOCKS5 proxy, published on host as 8449
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Redis data with the proxy users and their traffic statistics,
+              and the first user's password.
+
+x-casaos:
+  id: com.icestore.socks5-proxy-server
+  architectures:
+    - amd64
+    - arm64
+  main: socks5-proxy-server
+  author: HSinghHira
+  category: Networking
+  developer: "Nikita Kondratev"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/socks5-proxy-server/icon.png
+  title:
+    en_US: SOCKS5 Proxy Server
+  tagline:
+    en_US: Small SOCKS5 proxy with password users and per-user traffic statistics.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/socks5-proxy-server/](https://icestore.app/app/socks5-proxy-server/) for full details
+
+      This is a lightweight SOCKS5 proxy server written in Node.js.
+      Point a browser, Telegram or any app that supports SOCKS5 at it
+      to send its traffic through your ZimaOS, for example to reach
+      services on your home network from outside or to route one app
+      through your home connection. Every user signs in with a name
+      and password, and the server counts the data each user moves. An
+      optional Telegram bot can manage users.
+
+
+      **Features**
+
+
+      - SOCKS5 with user name and password sign-in
+
+      - Per-user traffic statistics
+
+      - Command-line scripts to add, remove and list users
+
+      - Works with browsers, Telegram and most apps
+
+      - Redis built in
+
+      - Tiny resource use
+
+
+      **How to use?**
+
+
+      1. Open the app logs and copy the user name and password from the CREDENTIALS box.
+
+      2. In your browser or app, set a SOCKS5 proxy with host [ZIMAOS-IP-ADDRESS], port 8449 and that user name and password.
+
+      3. To add more users, open a terminal for the app and run node scripts/create-user.js
+  tips:
+    before_install:
+      en_US: >-
+        1. The proxy has no web page. Apps connect with SOCKS5 to port
+        8449 of your ZimaOS, using the user name and password from the
+        CREDENTIALS box in the app logs.
+
+        2. Only open the port on your router if you want to use the
+        proxy from outside, and keep REQUIRE_AUTH on.
+  index: /
+  port_map: "8449"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.20.0"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on node v1.20.0
+  repo: "https://github.com/nskondratev/socks5-proxy-server"
+  support: "https://github.com/nskondratev/socks5-proxy-server/issues"
+  docs: "https://github.com/nskondratev/socks5-proxy-server#readme"
