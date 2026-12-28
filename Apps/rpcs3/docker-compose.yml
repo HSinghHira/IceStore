@@ -1,0 +1,146 @@
+name: rpcs3
+
+services:
+  rpcs3:
+    image: ghcr.io/hsinghhira/rpcs3:latest
+    container_name: rpcs3
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8513"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rpcs3/icon.png
+    x-casaos:
+      id: com.icestore.rpcs3
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user RPCS3 runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group RPCS3 runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              RPCS3 in your browser (https), published on host as 8513
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              RPCS3's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.rpcs3
+  architectures:
+    - amd64
+    - arm64
+  main: rpcs3
+  author: HSinghHira
+  category: Media
+  developer: "RPCS3 Team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rpcs3/icon.png
+  title:
+    en_US: RPCS3
+  tagline:
+    en_US: Play PlayStation 3 games with the RPCS3 emulator, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rpcs3/](https://icestore.app/app/rpcs3/) for full details
+
+      RPCS3 is an open-source emulator and debugger for PlayStation 3
+      games. This app runs the desktop version of RPCS3 on your home
+      server and shows it in a browser tab, so you can use it from any
+      computer or tablet. PS3 games need a strong processor, and a GPU
+      helps a lot.
+
+
+      **Features**
+
+
+      - Plays PlayStation 3 games
+
+      - Installs the PS3 system software and your games
+
+      - Controller and keyboard mapping
+
+      - Uses a GPU when one is passed to the app
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8513 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Copy the PS3 system software and your own games into the home
+      folder, then install them from RPCS3's File menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8513 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/rpcs3/config.
+  index: /
+  port_map: "8513"
+  scheme: https
+  is_uncontrolled: false
+  version: "build-6d7020d5d40bc3e0f1227f2eebb6a312d953c286-ls115"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/rpcs3 build-6d7020d5d40bc3e0f1227f2eebb6a312d953c286-ls115
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-rpcs3"
+  support: "https://github.com/linuxserver/docker-rpcs3/issues"
+  docs: "https://docs.linuxserver.io/images/docker-rpcs3/"

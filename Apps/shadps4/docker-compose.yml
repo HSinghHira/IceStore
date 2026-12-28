@@ -1,0 +1,142 @@
+name: shadps4
+
+services:
+  shadps4:
+    image: ghcr.io/hsinghhira/shadps4:latest
+    container_name: shadps4
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8515"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shadps4/icon.png
+    x-casaos:
+      id: com.icestore.shadps4
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user shadPS4 runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group shadPS4 runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              shadPS4 in your browser (https), published on host as 8515
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              shadPS4's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.shadps4
+  architectures:
+    - amd64
+  main: shadps4
+  author: HSinghHira
+  category: Media
+  developer: "shadPS4 Team"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shadps4/icon.png
+  title:
+    en_US: shadPS4
+  tagline:
+    en_US: Try PlayStation 4 games with the shadPS4 emulator, from any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/shadps4/](https://icestore.app/app/shadps4/) for full details
+
+      shadPS4 is an early, open-source emulator for PlayStation 4 games.
+      This app runs it on your home server and shows it in a browser
+      tab. Many games do not work yet, and the ones that do need a
+      strong processor and a GPU.
+
+
+      **Features**
+
+
+      - Runs a growing list of PlayStation 4 games
+
+      - Qt launcher to manage your game folder
+
+      - Uses a GPU when one is passed to the app
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8515 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Copy your own dumped games into the home folder and add that
+      folder in the shadPS4 launcher.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8515 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/shadps4/config.
+  index: /
+  port_map: "8515"
+  scheme: https
+  is_uncontrolled: false
+  version: "shadPS4QtLauncher-2026-12-26-3bf20a1c80e8d8aa582479c2c0318ffc4abe5c91-ls62"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/shadps4 shadPS4QtLauncher-2026-12-26-3bf20a1c80e8d8aa582479c2c0318ffc4abe5c91-ls62
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-shadps4"
+  support: "https://github.com/linuxserver/docker-shadps4/issues"
+  docs: "https://docs.linuxserver.io/images/docker-shadps4/"

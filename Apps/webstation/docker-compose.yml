@@ -1,0 +1,142 @@
+name: webstation
+
+services:
+  webstation:
+    image: ghcr.io/hsinghhira/webstation:latest
+    container_name: webstation
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8516"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/webstation/icon.png
+    x-casaos:
+      id: com.icestore.webstation
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Webstation runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Webstation runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Webstation in your browser (https), published on host as 8516
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Webstation's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.webstation
+  architectures:
+    - amd64
+  main: webstation
+  author: HSinghHira
+  category: Media
+  developer: "linuxserver.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/webstation/icon.png
+  title:
+    en_US: Webstation
+  tagline:
+    en_US: A Linux desktop made for retro games and emulators, in any browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/webstation/](https://icestore.app/app/webstation/) for full details
+
+      Webstation is a light Linux desktop from linuxserver.io set up for
+      emulation: it brings emulators and a game library together and
+      streams them to a browser tab, with controller support. Use it to
+      play your own retro games from any computer or tablet.
+
+
+      **Features**
+
+
+      - Emulators and a game library on one desktop
+
+      - Controller support in the browser
+
+      - Light LXQt desktop on Ubuntu
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8516 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Copy your own game files into the home folder and open them
+      from the desktop.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8516 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/webstation/config.
+  index: /
+  port_map: "8516"
+  scheme: https
+  is_uncontrolled: false
+  version: "4bf3b98a-ls55"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/webstation 4bf3b98a-ls55
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-webstation"
+  support: "https://github.com/linuxserver/docker-webstation/issues"
+  docs: "https://docs.linuxserver.io/images/docker-webstation/"

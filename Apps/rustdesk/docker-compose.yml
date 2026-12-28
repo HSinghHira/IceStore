@@ -1,0 +1,147 @@
+name: rustdesk
+
+services:
+  rustdesk:
+    image: ghcr.io/hsinghhira/rustdesk:latest
+    container_name: rustdesk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8514"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk/icon.png
+    x-casaos:
+      id: com.icestore.rustdesk
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user RustDesk runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group RustDesk runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              RustDesk in your browser (https), published on host as 8514
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              RustDesk's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.rustdesk
+  architectures:
+    - amd64
+    - arm64
+  main: rustdesk
+  author: HSinghHira
+  category: Networking
+  developer: "Purslane Ltd"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rustdesk/screenshot-1.png
+  title:
+    en_US: RustDesk
+  tagline:
+    en_US: The RustDesk remote desktop client, in a browser tab on your home server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rustdesk/](https://icestore.app/app/rustdesk/) for full details
+
+      RustDesk is a free, open-source remote desktop app, like
+      TeamViewer or AnyDesk. This app runs the RustDesk client on your
+      home server and shows it in a browser tab, so you can reach your
+      other computers from any device without installing anything. Pair
+      it with the RustDesk Server app to use your own relay.
+
+
+      **Features**
+
+
+      - Control other computers that run RustDesk
+
+      - Works with the public servers or your own RustDesk Server
+
+      - File transfer and clipboard sharing
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8514 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Type the ID of the computer you want to reach in RustDesk and
+      connect.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8514 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/rustdesk/config.
+  index: /
+  port_map: "8514"
+  scheme: https
+  is_uncontrolled: false
+  version: "1.5.5-ls142"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/rustdesk 1.5.5-ls142
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-rustdesk"
+  support: "https://github.com/linuxserver/docker-rustdesk/issues"
+  docs: "https://docs.linuxserver.io/images/docker-rustdesk/"

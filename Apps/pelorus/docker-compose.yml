@@ -1,0 +1,143 @@
+name: pelorus
+
+services:
+  pelorus:
+    image: ghcr.io/hsinghhira/pelorus:latest
+    container_name: pelorus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8512"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pelorus/icon.png
+    x-casaos:
+      id: com.icestore.pelorus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Pelorus runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Pelorus runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "3001"
+          description:
+            en_US: >-
+              Pelorus in your browser (https), published on host as 8512
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Pelorus's home folder in the container: its settings and
+              anything you save there. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pelorus
+  architectures:
+    - amd64
+  main: pelorus
+  author: HSinghHira
+  category: AI
+  developer: "linuxserver.io"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pelorus/icon.png
+  title:
+    en_US: Pelorus
+  tagline:
+    en_US: An AI helper that uses a Linux desktop for you, in a browser tab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/pelorus/](https://icestore.app/app/pelorus/) for full details
+
+      Pelorus gives an AI model control of a Linux desktop: it sees the
+      screen and moves the mouse and keyboard to do what you ask, like
+      opening apps or filling in forms. You chat with it on the left and
+      watch the desktop on the right. It works with Anthropic, OpenAI,
+      Gemini, OpenRouter, Ollama, LM Studio and other model providers.
+
+
+      **Features**
+
+
+      - Chat on one side, the live desktop on the other
+
+      - Works with cloud models or local ones from Ollama or LM Studio
+
+      - An API for running tasks from scripts
+
+      - Runs in a browser tab, on any computer or tablet
+
+      - Login made for you on first start
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and find the box marked
+         CREDENTIALS.
+
+      2. Open https://[ZIMAOS-IP-ADDRESS]:8512 and accept the certificate
+         warning.
+
+      3. Sign in with the username and password from the CREDENTIALS box.
+
+      4. Pick a model provider in the Pelorus pane on the left, add your
+      API key, and ask it to do something on the desktop.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the app's logs and find the box marked CREDENTIALS with
+           the username and password.
+
+        2. Open https://[ZIMAOS-IP-ADDRESS]:8512 and accept the browser's
+           warning about the self-signed certificate. Plain http does not
+           work.
+
+        3. Files you save stay in /DATA/AppData/pelorus/config.
+  index: /
+  port_map: "8512"
+  scheme: https
+  is_uncontrolled: false
+  version: "0.2.4-ls22"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/pelorus 0.2.4-ls22
+      - A per-install login for the web desktop, shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-pelorus"
+  support: "https://github.com/linuxserver/docker-pelorus/issues"
+  docs: "https://docs.linuxserver.io/images/docker-pelorus/"
