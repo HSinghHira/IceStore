@@ -1,0 +1,191 @@
+name: arma3-server
+
+services:
+  arma3-server:
+    image: ghcr.io/hsinghhira/arma3-server:latest
+    container_name: arma3-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - STEAM_USER=[STEAM-USER]
+      - STEAM_PASSWORD=[STEAM-PASSWORD]
+      - ARMA_WORLD=empty
+      - PORT=8401
+    ports:
+      - target: 8401
+        published: "8401"
+        protocol: udp
+      - target: 8402
+        published: "8402"
+        protocol: udp
+      - target: 8403
+        published: "8403"
+        protocol: udp
+      - target: 8404
+        published: "8404"
+        protocol: udp
+      - target: 8405
+        published: "8405"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/server
+        target: /arma3/server
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/mods
+        target: /arma3/mods
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/servermods
+        target: /arma3/servermods
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arma3-server/icon.png
+    x-casaos:
+      id: com.icestore.arma3-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: STEAM_USER
+          description:
+            en_US: >-
+              Steam user name used to download the server (no Steam Guard)
+        - container: STEAM_PASSWORD
+          description:
+            en_US: >-
+              Steam password for that user
+        - container: ARMA_WORLD
+          description:
+            en_US: >-
+              World loaded at start
+        - container: PORT
+          description:
+            en_US: >-
+              Game port; the server also uses the next four ports. Change the
+              published ports to match.
+      ports:
+        - container: "8401"
+          description:
+            en_US: >-
+              Arma 3 game port (UDP), published on host as 8401
+        - container: "8402"
+          description:
+            en_US: >-
+              Steam query port
+        - container: "8403"
+          description:
+            en_US: >-
+              Steam port
+        - container: "8404"
+          description:
+            en_US: >-
+              Reserved by Arma 3 (PORT+3)
+        - container: "8405"
+          description:
+            en_US: >-
+              BattlEye port (PORT+4)
+      volumes:
+        - container: /arma3/server
+          description:
+            en_US: >-
+              Server files (about 10 GB), configs, profiles and missions
+              (mpmissions).
+        - container: /arma3/mods
+          description:
+            en_US: >-
+              Mods that players load too.
+        - container: /arma3/servermods
+          description:
+            en_US: >-
+              Mods only the server loads.
+
+x-casaos:
+  id: com.icestore.arma3-server
+  architectures:
+    - amd64
+  main: arma3-server
+  author: HSinghHira
+  category: Media
+  developer: "Brett Mayson"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/arma3-server/icon.png
+  title:
+    en_US: Arma 3 Server
+  tagline:
+    en_US: Arma 3 dedicated server that updates itself on every restart.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/arma3-server/](https://icestore.app/app/arma3-server/) for full details
+
+      This app runs a dedicated server for the military game Arma 3.
+      On every start it signs in to Steam, downloads or updates the
+      Linux server files and any creator DLC you list, loads mods from
+      its mods folders and starts the server with your config. Players
+      join with the ZimaOS address and port 8401.
+
+
+      **Features**
+
+
+      - Downloads and updates the server on every restart
+
+      - Creator DLC support
+
+      - Local mods, server-only mods and launcher presets
+
+      - Headless clients for AI performance
+
+      - Starter config with its own admin password
+
+      - Missions folder you can fill from the Files app
+
+
+      **How to use?**
+
+
+      1. Set STEAM_USER and STEAM_PASSWORD to a Steam account without Steam Guard, then start the app.
+
+      2. Wait for the download to finish (watch the app log).
+
+      3. Copy missions into /DATA/AppData/arma3-server/server/mpmissions with the Files app.
+
+      4. In Arma 3 use Direct Connect to [ZIMAOS-IP-ADDRESS] port 8401.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set STEAM_USER and STEAM_PASSWORD to a
+        Steam account that has Steam Guard turned off. A spare account
+        is best. The app waits until both are set.
+
+        2. The first start downloads about 10 GB, so it takes a while.
+
+        3. The admin password is in the CREDENTIALS box of the app log.
+        Type #login and the password in the game chat.
+  index: /
+  port_map: "8401"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/brettmayson/arma3server/arma3server v2
+  repo: "https://github.com/BrettMayson/Arma3Server"
+  support: "https://github.com/BrettMayson/Arma3Server/issues"
+  docs: "https://github.com/BrettMayson/Arma3Server#readme"
