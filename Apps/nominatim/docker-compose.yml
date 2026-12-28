@@ -1,0 +1,145 @@
+name: nominatim
+
+services:
+  nominatim:
+    image: mediagis/nominatim:5.3.3
+    container_name: nominatim
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1g"
+    environment:
+      - TZ=$TZ
+      - PBF_URL=https://download.geofabrik.de/europe/monaco-latest.osm.pbf
+      - REPLICATION_URL=
+    ports:
+      - target: 8080
+        published: "8375"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/postgresql/16/main
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/flatnode
+        target: /nominatim/flatnode
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nominatim/icon.png
+    x-casaos:
+      id: com.icestore.nominatim
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PBF_URL
+          description:
+            en_US: >-
+              The OpenStreetMap extract to import (a .osm.pbf link from
+              download.geofabrik.de). The default is tiny Monaco; set your
+              country or region before the first start. The import only runs
+              once, on an empty data folder.
+        - container: REPLICATION_URL
+          description:
+            en_US: >-
+              Where updates for your extract come from, like
+              https://download.geofabrik.de/europe/monaco-updates/. Leave
+              empty for no updates.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Nominatim search API (http), published on host as 8375
+      volumes:
+        - container: /var/lib/postgresql/16/main
+          description:
+            en_US: >-
+              The imported search database. Back this folder up or import
+              again.
+        - container: /nominatim/flatnode
+          description:
+            en_US: >-
+              The flatnode file used for big imports.
+
+x-casaos:
+  id: com.icestore.nominatim
+  architectures:
+    - amd64
+    - arm64
+  main: nominatim
+  author: HSinghHira
+  category: Others
+  developer: "OpenStreetMap"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nominatim/icon.png
+  title:
+    en_US: Nominatim
+  tagline:
+    en_US: Search OpenStreetMap by name and address, and turn coordinates into addresses.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nominatim/](https://icestore.app/app/nominatim/) for full details
+
+      Nominatim is the search engine behind openstreetmap.org. It
+      finds places by name or address (geocoding) and tells you the
+      address at a point on the map (reverse geocoding), through a
+      simple web API. This app is the mediagis build that imports the
+      map region you choose into its own database on the first start.
+
+
+      **Features**
+
+
+      - Search by name or address
+
+      - Reverse geocoding from coordinates
+
+      - JSON, GeoJSON and XML answers
+
+      - Optional daily updates from Geofabrik
+
+      - Wikipedia importance and postcode data
+
+
+      **How to use?**
+
+
+      1. Set PBF_URL to the extract of your region before you install.
+
+      2. Wait for the first import. Check the log; a small country takes some minutes, a big one hours.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8375/search?q=your+street to search.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, set PBF_URL to your region's .osm.pbf
+        link from download.geofabrik.de. The default is the tiny country
+        Monaco.
+
+        2. The first start imports the map and can take a long time and
+        a lot of disk space for big regions. The API answers when the
+        import is done.
+  index: /
+  port_map: "8375"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.3.3"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on mediagis/nominatim 5.3.3
+  repo: "https://github.com/osm-search/Nominatim"
+  support: "https://github.com/osm-search/Nominatim/issues"
+  docs: "https://github.com/mediagis/nominatim-docker/blob/master/howto.md"
