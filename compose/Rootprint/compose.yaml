@@ -1,0 +1,56 @@
+# Generated from Apps/rootprint/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/mos/overrides/rootprint.yml.
+name: rootprint
+services:
+  rootprint:
+    image: ghcr.io/hsinghhira/rootprint:latest
+    container_name: rootprint
+    depends_on:
+    - rootprint-quickwit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+    - TZ=$TZ
+    - ORIGIN=http://${SERVER_IP}:8459
+    ports:
+    - target: 8282
+      published: '8459'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+  rootprint-quickwit:
+    image: quickwit/quickwit:v0.9.3
+    container_name: rootprint-quickwit
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command:
+    - run
+    environment:
+    - TZ=$TZ
+    - QW_LISTEN_ADDRESS=0.0.0.0
+    volumes:
+    - type: bind
+      source: ${APPDATA}/quickwit
+      target: /quickwit/qwdata
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 16M
