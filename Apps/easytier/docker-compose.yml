@@ -1,0 +1,131 @@
+name: easytier
+
+services:
+  easytier:
+    image: ghcr.io/hsinghhira/easytier:latest
+    container_name: easytier
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 11211
+        published: "8396"
+        protocol: tcp
+      - target: 8397
+        published: "8397"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easytier/icon.png
+    x-casaos:
+      id: com.icestore.easytier
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "11211"
+          description:
+            en_US: >-
+              EasyTier web console and API, published on host as 8396
+        - container: "8397"
+          description:
+            en_US: >-
+              Config server that EasyTier nodes connect to
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The console database, logs and the admin password.
+
+x-casaos:
+  id: com.icestore.easytier
+  architectures:
+    - amd64
+    - arm64
+  main: easytier
+  author: HSinghHira
+  category: Networking
+  developer: "EasyTier"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/easytier/icon.png
+  title:
+    en_US: EasyTier Web Console
+  tagline:
+    en_US: Self-hosted web console for managing EasyTier mesh VPN nodes.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/easytier/](https://icestore.app/app/easytier/) for full details
+
+      EasyTier is a decentralised mesh VPN written in Rust that links
+      your devices across NAT with UDP, TCP, WireGuard and WebSocket.
+      This app runs its web console and config server on your ZimaOS:
+      sign in, then start EasyTier on each device with the config
+      server address, and set up networks, addresses and subnet
+      proxies for every device from the browser.
+
+
+      **Features**
+
+
+      - Web console to manage every EasyTier node
+
+      - Nodes enroll with one config server address
+
+      - Create networks, set IPs, peers and subnet proxies
+
+      - See each node, its peers and its traffic
+
+      - Several user accounts with their own devices
+
+      - SQLite database, no extra services
+
+
+      **How to use?**
+
+
+      1. Open the app and sign in with the login from the CREDENTIALS box in the app log.
+
+      2. On each device run easytier-core -w udp://[ZIMAOS-IP-ADDRESS]:8397/admin (or pick the config server in the EasyTier app).
+
+      3. The devices show up in the console. Create a network and add them to it.
+
+      4. Change the admin password under the user menu.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign in as admin with the password from the CREDENTIALS box
+        in the app log.
+
+        2. Devices enroll at udp://[ZIMAOS-IP-ADDRESS]:8397/admin.
+        Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP address, or with
+        a public address that forwards UDP port 8397 for devices outside
+        your home.
+  index: /
+  port_map: "8396"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.7.2"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on easytier/easytier v2.7.2
+  repo: "https://github.com/EasyTier/EasyTier"
+  support: "https://github.com/EasyTier/EasyTier/issues"
+  docs: "https://easytier.cn/en/guide/network/web-console.html"
