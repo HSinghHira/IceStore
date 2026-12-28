@@ -1,0 +1,152 @@
+name: pydio-cells
+
+services:
+  pydio-cells:
+    image: ghcr.io/hsinghhira/pydio-cells:latest
+    container_name: pydio-cells
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - EXTERNALURL=https://[ZIMAOS-IP-ADDRESS]:8537
+    ports:
+      - target: 8080
+        published: "8537"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsSk", "-o", "/dev/null", "https://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pydio-cells/icon.png
+    x-casaos:
+      id: com.icestore.pydio-cells
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Pydio Cells runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Pydio Cells runs as. It is filled in by ZimaOS.
+        - container: EXTERNALURL
+          description:
+            en_US: >-
+              The address you open Cells at. Replace [ZIMAOS-IP-ADDRESS]
+              with your ZimaOS IP, or use your own https domain.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Pydio Cells (https), published on host as 8537
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Cells settings, files, the MariaDB database and
+              certificates. Back this folder up.
+
+x-casaos:
+  id: com.icestore.pydio-cells
+  architectures:
+    - amd64
+    - arm64
+  main: pydio-cells
+  author: HSinghHira
+  category: Productivity
+  developer: "Abstrium"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pydio-cells/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pydio-cells/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/pydio-cells/screenshot-1.png
+  title:
+    en_US: "Pydio Cells"
+  tagline:
+    en_US: "File sharing and sync for teams, with workspaces, links and permissions."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/pydio-cells/](https://icestore.app/app/pydio-cells/) for full details
+
+      Pydio Cells is a file sharing and collaboration platform you host
+      yourself. Make workspaces for teams, share files and folders with
+      links, sync with the desktop app, and control who can do what. This
+      app runs Cells with its MariaDB database inside, so it is one app
+      with one folder.
+
+
+      **Features**
+
+
+      - Workspaces for teams and people
+
+      - Share links with passwords and expiry dates
+
+      - Desktop sync and mobile apps
+
+      - Fine-grained permissions and an audit log
+
+      - MariaDB built in
+
+
+      **How to use?**
+
+
+      1. Set EXTERNALURL to https://[ZIMAOS-IP-ADDRESS]:8537 with your
+         ZimaOS IP, then install.
+
+      2. Open the app's logs and find the box marked CREDENTIALS with the
+         database details.
+
+      3. Open https://[ZIMAOS-IP-ADDRESS]:8537, accept the certificate
+         warning, and follow the setup wizard: pick MySQL, type the
+         database details from the box, and make your admin user.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, replace [ZIMAOS-IP-ADDRESS] in EXTERNALURL
+           with your ZimaOS IP address.
+
+        2. The setup wizard asks for a database: the details are in the
+           app's logs, in the box marked CREDENTIALS (host 127.0.0.1, port
+           3306).
+
+        3. Open the https address and accept the warning about the self-
+           signed certificate.
+  index: /
+  port_map: "8537"
+  scheme: https
+  is_uncontrolled: false
+  version: "v5.1.2-ls224"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/pydio-cells v5.1.2-ls224
+      - MariaDB runs inside the container; its password is made per install and shown in the CREDENTIALS box
+  repo: "https://github.com/linuxserver/docker-pydio-cells"
+  support: "https://github.com/linuxserver/docker-pydio-cells/issues"
+  docs: "https://docs.linuxserver.io/images/docker-pydio-cells/"
