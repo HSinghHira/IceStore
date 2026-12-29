@@ -1,6 +1,7 @@
 ---
 site: https://www.magicbug.co.uk/cloudlog/
 source: https://github.com/magicbug/Cloudlog
+screenshots: [Dashboard, Logging, Gridsquare map]
 keywords: [ham radio, amateur radio, logbook, QSO, LoTW, QRZ, DXCC, awards]
 services:
   - { name: Web page, path: /, icon: globe }
