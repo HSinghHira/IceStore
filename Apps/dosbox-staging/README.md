@@ -1,6 +1,7 @@
 ---
 site: https://www.dosbox-staging.org/
 source: https://github.com/linuxserver/docker-dosbox-staging
+screenshots: [Adventure game, Strategy game, Space game]
 keywords: [dosbox, dos, emulator, retro gaming, games, ms-dos]
 variables:
   - name: CUSTOM_USER
