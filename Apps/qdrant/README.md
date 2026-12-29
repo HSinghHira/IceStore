@@ -1,6 +1,7 @@
 ---
 site: https://qdrant.tech/
 source: https://github.com/qdrant/qdrant
+screenshots: [Console]
 keywords: [qdrant, vector database, embeddings, rag, ai search, semantic search]
 ---
 
