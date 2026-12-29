@@ -1,6 +1,7 @@
 ---
 site: https://microweber.com
 source: https://github.com/microweber/microweber
+screenshots: [Live editor, Pages, Orders]
 keywords: [website builder, CMS, drag and drop, online shop, e-commerce, WordPress, Wix, Laravel]
 ---
 
