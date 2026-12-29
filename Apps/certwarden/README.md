@@ -1,6 +1,7 @@
 ---
 site: https://www.certwarden.com/
 source: https://github.com/gregtwallace/certwarden
+screenshots: [Dashboard]
 keywords: [cert warden, certificates, lets encrypt, acme, tls, ssl]
 ---
 
