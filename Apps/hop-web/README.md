@@ -1,6 +1,7 @@
 ---
 site: https://hop.apache.org/
 source: https://github.com/apache/hop
+screenshots: [Pipeline editor]
 keywords: [apache hop, etl, data integration, pipelines, workflows, pentaho]
 ---
 
