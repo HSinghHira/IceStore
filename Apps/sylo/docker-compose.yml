@@ -1,0 +1,169 @@
+name: sylo
+
+services:
+  sylo:
+    image: iwgamin/sylo:5.5.0
+    container_name: sylo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - NODE_ENV=production
+      - DISCORD_TOKEN=
+      - DISCORD_CLIENT_ID=
+    ports:
+      - target: 3000
+        published: "8420"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/icon.png
+    x-casaos:
+      id: com.icestore.sylo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: NODE_ENV
+          description:
+            en_US: >-
+              Leave it as production.
+        - container: DISCORD_TOKEN
+          description:
+            en_US: >-
+              Required. Your bot token, from discord.com/developers/applications,
+              your app, Bot, Reset Token. Sylo does not start without it.
+        - container: DISCORD_CLIENT_ID
+          description:
+            en_US: >-
+              Required. Your Application ID, from the General Information
+              page of the same app.
+      ports:
+        - container: "3000"
+          description:
+            en_US: Web dashboard, published on host as 8420
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The SQLite database, its daily backups and the dashboard
+              session key.
+
+x-casaos:
+  id: com.icestore.sylo
+  architectures:
+    - amd64
+    - arm64
+  main: sylo
+  author: HSinghHira
+  category: Social
+  developer: "Ferdinand99"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/sylo/screenshot-1.png
+  title:
+    en_US: "Sylo"
+  tagline:
+    en_US: "Your own Discord bot for moderation, levels, tickets and alerts."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/sylo/](https://icestore.app/app/sylo/) for full details
+
+      Sylo is an all-in-one Discord bot you run yourself. Moderation,
+      levels, tickets, welcome messages, giveaways, stream alerts and 40
+      more modules are set up from one web dashboard, with no paid tier.
+      Everything is kept in one SQLite file in your app folder. It can also
+      run on Fluxer.
+
+
+      **Features**
+
+
+      - Warnings, timeouts, bans and a case log, with auto-moderation and a
+        captcha gate
+
+      - Tickets: members DM the bot and staff answer from the dashboard
+
+      - Levels and XP with role rewards and a public leaderboard
+
+      - Twitch, YouTube, Kick, RSS, Reddit, Bluesky and GitHub alerts
+
+      - Welcome cards, birthdays, giveaways, polls, starboard and reminders
+
+      - Daily database backups, /mydata and /forget for members
+
+
+      **How to use?**
+
+
+      1. Make an app at discord.com/developers/applications. Copy the bot
+         token and the Application ID.
+
+      2. Put them in DISCORD_TOKEN and DISCORD_CLIENT_ID in the app
+         settings and start the app.
+
+      3. Invite the bot to your server with OAuth2, URL Generator, scopes
+         bot and applications.commands.
+
+      4. Open Sylo from the Zima OS dashboard and turn on the modules you
+         want.
+  tips:
+    before_install:
+      en_US: >-
+        1. Go to discord.com/developers/applications and make a new app.
+
+
+        2. On the Bot page, press Reset Token and copy it. Turn on Server
+           Members Intent and Message Content Intent there too.
+
+
+        3. Put the token in DISCORD_TOKEN. Put the Application ID from
+           General Information in DISCORD_CLIENT_ID.
+
+
+        4. You must fill in both, or Sylo keeps restarting.
+
+
+        5. Invite the bot to your server, then open Sylo from the dashboard.
+
+
+        6. The dashboard has no login until you set DISCORD_CLIENT_SECRET.
+           Only use it on your home network until then.
+  index: /
+  port_map: "8420"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.5.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on iwgamin/sylo 5.5.0
+  repo: "https://github.com/Ferdinand99/Sylo"
+  support: "https://github.com/Ferdinand99/Sylo/issues"
+  docs: "https://docs.sylobot.com"
