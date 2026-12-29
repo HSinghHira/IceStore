@@ -1,6 +1,7 @@
 ---
 site: https://www.influxdata.com/
 source: https://github.com/influxdata/influxdb
+screenshots: [Overview]
 keywords: [influxdb, time series, database, metrics, telegraf, grafana, home assistant, iot]
 variables:
   - name: INFLUXD_REPORTING_DISABLED
