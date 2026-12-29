@@ -1,6 +1,7 @@
 ---
 site: https://d8a.tech/
 source: https://github.com/d8a-tech/d8a
+screenshots: [Dashboard, Light mode, Locations]
 keywords: [analytics, web analytics, GA4, Google Analytics, Matomo, clickstream, warehouse, ClickHouse, BigQuery]
 variables:
   - name: SESSIONS_TIMEOUT
