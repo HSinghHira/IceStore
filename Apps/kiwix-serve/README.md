@@ -1,6 +1,7 @@
 ---
 site: https://kiwix.org
 source: https://github.com/kiwix/kiwix-tools
+screenshots: [Library, Article]
 keywords: [offline, wikipedia, ZIM, library, ebooks, encyclopedia, reader, Gutenberg, Stack Exchange]
 services:
   - { name: Web App, path: /, icon: globe }
