@@ -1,6 +1,7 @@
 ---
 site: https://redocly.com/redoc
 source: https://github.com/Redocly/redoc
+screenshots: [API reference, Dark mode]
 keywords: [redoc, openapi, api docs, api reference, swagger, documentation]
 variables:
   - name: PAGE_TITLE
