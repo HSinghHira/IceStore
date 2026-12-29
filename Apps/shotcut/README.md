@@ -1,6 +1,7 @@
 ---
 site: https://shotcut.org/
 source: https://github.com/linuxserver/docker-shotcut
+screenshots: [Editor]
 keywords: [shotcut, video editor, video, editing]
 variables:
   - name: CUSTOM_USER
