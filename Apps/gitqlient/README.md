@@ -1,6 +1,7 @@
 ---
 site: https://github.com/francescmm/GitQlient
 source: https://github.com/linuxserver/docker-gitqlient
+screenshots: [History graph, Branch menu, Start screen]
 keywords: [gitqlient, git, git client, version control, qgit]
 variables:
   - name: CUSTOM_USER
