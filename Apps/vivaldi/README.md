@@ -1,6 +1,7 @@
 ---
 site: https://vivaldi.com/
 source: https://github.com/linuxserver/docker-vivaldi
+screenshots: [Start page, Desktop and mobile]
 keywords: [vivaldi, browser, web browser, chromium]
 variables:
   - name: CUSTOM_USER
