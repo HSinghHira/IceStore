@@ -1,6 +1,7 @@
 ---
 site: https://www.filebot.net/
 source: https://github.com/jlesage/docker-filebot
+screenshots: [Rename, Episode format]
 keywords: [filebot, rename, movies, tv shows, organizer, subtitles]
 variables:
   - name: WEB_AUTHENTICATION_USERNAME
