@@ -1,6 +1,7 @@
 ---
 site: https://brave.com/
 source: https://github.com/linuxserver/docker-brave
+screenshots: [Browsing]
 keywords: [brave, browser, web browser, ad blocking, privacy]
 variables:
   - name: CUSTOM_USER
