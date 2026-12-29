@@ -1,6 +1,7 @@
 ---
 site: https://boa.realm667.com/
 source: https://github.com/linuxserver/docker-blade-of-agony
+screenshots: [Village, Desert, Bunker]
 keywords: [blade of agony, wolfenstein, fps, game, gzdoom, shooter]
 variables:
   - name: CUSTOM_USER
