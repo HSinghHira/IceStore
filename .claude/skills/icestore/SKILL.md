@@ -126,6 +126,32 @@ If unsure, ask the user. Do not turn a simple app into an AIO build.
    (`references/REPO.md` § platforms.yml). Never edit the generated
    `compose/`, `docker/*.json` or `maintainer.json`; `just deploy` and the
    `platforms.yml` workflow rewrite them.
+6e. **Bundles: check every new app against them.** `site/bundles.json` holds
+   the ready-made bundles on the site's `/bundles/` page (`*arr Stack`, `Home
+   Cinema`, `Retro Gaming`, `LinuxServer.io Apps`, ...); each lists its apps
+   by `Apps/` slug in `apps`, or matches them with a `match` glob (Ky Suite:
+   `ky*`, nothing to add). List them with
+   `python3 -c "import json;[print(b['id'],'|',b['name'],'|',b['tagline']) for b in json.load(open('site/bundles.json'))]"`
+   and read the `desc` of any that look close. Add the app's slug to every
+   bundle a visitor of that bundle would expect to find it in, next to the
+   apps it works with (Doplarr, a Discord bot that sends requests to
+   Sonarr and Radarr, goes in `arr-stack` after `requestrr`; Kometa, which
+   builds Plex collections, in `home-cinema`; a browser-tab emulator in
+   `retro-gaming`). It is not compulsory: an app that fits no bundle's theme
+   goes in none, so never stretch a theme or invent a bundle for one app.
+   One rule is fixed: every app on a `lscr.io/linuxserver/*` (or
+   `linuxserver/*`) image goes in `linuxserver`, as well as any themed one.
+   Ready-made bundles have no size limit (the 40-app limit is only for the
+   stores visitors build in My bundle). Don't touch `desc` unless the app
+   is a headline name the bundle should mention; `desc` only names apps
+   that are in the bundle. Slugs that aren't in `Apps/` only warn in the
+   site build and are dropped, so ship the bundle change after the app.
+   `tools/ship_app.sh` stages only the app's own files, so commit
+   `site/bundles.json` on its own ("Add <App> to the <Bundle> bundle") and
+   ship it the way the user wants site changes shipped (for this repo's
+   owner: a pull request). Tell the user which bundles the app went into,
+   or that it fits none. When updating an app, check again only if what it
+   does changed.
 7. **Run the checker**: `python3 scripts/check_app.py <repo root> <app>`. Fix every
    ERROR. The real check is in GitHub Actions (`validate.yml`: on every pull
    request and before every store publish; an ERROR there stops the store).

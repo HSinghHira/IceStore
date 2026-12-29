@@ -79,6 +79,11 @@ Then check by hand what it can't see:
     no generated `compose/`, `docker/*.json` or `maintainer.json` was edited by
     hand.
 
+14. **Bundles**: the app was checked against `site/bundles.json` (SKILL.md
+    step 6e). It is in `linuxserver` if its image is linuxserver.io's, and
+    in each themed bundle it clearly belongs to, or in none when no theme
+    fits.
+
 In the reply, remind the user to check after the first push that the
 `ghcr.io/hsinghhira/<app>` package is public and that the image finished
 building before installing.
