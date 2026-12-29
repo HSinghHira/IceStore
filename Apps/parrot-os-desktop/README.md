@@ -1,6 +1,7 @@
 ---
 site: https://parrotsec.org/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Desktop, Terminal, Menu]
 keywords: [parrot os, parrot security, pentest, linux desktop, privacy, security]
 variables:
   - name: VNC_PW
