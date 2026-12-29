@@ -1,6 +1,7 @@
 ---
 site: https://duplicacy.com/
 source: https://github.com/gilbertchen/duplicacy
+screenshots: [Dashboard]
 keywords: [duplicacy, backup, deduplication, encryption, cloud backup, s3]
 ---
 
