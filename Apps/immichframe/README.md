@@ -1,6 +1,7 @@
 ---
 site: https://immichframe.online/
 source: https://github.com/immichframe/ImmichFrame
+screenshots: [Photo frame, Clock]
 keywords: [immichframe, immich, photo frame, slideshow, digital frame, photos]
 variables:
   - name: Albums
