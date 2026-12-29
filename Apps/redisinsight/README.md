@@ -1,6 +1,7 @@
 ---
 site: https://redis.io/insight/
 source: https://github.com/redis/RedisInsight
+screenshots: [Analysis, Browser, Slow log, Workbench]
 keywords: [redis insight, redis, database, gui, valkey, key value, admin]
 variables:
   - name: RI_ENCRYPTION_KEY
