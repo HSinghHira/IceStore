@@ -1,6 +1,7 @@
 ---
 site: https://www.webrcade.com/
 source: https://github.com/webrcade/webrcade
+screenshots: [Game library]
 keywords: [webrcade, retro games, emulator, nes, snes, arcade, browser games]
 ---
 
