@@ -1,6 +1,7 @@
 ---
 site: https://librewolf.net/
 source: https://github.com/linuxserver/docker-librewolf
+screenshots: [New tab, Dark mode]
 keywords: [librewolf, browser, firefox, privacy, web browser]
 variables:
   - name: CUSTOM_USER
