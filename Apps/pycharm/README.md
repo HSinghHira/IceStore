@@ -1,6 +1,7 @@
 ---
 site: https://www.jetbrains.com/pycharm/
 source: https://github.com/linuxserver/docker-pycharm
+screenshots: [Editor]
 keywords: [pycharm, ide, python, jetbrains, code editor, programming]
 variables:
   - name: CUSTOM_USER
