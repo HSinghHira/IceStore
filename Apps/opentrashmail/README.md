@@ -1,5 +1,6 @@
 ---
 source: https://github.com/HaschekSolutions/opentrashmail
+screenshots: [Inbox]
 keywords: [disposable email, temporary email, trash mail, smtp, catch-all, spam, Mailinator, Guerrilla Mail]
 services:
   - { name: Web inbox, path: /, icon: mail }
