@@ -1,0 +1,146 @@
+name: lively
+
+services:
+  lively:
+    image: ghcr.io/ryanwaits/lively:0.2.0
+    container_name: lively
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PORT=8080
+      - DATA_DIR=/data
+    ports:
+      - target: 8080
+        published: "8577"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:8080/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/icon.png
+    x-casaos:
+      id: com.icestore.lively
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PORT
+          description:
+            en_US: >-
+              The port inside the container. Leave it.
+        - container: DATA_DIR
+          description:
+            en_US: >-
+              Where Lively saves boards inside the
+              container. Leave it.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Lively web page (http), published on host as
+              8577
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Every board, note, markdown file and todo
+              list. Back this folder up.
+
+x-casaos:
+  id: com.icestore.lively
+  architectures:
+    - amd64
+    - arm64
+  main: lively
+  author: HSinghHira
+  category: Productivity
+  developer: "Ryan Waits"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lively/screenshot-1.png
+  title:
+    en_US: Lively
+  tagline:
+    en_US: A shared whiteboard, notes, markdown and todos in real time.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/lively/](https://icestore.app/app/lively/) for full details
+
+      Lively gives your household or team four tools you can all
+      work in at the same time: an infinite whiteboard, a block
+      editor for notes, a markdown editor and a shared todo list.
+      Everyone's edits and named cursors show up live, and edits
+      from several people merge without conflicts.
+
+
+      **Features**
+
+
+      - Whiteboard with sticky notes, shapes, connectors, freehand drawing and frames
+
+      - Notes with headings, to-do lists, tables, highlights and code blocks
+
+      - Markdown editor with syntax highlighting and a tab for each file
+
+      - Shared todo list that everyone adds to and ticks off live
+
+      - Live cursors and presence, with undo and redo
+
+      - No sign-ups, people type a name to join
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8577 in your browser.
+
+      2. Type your name to join.
+
+      3. Pick Whiteboard, Notes, Markdown or Todo.
+
+      4. Send the same address to others on your network to work together.
+  tips:
+    before_install:
+      en_US: >-
+        1. Lively has no passwords. Anyone who can reach the
+        port can open and edit every board, so keep it on your
+        home network or behind a VPN.
+  index: /
+  port_map: "8577"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.2.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/ryanwaits/lively 0.2.0
+  repo: "https://github.com/ryanwaits/lively"
+  support: "https://github.com/ryanwaits/lively/issues"
+  docs: "https://github.com/ryanwaits/lively"
