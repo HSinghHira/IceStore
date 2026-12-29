@@ -1,6 +1,7 @@
 ---
 site: https://ultimaker.com/software/ultimaker-cura/
 source: https://github.com/linuxserver/docker-cura
+screenshots: [Prepare, Preview]
 keywords: [cura, 3d printing, slicer, ultimaker, gcode, PrusaSlicer]
 variables:
   - name: CUSTOM_USER
