@@ -1,6 +1,7 @@
 ---
 site: https://www.jetbrains.com/idea/
 source: https://github.com/linuxserver/docker-intellij-idea
+screenshots: [Editor]
 keywords: [intellij idea, ide, java, kotlin, jetbrains, code editor, programming]
 variables:
   - name: CUSTOM_USER
