@@ -1,6 +1,7 @@
 ---
 site: https://getartcraft.com/
 source: https://github.com/linuxserver/docker-craft-apps
+screenshots: [PhotoCraft, VectorCraft, FilmCraft, LightCraft]
 keywords: [artcraft, image editor, vector graphics, video editor, raw photos, design, photoshop]
 variables:
   - name: CUSTOM_USER
