@@ -1,6 +1,7 @@
 ---
 site: https://www.zotero.org/
 source: https://github.com/linuxserver/docker-zotero
+screenshots: [Library]
 keywords: [zotero, research, citations, references, pdf]
 variables:
   - name: CUSTOM_USER
