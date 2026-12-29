@@ -1,6 +1,7 @@
 ---
 site: https://github.com/calibrain/shelfmark
 source: https://github.com/calibrain/shelfmark
+screenshots: [Search results, Book details, Downloads, Home]
 keywords: [shelfmark, books, ebooks, audiobooks, calibre, readarr, downloader]
 ---
 
