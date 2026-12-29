@@ -1,6 +1,7 @@
 ---
 site: https://reposilite.com/
 source: https://github.com/dzikoysk/reposilite
+screenshots: [Repository, Console, Storage settings]
 keywords: [reposilite, maven, repository manager, java, gradle, artifacts, nexus]
 variables:
   - name: ICESTORE_TOKEN_NAME
