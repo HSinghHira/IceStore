@@ -1,6 +1,7 @@
 ---
 site: https://mediamtx.org
 source: https://github.com/bluenviron/mediamtx
+screenshots: [Streams, Player]
 keywords: [media server, rtsp, rtmp, webrtc, hls, live streaming, ip cameras]
 services:
   - { name: WebRTC player, path: /mystream/, icon: monitor }
