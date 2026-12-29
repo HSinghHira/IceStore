@@ -1,6 +1,7 @@
 ---
 site: https://keeweb.info/
 source: https://github.com/keeweb/keeweb
+screenshots: [Password list]
 keywords: [keeweb, keepass, password manager, kdbx, passwords, offline]
 ---
 
