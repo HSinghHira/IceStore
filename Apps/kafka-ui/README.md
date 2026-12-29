@@ -1,6 +1,7 @@
 ---
 site: https://ui.docs.kafbat.io/
 source: https://github.com/kafbat/kafka-ui
+screenshots: [Dashboard]
 keywords: [kafka ui, kafbat, apache kafka, kafka, topics, messages, admin]
 variables:
   - name: AUTH_TYPE
