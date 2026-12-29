@@ -1,6 +1,7 @@
 ---
 site: https://www.wps.com/
 source: https://github.com/linuxserver/docker-wps-office
+screenshots: [Writer, Spreadsheets]
 keywords: [wps office, office suite, word processor, spreadsheet, presentation, Microsoft Office]
 variables:
   - name: CUSTOM_USER
