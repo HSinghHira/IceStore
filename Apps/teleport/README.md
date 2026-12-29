@@ -1,6 +1,7 @@
 ---
 site: https://goteleport.com
 source: https://github.com/gravitational/teleport
+screenshots: [Users, Edit user]
 keywords: [SSH, zero trust, access, bastion, Kubernetes, audit, certificates, VPN]
 variables:
   - name: TELEPORT_CLUSTER_NAME
