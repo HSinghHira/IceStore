@@ -1,6 +1,7 @@
 ---
 site: https://remnux.org/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Desktop]
 keywords: [remnux, malware analysis, reverse engineering, forensics, security, linux desktop]
 variables:
   - name: VNC_PW
