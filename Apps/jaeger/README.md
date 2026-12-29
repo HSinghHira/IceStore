@@ -1,6 +1,7 @@
 ---
 site: https://www.jaegertracing.io/
 source: https://github.com/jaegertracing/jaeger
+screenshots: [Service monitor, Trace search]
 keywords: [jaeger, tracing, distributed tracing, opentelemetry, otlp, observability, zipkin]
 ---
 
