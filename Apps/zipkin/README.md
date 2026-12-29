@@ -1,6 +1,7 @@
 ---
 site: https://zipkin.io/
 source: https://github.com/openzipkin/zipkin
+screenshots: [Trace view, Dependencies]
 keywords: [zipkin, tracing, distributed tracing, observability, latency, jaeger]
 ---
 
