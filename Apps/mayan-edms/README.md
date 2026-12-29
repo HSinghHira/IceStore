@@ -1,6 +1,7 @@
 ---
 site: https://www.mayan-edms.com
 source: https://github.com/mayan-edms/Mayan-EDMS
+screenshots: [Dashboard]
 keywords: [document management, dms, ocr, scanning, paperless, archive, workflows, records, Paperless-ngx, SharePoint]
 services:
   - { name: Web page, path: /, icon: globe }
