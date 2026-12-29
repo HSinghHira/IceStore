@@ -1,7 +1,7 @@
 ---
 site: https://spacebot.sh
 source: https://github.com/spacedriveapp/spacebot
-screenshots: [Dashboard with inbox, token usage and activity]
+screenshots: [Dashboard with inbox and token usage]
 keywords: [AI agents, chatbot, Discord bot, Slack bot, Telegram bot, LLM, memory, OpenClaw]
 variables:
   - name: ANTHROPIC_API_KEY
