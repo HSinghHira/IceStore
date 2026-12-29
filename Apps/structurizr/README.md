@@ -1,6 +1,7 @@
 ---
 site: https://structurizr.com/
 source: https://github.com/structurizr/lite
+screenshots: [System landscape, System context]
 keywords: [structurizr, c4 model, architecture, diagrams, dsl, documentation]
 ---
 
