@@ -1,6 +1,7 @@
 ---
 site: https://autobrr.com/
 source: https://github.com/autobrr/autobrr
+screenshots: [Dashboard, Light mode]
 keywords: [autobrr, torrents, irc, announce, sonarr, radarr, qbittorrent, automation]
 ---
 
