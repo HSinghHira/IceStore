@@ -1,6 +1,7 @@
 ---
 site: https://www.zentao.pm/
 source: https://github.com/easysoft/zentaopms
+screenshots: [Big screen, Statistics]
 keywords: [project management, scrum, agile, kanban, bug tracker, test management, Jira, Redmine]
 services:
   - { name: Web page, path: /, icon: globe }
