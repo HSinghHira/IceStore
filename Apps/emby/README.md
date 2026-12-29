@@ -1,6 +1,7 @@
 ---
 site: https://emby.media
 source: https://github.com/linuxserver/docker-emby
+screenshots: [Home, Suggestions, Live TV guide, Movie details]
 keywords: [emby, media server, movies, tv shows, streaming, music, live tv, jellyfin, plex]
 ---
 
