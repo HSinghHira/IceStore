@@ -59,6 +59,7 @@ Then a short thank-you and a list of what was set up, in plain words:
 - per-install secrets or first-login details (where they appear, never the
   values);
 - how many screenshots, and from where;
+- which ready-made bundles it joined (icestore skill step 6e), if any;
 - that it also shows on CasaOS, ReCasaOS, Homeio and MOS Hub.
 
 If the requester is the author, mention the badge can go in their README.
