@@ -1,6 +1,7 @@
 ---
 site: https://www.wireshark.org/
 source: https://github.com/linuxserver/docker-wireshark
+screenshots: [Packet capture]
 keywords: [wireshark, packet capture, network analyser, pcap, sniffer, tcpdump]
 variables:
   - name: CUSTOM_USER
