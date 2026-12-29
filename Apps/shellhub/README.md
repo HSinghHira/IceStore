@@ -1,6 +1,7 @@
 ---
 site: https://www.shellhub.io
 source: https://github.com/shellhub-io/shellhub
+screenshots: [Devices, Dark mode]
 keywords: [SSH, remote access, IoT, device management, web terminal, NAT traversal, Teleport, jump host]
 variables:
   - name: SHELLHUB_PUBLIC_URL
