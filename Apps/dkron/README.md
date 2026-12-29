@@ -1,6 +1,7 @@
 ---
 site: https://dkron.io/
 source: https://github.com/distribworks/dkron
+screenshots: [Jobs, Dashboard]
 keywords: [dkron, cron, scheduler, jobs, automation, rundeck]
 ---
 
