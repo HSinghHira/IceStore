@@ -1,6 +1,7 @@
 ---
 site: https://verdaccio.org/
 source: https://github.com/verdaccio/verdaccio
+screenshots: [Package page]
 keywords: [verdaccio, npm, registry, node, javascript, package cache, private registry]
 ---
 
