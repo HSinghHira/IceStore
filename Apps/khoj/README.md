@@ -1,6 +1,7 @@
 ---
 site: https://khoj.dev
 source: https://github.com/khoj-ai/khoj
+screenshots: [Chat, Agents]
 keywords: [ai assistant, chat with documents, rag, semantic search, llm, ollama, ChatGPT, Perplexity, Notion AI]
 services:
   - { name: Web page, path: /, icon: globe }
