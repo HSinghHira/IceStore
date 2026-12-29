@@ -1,6 +1,7 @@
 ---
 site: https://palmr.kyantech.com.br/
 source: https://github.com/kyantech/Palmr
+screenshots: [Dashboard, Home, Overview]
 keywords: [palmr, file sharing, wetransfer, upload, share link, transfer]
 ---
 
