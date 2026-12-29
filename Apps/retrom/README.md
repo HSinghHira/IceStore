@@ -1,5 +1,6 @@
 ---
 source: https://github.com/JMBeresford/retrom
+screenshots: [Library, Home, Game details]
 keywords: [games, game library, emulation, retro games, roms, emulators, Steam, LaunchBox, Playnite]
 services:
   - { name: Web page, path: /, icon: globe }
