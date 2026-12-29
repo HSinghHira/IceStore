@@ -1,6 +1,7 @@
 ---
 site: https://github.com/MaarifaMaarifa/series-troxide
 source: https://github.com/linuxserver/docker-series-troxide
+screenshots: [Discover, Watchlist, Statistics, Series]
 keywords: [series troxide, tv tracker, series tracker, tv shows, episodes, trakt]
 variables:
   - name: CUSTOM_USER
