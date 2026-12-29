@@ -1,0 +1,154 @@
+name: nogon
+
+services:
+  nogon:
+    image: ghcr.io/asciimoo/nogon:v0.23.0
+    container_name: nogon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - NOGON_DATA_DIR=/nogon/data
+      - NOGON__SERVER__BASE_URL=http://[ZIMAOS-IP-ADDRESS]:8575
+    ports:
+      - target: 4433
+        published: "8575"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /nogon/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:4433/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nogon/icon.png
+    x-casaos:
+      id: com.icestore.nogon
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: NOGON_DATA_DIR
+          description:
+            en_US: >-
+              Where Nogon keeps its index inside the
+              container. Leave it.
+        - container: NOGON__SERVER__BASE_URL
+          description:
+            en_US: >-
+              The address you open Nogon at. Put your
+              ZimaOS address in place of
+              [ZIMAOS-IP-ADDRESS].
+      ports:
+        - container: "4433"
+          description:
+            en_US: >-
+              Nogon web page (http), published on host as
+              8575
+      volumes:
+        - container: /nogon/data
+          description:
+            en_US: >-
+              The Nogon index, database and optional
+              config.yml. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nogon
+  architectures:
+    - amd64
+    - arm64
+  main: nogon
+  author: HSinghHira
+  category: Productivity
+  developer: "asciimoo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nogon/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nogon/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nogon/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nogon/screenshot-1.png
+  title:
+    en_US: Nogon
+  tagline:
+    en_US: Your own search engine for the pages you visit and the files you keep.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nogon/](https://icestore.app/app/nogon/) for full details
+
+      Nogon (formerly Hister) saves the full text of every web
+      page you visit and of the files you choose, so you can find
+      something again by a phrase you remember. Search from the
+      web page, the terminal or an AI assistant over MCP. Nothing
+      leaves your server.
+
+
+      **Features**
+
+
+      - Full text search of the pages you visit, not only titles and links
+
+      - Browser extensions for Firefox and Chrome save pages as you browse
+
+      - Imports your browser history, bookmarks and local files
+
+      - A query language with phrases, fields and filters
+
+      - MCP server so AI assistants can search your history
+
+      - Rules to skip or prioritise sites, and optional user accounts
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8575 in your browser.
+
+      2. Install the Nogon extension for Firefox or Chrome.
+
+      3. In the extension settings, set the server address to http://[ZIMAOS-IP-ADDRESS]:8575 and the access token if you set one.
+
+      4. Browse the web, then search for a phrase from a page you saw.
+  tips:
+    before_install:
+      en_US: >-
+        1. In the app settings, change NOGON__SERVER__BASE_URL
+        so it has your ZimaOS address in place of
+        [ZIMAOS-IP-ADDRESS].
+
+        2. Anyone on your network can open Nogon until you set
+        an access token. Add NOGON__APP__ACCESS_TOKEN in the app
+        settings with a long random word, then sign in with it.
+
+        3. More settings are listed on the Nogon page at
+        https://icestore.app/app/nogon/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8575"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.23.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/asciimoo/nogon v0.23.0
+  repo: "https://github.com/asciimoo/nogon"
+  support: "https://github.com/asciimoo/nogon/issues"
+  docs: "https://nogon.eu/docs"
