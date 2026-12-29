@@ -1,6 +1,7 @@
 ---
 site: https://github.com/remsky/Kokoro-FastAPI
 source: https://github.com/remsky/Kokoro-FastAPI
+screenshots: [Web UI, API docs]
 keywords: [kokoro, text to speech, tts, voice, openai api, speech, ai]
 ---
 
