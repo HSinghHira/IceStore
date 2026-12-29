@@ -1,6 +1,7 @@
 ---
 site: https://www.darktable.org/
 source: https://github.com/linuxserver/docker-darktable
+screenshots: [Lighttable]
 keywords: [darktable, raw, photo editor, lightroom alternative, photography]
 variables:
   - name: CUSTOM_USER
