@@ -1,6 +1,7 @@
 ---
 site: https://wger.de
 source: https://github.com/wger-project/wger
+screenshots: [Workout plan, Nutrition plan]
 keywords: [workout, fitness, gym, nutrition, exercise, weight tracker, Strong]
 services:
   - { name: Web App, path: /, icon: globe }
