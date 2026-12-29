@@ -1,6 +1,7 @@
 ---
 site: https://writefreely.org
 source: https://github.com/writefreely/writefreely
+screenshots: [Reader, Blog post]
 keywords: [blog, blogging, writing, publishing, markdown, fediverse, activitypub, Medium, Ghost, WordPress]
 services:
   - { name: Web page, path: /, icon: globe }
