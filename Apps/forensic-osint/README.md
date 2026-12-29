@@ -1,6 +1,7 @@
 ---
 site: https://www.forensicosint.com/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Capture, Capture details, Evidence report]
 keywords: [forensic osint, osint, investigation, evidence, web capture, forensics]
 variables:
   - name: VNC_PW
