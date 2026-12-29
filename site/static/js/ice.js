@@ -493,8 +493,7 @@ function whyHTML() {
     const s = m === 'fan' ? I[n].replace(/<path /g, () => `<path class="l${++k}" `) : I[n];
     return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
   };
-  return `<section class="why" id="why" aria-labelledby="whyh"><div class="wrap">
-  <div class="sh"><div><h2 id="whyh">Made to stay out of your way</h2><p>Add it once. The store keeps itself fresh.</p></div></div>
+  return `<section class="why" id="why" aria-label="Why IceStore"><div class="wrap">
   <ul class="wgrid">${pts.map(([n, m, tag, h, p], k) => `<li data-k="${k}"><span class="wic ${m}" style="--d:-${(k * .8).toFixed(1)}s">${art(n, m)}</span><span><small>${esc(tag)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></span></li>`).join('')}</ul>
 </div></section>`;
 }
