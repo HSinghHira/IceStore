@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Tzahi12345/YoutubeDL-Material
 source: https://github.com/Tzahi12345/YoutubeDL-Material
+screenshots: [Home, Dark mode]
 keywords: [youtubedl, yt-dlp, youtube downloader, video downloader, music, subscriptions]
 ---
 
