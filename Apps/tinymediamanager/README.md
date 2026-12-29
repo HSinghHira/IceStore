@@ -1,6 +1,7 @@
 ---
 site: https://www.tinymediamanager.org/
 source: https://github.com/jlesage/docker-tinymediamanager
+screenshots: [Movies, Movie sets, TV shows]
 keywords: [tinymediamanager, media manager, movies, tv shows, scraper, nfo, kodi]
 variables:
   - name: WEB_AUTHENTICATION_USERNAME
