@@ -1,6 +1,7 @@
 ---
 site: https://mqtt-explorer.com/
 source: https://github.com/Smeagolworms4/MQTT-Explorer
+screenshots: [Topics, Value history, Diff view]
 keywords: [mqtt explorer, mqtt, broker, iot, mosquitto, home automation]
 ---
 
