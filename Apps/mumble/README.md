@@ -1,6 +1,5 @@
 ---
 source: https://github.com/mumble-voip/mumble
-screenshots: [Client, Settings]
 keywords: [voice chat, voip, gaming, team speak, TeamSpeak, Discord]
 services:
   - { name: Web App, path: /, icon: globe }
