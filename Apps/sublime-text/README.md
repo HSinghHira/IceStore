@@ -1,6 +1,7 @@
 ---
 site: https://www.sublimetext.com/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Editor]
 keywords: [sublime text, code editor, text editor, programming, ide, notepad++]
 variables:
   - name: VNC_PW
