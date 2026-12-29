@@ -1,6 +1,7 @@
 ---
 site: https://join-lemmy.org
 source: https://github.com/LemmyNet/lemmy
+screenshots: [Front page]
 keywords: [forum, link aggregator, communities, discussion, fediverse, Reddit, Hacker News]
 services:
   - { name: Web page, path: /, icon: globe }
