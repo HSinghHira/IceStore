@@ -1,6 +1,7 @@
 ---
 site: https://grafana.com/oss/pyroscope/
 source: https://github.com/grafana/pyroscope
+screenshots: [Flame graph]
 keywords: [pyroscope, profiling, flame graph, grafana, performance, observability]
 ---
 
