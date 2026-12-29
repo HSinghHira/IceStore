@@ -1,6 +1,7 @@
 ---
 site: https://www.universalmediaserver.com/
 source: https://github.com/UniversalMediaServer/UniversalMediaServer
+screenshots: [Shared content, Renderers, Login]
 keywords: [universal media server, ums, dlna, upnp, media server, transcoding]
 ---
 
