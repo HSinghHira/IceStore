@@ -8,7 +8,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 FROM mongo:9.0.9 AS img-mongo
-FROM ghcr.io/wekan/wekan:v14.06 AS img-wekan
+FROM ghcr.io/wekan/wekan:v14.11 AS img-wekan
 
 FROM debian:trixie-slim
 

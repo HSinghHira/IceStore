@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM haproxy:3.5.1
+FROM haproxy:3.5.2
 
 USER 0:0
 COPY haproxy.cfg /usr/local/share/icestore/haproxy.cfg

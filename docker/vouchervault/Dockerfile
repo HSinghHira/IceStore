@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM l4rm4nd/vouchervault:1.32.2
+FROM l4rm4nd/vouchervault:1.32.4
 
 USER root
 RUN apt-get update \

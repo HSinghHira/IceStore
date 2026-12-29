@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/fuzzygrim/yamtrack:0.26.3
+FROM ghcr.io/fuzzygrim/yamtrack:0.27.0
 
 RUN apk add --no-cache redis \
  && printf '\n[program:redis]\ncommand=redis-server --bind 127.0.0.1 --port 6379 --save "" --appendonly no --protected-mode yes\nuser=redis\npriority=0\nstdout_logfile=/dev/stdout\nstdout_logfile_maxbytes=0\nstderr_logfile=/dev/stderr\nstderr_logfile_maxbytes=0\n' >> /etc/supervisord.conf

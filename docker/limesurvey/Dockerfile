@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM martialblog/limesurvey:7.15.1-261217-apache
+FROM martialblog/limesurvey:7.16.0-261221-apache
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server mariadb-client supervisor openssl util-linux curl ca-certificates tzdata && rm -rf /var/lib/apt/lists/*

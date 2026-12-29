@@ -14,7 +14,7 @@
 
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
 
-FROM getfider/fider:v0.42.0
+FROM getfider/fider:v0.43.0
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN set -eux; \

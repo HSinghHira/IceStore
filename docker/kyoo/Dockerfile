@@ -12,11 +12,11 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM ghcr.io/zoriya/kyoo_auth:5.5.0 AS img-auth
-FROM ghcr.io/zoriya/kyoo_api:5.5.0 AS img-api
-FROM ghcr.io/zoriya/kyoo_transcoder:5.5.0 AS img-transcoder
-FROM ghcr.io/zoriya/kyoo_scanner:5.5.0 AS img-scanner
-FROM ghcr.io/zoriya/kyoo_front:5.5.0 AS img-front
+FROM ghcr.io/zoriya/kyoo_auth:5.5.1 AS img-auth
+FROM ghcr.io/zoriya/kyoo_api:5.5.1 AS img-api
+FROM ghcr.io/zoriya/kyoo_transcoder:5.5.1 AS img-transcoder
+FROM ghcr.io/zoriya/kyoo_scanner:5.5.1 AS img-scanner
+FROM ghcr.io/zoriya/kyoo_front:5.5.1 AS img-front
 
 FROM debian:trixie-slim
 

@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves both tags below.
 
-FROM seatsurfing/backend:1.151.2 AS img-seatsurfing
+FROM seatsurfing/backend:1.151.3 AS img-seatsurfing
 
 # auto-update: keep-major (a new PostgreSQL major needs a dump and restore)
 FROM postgres:18.7-trixie

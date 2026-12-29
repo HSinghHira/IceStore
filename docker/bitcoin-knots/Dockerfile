@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/bitcoin-knots:29.5.1knots20260508-resolute1-ls11
+FROM lscr.io/linuxserver/bitcoin-knots:29.5.1knots20260508-resolute1-ls12
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

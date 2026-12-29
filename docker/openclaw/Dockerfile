@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/openclaw/openclaw:2026.12.21
+FROM ghcr.io/openclaw/openclaw:2026.12.23
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

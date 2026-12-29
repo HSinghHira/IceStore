@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/deluge:2.2.0-ls391
+FROM lscr.io/linuxserver/deluge:2.2.0-ls392
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY icestore-core.sh /custom-cont-init.d/10-icestore-core

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/libreoffice:25.8.7.3-r5-ls17
+FROM lscr.io/linuxserver/libreoffice:25.8.7.3-r5-ls18
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

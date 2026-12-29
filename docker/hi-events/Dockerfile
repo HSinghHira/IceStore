@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM daveearley/hi.events-all-in-one:v2.2.0
+FROM daveearley/hi.events-all-in-one:v2.3.0
 
 USER root
 RUN apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client supervisor setpriv openssl bash tzdata curl redis

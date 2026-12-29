@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM viren070/aiostreams:v2.39.3
+FROM viren070/aiostreams:v2.39.4
 
 COPY --from=busybox:1.38.0-musl /bin/busybox /bin/busybox
 RUN ["/bin/busybox", "--install", "-s", "/bin"]

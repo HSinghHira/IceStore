@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM leomoonstudios/wiki-go:1.10.0
+FROM leomoonstudios/wiki-go:1.10.1
 
 USER root
 # util-linux setpriv (BusyBox's cannot change users) and htpasswd for bcrypt.

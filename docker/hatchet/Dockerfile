@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.126.7
+FROM ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.126.8
 
 USER 0:0
 RUN apk add --no-cache postgresql16 postgresql16-contrib postgresql16-client supervisor setpriv openssl tzdata curl bash

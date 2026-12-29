@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/windmill-labs/windmill:1.921.2
+FROM ghcr.io/windmill-labs/windmill:1.922.0
 
 USER root
 RUN set -eux; \

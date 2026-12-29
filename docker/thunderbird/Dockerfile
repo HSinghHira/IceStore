@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/thunderbird:1153.9.0build1-0ubuntu0.24.04.1mt1-ls66
+FROM lscr.io/linuxserver/thunderbird:1153.9.0build1-0ubuntu0.24.04.1mt1-ls67
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

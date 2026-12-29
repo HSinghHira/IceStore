@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/ungoogled-chromium:159.0.8154.112-1-ls205
+FROM lscr.io/linuxserver/ungoogled-chromium:159.0.8154.112-1-ls206
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

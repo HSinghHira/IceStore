@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM chrisvel/tududi:2.1.11
+FROM chrisvel/tududi:2.2.0
 
 USER root
 # Alpine 3.25 dropped postgresql16; installs keep PostgreSQL 16 data, so it

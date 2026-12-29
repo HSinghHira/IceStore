@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/bookstack:v26.12.1-ls307
+FROM lscr.io/linuxserver/bookstack:v26.12.1-ls308
 
 RUN apk add --no-cache mariadb
 

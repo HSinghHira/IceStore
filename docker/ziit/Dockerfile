@@ -10,7 +10,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 FROM timescale/timescaledb:2.32.3-pg18 AS img-postgres
-FROM ghcr.io/0pandadev/ziit:v1.3.5 AS img-ziit
+FROM ghcr.io/0pandadev/ziit:v1.3.6 AS img-ziit
 
 FROM debian:trixie-slim
 

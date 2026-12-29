@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM dacid99/eonvelope:0.8.1
+FROM dacid99/eonvelope:0.9.0
 
 RUN apk add --no-cache bash curl mariadb mariadb-client openssl
 

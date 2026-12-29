@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM infisical/infisical:v0.167.31
+FROM infisical/infisical:v0.167.32
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql postgresql-contrib supervisor openssl util-linux curl ca-certificates tzdata redis-server && rm -rf /var/lib/apt/lists/*
