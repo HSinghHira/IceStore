@@ -1,6 +1,7 @@
 ---
 site: https://github.com/arabcoders/ytptube
 source: https://github.com/arabcoders/ytptube
+screenshots: [History, Queue]
 keywords: [ytptube, yt-dlp, youtube downloader, video downloader, playlists, metube]
 variables:
   - name: YTP_AUTH_USERNAME
