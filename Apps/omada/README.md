@@ -1,6 +1,7 @@
 ---
 site: https://www.tp-link.com/en/support/download/omada-software-controller/
 source: https://github.com/mbentley/docker-omada-controller
+screenshots: [Dashboard, Insights, Topology]
 keywords: [Omada, TP-Link, Wi-Fi, access points, network controller, UniFi, switches, guest portal]
 services:
   - { name: Controller, path: /, icon: server }
