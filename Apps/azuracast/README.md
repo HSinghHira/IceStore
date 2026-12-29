@@ -1,6 +1,7 @@
 ---
 site: https://www.azuracast.com
 source: https://github.com/AzuraCast/AzuraCast
+screenshots: [Administration]
 keywords: [web radio, internet radio, icecast, autodj, streaming, liquidsoap, Shoutcast, Centova]
 services:
   - { name: Web page, path: /, icon: globe }
