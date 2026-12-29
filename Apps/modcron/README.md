@@ -1,6 +1,7 @@
 ---
 site: https://modcron.com
 source: https://github.com/modcron/modcron-docker
+screenshots: [Agent flow, Sensor flow, Script node]
 keywords: [automation, workflows, flows, scheduler, cron, webhooks, Node-RED, n8n, Zapier]
 services:
   - { name: Modcron UI, path: /, icon: globe }
