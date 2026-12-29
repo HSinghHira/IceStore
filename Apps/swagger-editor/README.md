@@ -1,6 +1,7 @@
 ---
 site: https://swagger.io/tools/swagger-editor/
 source: https://github.com/swagger-api/swagger-editor
+screenshots: [Editor]
 keywords: [swagger, openapi, api, editor, rest, asyncapi, documentation]
 variables:
   - name: URL
