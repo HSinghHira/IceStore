@@ -1,6 +1,7 @@
 ---
 site: https://checkmk.com/
 source: https://github.com/Checkmk/checkmk
+screenshots: [Dashboard, Service view]
 keywords: [checkmk, monitoring, nagios, servers, network, snmp, alerts, zabbix]
 variables:
   - name: CMK_PASSWORD
