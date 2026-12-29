@@ -475,6 +475,26 @@ function marquee() {
   const row = k => { const h = l.filter((a, i) => i % 2 === k).map(a => `<a href="#app-${a.s}" tabindex="-1" title="${esc(a.n)}">${icon(a)}<span class="sr">${esc(a.n)}</span></a>`).join(''); return `<div>${h}${h}</div>`; };
   return `<div class="mq${P.mo ? '' : ' off'}" id="mq" aria-hidden="true">${row(0)}${row(1)}</div>`;
 }
+/* Why IceStore: four points split by a fading cross, as in the README picture. Each icon moves in its own way:
+   the people bob, the arrows turn, the layers fan out, the box hops */
+function whyHTML() {
+  const pts = [
+    ['users', 'bob', `${APPS.length} apps`, 'The largest community app store', 'Free, open source apps, each one checked before it ships, with more added every week.'],
+    ['refresh-cw', 'spin', 'Every day', 'Always up to date', 'A daily job finds new upstream versions, rebuilds the apps and updates the store by itself.'],
+    ['layers', 'fan', 'Your own store', 'Custom bundles', 'Pick the apps you want and get your own store link that holds only those apps.'],
+    ['box', 'hop', 'One container', 'All-in-one apps', 'Apps that need a database, cache and workers come packed into one container, ready to run.']
+  ];
+  const art = (n, m) => {
+    let k = 0;
+    const s = m === 'fan' ? I[n].replace(/<path /g, () => `<path class="l${++k}" `) : I[n];
+    return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`;
+  };
+  return `<section class="band why" id="why" aria-labelledby="whyh"><div class="wrap">
+  <div class="whyh"><p class="ey">Why IceStore</p><h2 id="whyh">Made to stay out of your way</h2><p>Add it once. The store keeps itself fresh.</p></div>
+  <ul class="wgrid">${pts.map(([n, m, tag, h, p], k) => `<li data-k="${k}"><span class="wic ${m}" style="--d:-${(k * .8).toFixed(1)}s">${art(n, m)}</span><span><small>${esc(tag)}</small><h3>${esc(h)}</h3><p>${esc(p)}</p></span></li>`).join('')}</ul>
+</div></section>`;
+}
+
 function home() {
   const added = [...APPS].sort((a, b) => b.ad - a.ad).slice(0, 6);
   const upd = APPS.filter(a => a.ud > a.ad + DAY).sort((a, b) => b.ud - a.ud).slice(0, 6);
@@ -509,6 +529,8 @@ function home() {
     <span class="ft"><span class="row" aria-hidden="true">${row}</span><span class="n">${n} apps</span></span></a>`;
   }).join('')}</div>
 </div></section>
+
+${whyHTML()}
 
 <section class="band" id="new"><div class="wrap">
   <div class="sh"><div><h2>What changed lately</h2><p>From the store's own history. Updated means the app's image version moved.</p></div><a class="more" href="#whats-new">Every week ${ic('arrow-right')}</a></div>
