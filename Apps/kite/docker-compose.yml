@@ -1,0 +1,177 @@
+name: kite
+
+services:
+  kite:
+    image: ghcr.io/hsinghhira/kite:latest
+    container_name: kite
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8425
+      - KITE_DISCORD__CLIENT_ID=
+      - KITE_DISCORD__CLIENT_SECRET=
+    ports:
+      - target: 8080
+        published: "8425"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/icon.png
+    x-casaos:
+      id: com.icestore.kite
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. Replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:8425, or your own https address. Discord
+              sign-in only works at exactly this address.
+        - container: KITE_DISCORD__CLIENT_ID
+          description:
+            en_US: >-
+              Required. The Client ID of your own Discord application, from
+              OAuth2 in the Discord Developer Portal. Kite waits until it is
+              set.
+        - container: KITE_DISCORD__CLIENT_SECRET
+          description:
+            en_US: >-
+              Required. The Client Secret of the same Discord application
+              (OAuth2, Reset Secret).
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Kite web dashboard, API and webhooks, published on host as 8425
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Kite keeps: the PostgreSQL database (postgres),
+              uploaded files (silo), the settings file kite/kite.toml and the
+              secrets made on first start (state).
+
+x-casaos:
+  id: com.icestore.kite
+  architectures:
+    - amd64
+    - arm64
+  main: kite
+  author: HSinghHira
+  category: Social
+  developer: "Merlin Fuchs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kite/screenshot-1.png
+  title:
+    en_US: "Kite"
+  tagline:
+    en_US: "Make your own Discord bots without code, with a visual flow editor."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.app/app/kite/](https://icestore.app/app/kite/)
+      for full details
+
+
+      Kite lets you build your own Discord bot without writing code. Slash commands, buttons, select menus and event listeners are made as flows of blocks in a visual editor, and your bots run on your own server. This all-in-one image has PostgreSQL and Silo S3 storage inside.
+
+
+      **Features**
+
+
+      - Visual flow editor for slash commands, buttons, menus and modals
+
+
+      - Blocks for messages, members, roles, channels, threads, polls and voice
+
+
+      - Conditions, loops, error handling and stored variables
+
+
+      - Event listeners on Discord events, on a schedule or from a webhook
+
+
+      - HTTP request and AI blocks to connect your bot to other services
+
+
+      **How to use?**
+
+
+      1. Create an application in the Discord Developer Portal and add the two redirect addresses from the tips.
+
+
+      2. Set PUBLIC_URL, KITE_DISCORD__CLIENT_ID and KITE_DISCORD__CLIENT_SECRET, then install.
+
+
+      3. Open Kite, sign in with Discord, add your bot's token and build commands.
+  tips:
+    before_install:
+      en_US: >-
+        1. Kite needs your own Discord application. Open https://discord.com/developers/applications and click New Application.
+
+
+        2. Replace [ZIMAOS-IP-ADDRESS] in PUBLIC_URL with your ZimaOS IP, like http://192.168.1.20:8425 (Discord sign-in only works at that address).
+
+
+        3. In the Discord app, open OAuth2 and add two redirects: your PUBLIC_URL followed by /v1/auth/login/callback, and your PUBLIC_URL followed by /v1/auth/install/callback.
+
+
+        4. Copy the Client ID and the Client Secret from OAuth2 into KITE_DISCORD__CLIENT_ID and KITE_DISCORD__CLIENT_SECRET.
+
+
+        5. Start the installation. The first start takes about two minutes.
+
+
+        6. Open http://[ZIMAOS-IP-ADDRESS]:8425 and sign in with Discord. Then create an app in Kite and give it a bot token (it can be the same Discord application or a new one).
+
+
+        7. More settings, like an OpenAI key for the AI blocks, are on the Kite page at https://icestore.app/app/kite/ (Variables tab).
+  index: /
+  port_map: "8425"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.14.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Kite v0.14.0 with PostgreSQL 18 and Silo (pgsty/silo RELEASE.2026-12-26T00-00-00Z) S3 storage in one container, port 8425
+      - Upstream's MinIO container is replaced by Silo; the optional nirn-proxy is left out
+      - Every app gets a self-hosted plan with high limits instead of kite.onl's free plan; change it in /data/kite/kite.toml
+  repo: "https://github.com/merlinfuchs/kite"
+  support: "https://github.com/merlinfuchs/kite/issues"
+  docs: "https://docs.kite.onl"
