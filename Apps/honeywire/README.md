@@ -1,6 +1,7 @@
 ---
 site: https://honeywire.dev
 source: https://github.com/andreicscs/HoneyWire
+screenshots: [Dashboard, Light mode]
 keywords: [honeypot, intrusion detection, canary, deception, security, tripwire, alerts, Thinkst Canary, OpenCanary]
 services:
   - { name: Hub dashboard, path: /, icon: globe }
