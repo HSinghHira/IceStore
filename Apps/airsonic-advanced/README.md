@@ -1,6 +1,7 @@
 ---
 site: https://github.com/airsonic-advanced/airsonic-advanced
 source: https://github.com/linuxserver/docker-airsonic-advanced
+screenshots: [Library]
 keywords: [airsonic, subsonic, music server, music streaming, podcasts, spotify]
 variables:
   - name: CONTEXT_PATH
