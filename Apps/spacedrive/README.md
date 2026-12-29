@@ -1,6 +1,7 @@
 ---
 site: https://www.spacedrive.com
 source: https://github.com/spacedriveapp/spacedrive
+screenshots: [Explorer]
 keywords: [file manager, file explorer, NAS, index, duplicates, tags, sync, Finder, Explorer]
 ---
 
