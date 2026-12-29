@@ -1,0 +1,63 @@
+# Kite from IceStore (https://icestore.app/app/kite/).
+# Generated from Apps/kite/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "kite"
+description = "Make your own Discord bots without code, with a visual flow editor."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8425/"]
+file_contents = '''
+# Generated from Apps/kite/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/kite.yml.
+name: kite
+services:
+  kite:
+    image: ghcr.io/hsinghhira/kite:latest
+    container_name: kite
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:8425
+    - KITE_DISCORD__CLIENT_ID=
+    - KITE_DISCORD__CLIENT_SECRET=
+    ports:
+    - target: 8080
+      published: '8425'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 256M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''
