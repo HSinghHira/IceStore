@@ -1,5 +1,6 @@
 ---
 source: https://github.com/rustrak/rustrak
+screenshots: [Issues]
 keywords: [error tracking, crash reporting, exceptions, Sentry]
 services:
   - { name: Web App, path: /, icon: globe }
