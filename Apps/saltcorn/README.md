@@ -1,6 +1,7 @@
 ---
 site: https://saltcorn.com
 source: https://github.com/saltcorn/saltcorn
+screenshots: [Entities, Relationship diagram, Page builder]
 keywords: [no code, low code, database apps, app builder, forms, Budibase, Appsmith, Airtable]
 services:
   - { name: Web page, path: /, icon: globe }
