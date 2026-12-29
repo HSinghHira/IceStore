@@ -1,6 +1,7 @@
 ---
 site: https://github.com/stackblitz-labs/bolt.diy
 source: https://github.com/stackblitz-labs/bolt.diy
+screenshots: [Home, Chat, Settings]
 keywords: [ai coding, app builder, llm, code generation, ollama, Bolt.new, Lovable, v0]
 services:
   - { name: Web page, path: /, icon: globe }
