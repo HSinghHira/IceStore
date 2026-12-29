@@ -1,6 +1,7 @@
 ---
 site: https://fluffy.chat/
 source: https://github.com/krille-chan/fluffychat
+screenshots: [Chat, New group, Spaces]
 keywords: [fluffychat, matrix, chat, messaging, client, whatsapp]
 ---
 
