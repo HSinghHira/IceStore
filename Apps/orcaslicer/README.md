@@ -1,6 +1,7 @@
 ---
 site: https://github.com/SoftFever/OrcaSlicer
 source: https://github.com/linuxserver/docker-orcaslicer
+screenshots: [Prepare, Printer selection]
 keywords: [orcaslicer, slicer, 3d printing, g-code, bambu]
 variables:
   - name: CUSTOM_USER
