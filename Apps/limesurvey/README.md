@@ -1,6 +1,7 @@
 ---
 site: https://www.limesurvey.org
 source: https://github.com/LimeSurvey/LimeSurvey
+screenshots: [Survey editor, Array question, Map question]
 keywords: [survey, forms, questionnaire, polls, research, feedback, Google Forms]
 services:
   - { name: Web page, path: /admin, icon: globe }
