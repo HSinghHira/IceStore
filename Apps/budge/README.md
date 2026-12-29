@@ -1,6 +1,7 @@
 ---
 site: https://github.com/linuxserver/budge
 source: https://github.com/linuxserver/docker-budge
+screenshots: [Budget, Transactions]
 keywords: [budge, budget, envelope budgeting, personal finance, ynab, money]
 ---
 
