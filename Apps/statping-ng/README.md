@@ -1,6 +1,7 @@
 ---
 site: https://statping-ng.github.io/
 source: https://github.com/statping-ng/statping-ng
+screenshots: [Status page, Settings, Theme editor]
 keywords: [statping, status page, uptime, monitoring, alerts, uptime kuma]
 ---
 
