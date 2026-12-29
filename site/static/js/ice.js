@@ -483,7 +483,7 @@ function marquee() {
    the people bob, the arrows turn, the layers fan out, the box hops */
 function whyHTML() {
   const pts = [
-    ['users', 'bob', `${APPS.length} apps`, 'The largest community app store', 'Free, open source apps, each one checked before it ships, with more added every week.'],
+    ['users', 'bob', `${APPS.length} apps`, 'Largest community App Store', 'Free, open source apps, each one checked before it ships, with more added every week.'],
     ['refresh-cw', 'spin', 'Every day', 'Always up to date', 'A daily job finds new upstream versions, rebuilds the apps and updates the store by itself.'],
     ['layers', 'fan', 'Your own store', 'Custom bundles', 'Pick the apps you want and get your own store link that holds only those apps.'],
     ['box', 'hop', 'One container', 'All-in-one apps', 'Apps that need a database, cache and workers come packed into one container, ready to run.']
