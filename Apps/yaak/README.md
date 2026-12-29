@@ -1,6 +1,7 @@
 ---
 site: https://yaak.app/
 source: https://github.com/linuxserver/docker-yaak
+screenshots: [Request editor]
 keywords: [yaak, api client, rest, graphql, grpc, http, Postman, Insomnia]
 variables:
   - name: CUSTOM_USER
