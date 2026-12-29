@@ -1,6 +1,7 @@
 ---
 site: https://github.com/shundhammer/qdirstat
 source: https://github.com/linuxserver/docker-qdirstat
+screenshots: [Tree map, File types, Details]
 keywords: [qdirstat, disk usage, storage, treemap, cleanup]
 variables:
   - name: CUSTOM_USER
