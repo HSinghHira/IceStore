@@ -1,6 +1,7 @@
 ---
 site: https://github.com/LibreBooking/librebooking
 source: https://github.com/LibreBooking/librebooking
+screenshots: [Schedule, Availability, Reservations]
 keywords: [booking, scheduling, rooms, desks, resources, calendar, reservations]
 services:
   - { name: Web page, path: /Web/, icon: globe }
