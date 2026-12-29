@@ -1,0 +1,232 @@
+name: temps
+
+services:
+  temps:
+    image: ghcr.io/hsinghhira/temps:latest
+    container_name: temps
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=CHANGEME@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "8544"
+        protocol: tcp
+      - target: 3000
+        published: "8545"
+        protocol: tcp
+      - target: 3443
+        published: "8546"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    networks:
+      - workloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/readyz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 1024M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/icon.png
+    x-casaos:
+      id: com.icestore.temps
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: ADMIN_EMAIL
+          description:
+            en_US: >-
+              The email you sign in to Temps with. Put your own email here
+              before the first start; the admin account is made with it.
+        - container: ADMIN_PASSWORD
+          description:
+            en_US: >-
+              The admin password for the first sign-in. Leave it blank and
+              a random one is made on first start and shown in the app log,
+              in the box marked CREDENTIALS. Your own needs at least 8
+              characters with an upper case letter, a lower case letter, a
+              number and a symbol. Only used on the first start; change it
+              inside Temps after that.
+      ports:
+        - container: "8080"
+          description:
+            en_US: Temps console (dashboard and API), published on host as 8544
+        - container: "3000"
+          description:
+            en_US: >-
+              Your deployed apps over http, published on host as 8545.
+              Forward port 80 on your router here to reach them by domain
+              from the internet.
+        - container: "3443"
+          description:
+            en_US: >-
+              Your deployed apps over https, published on host as 8546.
+              Forward port 443 on your router here for Let's Encrypt
+              certificates.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Temps keeps: its PostgreSQL database (postgres/),
+              ClickHouse analytics and logs (clickhouse/), its own keys and
+              files (temps/) and this install's passwords
+              (state/secrets.env). Back this folder up.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket. Temps uses it to build and run your apps,
+              databases and sandboxes as containers next to it. This gives
+              Temps full control of Docker on ZimaOS.
+
+networks:
+  workloads:
+    name: temps-docker-workloads
+
+x-casaos:
+  id: com.icestore.temps
+  architectures:
+    - amd64
+    - arm64
+  main: temps
+  author: HSinghHira
+  category: Developer
+  developer: Temps
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/temps/screenshot-1.png
+  title:
+    en_US: Temps
+  tagline:
+    en_US: Deploy your apps and get analytics, errors, logs, uptime and email in one place
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/temps/](https://icestore.app/app/temps/) for full details
+
+
+      Temps deploys your apps from Git and runs everything around them on
+      your own server: databases, web analytics, error tracking, logs,
+      traces, uptime checks, email and an AI gateway. It replaces Vercel,
+      Sentry, PostHog, Pingdom and Resend with one app. This IceStore
+      version is one container with PostgreSQL (TimescaleDB) and ClickHouse
+      inside; your apps and databases run as containers next to it.
+
+
+      **Features**
+
+
+      - Git push to deploy, with preview URLs for branches and zero-downtime
+        rollouts, from your Dockerfile, Docker Compose file or auto-detected
+
+      - Managed PostgreSQL, Redis, MongoDB, MariaDB and S3 storage, with
+        backups
+
+      - Custom domains and Let's Encrypt certificates
+
+      - Web analytics, funnels and session replay
+
+      - Error tracking (Sentry compatible), logs, traces and metrics
+
+      - Uptime and cron monitors with alerts
+
+      - Transactional email, an AI gateway and sandboxes for coding agents
+
+      - Import from Coolify, Dokploy, CapRover, Portainer and plain Docker
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8544 and sign in with ADMIN_EMAIL
+         and the password from the app log (box marked CREDENTIALS).
+
+      2. In Settings, set the external URL to http://[ZIMAOS-IP-ADDRESS]:8544
+         with your ZimaOS IP, and connect GitHub or GitLab.
+
+      3. Make a service from your repository and press Deploy.
+
+      4. Give it a domain. Your deployed apps answer on port 8545 (http)
+         and 8546 (https).
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your own email in ADMIN_EMAIL. You sign in with it.
+
+
+        2. Temps takes control of Docker on your ZimaOS. Your apps and
+           databases run as containers next to it.
+
+
+        3. Start the installation. The first start takes two or three
+           minutes.
+
+
+        4. Open the app log. Find the box marked CREDENTIALS. It has your
+           password.
+
+
+        5. Open http://[ZIMAOS-IP-ADDRESS]:8544 and sign in.
+
+
+        6. In Temps, open Settings. Set the external URL to
+           http://[ZIMAOS-IP-ADDRESS]:8544 with your ZimaOS IP, like
+           http://192.168.1.20:8544 (your apps send their analytics,
+           errors and logs there).
+
+
+        7. Your deployed apps use port 8545 (http) and 8546 (https),
+           because ZimaOS uses ports 80 and 443 itself. To reach them from
+           the internet, forward ports 80 and 443 on your router to 8545
+           and 8546.
+
+
+        8. More settings are listed on the Temps page at
+           https://icestore.app/app/temps/ (Variables tab). You can add
+           them now or later in the app settings.
+
+
+        9. Update Temps from the IceStore, not with the Update button
+           inside Temps.
+  index: /
+  port_map: "8544"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.0-beta.68"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore release: console on port 8544, deployed apps on 8545 (http) and 8546 (https)
+      - Built on temps 0.1.0-beta.68, timescaledb 2.32.3-pg18 and clickhouse-server 26.8.36.3-alpine in one container
+      - Each install makes its own PostgreSQL, ClickHouse and admin passwords on first start
+      - Upstream's two nginx ingress containers are replaced by one gateway in front of the console
+      - Joins the temps-docker-workloads Docker network, where Temps runs your apps and databases
+      - Adds the docker CLI with the Compose and Buildx plugins (docker 29.10.2-cli) for Compose deployments
+  repo: "https://github.com/gotempsh/temps"
+  support: "https://github.com/gotempsh/temps/issues"
+  docs: "https://temps.sh/docs"
