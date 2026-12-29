@@ -1,6 +1,7 @@
 ---
 site: https://www.openshot.org/
 source: https://github.com/linuxserver/docker-openshot
+screenshots: [Editor, Effects, Media files]
 keywords: [openshot, video editor, video editing, movies, iMovie]
 variables:
   - name: CUSTOM_USER
