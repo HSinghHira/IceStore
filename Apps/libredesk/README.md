@@ -1,6 +1,7 @@
 ---
 site: https://libredesk.io/
 source: https://github.com/abhinavxd/libredesk
+screenshots: [Inbox, Light mode]
 keywords: [helpdesk, customer support, live chat, email, whatsapp, tickets, Zendesk, Intercom]
 services:
   - { name: Web App, path: /, icon: monitor }
