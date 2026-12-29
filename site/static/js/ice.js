@@ -44,6 +44,10 @@ const icon = (a, c = '') => a.i
   ? `<span class="ai ${c}" style="--x:${a.i[1] % 12};--y:${Math.floor(a.i[1] / 12)};background-image:var(--s${a.i[0]})" aria-hidden="true"></span>`
   : `<span class="ai no ${c}" aria-hidden="true">${esc(a.n[0])}</span>`;
 const port = a => a.p ? `<span class="tape" title="Port">:${esc(a.p)}</span>` : '';
+/* list rows: an icon-only Add to bundle button beside the row (the port shows instead when custom bundles are off) */
+const bnAdd = a => ICE.custom ? `<button class="ib bnb bna" type="button" data-bn="${a.s}" aria-pressed="${inBundle(a.s)}" aria-label="Add ${esc(a.n)} to your bundle" title="${inBundle(a.s) ? 'In your bundle' : 'Add to bundle'}">${ic('package-plus', 'off')}${ic('package-check', 'on')}</button>` : '';
+const portOr = a => ICE.custom ? '' : port(a);
+const hb = () => ICE.custom ? ' class="hb"' : '';
 function toast(msg, bad) {
   const t = $('#toast');
   t.innerHTML = ic(bad ? 'circle-alert' : 'check') + (bad ? '<b>' + esc(bad) + '</b> ' : '') + esc(msg);
@@ -619,7 +623,7 @@ function list(cat) {
     head(r.length);
     cnt.textContent = LS.q.trim() ? `${r.length} ${r.length === 1 ? 'match' : 'matches'} for “${LS.q.trim()}”${so === 'r' ? '' : SAY[so] || ''}` : `${r.length} ${r.length === 1 ? 'app' : 'apps'}${SAY[so] || ''}`;
     savedNote();
-    ul.innerHTML = r.length ? show.map(a => `<li data-flip-id="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b>${!cat ? `<span class="in">${esc(a.c)}</span>` : ""}<small>${esc(a.d)}</small></span><span class="r">${so === 'ad' || so === 'ud' ? `<span class="meta">${when(a[so])}</span>` : so === 'm' ? (a.m ? `<span class="st">${ic('memory-stick')}${bytes(a.m)}</span>` : '') : so === 'fk' ? forks(a) : stars(a)}${!cat ? `<span class="tape cat">${esc(a.c)}</span>` : ''}${port(a)}</span></a></li>`).join('')
+    ul.innerHTML = r.length ? show.map(a => `<li data-flip-id="${a.s}"${hb()}><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b>${!cat ? `<span class="in">${esc(a.c)}</span>` : ""}<small>${esc(a.d)}</small></span><span class="r">${so === 'ad' || so === 'ud' ? `<span class="meta">${when(a[so])}</span>` : so === 'm' ? (a.m ? `<span class="st">${ic('memory-stick')}${bytes(a.m)}</span>` : '') : so === 'fk' ? forks(a) : stars(a)}${!cat ? `<span class="tape cat">${esc(a.c)}</span>` : ''}${portOr(a)}</span></a>${bnAdd(a)}</li>`).join('')
       : LS.f.size || LS.mem ? `<li class="empty" style="border:0"><span>No app matches with these filters on.</span><button class="btn sm sec" type="button" data-reset>Reset filters</button></li>` : `<li class="empty" style="border:0">${emptyHTML(LS.q).replace(/^<li class="empty">|<\/li>$/g, '')}</li>`;
     pg.innerHTML = r.length > LS.shown ? `<button class="btn sec" type="button" id="moreb">Show ${Math.min(60, r.length - LS.shown)} more</button>` : '';
     if (st) FL.from(st, { targets: '#rows li', duration: .45, ease: 'power3.out', simple: true, onEnter: els => G.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: .3 }) });
@@ -698,7 +702,7 @@ function customView() {
   <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">Custom bundle</h1><p class="lead" style="margin-top:8px;font-size:18px">${a.length ? `${a.length} ${a.length === 1 ? 'app' : 'apps'} in one store link.` : 'Add apps to your bundle, then add them as one store from My bundle.'}</p></div>
   ${customPanel(a.map(x => x.s), 'these apps')}
   ${miss.length ? `<p class="count">Not in IceStore: ${esc(miss.join(', '))}</p>` : ''}
-  <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
+  <ul class="rows">${a.map(x => `<li${hb()}><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${portOr(x)}</span></a>${bnAdd(x)}</li>`).join('')}</ul>
   ${a.length ? `<div class="pager" style="justify-content:flex-start"><button class="btn sec" type="button" id="cusv">${ic('package-plus')}Add all to my bundle</button></div>` : ''}
   </div></div>`;
   fillLogos();
@@ -814,7 +818,7 @@ async function appView(a) {
       ${inB.length ? `<div class="card"><h3>In ${inB.length === 1 ? 'a bundle' : 'bundles'}</h3>${inB.map(b => `<a class="svc" href="#b-${b.id}"><span>${esc(b.n)}</span><span class="meta">${b.a.length} apps</span></a>`).join('')}</div>` : ''}
     </aside>
   </div>
-  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${port(x)}</span></a></li>`).join('')}</ul></section>` : ''}
+  ${near.length ? `<section class="blk"><div class="sh" style="margin-bottom:8px"><h2>More in ${esc(a.c)}</h2><a class="more" href="#c-${slugC(a.c)}">See all ${ic('arrow-right')}</a></div><ul class="rows two">${near.map(x => `<li${hb()}><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r">${portOr(x)}</span></a>${bnAdd(x)}</li>`).join('')}</ul></section>` : ''}
 </div></div>`;
   document.title = `${a.n} · IceStore`;
   fillLogos();
@@ -911,7 +915,7 @@ function bundleView(b) {
   <h1 style="font-size:clamp(32px,4.4vw,48px);letter-spacing:-.025em;margin-top:24px">${esc(b.n)}</h1><p class="lead" style="margin-top:8px;font-size:18px">${esc(b.t)}</p></div>
   ${bundlePanel(b, a.length)}
   <p class="count">${a.length} apps. Install the ones you want; each one runs on its own.</p>
-  <ul class="rows">${a.map(x => `<li><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${port(x)}</span></a></li>`).join('')}</ul>
+  <ul class="rows">${a.map(x => `<li${hb()}><a href="#app-${x.s}">${icon(x)}<span><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><span class="r"><span class="tape cat">${esc(x.c)}</span>${portOr(x)}</span></a>${bnAdd(x)}</li>`).join('')}</ul>
   <div class="sh" style="margin-top:64px"><h2>Other bundles</h2></div>
   <div class="bgrid">${D.bundles.filter(x => x.id !== b.id).slice(0, 3).map(bundleCard).join('')}</div>
   </div></div>`;
@@ -1517,7 +1521,7 @@ function bundleMine() {
     <ul class="rows two svr" id="bnr"></ul>
   </div></div>`;
   const ul = $('#bnr');
-  const row = a => `<li data-s="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b><span class="in">${esc(a.c)}</span><small>${esc(a.d)}</small></span><span class="r"><span class="tape cat">${esc(a.c)}</span>${port(a)}</span></a><button class="ib rm" type="button" data-rm="${a.s}" aria-label="Remove ${esc(a.n)} from your bundle">${ic('x')}</button></li>`;
+  const row = a => `<li data-s="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b><span class="in">${esc(a.c)}</span><small>${esc(a.d)}</small></span><span class="r"><span class="tape cat">${esc(a.c)}</span>${portOr(a)}</span></a><button class="ib rm" type="button" data-rm="${a.s}" aria-label="Remove ${esc(a.n)} from your bundle">${ic('x')}</button></li>`;
   const head = () => {
     const n = BN.length;
     $('#bnc').textContent = n ? `${n} ${n === 1 ? 'app' : 'apps'} in your bundle` : '';
@@ -1550,7 +1554,7 @@ function savedView() {
     <ul class="rows two svr" id="svr"></ul>
   </div></div>`;
   const ul = $('#svr');
-  const row = a => `<li data-s="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b><span class="in">${esc(a.c)}</span><small>${esc(a.d)}</small></span><span class="r"><span class="tape cat">${esc(a.c)}</span>${port(a)}</span></a><button class="ib rm" type="button" data-rm="${a.s}" aria-label="Remove ${esc(a.n)} from saved apps">${ic('x')}</button></li>`;
+  const row = a => `<li data-s="${a.s}"><a href="#app-${a.s}">${icon(a)}<span><b>${esc(a.n)}</b><span class="in">${esc(a.c)}</span><small>${esc(a.d)}</small></span><span class="r"><span class="tape cat">${esc(a.c)}</span>${portOr(a)}</span></a>${bnAdd(a)}<button class="ib rm" type="button" data-rm="${a.s}" aria-label="Remove ${esc(a.n)} from saved apps">${ic('x')}</button></li>`;
   const head = () => {
     const n = SV.length;
     $('#svc').textContent = n ? `${n} saved ${n === 1 ? 'app' : 'apps'}` : '';
@@ -1784,6 +1788,14 @@ addEventListener('hashchange', e => {
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-sort]');
   if (a) list.sortNext = a.dataset.sort;
+  const b = e.target.closest('[data-bn]');
+  if (b && BY[b.dataset.bn]) {
+    const x = BY[b.dataset.bn], r = toggleBundle(x);
+    if (r === null) return;
+    $$(`[data-bn="${x.s}"]`).forEach(el => { el.setAttribute('aria-pressed', r); el.title = r ? 'In your bundle' : 'Add to bundle'; });
+    toast(r ? `${x.n} added to your bundle. Open My bundle for its store link.` : `${x.n} removed from your bundle.`);
+    if (r && motion()) G.fromTo($('svg.on', b), { scale: .4, rotate: -12 }, { scale: 1, rotate: 0, duration: .45, ease: 'back.out(3)', transformOrigin: '50% 50%' });
+  }
 });
 function fillLogos() { $$('img[data-os]').forEach(i => { if (OSI[i.dataset.os]) i.src = OSI[i.dataset.os]; }); }
 
