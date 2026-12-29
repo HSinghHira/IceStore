@@ -1,6 +1,7 @@
 ---
 site: https://bitmagnet.io/
 source: https://github.com/bitmagnet-io/bitmagnet
+screenshots: [Torrents, Queues, Metrics]
 keywords: [torrent, DHT, BitTorrent, indexer, search, Torznab, Prowlarr, Jackett]
 services:
   - { name: Web page, path: /, icon: globe }
