@@ -1,6 +1,7 @@
 ---
 site: https://www.netdata.cloud/
 source: https://github.com/netdata/netdata
+screenshots: [Dashboard]
 keywords: [netdata, monitoring, metrics, server stats, cpu, disks, alerts, grafana]
 variables:
   - name: NETDATA_CLAIM_TOKEN
