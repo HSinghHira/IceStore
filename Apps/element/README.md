@@ -1,6 +1,7 @@
 ---
 site: https://element.io
 source: https://github.com/element-hq/element-web
+screenshots: [Welcome]
 keywords: [matrix, chat, messaging, encrypted chat, video calls, Slack, Discord, WhatsApp]
 services:
   - { name: Web page, path: /, icon: globe }
