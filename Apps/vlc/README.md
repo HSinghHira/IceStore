@@ -1,6 +1,7 @@
 ---
 site: https://www.videolan.org/vlc/
 source: https://github.com/linuxserver/docker-vlc
+screenshots: [Player]
 keywords: [vlc, media player, video player, music player, streams, VideoLAN]
 variables:
   - name: CUSTOM_USER
