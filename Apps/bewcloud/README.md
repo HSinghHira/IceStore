@@ -1,6 +1,7 @@
 ---
 site: https://bewcloud.com
 source: https://github.com/bewcloud/bewcloud
+screenshots: [Files, News, Dashboard]
 keywords: [personal cloud, files, WebDAV, CalDAV, CardDAV, notes, RSS, Nextcloud]
 services:
   - { name: Web page, path: /, icon: globe }
