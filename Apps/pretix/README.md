@@ -1,6 +1,7 @@
 ---
 site: https://pretix.eu
 source: https://github.com/pretix/pretix
+screenshots: [Webhooks]
 keywords: [tickets, events, ticket shop, conferences, registration, check-in, Eventbrite, Tito]
 services:
   - { name: Web page, path: /, icon: globe }
