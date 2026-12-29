@@ -1,6 +1,7 @@
 ---
 site: https://pixelfed.org/
 source: https://github.com/pixelfed/pixelfed
+screenshots: [Home feed, Dark mode]
 keywords: [photo sharing, social network, fediverse, ActivityPub, stories, Instagram, Mastodon]
 services:
   - { name: Web page, path: /, icon: globe }
