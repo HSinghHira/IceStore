@@ -1,6 +1,7 @@
 ---
 site: https://docs.openreader.richardr.dev/
 source: https://github.com/richardr1126/openreader
+screenshots: [Reader, Library, Add documents]
 keywords: [text to speech, TTS, audiobooks, PDF, EPUB, read aloud, Kokoro, Speechify, NaturalReader]
 services:
   - { name: Web page, path: /, icon: globe }
