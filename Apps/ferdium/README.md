@@ -1,6 +1,7 @@
 ---
 site: https://ferdium.org/
 source: https://github.com/linuxserver/docker-ferdium
+screenshots: [Workspaces, Services]
 keywords: [ferdium, messaging, all-in-one messenger, slack, whatsapp, Franz, Rambox]
 variables:
   - name: CUSTOM_USER
