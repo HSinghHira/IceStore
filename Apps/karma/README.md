@@ -1,6 +1,7 @@
 ---
 site: https://github.com/prymitive/karma
 source: https://github.com/prymitive/karma
+screenshots: [Alert grid, Alert groups, Silences]
 keywords: [karma, alertmanager, prometheus, alerts, dashboard, monitoring]
 ---
 
