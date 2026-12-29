@@ -1,6 +1,7 @@
 ---
 site: https://www.admidio.org/
 source: https://github.com/Admidio/admidio
+screenshots: [Overview, Members list, Photos]
 keywords: [member management, club, association, membership, events, crm, organization, mailing list, ClubExpress, Wild Apricot]
 services:
   - { name: Web page, path: /, icon: globe }
