@@ -1,6 +1,7 @@
 ---
 site: https://flarum.org
 source: https://github.com/flarum/flarum
+screenshots: [Discussions]
 keywords: [forum, community, discussion, message board, Discourse, phpBB, NodeBB]
 services:
   - { name: Web page, path: /, icon: globe }
