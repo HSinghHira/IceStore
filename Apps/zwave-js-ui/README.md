@@ -1,6 +1,7 @@
 ---
 site: https://zwave-js.github.io/zwave-js-ui/
 source: https://github.com/zwave-js/zwave-js-ui
+screenshots: [Control panel, Light mode, Debug]
 keywords: [z-wave, zwave, smart home, home assistant, mqtt, home automation, usb stick]
 variables:
   - name: SESSION_SECRET
