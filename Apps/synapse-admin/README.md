@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Awesome-Technologies/synapse-admin
 source: https://github.com/Awesome-Technologies/synapse-admin
+screenshots: [Admin views]
 keywords: [synapse admin, matrix, synapse, admin panel, users, rooms, element]
 ---
 
