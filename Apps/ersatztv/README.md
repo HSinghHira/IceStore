@@ -1,4 +1,5 @@
 ---
+screenshots: [Channel guide]
 site: https://ersatztv.org/
 keywords: [live tv, iptv, tv channels, epg, plex, jellyfin, Pseudotv]
 services:
