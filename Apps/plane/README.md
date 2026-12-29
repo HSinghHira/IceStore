@@ -1,6 +1,7 @@
 ---
 site: https://plane.so
 source: https://github.com/makeplane/plane
+screenshots: [Board, Timeline, Analytics, Cycles]
 keywords: [project management, issues, kanban, sprints, roadmap, Jira, Linear, Asana]
 services:
   - { name: Web page, path: /, icon: globe }
