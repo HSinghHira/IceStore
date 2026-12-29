@@ -1,6 +1,7 @@
 ---
 site: https://modrinth.com/app
 source: https://github.com/linuxserver/docker-modrinth
+screenshots: [Home, Instance]
 keywords: [modrinth, minecraft, launcher, mods, modpacks, game]
 variables:
   - name: CUSTOM_USER
