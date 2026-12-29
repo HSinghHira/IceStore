@@ -1,6 +1,7 @@
 ---
 site: https://github.com/theotherp/nzbhydra2
 source: https://github.com/theotherp/nzbhydra2
+screenshots: [Search results, Search, Search history, Config]
 keywords: [nzbhydra, usenet, nzb, indexers, sonarr, radarr, meta search, prowlarr]
 ---
 
