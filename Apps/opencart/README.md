@@ -1,6 +1,7 @@
 ---
 site: https://www.opencart.com/
 source: https://github.com/opencart/opencart
+screenshots: [Admin dashboard, Products]
 keywords: [ecommerce, online shop, store, shopping cart, PHP, Shopify, WooCommerce, PrestaShop]
 services:
   - { name: Web page, path: /, icon: globe }
