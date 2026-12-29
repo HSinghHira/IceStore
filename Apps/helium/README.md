@@ -1,6 +1,7 @@
 ---
 site: https://helium.computer/
 source: https://github.com/linuxserver/docker-helium
+screenshots: [Browsing, Dark theme]
 keywords: [helium, browser, web browser, chromium, privacy, ad blocker, remote browser]
 variables:
   - name: CUSTOM_USER
