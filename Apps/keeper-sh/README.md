@@ -1,6 +1,7 @@
 ---
 site: https://keeper.sh
 source: https://github.com/ridafkih/keeper.sh
+screenshots: [Dashboard, Light mode]
 keywords: [calendar, calendar sync, caldav, google calendar, outlook, ical, scheduling, mcp, Reclaim, OneCal]
 services:
   - { name: Web page, path: /, icon: globe }
