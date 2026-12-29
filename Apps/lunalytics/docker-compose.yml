@@ -1,0 +1,143 @@
+name: lunalytics
+
+services:
+  lunalytics:
+    image: ksjaay/lunalytics:0.10.24
+    container_name: lunalytics
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2308
+        published: "8562"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 2308 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lunalytics/icon.png
+    x-casaos:
+      id: com.icestore.lunalytics
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "2308"
+          description:
+            en_US: >-
+              Lunalytics web page (http), published on
+              host as 8562
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The Lunalytics settings file and database.
+              Back this folder up.
+        - container: /app/logs
+          description:
+            en_US: >-
+              Lunalytics log files.
+
+x-casaos:
+  id: com.icestore.lunalytics
+  architectures:
+    - amd64
+    - arm64
+  main: lunalytics
+  author: HSinghHira
+  category: Networking
+  developer: "KSJaay"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lunalytics/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lunalytics/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lunalytics/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lunalytics/screenshot-1.png
+  title:
+    en_US: Lunalytics
+  tagline:
+    en_US: Uptime monitoring with status pages, incidents and alerts.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/lunalytics/](https://icestore.app/app/lunalytics/) for full details
+
+      Lunalytics watches your websites, servers and containers and
+      tells you when one goes down. It checks HTTP, TCP, ping, DNS
+      and Docker, keeps response time charts, and has status pages
+      you can share and incident notes for your users.
+
+
+      **Features**
+
+
+      - Monitors for HTTP(S), TCP, ping, JSON queries, DNS and Docker containers
+
+      - Response time charts, uptime and certificate expiry
+
+      - Status pages you can design and share
+
+      - Incident management for outages
+
+      - Alerts to Discord, Slack, Telegram, Pushover, Home Assistant, Apprise and webhooks
+
+      - Several users with roles, and sign-in with OIDC, Google, GitHub or Discord
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8562 in your browser.
+
+      2. Follow the setup steps and make the owner account.
+
+      3. Click Add Monitor and type the address to watch.
+
+      4. Add a notification so you hear when something goes down.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open http://[ZIMAOS-IP-ADDRESS]:8562 right after
+        installing. The first person to open it makes the owner
+        account.
+
+        2. Lunalytics is still in beta, so things can change
+        between versions.
+  index: /
+  port_map: "8562"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.10.24"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ksjaay/lunalytics 0.10.24
+  repo: "https://github.com/KSJaay/Lunalytics"
+  support: "https://github.com/KSJaay/Lunalytics/issues"
+  docs: "https://lunalytics.xyz"
