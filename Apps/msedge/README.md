@@ -1,6 +1,7 @@
 ---
 site: https://www.microsoft.com/edge
 source: https://github.com/linuxserver/docker-msedge
+screenshots: [New tab, Desktop and mobile]
 keywords: [microsoft edge, edge, browser, web browser, chromium, remote browser]
 variables:
   - name: CUSTOM_USER
