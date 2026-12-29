@@ -1,6 +1,7 @@
 ---
 site: https://github.com/redlib-org/redlib
 source: https://github.com/redlib-org/redlib
+screenshots: [Subreddit]
 keywords: [reddit, privacy, front-end, alternative front-end, libreddit, Teddit, Reddit]
 services:
   - { name: Web page, path: /, icon: globe }
