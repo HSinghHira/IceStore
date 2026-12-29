@@ -1,6 +1,7 @@
 ---
 site: https://www.thunderbird.net/
 source: https://github.com/linuxserver/docker-thunderbird
+screenshots: [Mail, Calendar]
 keywords: [thunderbird, email, mail client, calendar, mozilla]
 variables:
   - name: CUSTOM_USER
