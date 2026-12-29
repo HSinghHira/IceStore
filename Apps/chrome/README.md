@@ -1,6 +1,7 @@
 ---
 site: https://www.google.com/chrome/
 source: https://github.com/linuxserver/docker-chrome
+screenshots: [New tab]
 keywords: [chrome, google chrome, browser, web browser]
 variables:
   - name: CUSTOM_USER
