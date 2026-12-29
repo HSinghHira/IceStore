@@ -1,6 +1,7 @@
 ---
 site: https://swagger.io/tools/swagger-ui/
 source: https://github.com/swagger-api/swagger-ui
+screenshots: [API docs, Operation details]
 keywords: [swagger ui, openapi, api docs, swagger, rest api, documentation]
 variables:
   - name: URLS
