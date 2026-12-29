@@ -1,6 +1,7 @@
 ---
 site: https://www.maltego.com/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Graph view]
 keywords: [maltego, osint, link analysis, investigation, security, graph]
 variables:
   - name: VNC_PW
