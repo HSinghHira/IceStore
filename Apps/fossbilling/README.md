@@ -1,6 +1,7 @@
 ---
 site: https://fossbilling.org/
 source: https://github.com/FOSSBilling/FOSSBilling
+screenshots: [Admin dashboard, Client area]
 keywords: [billing, invoicing, hosting, client management, whmcs, payments, helpdesk, WHMCS, Blesta]
 services:
   - { name: Client area, path: /, icon: globe }
