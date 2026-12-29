@@ -1,6 +1,7 @@
 ---
 site: https://gwfh.mranftl.com
 source: https://github.com/majodev/google-webfonts-helper
+screenshots: [Font picker]
 keywords: [fonts, web fonts, typography, css, font download, Google Fonts, privacy]
 services:
   - { name: Web page, path: /, icon: globe }
