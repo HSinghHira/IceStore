@@ -1,6 +1,7 @@
 ---
 site: https://gitbucket.github.io
 source: https://github.com/gitbucket/gitbucket
+screenshots: [Repository, Issues]
 keywords: [git, git hosting, pull requests, issues, wiki, scala, GitHub, Gitea, GitLab]
 services:
   - { name: Web page, path: /, icon: globe }
