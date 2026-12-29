@@ -1,6 +1,7 @@
 ---
 site: https://kerberos.io/
 source: https://github.com/kerberos-io/agent
+screenshots: [Dashboard, Login]
 keywords: [kerberos, nvr, cctv, video surveillance, ip camera, rtsp, security camera]
 variables:
   - name: AGENT_USERNAME
