@@ -1,6 +1,7 @@
 ---
 site: https://0xerr0r.github.io/blocky/
 source: https://github.com/0xERR0R/blocky
+screenshots: [Dashboard, Query stats]
 keywords: [dns, ad blocker, dns proxy, dns over https, network filter, Pi-hole, AdGuard Home]
 variables:
   - name: BLOCKY_CONFIG_FILE
