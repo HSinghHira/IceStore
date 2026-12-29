@@ -1,6 +1,7 @@
 ---
 site: https://elasticvue.com/
 source: https://github.com/cars10/elasticvue
+screenshots: [Dashboard, Indices, REST, Dark mode]
 keywords: [elasticvue, elasticsearch, opensearch, gui, search, admin, kibana]
 variables:
   - name: ELASTICVUE_CLUSTERS
