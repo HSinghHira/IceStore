@@ -1,5 +1,6 @@
 ---
 source: https://github.com/misterunknown/ifm
+screenshots: [Files, Upload]
 keywords: [file manager, files, upload, file explorer, archive, web file manager, File Browser, Tiny File Manager]
 services:
   - { name: Web page, path: /, icon: globe }
