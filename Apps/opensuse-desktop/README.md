@@ -1,6 +1,7 @@
 ---
 site: https://www.opensuse.org/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Welcome]
 keywords: [opensuse, suse, linux desktop, leap, xfce, web desktop]
 variables:
   - name: VNC_PW
