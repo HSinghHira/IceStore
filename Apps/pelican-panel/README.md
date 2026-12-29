@@ -1,6 +1,7 @@
 ---
 site: https://pelican.dev
 source: https://github.com/pelican-dev/panel
+screenshots: [Modpack browser, Plugins, Server status]
 keywords: [game server, panel, Minecraft, hosting, Pterodactyl, server manager]
 services:
   - { name: Web page, path: /, icon: globe }
