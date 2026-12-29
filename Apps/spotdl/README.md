@@ -1,6 +1,7 @@
 ---
 site: https://spotdl.readthedocs.io/
 source: https://github.com/spotDL/spotify-downloader
+screenshots: [Web UI]
 keywords: [spotdl, spotify, music downloader, youtube music, mp3, playlists]
 ---
 
