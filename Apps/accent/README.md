@@ -1,6 +1,7 @@
 ---
 site: https://www.accent.reviews/
 source: https://github.com/mirego/accent
+screenshots: [Dashboard, Dark mode]
 keywords: [translation, localization, i18n, l10n, translation management, gettext, Crowdin, Lokalise, Transifex]
 services:
   - { name: Web page, path: /, icon: globe }
