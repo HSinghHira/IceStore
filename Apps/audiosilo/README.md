@@ -1,6 +1,7 @@
 ---
 site: https://audiosilo.app
 source: https://github.com/linuxserver/docker-audiosilo
+screenshots: [Home, Dark mode, Series]
 keywords: [audiosilo, audiobooks, audiobook server, podcasts, audible, audiobookshelf]
 ---
 
