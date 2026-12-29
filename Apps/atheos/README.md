@@ -1,6 +1,7 @@
 ---
 site: https://www.atheos.io/
 source: https://github.com/Atheos/Atheos
+screenshots: [Editor]
 keywords: [IDE, code editor, web IDE, programming, git, Codiad, VS Code, code-server]
 services:
   - { name: Web page, path: /, icon: globe }
