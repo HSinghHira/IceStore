@@ -1,6 +1,7 @@
 ---
 site: https://freefilesync.org/
 source: https://github.com/jlesage/docker-freefilesync
+screenshots: [Compare, Synchronizing, Sync settings]
 keywords: [freefilesync, sync, backup, mirror, folder compare, rsync]
 variables:
   - name: WEB_AUTHENTICATION_USERNAME
