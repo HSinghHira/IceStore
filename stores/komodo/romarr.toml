@@ -1,0 +1,66 @@
+# ROMarr from IceStore (https://icestore.app/app/romarr/).
+# Generated from Apps/romarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "romarr"
+description = "The *arr for games. Find, verify and organise your game library."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8564/"]
+file_contents = '''
+# Generated from Apps/romarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/romarr.yml.
+name: romarr
+services:
+  romarr:
+    image: ghcr.io/blizzhacker/romarr:1.32.5
+    container_name: romarr
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - UMASK=002
+    - LIBRARY_KIND=folder
+    - LIBRARY_PATH=/roms
+    ports:
+    - target: 6868
+      published: '8564'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Games
+      target: /roms
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DOWNLOADS_PATH}
+      target: /downloads
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DOWNLOADS_PATH=/srv/downloads
+MEDIA_PATH=/srv/media
+'''

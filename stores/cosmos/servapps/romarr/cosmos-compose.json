@@ -1,0 +1,62 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "ROMarr opens on port 8564 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/romarr/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/blizzhacker/romarr:1.32.5",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "UMASK=002",
+        "LIBRARY_KIND=folder",
+        "LIBRARY_PATH=/roms"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/romarr/icon.png"
+      },
+      "ports": [
+        "8564:6868/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/config",
+          "Target": "/config"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Games",
+          "Target": "/roms"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/downloads",
+          "Target": "/downloads"
+        }
+      ],
+      "stop_grace_period": 60,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:6868",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

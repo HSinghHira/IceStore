@@ -1,0 +1,55 @@
+# Planning Poker from IceStore (https://icestore.app/app/planning-poker/).
+# Generated from Apps/planning-poker/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "planning-poker"
+description = "Planning poker for scrum teams, with no accounts."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8557/"]
+file_contents = '''
+# Generated from Apps/planning-poker/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/planning-poker.yml.
+name: planning-poker
+services:
+  planning-poker:
+    image: axeleroy/self-host-planning-poker:1.2.1
+    container_name: planning-poker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8000
+      published: '8557'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget --no-verbose --tries=1 --spider http://127.0.0.1:8000 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
