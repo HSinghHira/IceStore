@@ -1,6 +1,7 @@
 ---
 site: https://www.rawtherapee.com/
 source: https://github.com/linuxserver/docker-rawtherapee
+screenshots: [Editor, File browser, Editing]
 keywords: [rawtherapee, raw, photo editor, photography]
 variables:
   - name: CUSTOM_USER
