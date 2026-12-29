@@ -1,6 +1,7 @@
 ---
 site: https://github.com/amanharwara/altus
 source: https://github.com/linuxserver/docker-altus
+screenshots: [Chat, Settings, Themes]
 keywords: [altus, whatsapp, messaging, chat, whatsapp web]
 variables:
   - name: CUSTOM_USER
