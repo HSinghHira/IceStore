@@ -1,6 +1,7 @@
 ---
 site: https://dictionarry.dev/
 source: https://github.com/Dictionarry-Hub/profilarr
+screenshots: [Profiles, Dark mode]
 keywords: [profilarr, sonarr, radarr, quality profiles, custom formats, trash guides]
 ---
 
