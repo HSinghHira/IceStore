@@ -1,6 +1,7 @@
 ---
 site: https://nodebb.org
 source: https://github.com/NodeBB/NodeBB
+screenshots: [Categories, Desktop and mobile]
 keywords: [forum, community, discussion, message board, chat, Discourse, Flarum]
 services:
   - { name: Web page, path: /, icon: globe }
