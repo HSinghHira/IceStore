@@ -1,6 +1,7 @@
 ---
 site: https://bitwarden.com/
 source: https://github.com/bitwarden/server
+screenshots: [Web vault]
 keywords: [password manager, passwords, vault, two factor, LastPass, 1Password, Vaultwarden]
 variables:
   - name: BW_DB_SERVER
