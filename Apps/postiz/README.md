@@ -1,6 +1,7 @@
 ---
 site: https://postiz.com
 source: https://github.com/gitroomhq/postiz-app
+screenshots: [Calendar]
 keywords: [social media, scheduler, posts, marketing, X, LinkedIn, Buffer, Hootsuite]
 services:
   - { name: Web page, path: /, icon: globe }
