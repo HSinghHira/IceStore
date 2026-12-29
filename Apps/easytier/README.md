@@ -1,6 +1,7 @@
 ---
 site: https://easytier.cn/en/
 source: https://github.com/EasyTier/EasyTier
+screenshots: [Node info, Network setup]
 keywords: [vpn, mesh vpn, wireguard, p2p, nat traversal, sd-wan, Tailscale, ZeroTier]
 variables:
   - name: ADMIN_PASSWORD
