@@ -1,6 +1,7 @@
 ---
 site: https://markbeep.github.io/AudioBookRequest/
 source: https://github.com/markbeep/AudioBookRequest
+screenshots: [Search]
 keywords: [audiobookrequest, audiobooks, requests, audible, prowlarr, overseerr, audiobookshelf]
 variables:
   - name: ABR_APP__BASE_URL
