@@ -1,6 +1,7 @@
 ---
 site: https://flood.js.org/
 source: https://github.com/jesec/flood
+screenshots: [Torrents, Light mode]
 keywords: [flood, torrents, qbittorrent, transmission, deluge, rtorrent, web ui]
 ---
 
