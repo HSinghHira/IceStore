@@ -1,6 +1,7 @@
 ---
 site: https://www.globaleaks.org
 source: https://github.com/globaleaks/globaleaks-whistleblowing-software
+screenshots: [Network settings]
 keywords: [whistleblowing, anonymous reports, compliance, secure submissions, tor, ethics hotline, reporting channel]
 services:
   - { name: Web page, path: /, icon: globe }
