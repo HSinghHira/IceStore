@@ -1,5 +1,6 @@
 ---
 source: https://github.com/librespeed/speedtest
+screenshots: [Results, Start]
 keywords: [speed test, speedtest, network, wifi, bandwidth, ping, lan]
 ---
 
