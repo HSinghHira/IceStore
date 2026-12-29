@@ -1,6 +1,7 @@
 ---
 site: https://zulip.com/
 source: https://github.com/zulip/zulip
+screenshots: [Chat]
 keywords: [team chat, chat, messaging, topics, threads, Slack, Mattermost, Rocket.Chat, Discord]
 services:
   - { name: Web page, path: /, icon: globe }
