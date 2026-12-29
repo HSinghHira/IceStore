@@ -1,6 +1,7 @@
 ---
 site: https://htpc.io/
 source: https://github.com/linuxserver/docker-htpcmanager
+screenshots: [Dashboard, Movies, TV show]
 keywords: [htpc manager, dashboard, plex, sonarr, radarr, sabnzbd, home theatre]
 ---
 
