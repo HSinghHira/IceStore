@@ -1,6 +1,7 @@
 ---
 site: https://emanuelef.github.io/daily-stars-explorer/
 source: https://github.com/emanuelef/daily-stars-explorer
+screenshots: [Star history, Dark mode]
 keywords: [github stars, star history, repository stats, analytics, charts, open source trends, star-history]
 services:
   - { name: Web page, path: /, icon: globe }
