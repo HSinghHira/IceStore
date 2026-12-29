@@ -1,6 +1,7 @@
 ---
 site: https://www.keycloak.org/
 source: https://github.com/keycloak/keycloak
+screenshots: [Authentication flow]
 keywords: [keycloak, sso, single sign-on, oidc, oauth, saml, identity, authentication, Okta, Auth0]
 variables:
   - name: KC_BOOTSTRAP_ADMIN_PASSWORD
