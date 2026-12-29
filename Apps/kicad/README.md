@@ -1,6 +1,7 @@
 ---
 site: https://www.kicad.org/
 source: https://github.com/linuxserver/docker-kicad
+screenshots: [PCB editor]
 keywords: [kicad, pcb, electronics, schematic, eda]
 variables:
   - name: CUSTOM_USER
