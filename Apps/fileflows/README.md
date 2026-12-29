@@ -1,6 +1,7 @@
 ---
 site: https://fileflows.com/
 source: https://github.com/revenz/FileFlows
+screenshots: [Dashboard, Flow editor, Reporting]
 keywords: [fileflows, transcoding, ffmpeg, video converter, automation, media, tdarr]
 variables:
   - name: TempPathHost
