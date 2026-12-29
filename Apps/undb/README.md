@@ -1,6 +1,7 @@
 ---
 site: https://undb.io/
 source: https://github.com/undb-io/undb
+screenshots: [Table view, Grid]
 keywords: [undb, no-code, database, airtable, spreadsheet, kanban]
 ---
 
