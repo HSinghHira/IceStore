@@ -1,6 +1,7 @@
 ---
 site: https://www.invoiceplane.com/
 source: https://github.com/InvoicePlane/InvoicePlane
+screenshots: [Dashboard]
 keywords: [invoices, invoicing, quotes, billing, payments, clients, accounting, FreshBooks, Invoice Ninja]
 services:
   - { name: Web page, path: /, icon: globe }
