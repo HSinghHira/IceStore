@@ -1,6 +1,7 @@
 ---
 site: https://www.influxdata.com/time-series-platform/chronograf/
 source: https://github.com/influxdata/chronograf
+screenshots: [Overview]
 keywords: [chronograf, influxdb, dashboards, time series, tick stack, grafana]
 ---
 
