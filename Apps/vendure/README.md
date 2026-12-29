@@ -1,6 +1,7 @@
 ---
 site: https://vendure.io
 source: https://github.com/vendurehq/vendure
+screenshots: [Roles, Channels]
 keywords: [ecommerce, headless commerce, online shop, GraphQL, Shopify, Medusa, store, Node.js]
 variables:
   - name: SUPERADMIN_PASSWORD
