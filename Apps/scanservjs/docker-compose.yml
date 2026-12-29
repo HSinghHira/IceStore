@@ -1,0 +1,159 @@
+name: scanservjs
+
+services:
+  scanservjs:
+    image: sbs20/scanservjs:v3.3.0
+    container_name: scanservjs
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8565"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/scans
+        target: /var/lib/scanservjs/output
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/scanservjs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/dbus
+        target: /var/run/dbus
+      - type: bind
+        source: /dev
+        target: /dev
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scanservjs/icon.png
+    x-casaos:
+      id: com.icestore.scanservjs
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              scanservjs web page (http), published on
+              host as 8565
+      volumes:
+        - container: /var/lib/scanservjs/output
+          description:
+            en_US: >-
+              Your scanned files.
+        - container: /etc/scanservjs
+          description:
+            en_US: >-
+              Optional config overrides (config.local.js).
+        - container: /var/run/dbus
+          description:
+            en_US: >-
+              The system message bus, used to find network
+              scanners.
+        - container: /dev
+          description:
+            en_US: >-
+              Your box's devices, so scanservjs can reach
+              USB scanners.
+
+x-casaos:
+  id: com.icestore.scanservjs
+  architectures:
+    - amd64
+    - arm64
+  main: scanservjs
+  author: HSinghHira
+  category: Productivity
+  developer: "sbs20"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scanservjs/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scanservjs/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/scanservjs/screenshot-1.png
+  title:
+    en_US: scanservjs
+  tagline:
+    en_US: Scan from any browser on the scanner you already own.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/scanservjs/](https://icestore.app/app/scanservjs/) for full details
+
+      scanservjs puts a web page in front of your scanner. Plug a
+      USB scanner into your ZimaOS box, or use one on your
+      network, and scan from a phone, tablet or computer. Pick the
+      area, resolution and mode, preview, then save as PDF, JPG,
+      PNG or text with OCR.
+
+
+      **Features**
+
+
+      - Works with any SANE scanner, by USB or over the network (AirScan, PIXMA, saned)
+
+      - Preview and crop before you scan
+
+      - Save as PDF, JPG, PNG, TIF or text with OCR
+
+      - Batch mode with the document feeder or by flipping pages
+
+      - Filters, many languages and a REST API
+
+
+      **How to use?**
+
+
+      1. Plug your scanner into the ZimaOS box, or turn on a network scanner.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8565 in your browser.
+
+      3. Pick your scanner, then click Preview.
+
+      4. Drag the box around the part you want and click Scan.
+
+      5. Open Files to download your scans.
+  tips:
+    before_install:
+      en_US: >-
+        1. scanservjs runs with full access to your box's
+        devices, so it can reach USB scanners.
+
+        2. It has no login, so anyone on your network can scan
+        and download scans.
+
+        3. A network scanner it can't find by itself goes in
+        AIRSCAN_DEVICES, PIXMA_HOSTS or SANED_NET_HOSTS.
+
+        4. More settings are listed on the scanservjs page at
+        https://icestore.app/app/scanservjs/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8565"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.3.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on sbs20/scanservjs v3.3.0
+  repo: "https://github.com/sbs20/scanservjs"
+  support: "https://github.com/sbs20/scanservjs/issues"
+  docs: "https://github.com/sbs20/scanservjs/tree/master/docs"
