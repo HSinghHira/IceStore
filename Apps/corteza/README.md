@@ -1,6 +1,7 @@
 ---
 site: https://cortezaproject.org
 source: https://github.com/cortezaproject/corteza
+screenshots: [Home, Charts, Calendar]
 keywords: [low code, no code, crm, business apps, workflow, records, Salesforce, Airtable, Budibase]
 services:
   - { name: Web page, path: /, icon: globe }
