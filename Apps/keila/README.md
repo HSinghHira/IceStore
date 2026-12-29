@@ -1,6 +1,7 @@
 ---
 site: https://www.keila.io
 source: https://github.com/pentacent/keila
+screenshots: [Campaign editor, Block editor, Markdown editor]
 keywords: [newsletter, email marketing, campaigns, mailing list, sign-up forms, Mailchimp, Listmonk, Sendy]
 services:
   - { name: Web page, path: /, icon: globe }
