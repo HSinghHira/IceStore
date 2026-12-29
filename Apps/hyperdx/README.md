@@ -1,6 +1,7 @@
 ---
 site: https://www.hyperdx.io/
 source: https://github.com/hyperdxio/hyperdx
+screenshots: [Service health, Log search, Traces, Sessions]
 keywords: [hyperdx, clickstack, observability, logs, traces, opentelemetry, datadog]
 ---
 
