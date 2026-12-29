@@ -1,6 +1,7 @@
 ---
 site: https://www.audacityteam.org/
 source: https://github.com/linuxserver/docker-audacity
+screenshots: [Editor]
 keywords: [audacity, audio editor, sound, recording, podcast]
 variables:
   - name: CUSTOM_USER
