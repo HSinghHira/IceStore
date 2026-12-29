@@ -1,6 +1,7 @@
 ---
 site: https://ariang.mayswind.net/
 source: https://github.com/hurlenko/aria2-ariang-docker
+screenshots: [Downloads, Task details]
 keywords: [aria2, ariang, download manager, bittorrent, downloads, magnet]
 variables:
   - name: BASIC_AUTH_USERNAME
