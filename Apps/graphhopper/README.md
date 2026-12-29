@@ -1,6 +1,7 @@
 ---
 site: https://www.graphhopper.com/
 source: https://github.com/graphhopper/graphhopper
+screenshots: [Route planning, Public transit, Isochrone]
 keywords: [routing, route planner, directions, openstreetmap, maps, navigation, Google Maps]
 variables:
   - name: GRAPH
