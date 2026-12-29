@@ -1,6 +1,7 @@
 ---
 site: https://zammad.org
 source: https://github.com/zammad/zammad
+screenshots: [Dashboard]
 keywords: [helpdesk, support, tickets, customer service, email, knowledge base, Zendesk, Freshdesk]
 services:
   - { name: Web page, path: /, icon: globe }
