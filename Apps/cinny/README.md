@@ -1,6 +1,7 @@
 ---
 site: https://cinny.in/
 source: https://github.com/cinnyapp/cinny
+screenshots: [Chat, Room]
 keywords: [cinny, matrix, chat, messaging, element, client]
 ---
 
