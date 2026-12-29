@@ -1,6 +1,7 @@
 ---
 site: https://github.com/cstaelen/tidarr
 source: https://github.com/cstaelen/tidarr
+screenshots: [Search results, Home]
 keywords: [tidarr, tidal, music downloader, flac, hi-res, lidarr]
 variables:
   - name: ADMIN_PASSWORD
