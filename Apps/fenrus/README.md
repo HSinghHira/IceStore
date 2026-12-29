@@ -1,6 +1,7 @@
 ---
 site: https://github.com/revenz/Fenrus
 source: https://github.com/revenz/Fenrus
+screenshots: [Dashboard, Home, Login]
 keywords: [fenrus, dashboard, home page, start page, smart apps, homer, heimdall]
 ---
 
