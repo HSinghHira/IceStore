@@ -1,6 +1,7 @@
 ---
 site: https://www.inbucket.org/
 source: https://github.com/inbucket/inbucket
+screenshots: [Mailbox]
 keywords: [inbucket, smtp, email testing, mail catcher, mailhog, developer]
 variables:
   - name: INBUCKET_STORAGE_RETENTIONPERIOD
