@@ -1,6 +1,7 @@
 ---
 site: https://farmos.org
 source: https://github.com/farmOS/farmOS
+screenshots: [Dashboard]
 keywords: [farm, agriculture, record keeping, gardening, livestock, crops, harvest, map, homestead]
 services:
   - { name: Web page, path: /, icon: globe }
