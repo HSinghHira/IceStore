@@ -1,6 +1,7 @@
 ---
 site: https://rockylinux.org/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Desktop]
 keywords: [rocky linux, linux desktop, rhel, enterprise linux, xfce, web desktop]
 variables:
   - name: VNC_PW
