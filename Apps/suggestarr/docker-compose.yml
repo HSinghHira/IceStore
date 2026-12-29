@@ -1,0 +1,148 @@
+name: suggestarr
+
+services:
+  suggestarr:
+    image: ghcr.io/giuseppe99barchetta/suggestarr:v3.9.0
+    container_name: suggestarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SUGGESTARR_PORT=5000
+      - LOG_LEVEL=info
+    ports:
+      - target: 5000
+        published: "8586"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config/config_files
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5000/api/health/live || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/icon.png
+    x-casaos:
+      id: com.icestore.suggestarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: SUGGESTARR_PORT
+          description:
+            en_US: >-
+              The port inside the container. Leave it.
+        - container: LOG_LEVEL
+          description:
+            en_US: >-
+              How much SuggestArr writes to its log
+              (debug, info, warning, error).
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              SuggestArr web page (http), published on
+              host as 8586
+      volumes:
+        - container: /app/config/config_files
+          description:
+            en_US: >-
+              SuggestArr settings and its SQLite database.
+              Back this folder up.
+
+x-casaos:
+  id: com.icestore.suggestarr
+  architectures:
+    - amd64
+    - arm64
+  main: suggestarr
+  author: HSinghHira
+  category: Media
+  developer: "giuseppe99barchetta"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/suggestarr/screenshot-1.png
+  title:
+    en_US: SuggestArr
+  tagline:
+    en_US: Finds films and shows like the ones you watch and requests them for you.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/suggestarr/](https://icestore.app/app/suggestarr/) for full details
+
+      SuggestArr looks at what each person watches on Jellyfin,
+      Plex or Emby, finds similar films and shows on TMDb and
+      sends them as requests to Seerr, or straight to Radarr and
+      Sonarr. You can approve suggestions first, run jobs on a
+      schedule, import lists and search with plain words through
+      an AI model.
+
+
+      **Features**
+
+
+      - Recommendations from each user's watch history on Jellyfin, Plex or Emby
+
+      - Requests to Seerr, or straight to Radarr and Sonarr
+
+      - Approval queue before anything is requested
+
+      - Scheduled jobs for discovery, recommendations, Trakt and public lists
+
+      - AI search in plain words with any OpenAI-compatible model
+
+      - SQLite, PostgreSQL or MySQL, with users and roles
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8586 in your browser.
+
+      2. Follow the setup wizard and make the admin account.
+
+      3. Add your TMDb API key, your media server and Seerr or Radarr and Sonarr.
+
+      4. Open Jobs and create your first recommendation job.
+  tips:
+    before_install:
+      en_US: >-
+        1. You need a free TMDb API key. Get one at
+        https://www.themoviedb.org/settings/api
+
+        2. Use your ZimaOS address for the other apps, not
+        localhost.
+  index: /
+  port_map: "8586"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.9.0"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/giuseppe99barchetta/suggestarr v3.9.0
+  repo: "https://github.com/giuseppe99barchetta/SuggestArr"
+  support: "https://github.com/giuseppe99barchetta/SuggestArr/issues"
+  docs: "https://github.com/giuseppe99barchetta/SuggestArr/blob/main/docs/INSTALLATION.md"
