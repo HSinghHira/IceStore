@@ -1,6 +1,7 @@
 ---
 site: https://github.com/jeffvli/feishin
 source: https://github.com/jeffvli/feishin
+screenshots: [Album, Now playing, Artist]
 keywords: [feishin, music player, navidrome, jellyfin, subsonic, opensubsonic, web player]
 variables:
   - name: SERVER_NAME
