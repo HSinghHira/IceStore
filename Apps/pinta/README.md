@@ -1,6 +1,7 @@
 ---
 site: https://www.pinta-project.com/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Editor, Effects]
 keywords: [pinta, image editor, paint, drawing, paint.net, graphics]
 variables:
   - name: VNC_PW
