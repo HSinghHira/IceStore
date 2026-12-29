@@ -1,6 +1,7 @@
 ---
 site: https://www.sonatype.com/products/sonatype-nexus-oss
 source: https://github.com/sonatype/nexus-public
+screenshots: [Browse]
 keywords: [nexus, artifact repository, maven, npm, docker registry, pypi, proxy, Artifactory]
 variables:
   - name: INSTALL4J_ADD_VM_PARAMS
