@@ -1,0 +1,155 @@
+name: chaptarr
+
+services:
+  chaptarr:
+    image: chaptarr/chaptarr:0.9.1002
+    container_name: chaptarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8789
+        published: "8585"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8789/ping || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/chaptarr/icon.png
+    x-casaos:
+      id: com.icestore.chaptarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID Chaptarr runs as. It is filled
+              in from ZimaOS. Leave it.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID Chaptarr runs as. It is filled
+              in from ZimaOS. Leave it.
+      ports:
+        - container: "8789"
+          description:
+            en_US: >-
+              Chaptarr web page (http), published on host
+              as 8585
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The Chaptarr database and config.xml. Back
+              this folder up.
+        - container: /DATA
+          description:
+            en_US: >-
+              Your ZimaOS data folder, for your book
+              library and your downloads.
+
+x-casaos:
+  id: com.icestore.chaptarr
+  architectures:
+    - amd64
+    - arm64
+  main: chaptarr
+  author: HSinghHira
+  category: Media
+  developer: "Chaptarr"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/chaptarr/icon.png
+  title:
+    en_US: Chaptarr
+  tagline:
+    en_US: Audiobook and eBook collection manager, a Readarr fork for both in one place.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/chaptarr/](https://icestore.app/app/chaptarr/) for full details
+
+      Chaptarr watches for new books by the authors you follow,
+      finds them through your indexers, sends them to your
+      download client and files them in your library with rich
+      metadata. It keeps audiobook and eBook editions of the same
+      title side by side, with narrators and editions, in one
+      instance.
+
+
+      **Features**
+
+
+      - Audiobooks and eBooks in one library, with both editions of a title
+
+      - Its own metadata pipeline with narrators, editions and series
+
+      - Works with Prowlarr, usenet and torrent indexers and download clients
+
+      - Automatic search, import and renaming
+
+      - Calendar, wanted list and history like the other arr apps
+
+      - SQLite by default, PostgreSQL if you want
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8585 in your browser.
+
+      2. Set up a login under Settings, General.
+
+      3. Add a root folder for books under /DATA, then your indexers and download client.
+
+      4. Search for an author and add them.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your whole /DATA folder is shared with Chaptarr, so
+        pick your books folder and downloads folder from there.
+
+        2. Chaptarr is not part of the Servarr team and does not
+        use Readarr's metadata.
+
+        3. More settings are listed on the Chaptarr page at
+        https://icestore.app/app/chaptarr/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8585"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.9.1002"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on chaptarr/chaptarr 0.9.1002
+  repo: "https://github.com/Chaptarr/chaptarr"
+  support: "https://github.com/Chaptarr/chaptarr/issues"
+  docs: "https://github.com/Chaptarr/chaptarr"
