@@ -1,6 +1,7 @@
 ---
 site: https://wbo.ophir.dev
 source: https://github.com/lovasoa/whitebophir
+screenshots: [Whiteboard, Shared board]
 keywords: [whiteboard, drawing, collaboration, sketch, brainstorming, Miro, Excalidraw]
 variables:
   - name: AUTH_SECRET_KEY
