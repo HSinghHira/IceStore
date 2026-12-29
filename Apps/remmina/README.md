@@ -1,6 +1,7 @@
 ---
 site: https://remmina.org/
 source: https://github.com/linuxserver/docker-remmina
+screenshots: [Remote desktop]
 keywords: [remmina, rdp, vnc, remote desktop, ssh]
 variables:
   - name: CUSTOM_USER
