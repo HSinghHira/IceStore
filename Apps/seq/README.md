@@ -1,6 +1,7 @@
 ---
 site: https://datalust.co/seq
 source: https://github.com/datalust/seq-tickets
+screenshots: [Log search, Light mode, Errors]
 keywords: [seq, logs, structured logging, serilog, opentelemetry, log search]
 variables:
   - name: SEQ_FIRSTRUN_ADMINPASSWORD
