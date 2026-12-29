@@ -1,6 +1,7 @@
 ---
 site: https://filegator.io
 source: https://github.com/filegator/filegator
+screenshots: [Files, Read only view]
 keywords: [file manager, files, file sharing, users, ftp]
 variables:
   - name: FILEGATOR_ADMIN_PASSWORD
