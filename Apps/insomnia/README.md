@@ -1,6 +1,7 @@
 ---
 site: https://insomnia.rest/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Welcome, Request editor, New project]
 keywords: [insomnia, api client, rest, graphql, grpc, postman]
 variables:
   - name: VNC_PW
