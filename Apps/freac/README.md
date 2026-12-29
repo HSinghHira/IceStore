@@ -1,6 +1,7 @@
 ---
 site: https://www.freac.org/
 source: https://github.com/jlesage/docker-freac
+screenshots: [Main window]
 keywords: [freac, audio converter, cd ripper, flac, mp3, opus]
 variables:
   - name: WEB_AUTHENTICATION_USERNAME
