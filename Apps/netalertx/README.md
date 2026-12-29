@@ -1,6 +1,7 @@
 ---
 site: https://netalertx.com
 source: https://github.com/netalertx/NetAlertX
+screenshots: [Devices, Network tree, Presence, Settings]
 keywords: [network scanner, device discovery, intrusion detection, network monitoring, alerts, Fing]
 variables:
   - name: LISTEN_ADDR
