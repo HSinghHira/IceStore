@@ -1,6 +1,7 @@
 ---
 site: https://doccano.github.io/doccano/
 source: https://github.com/doccano/doccano
+screenshots: [Entity labeling]
 keywords: [doccano, annotation, labeling, nlp, machine learning, dataset, ner]
 variables:
   - name: ADMIN_USERNAME
