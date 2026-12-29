@@ -1,6 +1,7 @@
 ---
 site: https://docs.unmanic.app/
 source: https://github.com/Unmanic/unmanic
+screenshots: [Dashboard, History, Plugins]
 keywords: [unmanic, transcoding, ffmpeg, video converter, library optimizer, media, tdarr]
 ---
 
