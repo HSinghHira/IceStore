@@ -1,0 +1,196 @@
+name: foldergram
+
+services:
+  foldergram:
+    image: ghcr.io/foldergram/foldergram:1.4.2
+    container_name: foldergram
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - INITIAL_ADMIN_PASSWORD=
+      - IMAGE_DETAIL_SOURCE=preview
+      - DERIVATIVE_MODE=eager
+    ports:
+      - target: 4141
+        published: "8561"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/Gallery
+        target: /app/data/gallery
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/data/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/thumbnails
+        target: /app/data/thumbnails
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/previews
+        target: /app/data/previews
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/hls-cache
+        target: /app/data/hls-cache
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/foldergram/icon.png
+    x-casaos:
+      id: com.icestore.foldergram
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: INITIAL_ADMIN_PASSWORD
+          description:
+            en_US: >-
+              Optional. A password for Foldergram, used on
+              the first start only. Leave it empty for no
+              password; you can set one later in Settings.
+        - container: IMAGE_DETAIL_SOURCE
+          description:
+            en_US: >-
+              preview shows the smaller copies Foldergram
+              makes when you open a photo; original shows
+              the file itself.
+        - container: DERIVATIVE_MODE
+          description:
+            en_US: >-
+              eager makes the small copies during the
+              scan; lazy makes them the first time each
+              photo is opened.
+      ports:
+        - container: "4141"
+          description:
+            en_US: >-
+              Foldergram web page (http), published on
+              host as 8561
+      volumes:
+        - container: /app/data/gallery
+          description:
+            en_US: >-
+              Your photo and video folders. Each folder
+              with media in it becomes a profile.
+        - container: /app/data/db
+          description:
+            en_US: >-
+              The Foldergram database, likes and
+              collections. Back this folder up.
+        - container: /app/data/thumbnails
+          description:
+            en_US: >-
+              Small copies of your photos. Foldergram can
+              make these again.
+        - container: /app/data/previews
+          description:
+            en_US: >-
+              Medium copies of your photos. Foldergram can
+              make these again.
+        - container: /app/data/hls-cache
+          description:
+            en_US: >-
+              Temporary video pieces for streaming.
+
+x-casaos:
+  id: com.icestore.foldergram
+  architectures:
+    - amd64
+    - arm64
+  main: foldergram
+  author: HSinghHira
+  category: Media
+  developer: "Foldergram"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/foldergram/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/foldergram/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/foldergram/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/foldergram/screenshot-1.png
+  title:
+    en_US: Foldergram
+  tagline:
+    en_US: Instagram-style feed for the photo and video folders you already have.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/foldergram/](https://icestore.app/app/foldergram/) for full details
+
+      Foldergram turns your photo folders into a private,
+      Instagram-style feed. Each folder becomes a profile and each
+      photo or video a post. Scroll a home feed, watch videos as
+      reels, like and collect posts, and see photos on a map. Your
+      files stay where they are.
+
+
+      **Features**
+
+
+      - Home feed with recent, rediscover and random views
+
+      - Each folder is a profile, each file is a post
+
+      - Videos play as reels, streamed in the browser
+
+      - Likes, collections, search and places on a map
+
+      - Optional admin password and a link to Immich albums
+
+
+      **How to use?**
+
+
+      1. Put photos in folders inside /DATA/Gallery, one folder for each album.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8561 in your browser.
+
+      3. Click More, then Settings, and start a scan.
+
+      4. Scroll the home feed, or open Library to see every folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Foldergram shows the folders in /DATA/Gallery. Each
+        folder that has photos or videos in it becomes one
+        profile.
+
+        2. Set INITIAL_ADMIN_PASSWORD before the first start if
+        you want a password. Without one, anyone on your network
+        can open it, and you can still add a password later in
+        Settings.
+
+        3. The first scan of a big library takes a while,
+        because Foldergram makes small copies of every photo.
+
+        4. More settings are listed on the Foldergram page at
+        https://icestore.app/app/foldergram/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8561"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.2"
+  update_at: "2026-12-29"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/foldergram/foldergram 1.4.2
+  repo: "https://github.com/foldergram/foldergram"
+  support: "https://github.com/foldergram/foldergram/issues"
+  docs: "https://foldergram.app/docs/"
