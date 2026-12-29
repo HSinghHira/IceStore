@@ -1,6 +1,7 @@
 ---
 site: https://www.iobroker.net/
 source: https://github.com/buanet/ioBroker.docker
+screenshots: [Dashboard]
 keywords: [iobroker, smart home, home automation, iot, mqtt, zigbee, home assistant]
 variables:
   - name: PACKAGES
