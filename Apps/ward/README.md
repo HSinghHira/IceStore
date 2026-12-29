@@ -1,6 +1,7 @@
 ---
 site: https://github.com/Rudolf-Barbu/Ward
 source: https://github.com/Rudolf-Barbu/Ward
+screenshots: [Dashboard]
 keywords: [ward, server monitor, dashboard, cpu, memory, system info]
 ---
 
