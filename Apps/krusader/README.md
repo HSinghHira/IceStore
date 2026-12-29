@@ -1,6 +1,7 @@
 ---
 site: https://krusader.org/
 source: https://github.com/jlesage/docker-krusader
+screenshots: [Two panels]
 keywords: [krusader, file manager, two panel, commander, sync folders, archives]
 variables:
   - name: WEB_AUTHENTICATION_USERNAME
