@@ -65,7 +65,7 @@ variables:
     group: Fluxer (experimental)
     default: ""
     description: >-
-      Bot token from your Fluxer application. Set it to run Sylo on Fluxer too, or instead of Discord (then leave DISCORD_TOKEN blank).
+      Bot token from your Fluxer application. Set it to run Sylo on Fluxer too, or instead of Discord (then clear DISCORD_TOKEN).
   - name: FLUXER_CLIENT_ID
     group: Fluxer (experimental)
     default: ""

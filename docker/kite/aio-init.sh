@@ -41,6 +41,9 @@ case $PUBLIC_URL in https://*) SECURE_COOKIES=true ;; esac
 # ---- Discord application (required) ----
 DISCORD_ID=${KITE_DISCORD__CLIENT_ID:-}
 DISCORD_SECRET=${KITE_DISCORD__CLIENT_SECRET:-}
+# CHANGEME is the placeholder IceDash asks the person to fill in.
+case $DISCORD_ID in CHANGEME|CHANGE_ME) DISCORD_ID= ;; esac
+case $DISCORD_SECRET in CHANGEME|CHANGE_ME) DISCORD_SECRET= ;; esac
 DISCORD_READY=1
 if [ -z "$DISCORD_ID" ] || [ -z "$DISCORD_SECRET" ]; then
   DISCORD_READY=0
