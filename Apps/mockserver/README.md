@@ -1,6 +1,7 @@
 ---
 site: https://www.mock-server.com/
 source: https://github.com/mock-server/mockserver
+screenshots: [Dashboard, Request log, Expectations]
 keywords: [mockserver, api mocking, testing, http mock, proxy, wiremock]
 variables:
   - name: MOCKSERVER_LOG_LEVEL
