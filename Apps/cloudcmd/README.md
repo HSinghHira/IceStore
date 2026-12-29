@@ -1,6 +1,7 @@
 ---
 site: https://cloudcmd.io/
 source: https://github.com/coderaiser/cloudcmd
+screenshots: [File panels, Console, Editor]
 keywords: [cloud commander, file manager, files, web file manager, two panels, console, editor]
 variables:
   - name: CLOUDCMD_PASSWORD
