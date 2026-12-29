@@ -1,6 +1,7 @@
 ---
 site: https://www.dreamfactory.com/
 source: https://github.com/dreamfactorysoftware/dreamfactory
+screenshots: [Services]
 keywords: [REST API, API generator, database API, API gateway, OpenAPI, MCP, Hasura, PostgREST]
 services:
   - { name: Web page, path: /, icon: globe }
