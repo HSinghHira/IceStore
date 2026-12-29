@@ -1,6 +1,7 @@
 ---
 site: https://www.digikam.org/
 source: https://github.com/linuxserver/docker-digikam
+screenshots: [Albums, Image editor, Light table, Map]
 keywords: [digikam, photo manager, photos, kde, face recognition]
 variables:
   - name: CUSTOM_USER
