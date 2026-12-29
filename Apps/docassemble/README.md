@@ -1,6 +1,7 @@
 ---
 site: https://docassemble.org
 source: https://github.com/jhpyle/docassemble
+screenshots: [Interview]
 keywords: [document automation, forms, interviews, legal, pdf, word, questionnaire, HotDocs]
 services:
   - { name: Web page, path: /, icon: globe }
