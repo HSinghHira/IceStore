@@ -1,6 +1,7 @@
 ---
 site: https://zeppelin.apache.org/
 source: https://github.com/apache/zeppelin
+screenshots: [Notebook, Charts]
 keywords: [zeppelin, notebook, spark, data, jupyter, sql, python]
 ---
 
