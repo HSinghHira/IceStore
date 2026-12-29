@@ -1,6 +1,7 @@
 ---
 site: https://technitium.com/dns/
 source: https://github.com/TechnitiumSoftware/DnsServer
+screenshots: [Dashboard, Forwarders]
 keywords: [dns, dns server, ad blocker, dns over https, recursive resolver, dhcp, Pi-hole, AdGuard Home]
 variables:
   - name: DNS_SERVER_ADMIN_PASSWORD
