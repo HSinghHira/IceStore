@@ -1,6 +1,7 @@
 ---
 site: https://plantuml.com/
 source: https://github.com/plantuml/plantuml-server
+screenshots: [Editor]
 keywords: [plantuml, uml, diagrams, sequence diagram, class diagram, text to diagram]
 variables:
   - name: PLANTUML_LIMIT_SIZE
