@@ -1,6 +1,7 @@
 ---
 site: https://discord.com/
 source: https://github.com/kasmtech/workspaces-images
+screenshots: [Desktop and mobile]
 keywords: [discord, chat, voice chat, communities, messaging, gaming]
 variables:
   - name: VNC_PW
