@@ -1,6 +1,7 @@
 ---
 site: https://www.libreoffice.org/
 source: https://github.com/linuxserver/docker-libreoffice
+screenshots: [Writer, Calc, Impress]
 keywords: [libreoffice, office, documents, spreadsheet, word processor, presentation]
 variables:
   - name: CUSTOM_USER
