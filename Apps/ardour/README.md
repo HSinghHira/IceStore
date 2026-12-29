@@ -1,6 +1,7 @@
 ---
 site: https://ardour.org/
 source: https://github.com/linuxserver/docker-ardour
+screenshots: [Editor, Mixer]
 keywords: [ardour, audio, recording, daw, music production, mixing, Pro Tools]
 variables:
   - name: CUSTOM_USER
