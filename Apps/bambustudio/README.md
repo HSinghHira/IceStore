@@ -1,6 +1,7 @@
 ---
 site: https://bambulab.com/en/download/studio
 source: https://github.com/linuxserver/docker-bambustudio
+screenshots: [Slicer]
 keywords: [bambu studio, 3d printing, slicer, bambu lab, gcode, Cura, PrusaSlicer]
 variables:
   - name: CUSTOM_USER
