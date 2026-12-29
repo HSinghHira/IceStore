@@ -1,6 +1,7 @@
 ---
 site: https://paisa.fyi/
 source: https://github.com/ananthakumaran/paisa
+screenshots: [Budget, Assets, Portfolio]
 keywords: [paisa, personal finance, ledger, plain text accounting, budget, investments, hledger]
 ---
 
