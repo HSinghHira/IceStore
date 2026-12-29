@@ -1,6 +1,7 @@
 ---
 site: https://sosedoff.github.io/pgweb/
 source: https://github.com/sosedoff/pgweb
+screenshots: [Table rows, SQL query, Connect]
 keywords: [pgweb, postgres, postgresql, database, sql, client, pgadmin]
 variables:
   - name: PGWEB_DATABASE_URL
