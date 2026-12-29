@@ -1,6 +1,7 @@
 ---
 site: https://www.scummvm.org/
 source: https://github.com/linuxserver/docker-scummvm
+screenshots: [Game]
 keywords: [scummvm, adventure games, point and click, retro gaming, games, lucasarts]
 variables:
   - name: CUSTOM_USER
