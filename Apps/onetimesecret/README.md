@@ -1,6 +1,7 @@
 ---
 site: https://onetimesecret.com/
 source: https://github.com/onetimesecret/onetimesecret
+screenshots: [Home, Custom branding]
 keywords: [secrets, password sharing, one-time link, self-destructing message, privacy, PrivateBin, Yopass]
 variables:
   - name: SECRET
