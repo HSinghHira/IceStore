@@ -1,0 +1,154 @@
+name: webgrabplus
+
+services:
+  webgrabplus:
+    image: ghcr.io/hsinghhira/webgrabplus:latest
+    container_name: webgrabplus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    hostname: webgrabplus
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8552"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/webgrabplus/icon.png
+    x-casaos:
+      id: com.icestore.webgrabplus
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user WebGrab+Plus runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group WebGrab+Plus runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The status page and guide.xml, published on host as 8552
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              WebGrab++.config.xml, the site files and the log.
+        - container: /data
+          description:
+            en_US: >-
+              guide.xml.
+
+x-casaos:
+  id: com.icestore.webgrabplus
+  architectures:
+    - amd64
+    - arm64
+  main: webgrabplus
+  author: HSinghHira
+  category: Media
+  developer: "WebGrab+Plus"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/webgrabplus/icon.png
+  title:
+    en_US: "WebGrab+Plus"
+  tagline:
+    en_US: "Grab TV guide listings from the web into one XMLTV file for your TV apps."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/webgrabplus/](https://icestore.app/app/webgrabplus/) for full details
+
+      WebGrab+Plus downloads TV guide listings (EPG) from hundreds of TV
+      websites and writes one XMLTV file, guide.xml. Jellyfin, Plex, Emby,
+      TVHeadend, Threadfin and IPTV players read it to show what is on. It
+      runs every night, and this app also serves guide.xml on its port, so
+      TV apps can load it from a web address. A small status page from
+      IceStore shows whether it runs, what is left to set up and the end
+      of its log.
+
+
+      **Features**
+
+
+      - Hundreds of TV guide sites
+
+      - One XMLTV file for all your channels
+
+      - Runs every night at 03:02
+
+      - guide.xml served on the app port
+
+      - Status page with the last grab
+
+
+      **How to use?**
+
+
+      1. Install the app.
+
+      2. In /DATA/AppData/webgrabplus/config/WebGrab++.config.xml, replace
+         the example channel with your channels. The siteini.pack folder
+         lists every site.
+
+      3. Wait for the nightly grab, or run docker exec webgrabplus
+         /app/update.sh in a terminal.
+
+      4. In your TV app, add http://[ZIMAOS-IP-ADDRESS]:8552/guide.xml as
+         the guide (XMLTV) address.
+  tips:
+    before_install:
+      en_US: >-
+        1. Pick your channels in
+           /DATA/AppData/webgrabplus/config/WebGrab++.config.xml after
+           install.
+
+        2. Your TV app can load the guide from
+           http://[ZIMAOS-IP-ADDRESS]:8552/guide.xml (replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS address).
+  index: /
+  port_map: "8552"
+  scheme: http
+  is_uncontrolled: false
+  version: "5.6.1-ls312"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/webgrabplus 5.6.1-ls312
+      - A status page on the app port, which also serves guide.xml
+  repo: "https://github.com/linuxserver/docker-webgrabplus"
+  support: "https://github.com/linuxserver/docker-webgrabplus/issues"
+  docs: "https://docs.linuxserver.io/images/docker-webgrabplus/"

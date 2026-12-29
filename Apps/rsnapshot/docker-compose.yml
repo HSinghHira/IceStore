@@ -1,0 +1,163 @@
+name: rsnapshot
+
+services:
+  rsnapshot:
+    image: ghcr.io/hsinghhira/rsnapshot:latest
+    container_name: rsnapshot
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8551"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/snapshots
+        target: /.snapshots
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rsnapshot/icon.png
+    x-casaos:
+      id: com.icestore.rsnapshot
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user rsnapshot runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group rsnapshot runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The status page, published on host as 8551
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              rsnapshot.conf, the schedule and the log.
+        - container: /.snapshots
+          description:
+            en_US: >-
+              The snapshots.
+        - container: /data
+          description:
+            en_US: >-
+              Your /DATA folder, read-only, as the source of backups.
+
+x-casaos:
+  id: com.icestore.rsnapshot
+  architectures:
+    - amd64
+    - arm64
+  main: rsnapshot
+  author: HSinghHira
+  category: Others
+  developer: "rsnapshot"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rsnapshot/icon.png
+  title:
+    en_US: "rsnapshot"
+  tagline:
+    en_US: "Hourly, daily and weekly backup snapshots that only use space for what changed."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rsnapshot/](https://icestore.app/app/rsnapshot/) for full details
+
+      rsnapshot makes snapshots of your folders with rsync and hard links.
+      Every snapshot looks like a full copy you can browse, but files that
+      did not change take no extra space. Keep as many hourly, daily,
+      weekly and monthly snapshots as you like. Your ZimaOS /DATA folder
+      is in the app, read-only, and snapshots go to
+      /DATA/AppData/rsnapshot/snapshots. A small status page from IceStore
+      shows whether it runs, what is left to set up and the end of its
+      log.
+
+
+      **Features**
+
+
+      - Snapshots you can browse like normal folders
+
+      - Unchanged files take no extra space
+
+      - Keep hourly, daily, weekly and monthly copies
+
+      - Back up over SSH from other computers too
+
+      - Status page with the snapshots and the log
+
+
+      **How to use?**
+
+
+      1. Install the app. It makes rsnapshot.conf and a schedule file on
+         first start.
+
+      2. In /DATA/AppData/rsnapshot/config/rsnapshot.conf, change the
+         backup line to the folders to keep, like /data/Documents/.
+
+      3. In crontabs/root next to it, remove the # in front of the
+         rsnapshot alpha and rsnapshot beta lines.
+
+      4. Restart the app. Open it to see each snapshot.
+  tips:
+    before_install:
+      en_US: >-
+        1. No backups run until you turn on a schedule in
+           /DATA/AppData/rsnapshot/config/crontabs/root.
+
+        2. By default it backs up all of /DATA. Change the backup lines in
+           rsnapshot.conf to the folders you need.
+
+        3. Snapshots on the same disk do not protect you from a broken
+           disk. Map /.snapshots to another disk for that.
+  index: /
+  port_map: "8551"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.5-r0-ls172"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/rsnapshot 1.4.5-r0-ls172
+      - A status page on the app port
+      - /DATA read-only as the source, and the snapshots folder left out of backups
+  repo: "https://github.com/linuxserver/docker-rsnapshot"
+  support: "https://github.com/linuxserver/docker-rsnapshot/issues"
+  docs: "https://docs.linuxserver.io/images/docker-rsnapshot/"

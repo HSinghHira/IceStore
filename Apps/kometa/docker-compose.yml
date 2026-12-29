@@ -1,0 +1,143 @@
+name: kometa
+
+services:
+  kometa:
+    image: ghcr.io/hsinghhira/kometa:latest
+    container_name: kometa
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8550"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kometa/icon.png
+    x-casaos:
+      id: com.icestore.kometa
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Kometa runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Kometa runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The status page, published on host as 8550
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              config.yml, collection files and logs.
+
+x-casaos:
+  id: com.icestore.kometa
+  architectures:
+    - amd64
+    - arm64
+  main: kometa
+  author: HSinghHira
+  category: Media
+  developer: "Kometa"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kometa/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kometa/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kometa/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/kometa/screenshot-1.png
+  title:
+    en_US: "Kometa"
+  tagline:
+    en_US: "Build Plex collections, overlays and posters from lists, by itself every day."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/kometa/](https://icestore.app/app/kometa/) for full details
+
+      Kometa, once called Plex Meta Manager, connects to your Plex server
+      and builds collections from TMDb, Trakt, IMDb, Letterboxd,
+      MyAnimeList and more, adds overlays like resolution, HDR and ratings
+      to posters, and fixes metadata. It runs every day at the time you
+      choose. A small status page from IceStore shows whether it runs,
+      what is left to set up and the end of its log.
+
+
+      **Features**
+
+
+      - Collections from TMDb, Trakt, IMDb, Letterboxd and more
+
+      - Overlays for resolution, audio, HDR and ratings
+
+      - Ready-made defaults for genres, studios, awards and decades
+
+      - Runs on a daily schedule
+
+      - Status page with the last run
+
+
+      **How to use?**
+
+
+      1. Install the app. It puts config.yml.template in
+         /DATA/AppData/kometa/config.
+
+      2. Copy it to config.yml and fill in your Plex address and token and
+         a TMDb API key.
+
+      3. Restart the app. Kometa runs every day at 03:00, or at the times
+         in KOMETA_TIMES.
+  tips:
+    before_install:
+      en_US: >-
+        1. Kometa needs a config.yml before it does anything. Make it from
+           config.yml.template in /DATA/AppData/kometa/config.
+
+        2. You need your Plex token and a free TMDb API key. The Kometa
+           wiki shows how to get both.
+  index: /
+  port_map: "8550"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.5.5-ls9"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/kometa v2.5.5-ls9
+      - A status page on the app port
+      - Waits for config.yml instead of stopping the app
+  repo: "https://github.com/linuxserver/docker-kometa"
+  support: "https://github.com/linuxserver/docker-kometa/issues"
+  docs: "https://docs.linuxserver.io/images/docker-kometa/"

@@ -1,0 +1,149 @@
+name: duckdns
+
+services:
+  duckdns:
+    image: ghcr.io/hsinghhira/duckdns:latest
+    container_name: duckdns
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SUBDOMAINS=
+      - TOKEN=
+    ports:
+      - target: 8080
+        published: "8548"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duckdns/icon.png
+    x-casaos:
+      id: com.icestore.duckdns
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user DuckDNS runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group DuckDNS runs as. It is filled in by ZimaOS.
+        - container: SUBDOMAINS
+          description:
+            en_US: >-
+              Your DuckDNS name, without .duckdns.org, like myhome. Use
+              commas for several.
+        - container: TOKEN
+          description:
+            en_US: >-
+              Your token from the top of the duckdns.org page after you
+              sign in.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The status page, published on host as 8548
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              The update log.
+
+x-casaos:
+  id: com.icestore.duckdns
+  architectures:
+    - amd64
+    - arm64
+  main: duckdns
+  author: HSinghHira
+  category: Networking
+  developer: "DuckDNS"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/duckdns/icon.png
+  title:
+    en_US: "DuckDNS"
+  tagline:
+    en_US: "A free yourname.duckdns.org address that always points at your home."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/duckdns/](https://icestore.app/app/duckdns/) for full details
+
+      DuckDNS is a free dynamic DNS service. Sign in at duckdns.org, pick
+      a name, and this app tells DuckDNS your home IP address every 5
+      minutes, so yourname.duckdns.org always reaches your server, even
+      when your internet provider changes your IP. A small status page
+      from IceStore shows whether it runs, what is left to set up and the
+      end of its log.
+
+
+      **Features**
+
+
+      - Free subdomains at duckdns.org
+
+      - Updates every 5 minutes
+
+      - IPv4, IPv6 or both
+
+      - Several subdomains with one token
+
+      - Status page with each update
+
+
+      **How to use?**
+
+
+      1. Sign in at duckdns.org and add a subdomain.
+
+      2. Copy your token from the top of that page.
+
+      3. Install the app with SUBDOMAINS and TOKEN filled in.
+
+      4. Open the app to see each update.
+  tips:
+    before_install:
+      en_US: >-
+        1. You need a free account at duckdns.org first. Add a subdomain
+           there and copy your token.
+
+        2. Fill in SUBDOMAINS (just the name, like myhome) and TOKEN
+           before you install.
+  index: /
+  port_map: "8548"
+  scheme: http
+  is_uncontrolled: false
+  version: "b9e2cafd-ls153"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/duckdns b9e2cafd-ls153
+      - A status page on the app port, and the log file turned on
+  repo: "https://github.com/linuxserver/docker-duckdns"
+  support: "https://github.com/linuxserver/docker-duckdns/issues"
+  docs: "https://docs.linuxserver.io/images/docker-duckdns/"

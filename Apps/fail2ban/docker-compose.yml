@@ -1,0 +1,162 @@
+name: fail2ban
+
+services:
+  fail2ban:
+    image: ghcr.io/hsinghhira/fail2ban:latest
+    container_name: fail2ban
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/log
+        target: /var/log
+        read_only: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8549/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fail2ban/icon.png
+    x-casaos:
+      id: com.icestore.fail2ban
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user fail2ban runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group fail2ban runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8549"
+          description:
+            en_US: >-
+              The status page (on the host network), published on host as
+              8549
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              fail2ban settings, jails and its log.
+        - container: /var/log
+          description:
+            en_US: >-
+              The log files of ZimaOS, read-only.
+        - container: /data
+          description:
+            en_US: >-
+              Your /DATA folder, read-only, so jails can read app logs in
+              /data/AppData.
+
+x-casaos:
+  id: com.icestore.fail2ban
+  architectures:
+    - amd64
+    - arm64
+  main: fail2ban
+  author: HSinghHira
+  category: Networking
+  developer: "fail2ban"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/fail2ban/icon.png
+  title:
+    en_US: "fail2ban"
+  tagline:
+    en_US: "Block IP addresses in the firewall after too many failed logins."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/fail2ban/](https://icestore.app/app/fail2ban/) for full details
+
+      fail2ban reads log files and, when one IP address fails to log in
+      too many times, blocks it in the server firewall for a while. It
+      comes with jails for SSH, Nginx, Nextcloud, Vaultwarden, Jellyfin,
+      Home Assistant, Authelia and many more, all off until you turn them
+      on. It runs on the host network, so it can block traffic to ZimaOS
+      itself and to your apps. A small status page from IceStore shows
+      whether it runs, what is left to set up and the end of its log.
+
+
+      **Features**
+
+
+      - Bans IP addresses after failed logins
+
+      - Ready-made jails for many apps
+
+      - Protects ZimaOS itself and apps in containers
+
+      - Bans end by themselves after a while
+
+      - Status page with every jail and banned IP
+
+
+      **How to use?**
+
+
+      1. Install the app.
+
+      2. Find the jail for the service to protect in
+         /DATA/AppData/fail2ban/config/fail2ban/jail.d, like sshd.conf.
+
+      3. Next to it, make a file with the same name ending in .local, like
+         sshd.local, with [sshd] on the first line and enabled = true on
+         the second. Add a logpath line when the log is somewhere else.
+
+      4. Restart the app. Open it to see the jail and any banned IPs.
+  tips:
+    before_install:
+      en_US: >-
+        1. fail2ban does nothing until you turn a jail on. Open the app
+           after install to see how.
+
+        2. It changes the firewall of your ZimaOS. Turn on only jails for
+           services you use, and keep another way in.
+
+        3. The jail files ending in .conf are replaced on every start. Put
+           your changes in .local files.
+  index: /
+  port_map: "8549"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.1.0-r2-ls53"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/fail2ban 1.1.0-r2-ls53
+      - A status page on port 8549 (host network)
+      - jail.local with the iptables ban actions made on first start, so a jail works as soon as you turn it on
+  repo: "https://github.com/linuxserver/docker-fail2ban"
+  support: "https://github.com/linuxserver/docker-fail2ban/issues"
+  docs: "https://docs.linuxserver.io/images/docker-fail2ban/"

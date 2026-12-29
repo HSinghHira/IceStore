@@ -1,0 +1,143 @@
+name: doplarr
+
+services:
+  doplarr:
+    image: ghcr.io/hsinghhira/doplarr:latest
+    container_name: doplarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8553"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doplarr/icon.png
+    x-casaos:
+      id: com.icestore.doplarr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Doplarr runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Doplarr runs as. It is filled in by ZimaOS.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              The status page, published on host as 8553
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              config.toml and the bot log.
+
+x-casaos:
+  id: com.icestore.doplarr
+  architectures:
+    - amd64
+    - arm64
+  main: doplarr
+  author: HSinghHira
+  category: Media
+  developer: "activexray"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doplarr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doplarr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doplarr/screenshot-1.png
+  title:
+    en_US: "Doplarr"
+  tagline:
+    en_US: "Let friends request films and series from your Discord server."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/doplarr/](https://icestore.app/app/doplarr/) for full details
+
+      Doplarr is a Discord bot for your media server. People in your
+      Discord type /request with a film or series name, pick the right
+      one, and Doplarr adds it to Sonarr, Radarr or Seerr. It is the Rust
+      version of the original Doplarr and keeps its settings in one
+      config.toml file. A small status page from IceStore shows whether it
+      runs, what is left to set up and the end of its log.
+
+
+      **Features**
+
+
+      - /request films and series from Discord
+
+      - Works with Sonarr, Radarr and Seerr
+
+      - Quality profiles and 4K servers
+
+      - Answers only the person who asked, or the whole channel
+
+      - Status page with the bot log
+
+
+      **How to use?**
+
+
+      1. Make a bot at discord.com/developers, copy its token and invite
+         it to your server.
+
+      2. Open /DATA/AppData/doplarr/config/config.toml in the Files app.
+
+      3. Fill in discord_token and the address and API key of Sonarr,
+         Radarr or Seerr.
+
+      4. Restart the app. In Discord, type /request.
+  tips:
+    before_install:
+      en_US: >-
+        1. Doplarr needs a Discord bot token and Sonarr, Radarr or Seerr.
+           Fill them in /DATA/AppData/doplarr/config/config.toml after
+           install.
+
+        2. Use your ZimaOS address for Sonarr and Radarr in config.toml,
+           not localhost.
+  index: /
+  port_map: "8553"
+  scheme: http
+  is_uncontrolled: false
+  version: "v4.7.0-ls12"
+  update_at: "2026-12-28"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on linuxserver/doplarr_rs v4.7.0-ls12
+      - A status page on the app port, and a log in /config/log/doplarr
+  repo: "https://github.com/linuxserver/docker-doplarr_rs"
+  support: "https://github.com/linuxserver/docker-doplarr_rs/issues"
+  docs: "https://docs.linuxserver.io/images/docker-doplarr_rs/"
