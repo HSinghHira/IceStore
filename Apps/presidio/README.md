@@ -1,6 +1,7 @@
 ---
 site: https://microsoft.github.io/presidio/
 source: https://github.com/data-privacy-stack/presidio
+screenshots: [Text anonymization]
 keywords: [PII, anonymization, data privacy, GDPR, redaction, NLP, de-identification]
 variables:
   - name: WORKERS
