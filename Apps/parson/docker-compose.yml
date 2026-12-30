@@ -1,0 +1,151 @@
+name: parson
+
+services:
+  parson:
+    image: ghcr.io/parsonlabs/parson:1.0.1
+    container_name: parson
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PARSON_DATA_DIR=/data
+    ports:
+      - target: 1993
+        published: "8608"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:1993/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/icon.png
+    x-casaos:
+      id: com.icestore.parson
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PARSON_DATA_DIR
+          description:
+            en_US: >-
+              Where Parson keeps its database inside the
+              container. Leave it.
+      ports:
+        - container: "1993"
+          description:
+            en_US: >-
+              Parson web page (http), published on host as
+              8608
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Parson database with accounts, playlists
+              and history. Back this folder up.
+        - container: /music
+          description:
+            en_US: >-
+              Your music folder, read only.
+
+x-casaos:
+  id: com.icestore.parson
+  architectures:
+    - amd64
+    - arm64
+  main: parson
+  author: HSinghHira
+  category: Media
+  developer: "ParsonLabs"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/parson/screenshot-1.png
+  title:
+    en_US: Parson
+  tagline:
+    en_US: A fast music player for your own collection, with lyrics and playlists.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/parson/](https://icestore.app/app/parson/) for full details
+
+      Parson is a music app for the songs you already own. Choose
+      your music folder and it builds a library of albums, artists
+      and songs with a clean player, synced lyrics, a queue,
+      playlists and recommendations from what you listen to.
+      Accounts, history and playlists stay on your server, and it
+      sends no analytics.
+
+
+      **Features**
+
+
+      - Library of albums, artists, songs and playlists from your music folder
+
+      - Synced and full-screen lyrics
+
+      - Queue, liked songs and recommendations
+
+      - Fast search across your whole collection
+
+      - Accounts for each person and casting
+
+      - Desktop apps for Windows, macOS and Linux
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8608 in your browser.
+
+      2. Create your account.
+
+      3. Choose /music as your music folder.
+
+      4. Wait for the scan to finish and press play.
+  tips:
+    before_install:
+      en_US: >-
+        1. Put your music in /DATA/Media/Music or change the
+        music folder before you install.
+  index: /
+  port_map: "8608"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/parsonlabs/parson 1.0.1
+  repo: "https://github.com/ParsonLabs/parson"
+  support: "https://github.com/ParsonLabs/parson/issues"
+  docs: "https://parson.dev/docs"
