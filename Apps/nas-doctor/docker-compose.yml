@@ -1,0 +1,183 @@
+name: nas-doctor
+
+services:
+  nas-doctor:
+    image: ghcr.io/mcdays94/nas-doctor:0.11.0
+    container_name: nas-doctor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    pid: host
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - NAS_DOCTOR_LISTEN=:8060
+      - NAS_DOCTOR_DATA=/data
+      - NAS_DOCTOR_INTERVAL=6h
+    ports:
+      - target: 8060
+        published: "8603"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /var/log
+        target: /host/log
+        read_only: true
+      - type: bind
+        source: /DATA
+        target: /host/mnt
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8060/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/icon.png
+    x-casaos:
+      id: com.icestore.nas-doctor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: NAS_DOCTOR_LISTEN
+          description:
+            en_US: >-
+              The address NAS Doctor listens on inside the
+              container. Leave it.
+        - container: NAS_DOCTOR_DATA
+          description:
+            en_US: >-
+              Where NAS Doctor keeps its database inside
+              the container. Leave it.
+        - container: NAS_DOCTOR_INTERVAL
+          description:
+            en_US: >-
+              How often NAS Doctor scans the server, such
+              as 30m, 6h or 24h.
+      ports:
+        - container: "8060"
+          description:
+            en_US: >-
+              NAS Doctor web page (http), published on
+              host as 8603
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The NAS Doctor database, history and
+              settings.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, read only, so NAS Doctor
+              can see your containers.
+        - container: /host/log
+          description:
+            en_US: >-
+              The system logs, read only.
+        - container: /host/mnt
+          description:
+            en_US: >-
+              Your ZimaOS data drive, read only, for disk
+              space checks.
+
+x-casaos:
+  id: com.icestore.nas-doctor
+  architectures:
+    - amd64
+    - arm64
+  main: nas-doctor
+  author: HSinghHira
+  category: Others
+  developer: "mcdays94"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nas-doctor/screenshot-1.png
+  title:
+    en_US: NAS Doctor
+  tagline:
+    en_US: A health check for your NAS with drives, containers and plain-English findings.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nas-doctor/](https://icestore.app/app/nas-doctor/) for full details
+
+      NAS Doctor checks your server every few hours and tells you
+      in plain words what needs attention. It reads SMART data
+      from every drive with failure rates from Backblaze, watches
+      disk space and temperatures, Docker containers, ZFS pools,
+      UPS power and your services, and sends alerts when something
+      goes wrong. It also makes a diagnostic report you can share.
+
+
+      **Features**
+
+
+      - SMART health for every drive with temperatures, sector counts and age
+
+      - Findings in plain words, sorted by how serious they are
+
+      - Docker container use, top processes and system charts
+
+      - Service checks, speed tests, ZFS, UPS and tunnel status
+
+      - Alert rules with Discord, Telegram, ntfy, email and webhook messages
+
+      - Diagnostic report as a PDF and a fleet view of several servers
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8603 in your browser.
+
+      2. Click Run Scan and wait for the first scan to finish.
+
+      3. Read the findings on the dashboard, starting with the critical ones.
+
+      4. In Settings, Access, make an API key and turn on sign-in.
+  tips:
+    before_install:
+      en_US: >-
+        1. NAS Doctor runs privileged and reads the Docker
+        socket so it can see your drives and containers.
+
+        2. The page is open to everyone on your network until
+        you turn on sign-in under Settings, Access.
+  index: /
+  port_map: "8603"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.11.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/mcdays94/nas-doctor 0.11.0
+  repo: "https://github.com/mcdays94/nas-doctor"
+  support: "https://github.com/mcdays94/nas-doctor/issues"
+  docs: "https://github.com/mcdays94/nas-doctor"
