@@ -1,0 +1,142 @@
+name: retriever
+
+services:
+  retriever:
+    image: ghcr.io/xinua/retriever:1.3.1
+    container_name: retriever
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "8660"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads/Retriever
+        target: /downloads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retriever/icon.png
+    x-casaos:
+      id: com.icestore.retriever
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Retriever web page (http), published on host
+              as 8660
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The database, pictures and the list of what
+              was saved.
+        - container: /downloads
+          description:
+            en_US: >-
+              Where your saved videos and music go.
+
+x-casaos:
+  id: com.icestore.retriever
+  architectures:
+    - amd64
+    - arm64
+  main: retriever
+  author: HSinghHira
+  category: Media
+  developer: "xinua"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retriever/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retriever/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retriever/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/retriever/screenshot-1.png
+  title:
+    en_US: Retriever
+  tagline:
+    en_US: A friendly web page for yt-dlp to save videos, playlists and channels.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/retriever/](https://icestore.app/app/retriever/) for full details
+
+      Retriever is a web page for yt-dlp. Paste a link to a video,
+      a playlist or a whole channel and it saves it to your
+      server, with ffmpeg and yt-dlp already inside. Subscribe to
+      channels so new videos come by themselves, and get word
+      through a webhook or Telegram.
+
+
+      **Features**
+
+
+      - Paste a link to save a video, playlist or channel
+
+      - yt-dlp and ffmpeg built in
+
+      - Channel subscriptions that check for new videos
+
+      - Pick the format, quality and video or audio only
+
+      - A library of everything you saved
+
+      - Webhook and Telegram notices
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8660 in your browser.
+
+      2. Paste a link and press download. Files go to /DATA/Downloads/Retriever.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no sign-in. Keep it on your home network or
+        put it behind a reverse proxy with a login.
+
+        2. Only save videos you have the right to keep.
+
+        3. More settings are listed on the Retriever page at
+        https://icestore.app/app/retriever/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8660"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.3.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/xinua/retriever 1.3.1
+  repo: "https://github.com/xinua/retriever"
+  support: "https://github.com/xinua/retriever/issues"
+  docs: "https://github.com/xinua/retriever"
