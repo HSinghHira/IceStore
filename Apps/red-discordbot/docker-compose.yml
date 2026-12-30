@@ -1,0 +1,178 @@
+name: red-discordbot
+
+services:
+  red-discordbot:
+    image: ghcr.io/hsinghhira/red-discordbot:latest
+    container_name: red-discordbot
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - RED_TOKEN=CHANGEME
+      - RED_PREFIX=!
+    ports:
+      - target: 8080
+        published: "8434"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "busybox"
+        - "wget"
+        - "-q"
+        - "-O"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/icon.png
+    x-casaos:
+      id: com.icestore.red-discordbot
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user Red runs as. It is filled in by ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group Red runs as. It is filled in by ZimaOS.
+        - container: RED_TOKEN
+          description:
+            en_US: >-
+              Required. The token of your Discord bot, from the Bot page of
+              your application in the Discord Developer Portal (Reset Token).
+              Red waits until it is set.
+        - container: RED_PREFIX
+          description:
+            en_US: >-
+              What people type before a command, like ! for !help. Several
+              prefixes can be given with spaces between them. Leave it empty
+              to keep the prefix set in Discord with the set prefix command.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              IceStore status page (whether Red runs, setup steps and the
+              log), published on host as 8434. Red itself is used in Discord.
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Red keeps: the instance with its settings, cogs and
+              log (red), and Red's instance list (config).
+
+x-casaos:
+  id: com.icestore.red-discordbot
+  architectures:
+    - amd64
+    - arm64
+  main: red-discordbot
+  author: HSinghHira
+  category: Social
+  developer: "Cog Creators"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/red-discordbot/screenshot-1.png
+  title:
+    en_US: "Red-DiscordBot"
+  tagline:
+    en_US: "A Discord bot you run yourself: moderation, music, games and hundreds of add-on cogs."
+  description:
+    en_US: >-
+      Visit:
+      [https://icestore.app/app/red-discordbot/](https://icestore.app/app/red-discordbot/)
+      for full details
+
+
+      Red is a self-hosted, modular Discord bot. It comes with moderation, music, trivia, an economy, custom commands, stream alerts and more, and you add features by installing cogs from community repos without touching code. IceStore adds a small status page that shows whether Red runs and its log.
+
+
+      **Features**
+
+
+      - Moderation: kick, ban, mute, warnings, mod log and word filters
+
+
+      - Music from YouTube, SoundCloud and more with the Audio cog
+
+
+      - Trivia, economy, custom commands and command aliases
+
+
+      - Twitch, YouTube and Kick stream alerts
+
+
+      - Hundreds of community cogs, installed from Discord
+
+
+      **How to use?**
+
+
+      1. Make a bot in the Discord Developer Portal, turn on its three intents and copy its token.
+
+
+      2. Put the token in RED_TOKEN and install.
+
+
+      3. Open the invite link from the status page, then type !help in your Discord server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Red needs a Discord bot token. Open https://discord.com/developers/applications and click New Application.
+
+
+        2. Open Bot, click Reset Token and copy the token into RED_TOKEN.
+
+
+        3. On the same Bot page, turn on Presence Intent, Server Members Intent and Message Content Intent.
+
+
+        4. Pick a prefix in RED_PREFIX. The default is ! so commands look like !help.
+
+
+        5. Start the installation, then open the app. The status page shows an invite link in the log once Red signs in.
+
+
+        6. More settings, like the owner ID, are on the Red page at https://icestore.app/app/red-discordbot/ (Variables tab).
+  index: /
+  port_map: "8434"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.5.26"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version: Red-DiscordBot 3.5.26 on python 3.11.18-slim-bookworm, with Java 17 for the Audio cog
+      - A status page on port 8434 with setup steps and Red's log
+  repo: "https://github.com/Cog-Creators/Red-DiscordBot"
+  support: "https://github.com/Cog-Creators/Red-DiscordBot/issues"
+  docs: "https://docs.discord.red"
