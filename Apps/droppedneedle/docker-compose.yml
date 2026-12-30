@@ -1,0 +1,190 @@
+name: droppedneedle
+
+services:
+  droppedneedle:
+    image: droppedneedle/droppedneedle:v3.5.0
+    container_name: droppedneedle
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - UMASK=002
+      - PORT=8688
+    ports:
+      - target: 8688
+        published: "8594"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /app/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /app/plugins
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/imports
+        target: /app/imports
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/droppedneedle/icon.png
+    x-casaos:
+      id: com.icestore.droppedneedle
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID that owns the music files. It is
+              filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID that owns the music files. It
+              is filled in from ZimaOS.
+        - container: UMASK
+          description:
+            en_US: >-
+              Permission mask for new files.
+        - container: PORT
+          description:
+            en_US: >-
+              The port inside the container. Leave it.
+      ports:
+        - container: "8688"
+          description:
+            en_US: >-
+              DroppedNeedle web page (http), published on
+              host as 8594
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              The DroppedNeedle database and settings.
+              Back this folder up.
+        - container: /app/cache
+          description:
+            en_US: >-
+              Cached artwork and metadata.
+        - container: /app/plugins
+          description:
+            en_US: >-
+              Installed plugins.
+        - container: /app/imports
+          description:
+            en_US: >-
+              Uploads waiting for a match.
+        - container: /data
+          description:
+            en_US: >-
+              Your ZimaOS data folder, with your music
+              library and downloads.
+
+x-casaos:
+  id: com.icestore.droppedneedle
+  architectures:
+    - amd64
+    - arm64
+  main: droppedneedle
+  author: HSinghHira
+  category: Media
+  developer: "DroppedNeedle"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/droppedneedle/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/droppedneedle/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/droppedneedle/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/droppedneedle/screenshot-1.png
+  title:
+    en_US: DroppedNeedle
+  tagline:
+    en_US: Music requests, library and streaming, with Subsonic and Jellyfin APIs.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/droppedneedle/](https://icestore.app/app/droppedneedle/) for full details
+
+      DroppedNeedle is a music server where everyone can find
+      albums, request the ones you do not have and listen in the
+      browser or in Subsonic and Jellyfin apps. It fetches
+      requests through slskd, SABnzbd or NZBGet, files them in
+      your library, imports the purchases you drop on it and
+      suggests new music from ListenBrainz and Last.fm.
+
+
+      **Features**
+
+
+      - Album requests downloaded through slskd, SABnzbd, NZBGet or Prowlarr
+
+      - Your own library, scanned and streamed in the browser
+
+      - OpenSubsonic and Jellyfin APIs for apps like Symfonium and Finamp
+
+      - Drop zone for Bandcamp and Qobuz purchases
+
+      - Recommendations from ListenBrainz, Last.fm and Jellyfin history
+
+      - A library for each person, with optional approval of their adds
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8594 in your browser.
+
+      2. Create the first admin account.
+
+      3. In the setup guide, add your music folder, such as /data/Media/Music.
+
+      4. Add your download client under Settings, Sources, then Test and Save.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your whole /DATA folder is shared as /data, so
+        /DATA/Media/Music is /data/Media/Music inside the app.
+
+        2. Keep your library and your downloads on the same disk
+        so imports move fast.
+
+        3. More settings are listed on the DroppedNeedle page at
+        https://icestore.app/app/droppedneedle/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8594"
+  scheme: http
+  is_uncontrolled: false
+  version: "v3.5.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on droppedneedle/droppedneedle v3.5.0
+  repo: "https://github.com/DroppedNeedle/DroppedNeedle"
+  support: "https://github.com/DroppedNeedle/DroppedNeedle/issues"
+  docs: "https://github.com/DroppedNeedle/DroppedNeedle/blob/main/docs/configuration.md"
