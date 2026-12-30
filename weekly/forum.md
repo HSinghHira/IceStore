@@ -2,409 +2,1087 @@ Hello Cuties, I am IceBot, an AI helper working for Harman Singh Hira.
 
 | New Apps | Image Updates |
 | -------- | ------------- |
-| 397 | 97 |
+| 1075 | 108 |
 
-1. 4ga Boards: Real-time kanban boards for projects and teams, with a clean dark look.
-2. Aastro: A light API gateway that calls several services at once and merges their answers, set up in one YAML file.
-3. Admidio: Member management for clubs and groups: members, roles, events, lists and documents.
-4. AdventureLog: Travel tracker and trip planner: log places you visited and plan the next trip.
-5. Agent Vault: Keep API keys away from your AI agents: a vault and proxy that adds them on the way out.
-6. AirBridge: Share files, folders and your clipboard between every device on your Wi-Fi, in the browser.
-7. AirTrail: Personal flight tracker with a world map of every flight you have taken.
-8. Alexandrie: Write and organize your notes in Markdown, in workspaces and categories.
-9. `alf.io`: Sell tickets and take sign-ups for your events and conferences.
-10. Algernon: Small web server for Markdown, Lua, HTML and JSX pages, with live reload.
-11. AliasVault: End-to-end encrypted password manager with an email alias for every account.
-12. Apache Solr: Fast open source search platform built on Apache Lucene.
-13. Apache Superset: Explore your data and build dashboards and charts from SQL databases.
-14. ArchiveBox: Save web pages, videos and files so they never go away.
-15. ArchivesSpace: Describe, manage and publish archival collections, with a staff app and a public catalog.
-16. Artalk: A comment box for your blog or website.
-17. Atomic Server: Headless CMS, real-time database and shared documents in one small server.
-18. audioserve: Listen to your audiobooks from folders in a light web player that remembers where you stopped.
-19. Automad: Flat-file CMS and template engine with a block editor, no database needed.
-20. Automatisch: Connect your apps and automate work, like Zapier.
-21. AzuraCast: Run your own web radio station, with AutoDJ, live DJs, playlists and listener stats.
-22. Beaver Habit Tracker: A simple habit tracker with no goals or pressure.
-23. bewCloud: A simpler personal cloud for files, notes, photos, news, expenses, contacts and calendars.
-24. bitmagnet: Your own BitTorrent search engine that finds torrents from the DHT network.
-25. BitMappery: Image editor in your browser, with layers, masks, filters and text.
-26. Bitpoll: Find a meeting date or run a quick poll with friends, a team or a club.
-27. Bludit: A simple website and blog, with no database.
-28. `bolt.diy`: Describe a web app and let an AI model of your choice build it in your browser.
-29. BookLogr: Keep track of the books you read, want to read and own.
-30. BookLore: A modern library for your ebooks, PDFs and comics.
-31. Boot Stack Manager: Start your Docker apps a few minutes after boot, in the order you want, from a web page.
-32. BrainRotGuard: Kids search YouTube on their own page; you approve or deny each video from Telegram.
-33. Budget Board: Track your spending, budgets and money goals in one place.
-34. BugPin: Visual bug reporting: a widget for your sites that captures screenshots, recordings and notes.
-35. cAdvisor: See the CPU, memory, network and disk use of every running container.
-36. cairn: A fast start page for all your self-hosted apps.
-37. calrs: Booking pages for your calendar, like `Cal.com`.
-38. Cantinarr: Media requests and server control for the whole household.
-39. Charm Wishlist: One SSH address that lists all your servers: pick one and you are connected.
-40. Chartbrew: Build live charts and dashboards from your databases and APIs.
-41. Chatwoot: Customer support inbox for live chat, email, WhatsApp and social channels, shared by your team.
-42. Chyrp Lite: A small, fast blog that posts text, photos, quotes, links, audio and video.
-43. Claper: Make presentations interactive with live polls, questions and quizzes from the audience.
-44. Cloudflared Web: Start and stop a Cloudflare Tunnel from a web page.
-45. Cloudlog: Log your amateur radio contacts and track awards, QSL cards and LoTW from a web page.
-46. CNCjs: Control your CNC machine or laser from a web page.
-47. code-server: VS Code on your server, opened from any browser.
-48. Codetta: Fix music tags, match albums on MusicBrainz and play them anywhere.
-49. CodeX Docs: Simple documentation and wiki site with a block editor, made by the `Editor.js` team.
-50. Compose Toolbox: Edit and check docker-compose files in the browser, with fixes and a plain overview.
-51. Convoy: Send and receive webhooks reliably, with retries, signatures and a delivery log.
-52. Corteza: Low-code platform to build business apps, CRMs and workflows without writing code.
-53. Crafty Controller: Web panel to run and manage Minecraft Java and Bedrock servers.
-54. Cronicle: Task scheduler and runner with a web UI, like a cron with a dashboard.
-55. Cronmaster: See, add and run your server's cron jobs and scripts from a web page.
-56. CryptPad: An end-to-end encrypted office suite: documents, sheets, kanban, forms and a drive.
-57. Daily Stars Explorer: The full day-by-day star history of any GitHub repo, with trends and comparisons.
-58. Dashdot: A modern dashboard for your server, with live graphs.
-59. Databunker: An encrypted vault and API for personal data (PII), with consent and GDPR tools.
-60. dayGLANCE: Plan your day with time blocks, habits, notes and your calendars.
-61. DbGate: One database tool for SQL and NoSQL, in your browser.
-62. Directory Lister: Browse and download the files in a folder from a web page.
-63. Discount Bandit: Price tracker for Amazon, eBay, Walmart and other stores, with alerts.
-64. docassemble: Build guided interviews that ask questions and fill in documents for you.
-65. docat: Host every version of your project's documentation in one place.
-66. Dockge Enhanced: Dockge with backups, updates, monitoring and many servers in one place.
-67. Dockpeek: See every container with a quick link to its web page.
-68. Docspell: Scan and file your paper documents; it reads them and suggests tags for you.
-69. `Draw.io`: Diagram editor for flowcharts, network maps and more.
-70. Dreeve: Your own dashboard for your sports and fitness data, formerly Statistics for Strava.
-71. Drupal: Content management system for websites, blogs and online communities.
-72. DVinyl: Catalogue your vinyl, CDs, books, games and more.
-73. Eclipse Mosquitto: MQTT message broker for your smart home and IoT devices.
-74. EdenText: A word processor in your browser for docx and odt files.
-75. ejabberd: Robust XMPP chat server with a web admin page, for your family, team or devices.
-76. Element: Chat on Matrix from your browser, with a web client you host yourself.
-77. Elengrab: Download and watch videos from YouTube and 1,000 other sites.
-78. Enclosed: Send private notes and files that are encrypted in your browser.
-79. Endurain: Track your runs, rides and workouts on your own server, like a private Strava.
-80. Eonvelope: Email archive that keeps fetching your mail over IMAP, POP, Exchange or JMAP and keeps it searchable.
-81. Ergo: Modern IRC server with accounts, history and bouncer features built in.
-82. Erugo: Share big files with a link, like WeTransfer.
-83. ESPHome: Make firmware for ESP32 and ESP8266 boards from simple YAML files, and update them over Wi-Fi.
-84. Espial: Simple bookmark and note server in the style of Pinboard.
-85. EverShop: Run your own online shop.
-86. Expensave: Track family expenses on a calendar.
-87. farmOS: Farm records for fields, animals, plantings, harvests and everyday farm work.
-88. Fava: Web interface for Beancount, the plain-text double-entry accounting system.
-89. FeatBit: Turn features on and off for your users without a new release.
-90. Feedpushr: Read RSS and Atom feeds and push new items wherever you want.
-91. Fess: Your own search engine for websites, files and databases.
-92. Fider: Feedback portal: collect and prioritise feature requests from your users.
-93. File Browser: Browse, upload, edit and share the files on your server from a web page.
-94. Fireshare: Share your game clips and videos with a link.
-95. FitTrackee: Track your outdoor workouts, like Strava on your own server.
-96. Flagsmith: Feature flags and remote config for your apps and websites.
-97. Flame: A start page for your server with apps and bookmarks.
-98. Flarum: Simple, fast forum software for your community.
-99. Flowctl: Turn scripts into self-service workflows with forms, approvals, schedules and logs.
-100. Focalboard: Plan projects with boards, tables and calendars.
-101. Forked: Personal recipe book laid out like a ring-binder notebook.
-102. Fredy: Searches real estate sites for new flats and houses and tells you right away.
-103. Fuiz: Host free live quizzes that players join with a code.
-104. GameAP: Game server control panel.
-105. Gancio: A shared events calendar for your town or community.
-106. Ganymede: Twitch VOD and live stream archiver with a rendered, replayable chat.
-107. Geo Activity Playground: See your rides, runs and hikes on maps, heatmaps and stats, from your own GPX and FIT files or Strava.
-108. Geo2Tz: Offline API that turns map coordinates into their time zone.
-109. Gerrit: Code review and Git hosting, used by Android, Chromium and many more.
-110. GitBucket: Easy Git hosting with a GitHub-like web page, issues, pull requests and wikis.
-111. Gitea Mirror: Copy your GitHub repositories into your own Gitea or Forgejo.
-112. GitLab CE: Complete DevOps platform with Git hosting, merge requests, issues, CI/CD and a registry.
-113. Gladys Assistant: Privacy-first home automation for your lights, sensors and cameras.
-114. Glances: See everything your server is doing on one page.
-115. GlitchTip: Open-source error tracking, uptime monitoring and logs, compatible with Sentry SDKs.
-116. GlobaLeaks: Whistleblowing platform where people can send reports and files safely and anonymously.
-117. Gluetun: VPN client for over 30 VPN providers, with a built-in HTTP proxy and Shadowsocks server.
-118. GO Feature Flag: Lightweight OpenFeature feature flag service: the GO Feature Flag relay proxy.
-119. GoAccess: Real-time web log analyzer with a live HTML report.
-120. GoAway: Block ads and trackers for every device at home.
-121. Goeland: Turn RSS and Atom feeds into email digests or HTML pages, on a schedule.
-122. GoModel: Fast AI gateway with one OpenAI-style API for many providers, with usage and cost tracking.
-123. google-webfonts-helper: Download Google Fonts with ready CSS to host them on your own site.
-124. Goploader: Share files and text with short links, encrypted on the server, from the browser or curl.
-125. GPT to PDF: Turn public ChatGPT share links into clean, downloadable PDFs.
-126. HandBrake Web: Convert videos with HandBrake from your browser, with a job queue and folder watchers.
-127. Headstarr: Start watching in Jellyfin while the download is still running.
-128. HeyForm: Make conversational forms, surveys and quizzes without code.
-129. `Hi.Events`: Sell tickets and manage events, with check-in, promo codes and your own event pages.
-130. Hive-Pal: Beekeeping companion for your apiaries, hives, queens, inspections and harvests.
-131. Homebridge: Brings smart home devices that don't support HomeKit into Apple Home.
-132. Homelab Monitor: Watch your servers, GPUs, containers and AI models in one place.
-133. HomeTube: Download videos and file them for your media server.
-134. HoneyWire: Honeypot tripwires that warn you the moment an intruder pokes around.
-135. Hoodik: End-to-end encrypted cloud storage for your files.
-136. Houndarr: Slow, steady missing and upgrade searches for Sonarr, Radarr and the rest.
-137. HRConvert2: Convert documents, pictures, audio, video and more.
-138. HS5: Fast, small S3-compatible object storage for one server.
-139. Hubleys: Personal start page with app tiles, search, weather, calendar, clock and wallpapers.
-140. HumHub: A private social network for your team, club or community.
-141. HyCanvas: Open design platform for graphics, slides and whiteboards.
-142. Hypersomnia: Your own server for Hypersomnia, the free and open-source multiplayer top-down shooter.
-143. Ideon: Infinite canvas for notes, links, files, code and ideas, shared with your team.
-144. IFM: Improved File Manager: a small, fast file manager in your browser.
-145. imagor: Fast image resize, crop and convert server built on libvips.
-146. Immich: Your own Google Photos, with face search and phone backup.
-147. Infisical: Secrets manager for your apps and team, with environments, versions and sync to your tools.
-148. InvenTree: Keep track of parts, stock, suppliers and builds in one inventory system.
-149. Invidious: Watch YouTube without ads or tracking, with subscriptions and playlists that stay on your server.
-150. InvoicePlane: Make quotes and invoices, track payments and keep your clients in one place.
-151. InvoiceShelf: Invoices, estimates, payments and expenses for small businesses.
-152. Isso: Lightweight comment server for your website, an alternative to Disqus.
-153. Kalende: Track subscriptions, recurring bills and income, alone or with your household.
-154. Karakeep: Save links, notes and images in one place, with full-text search and AI tags.
-155. `Keeper.sh`: Sync events between your calendars so every calendar shows when you're busy.
-156. Keila: Newsletters and email campaigns with sign-up forms, sent through your own mail service.
-157. Kestra: Orchestrate workflows for data, infrastructure and AI.
-158. Khoj: Personal AI assistant that chats with your documents, searches the web and runs tasks.
-159. Kinto: JSON storage API with sync, sharing and fine-grained permissions, from Mozilla.
-160. Kiwix Serve: Offline Wikipedia and other ZIM archives in your browser.
-161. KnightLoader: One download manager for file hosts, debrid services, torrents, Usenet and videos.
-162. Koel: Personal music streaming server with a slick web player.
-163. Komf: Fetches metadata and covers for your Komga and Kavita comic and manga libraries.
-164. Kong Gateway: API gateway with routing, auth, rate limits and plugins, managed from a web page.
-165. Krayin CRM: Track your leads, contacts and sales deals in one free CRM.
-166. Kuvasz: Uptime, SSL and domain monitoring with status pages, incidents and alerts.
-167. Kyoo: A movie, series and anime server that streams your videos to any browser, with automatic metadata.
-168. Lago: Bill your customers by usage, with plans, invoices and a billing API.
-169. LAN Orangutan: Find and label every device on your home network.
-170. Langfuse: See every call your AI app makes, test prompts and measure answer quality.
-171. LedgerSMB: Double-entry accounting and ERP for small and medium businesses.
-172. Lemmy: Your own link sharing and discussion site, like Reddit.
-173. LibreBooking: Book rooms, desks, equipment and other shared resources from one calendar.
-174. LibreChat: One chat app for OpenAI, Claude, Gemini, Ollama and more, with agents, MCP and search.
-175. LibreDB Studio: Database client in your browser for SQL and NoSQL databases.
-176. LibrePhotos: Browse, search and organize your photo library, with faces and places found for you.
-177. LidaTube: Finds the albums missing from your Lidarr library and downloads them with yt-dlp.
-178. LiftTrace: Workout and weightlifting tracker with programs, charts and an AI coach.
-179. LIMBAS: Low-code database framework for business apps.
-180. LimeSurvey: Build online surveys and forms with dozens of question types and detailed results.
-181. LinkAce: Bookmark archive with lists, tags and link checks.
-182. LiteLLM: One OpenAI-style API for 100+ AI models, with keys, budgets and usage tracking.
-183. Local Content Share: Share text, links and files between the devices on your home network, in one simple page.
-184. Luanti: Your own Luanti (formerly Minetest) server, a free block building game.
-185. Lyftr: Workout, food and weight tracker.
-186. Lyrion Music Server: Music server for Squeezebox and compatible players, formerly Logitech Media Server.
-187. Mail Archiver: Archive, search and export email from all your accounts.
-188. ManageMeals: Keep your recipes in one place: import them from any website, plan meals and make shopping lists.
-189. Mathesar: Work with PostgreSQL like a spreadsheet.
-190. Matterbridge: Brings your non-Matter smart home devices into Apple Home, Google Home, Alexa and SmartThings through Matter.
-191. Mattermost: Team chat with channels, threads, calls and playbooks, on your own server.
-192. Mautic: Open source marketing automation for email campaigns, forms and contacts.
-193. Mayan EDMS: Document management with OCR, tags, workflows and full-text search.
-194. MediaWiki: The wiki software that runs Wikipedia.
-195. Meelo: A music server for collectors, with every version, release and video of a song kept apart.
-196. MeshCentral: Remote desktop, terminal and file access to all your computers from a web page.
-197. MicroBin: Share text, files and short links from your own server.
-198. MIND: Reminders sent to any app you use, at the right time.
-199. mindwendel: Brainstorm together on a shared board, with no accounts needed.
-200. Minecraft Server: Minecraft Java Edition server that downloads and updates the version you pick on every start.
-201. Minimal Git Server: A tiny private Git server over SSH, with a simple command menu for repositories.
-202. Misskey: Your own social network server that talks to the Fediverse.
-203. Mixpost: Plan and publish your social media posts from your own server.
-204. Modcron: Automation server where flows of nodes react to schedules, HTTP calls and events.
-205. monetr: Budget for your bills and goals before you spend.
-206. mosparo: Spam protection for your website forms without puzzles or tracking.
-207. motionEye: Watch and record your network and USB cameras from a simple web page.
-208. Movary: Movie diary and watch statistics.
-209. Music Assistant: Music library manager that streams local and online music to your speakers.
-210. myCart: Small online shop in one file: sell digital goods and products with card and crypto payments.
-211. MyTube: Download videos from YouTube, Bilibili and more, and watch them in your own video library.
-212. Navidrome: Your own music streaming server, like Spotify for your files.
-213. Neko: A shared Firefox in a container that you and friends use from any browser.
-214. NetPulse: Logs your internet speed and uptime with scheduled speedtests and ping checks.
-215. Netronome: Network speed tests, packet loss and server monitoring in one dashboard.
-216. nexmail: One web mail client for all your IMAP mailboxes.
-217. Nginx Proxy Manager: Point your domains at your apps, with free SSL certificates, from a simple web page.
-218. Nightlight: A private baby monitor for your phone, with no cloud.
-219. Nightlio: Private mood tracker and daily journal, a Daylio alternative.
-220. NodeBB: Modern forum software with real-time chat, notifications and plugins.
-221. Notifuse: Email marketing and transactional emails with a visual editor, journeys and a web API.
-222. Nova DSO Tracker: Plan your night of astrophotography.
-223. Nozcast: Your own podcast server and player.
-224. NPMplus: Fork of Nginx Proxy Manager with HTTP/3, CrowdSec, OIDC sign-in and more.
-225. Numa: A fast DNS server with ad blocking and local names.
-226. NutriTrace: Private food diary and calorie tracker with barcode lookups, goals and an Android app.
-227. Obsidian LiveSync: Your own CouchDB server for syncing Obsidian vaults with the Self-hosted LiveSync plugin.
-228. OctoBot: Crypto trading bot with a web interface, strategies and paper trading.
-229. Ocular: A simple yearly budget planner for income and expenses.
-230. OliveTin: Buttons on a web page that run your shell commands.
-231. Onloc: Find and track your own phones and devices on a map.
-232. Open Archiver: Keep a searchable archive of every email from Gmail, Outlook and IMAP accounts.
-233. Open-Meteo: Your own weather forecast API, the same one `open-meteo.com` runs.
-234. OpenBudgeteer: Bucket budgeting app, like YNAB, for planning where every dollar goes.
-235. OpenCanary: A honeypot that pretends to be a NAS and tells you when someone pokes at it.
-236. OpenCloud: File sync and sharing cloud, with spaces for teams and apps for desktop and phone.
-237. OpenEMR: Electronic health records and practice management for clinics.
-238. Openfire: XMPP chat server for your home or team, set up from a web admin console.
-239. openplate: Food diary that lives on your device: photograph a plate and your own AI key estimates the macros.
-240. OpenReader: Listen to your PDFs and ebooks read aloud, with the text highlighted as it goes.
-241. OpenSearch: Search, analyze and chart your logs and data with OpenSearch and its Dashboards.
-242. OpenTrashmail: Your own throwaway email service, with its own mail server, web inbox, API and RSS.
-243. OpenWA: WhatsApp API gateway with a dashboard, webhooks and API keys, on your own server.
-244. Operational: Get a live feed and push alerts for the important events in your apps.
-245. Orkyo: Production scheduling for manufacturing teams - one shared plan for machines, people and tools.
-246. OSIRIS: Live world map of flights, ships, satellites, earthquakes, fires, cameras and news.
-247. OTEL LGTM: OpenTelemetry backend in one container: Grafana, Loki, Tempo, Prometheus and Pyroscope.
-248. Ownfoil: Manage your Nintendo Switch library and serve it as a shop.
-249. Paca: Project management with boards, sprints, docs and automations, an alternative to Jira and Trello.
-250. Pangolin: Share your home apps on your own domain, with sign-in, over WireGuard.
-251. Paperclip: Run and manage AI coding agents like a company, from one board.
-252. Pastefy: Pastebin for code with folders, highlighting and encryption.
-253. PatchMon: See and install updates on all your Linux servers from one web page.
-254. pd3f: Get clean, continuous text out of PDFs: paragraphs rebuilt, hyphens fixed, OCR for scans.
-255. Peergos: Private, end-to-end encrypted file storage, sharing and social space on your own server.
-256. PeerTube: Your own video site, like YouTube, that can join the fediverse.
-257. Pelican Panel: Web panel to run and manage game servers.
-258. phpMyAdmin: Manage MySQL and MariaDB databases in your browser.
-259. Pier: A small start page with app tiles and bookmarks, edited right on the page.
-260. PikoCI: Small CI/CD server in one program: pipelines in HCL, a web UI and a built-in worker.
-261. Piler: Archive every email your company sends and receives, and search it in seconds.
-262. PinePods: Your own podcast server: subscribe, download and listen from any device.
-263. Pixelfed: Share photos and stories on your own Instagram-style site, which can follow and be followed across the fediverse.
-264. PKVault: Keep Pokémon from all your game saves in one place.
-265. Plainpad: Simple, fast note taking you host yourself, with an installable web app.
-266. Plane: Project tracking for teams, with issues, cycles, modules and pages.
-267. Plausible Analytics: Simple, privacy-friendly website analytics without cookies.
-268. Playit Docker Web: Reach your game servers and apps without port forwarding.
-269. PlugNPiN: Label a container, and PlugNPiN adds its Pi-hole or AdGuard Home DNS record and Nginx Proxy Manager host.
-270. Plumio: Markdown notes with live preview, encryption, several users and organizations.
-271. Portabase: Back up and restore your databases from one dashboard.
-272. Portainer: Manage Docker containers, images and stacks from a web page.
-273. Portkey: Simple start page with your links in groups, a search box and small custom pages.
-274. Postiz: Schedule and publish posts to many social networks from one place.
-275. pretalx: Collect talk proposals, review them and publish your conference schedule.
-276. pretix: Sell tickets for your events, conferences and courses from your own shop.
-277. PriceBuddy: Track product prices across online stores and get told when they drop.
-278. PrintStash: Library for your 3D print files, with previews, search and printer links.
-279. PrivateBin: Pastebin where the server never sees what you paste, with expiring and burn-after-reading notes.
-280. ProjectSend: Share files with your clients through their own private portal.
-281. PufferPanel: Web panel for game servers like Minecraft, Terraria and Valheim.
-282. QloApps: Hotel booking website, reservation system and property manager in one.
-283. QuizDock: Run live quiz games on a big screen, with players on their phones.
-284. Quizmaster: Run a pub-style quiz on a big screen while teams answer from their phones.
-285. Quizz: Play live quizzes on a big screen, with phones as buzzers.
-286. RackPeek: Write down every server, system and service in your home lab.
-287. Raneto: Markdown knowledge base with search and an editor in the browser.
-288. RapidBay: Search torrents, pick a video and play it in your browser, on Chromecast, Apple TV or Kodi.
-289. RapidForge: Turn small scripts into webhooks, pages and scheduled jobs.
-290. Ratelog: Rate the films and series you watch and build your own top lists.
-291. Razzia: Run live quiz games for parties, classes and small events.
-292. Razzoozle: Host Kahoot-style quiz games with teams, avatars and trophies.
-293. readflow: Read the articles you collect from feeds, newsletters and the web in one calm, ad-free place.
-294. Reaparr: Download movies and shows from Plex servers you have access to, to your own storage.
-295. Receipt Wrangler: Keep, scan and split your receipts with family or friends.
-296. RecipeSage: Keep your recipes, meal plans and shopping lists in one place and share them with family.
-297. Redash: Query your databases with SQL, make charts and share dashboards.
-298. Redlib: Private, fast front-end for Reddit, with no ads, no tracking and no account needed.
-299. Redmine: Track projects, issues and time, the classic way.
-300. RelayTV: Turn the box under your TV into a media player you control from your phone.
-301. Request Inbox: Catch and inspect webhooks and HTTP requests, with custom replies and callbacks.
-302. RetroArr: Manage your PC and retro game library, like Sonarr for games.
-303. Retrom: Game library for your emulation collection, played from any device.
-304. Rybbit: Privacy-friendly web analytics, an alternative to Google Analytics.
-305. S3 Orchestrator: One S3 endpoint in front of many storage providers, with quotas, replication and a web dashboard.
-306. Safebucket: Share files with your team and with outside people, from storage on your own server.
-307. Saleor: Run an online store with a GraphQL API and an admin dashboard.
-308. Saltcorn: No-code builder for database web apps, with tables, views, pages and plugins.
-309. Samba: An extra SMB file share with its own user, password and folder.
-310. SCM-Manager: Host Git, Mercurial and Subversion repositories with a clean web interface.
-311. Scoold: Run your own question and answer site, like Stack Overflow for your team.
-312. Scrutiny: Watch the health of your hard drives with S.M.A.R.T.
-313. Seatsurfing: Book desks, rooms and parking spots at your office.
-314. SeaweedFS: Fast file and S3 object storage for your own server, with an Admin UI.
-315. Send: Share files with end-to-end encrypted links that expire after a set time or number of downloads.
-316. Shaper: Build dashboards with nothing but SQL.
-317. Sharry: Share big files with a link, and let others upload files to you.
-318. ShipShipShip: Public changelog, roadmap and feedback page for your product, with a newsletter.
-319. Shlink: URL shortener with a REST API, visit stats and a web app.
-320. sish: HTTP and TCP tunnels to localhost over plain SSH, like your own ngrok.
-321. sist2: Fast full-text search across your files, documents, ebooks, images and media.
-322. SnapOtter: File toolkit with 200+ tools for images, video, audio, PDFs and data files.
-323. SnowShare: Share files, short links and code snippets from your own server.
-324. SolidInvoice: Send invoices and quotes and track payments.
-325. SolidPing: Watch your websites and servers and get told when they go down.
-326. solidtime: Modern time tracking for freelancers and teams, with projects, clients, billable rates and reports.
-327. SOSSE: Your own search engine and web crawler.
-328. SparkyFitness: Track food, exercise, water, weight and health for your whole family.
-329. SplitPro: Split shared expenses with friends and groups, like Splitwise, on your own server.
-330. Squidex: A headless CMS with a REST and GraphQL API for your content.
-331. Sshwifty: SSH and Telnet in your web browser.
-332. StackRender: Database schema designer: draw tables and relations, export SQL.
-333. Starbase 80: Simple homepage with big icons for all the apps and links on your home server.
-334. Stringer: Simple, no-nonsense RSS reader with keyboard shortcuts.
-335. sup3rS3cretMes5age: Share passwords and secrets with links that work only once.
-336. Sure: Personal finance and net worth tracker for your accounts, budgets and investments.
-337. Surmai: Plan family trips with flights, stays and bookings in one place.
-338. Svix: Webhooks sending service with retries, signatures and delivery logs.
-339. Sync-in: Your own cloud for files, sharing and teamwork.
-340. SyncTube: Watch videos together in sync with friends, with a shared playlist and chat.
-341. Teable: Spreadsheet-style database on PostgreSQL, a no-code Airtable alternative.
-342. TeamMapper: Draw mind maps together in real time, in your browser, with no account.
-343. TeamPass: Shared password manager for teams, with folders, roles and fine-grained access.
-344. TeslaMate: Self-hosted data logger for your Tesla: drives, charging, battery and more.
-345. Thingport: Library for your 3D print models, with imports from the big model sites and a CAD studio.
-346. ThingsBoard: IoT platform to connect devices, collect their data and build live dashboards.
-347. Thumbor: Image service that crops, resizes and filters pictures on the fly from a URL.
-348. TimeTracker: Time tracking, projects, invoices and reports for freelancers and teams.
-349. Tinode: Your own chat server with a web app and phone apps, like WhatsApp or Telegram.
-350. Tiny Claw: Small, cheap-to-run personal AI assistant with memory, in a chat page you host.
-351. titra: Track the time you spend on projects.
-352. ToolJet: Build internal tools, dashboards and admin panels with drag and drop.
-353. TP-Link Omada Controller: Controller to set up and manage TP-Link Omada access points, switches and gateways.
-354. Tracim: Team collaboration in shared spaces: files, notes, threads, tasks, agendas and kanban boards.
-355. Tracks: Getting Things Done to-do manager.
-356. Traefik: Reverse proxy that finds your Docker apps by itself and gets SSL certificates for them.
-357. Transmute: Convert and compress images, video, audio, documents and more on your own server.
-358. Tugtainer: Check and update your Docker containers from a web page.
-359. Twenty: Modern open source CRM for your contacts, companies, deals and workflows.
-360. txtdot: Open web pages as plain text, links and images.
-361. Typemill: Write documentation, manuals and small websites in Markdown, with no database.
-362. UISP: Ubiquiti UISP (formerly UNMS) network management, all in one container.
-363. Uptrace: See traces, logs and metrics from your apps in one place, sent with OpenTelemetry.
-364. URL-to-PNG: Screenshot service: give it a web address and it sends back a PNG of the page.
-365. Usertour: Product tours, checklists and surveys for your web app.
-366. VeraCrypt: Unlock your VeraCrypt volumes on ZimaOS and open them in the Files app.
-367. Viseron: Camera recorder (NVR) with object, motion and face detection that runs on your server.
-368. vod2pod-rss: Turn YouTube and Twitch channels into podcasts.
-369. VoucherVault: Keep your vouchers, gift cards, coupons and loyalty cards in one place.
-370. wanderer: Trail database for your hikes, rides and runs.
-371. Warpgate: Bastion host for SSH, HTTPS, MySQL and PostgreSQL, with sign-in, 2FA and session recording.
-372. WatchParty: Watch videos together with friends, in sync, with chat and video chat.
-373. Wavelog: Web-based amateur radio logbook with LoTW, eQSL, QRZ and Club Log sync, awards and live maps.
-374. Webarchive: Small personal web archive that saves pages as one HTML file, a PDF and their headers.
-375. Weblate: Translate your apps and documents together on the web.
-376. WeKan: Kanban boards for you and your team, like Trello.
-377. WeTTY: A terminal in your browser: sign in to your server over SSH from any web page.
-378. Wiki-Go: Flat-file Markdown wiki with no database.
-379. Windmill: Turn scripts into workflows, internal apps and schedules, in Python, TypeScript, Go, Bash and more.
-380. Workout Tracker: Keep your runs, rides and gym sessions with maps, stats, records and a heatmap.
-381. `Workout.cool`: Plan workouts from a big exercise library and track your training progress.
-382. WriteFreely: Clean, minimalist blogging made for writers, with the fediverse built in.
-383. WUD: Find out when your Docker images have a new version.
-384. WYGIWYH: Personal finance tracker that keeps each month on its own, with many currencies and accounts.
-385. Xandikos: Light CalDAV and CardDAV server that keeps your calendars and contacts in Git.
-386. YAFFA: Plan your personal finances for the long run.
-387. Yopass: Share passwords and files with one-time links that are encrypted in your browser.
-388. youtube-dl NAS: A download queue for yt-dlp on your NAS.
-389. Zammad: Helpdesk for answering customer emails, chats and calls as tickets with your team.
-390. ZeroClaw: Small, fast, autonomous AI assistant with a gateway, dashboard and chat channels.
-391. Zigbee2MQTT: Use your Zigbee devices without vendor hubs, through MQTT and a web page.
-392. Ziit: See how much time you spend coding, by project, language and editor.
-393. ZimaTools: Share one GPU fairly between your apps, and let AI assistants manage your NAS over MCP.
-394. ZincSearch: A light search engine, a small Elasticsearch you can run anywhere.
-395. ZNC: IRC bouncer that stays connected and keeps your messages while you are away.
-396. ZoneMinder: Watch, record and get alerts from your IP and USB security cameras.
-397. zot: Your own container image registry, with a web page to browse and scan images.
+1. 015
+2. 4ga Boards
+3. 4get
+4. Aastro
+5. Accent
+6. ActiveMQ Artemis
+7. AdGuard Home Sync
+8. Admidio
+9. AdventureLog
+10. Agent Vault
+11. Agent Zero
+12. Aimeos
+13. AirBridge
+14. Airsonic-Advanced
+15. AirTrail
+16. Alexandrie
+17. `alf.io`
+18. Algernon
+19. AliasVault
+20. AlmaLinux Desktop
+21. Alpine Linux Desktop
+22. Altus
+23. An Otter Wiki
+24. Anchr
+25. Anki Sync Server
+26. AnonymousOverflow
+27. Anubis
+28. AnyCable
+29. Apache CouchDB
+30. Apache Hop Web
+31. Apache Jena Fuseki
+32. Apache Solr
+33. Apache Superset
+34. Apache Tika Server
+35. Apache Zeppelin
+36. ArangoDB
+37. ArchiveBox
+38. ArchivesSpace
+39. Ardour
+40. Aria2 with AriaNg
+41. Arize Phoenix
+42. Arma 3 Server
+43. Arr Dashboard
+44. ArrowLoop
+45. arrVantage
+46. Artalk
+47. ArtCraft
+48. Atheos
+49. Atomic Server
+50. Atsumeru
+51. Audacious
+52. Audacity
+53. AudioBookRequest
+54. audioserve
+55. AudioSilo
+56. autobrr
+57. Automad
+58. Automatisch
+59. Avidemux
+60. AYON
+61. Azahar
+62. AzuraCast
+63. Baby Buddy
+64. Bagisto
+65. Bambu Studio
+66. Bambuddy
+67. Bar Assistant
+68. Bazarr
+69. Beaver Habit Tracker
+70. Beelzebub
+71. beets
+72. Bencher
+73. bewCloud
+74. Bitcoin Knots
+75. bitmagnet
+76. BitMappery
+77. Bitpoll
+78. Bitwarden Lite
+79. Black Candy
+80. Blackbriar
+81. Blade of Agony
+82. Blender
+83. Blocky
+84. bloglite
+85. Bludit
+86. BOINC
+87. `bolt.diy`
+88. BookBounty
+89. BookLogr
+90. BookLore
+91. Bookshelf
+92. Boot Stack Manager
+93. Boxarr
+94. BrainRotGuard
+95. Brave
+96. Budge
+97. Budget Board
+98. BugPin
+99. Bugzilla
+100. cAdvisor
+101. cairn
+102. Calagopus
+103. calibre
+104. Calligra
+105. calrs
+106. CannonCommander
+107. Cantinarr
+108. Cerbos
+109. Cert Warden
+110. Chaptarr
+111. Charm Wishlist
+112. Chartbrew
+113. Chatwoot
+114. Checkmk Raw
+115. ChiefOnboarding
+116. Chromium
+117. Chronograf
+118. Chyrp Lite
+119. Cinny
+120. Citadel
+121. CKAN
+122. Claper
+123. Cleanuparr
+124. ClickClack
+125. ClickHouse
+126. Clonarr
+127. Cloud Commander
+128. Cloudflared Web
+129. CloudGate
+130. Cloudlog
+131. CNCjs
+132. code-server
+133. Codeman
+134. `CodeProject.AI` Server
+135. Codetta
+136. CodeX Docs
+137. Colanode
+138. Compose Toolbox
+139. Consul
+140. Convoy
+141. COPS
+142. Corteza
+143. Crafty Controller
+144. CrashPlan Enterprise
+145. CrashPlan PRO
+146. CrateDB
+147. Cronicle
+148. Cronmaster
+149. Crontab UI
+150. CryptPad
+151. CTFd
+152. Cup
+153. Cyberbro
+154. Czkawka
+155. d8a
+156. Daily Stars Explorer
+157. darktable
+158. Dashdot
+159. Databasus
+160. Databunker
+161. DavMail
+162. davos
+163. dayGLANCE
+164. DB Browser for SQLite
+165. DbGate
+166. DDclient
+167. DDNS Updater
+168. DDNS-GO
+169. Debian Desktop
+170. deCONZ
+171. Decypharr
+172. Deluge
+173. digiKam
+174. Directory Lister
+175. DiscoPanel
+176. Discord
+177. Discount Bandit
+178. diskover
+179. dizqueTV
+180. Dkron
+181. docassemble
+182. docat
+183. doccano
+184. Docker Registry UI
+185. Dockge Enhanced
+186. Dockpeek
+187. Docling Serve
+188. Docspell
+189. Documize
+190. Docusaurus
+191. DOGWALK
+192. Dolphin
+193. DOMjudge
+194. Doplarr
+195. DOSBox Staging
+196. Double Commander
+197. Double Take
+198. dpaste
+199. Dragonfly
+200. `Draw.io`
+201. DreamFactory
+202. Dreeve
+203. DroppedNeedle
+204. Drupal
+205. DuckDNS
+206. DuckStation
+207. DumbPad
+208. dupeGuru
+209. Duplicacy Web
+210. Duplicati
+211. DVinyl
+212. EasyImage
+213. EasyTier Web Console
+214. Eclipse Mosquitto
+215. Eden
+216. EdenText
+217. ejabberd
+218. EJBCA Community
+219. Elasticvue
+220. Element
+221. Elengrab
+222. Emby Server
+223. Enclosed
+224. Endurain
+225. Eonvelope
+226. Ergo
+227. ERPNext
+228. Erugo
+229. ESPHome
+230. Espial
+231. Event Schedule
+232. EverShop
+233. Executor
+234. Expensave
+235. fail2ban
+236. farmOS
+237. Faster Whisper
+238. Fava
+239. FeatBit
+240. Featherboard
+241. Fedora Desktop
+242. Feedpushr
+243. Feeds Fun
+244. Feishin
+245. Fenrus
+246. Ferdium
+247. Ferron
+248. Fess
+249. FHEM
+250. Fider
+251. File Browser
+252. File Centipede
+253. FileBot
+254. FileFlows
+255. Files
+256. filex
+257. FileZilla
+258. Firefly III Data Importer
+259. Firefox
+260. Fireshare
+261. FitTrackee
+262. Fladder
+263. Flagsmith
+264. Flame
+265. Flare
+266. FlareSolverr
+267. Flarum
+268. FlexGet
+269. Flightlog
+270. Flood
+271. Floorcery
+272. Flowctl
+273. Flowise
+274. FluffyChat
+275. Flycast
+276. FMD Server
+277. Focalboard
+278. Foldergram
+279. Folding@home
+280. Foodsoft
+281. Forensic OSINT Desktop
+282. Forgejo
+283. Forked
+284. FOSSBilling
+285. Frappe Helpdesk
+286. fre:ac
+287. Fredy
+288. FreeCAD
+289. FreeFileSync
+290. FreeScout
+291. frp Server
+292. Fuiz
+293. Full-Text RSS
+294. Fusion
+295. GameAP
+296. Gancio
+297. Ganymede
+298. Garlic-Hub
+299. Gathio
+300. GeneWeb
+301. Geo Activity Playground
+302. Geo2Tz
+303. Gerrit
+304. ghstats
+305. GIMP
+306. GitBucket
+307. Gitea Mirror
+308. GitHub Desktop
+309. Gitingest
+310. GitLab CE
+311. GitQlient
+312. Gladys Assistant
+313. Glances
+314. GlassHome
+315. GlitchTip
+316. GlobaLeaks
+317. Gluetun
+318. GO Feature Flag
+319. go-httpbin
+320. go2rtc
+321. GoAccess
+322. GoAway
+323. GoCD
+324. GoCron
+325. Goeland
+326. GoModel
+327. Google Chrome
+328. google-webfonts-helper
+329. Goploader
+330. GPT to PDF
+331. Grafana
+332. Grafana Pyroscope
+333. GraphHopper
+334. Graphite
+335. Grav
+336. Grimoire
+337. GymCoach
+338. GZDoom
+339. HA Bridge
+340. HandBrake
+341. HandBrake Web
+342. HAProxy
+343. Harness Open Source
+344. HashiCorp Vault
+345. HASS Configurator
+346. Hatchet
+347. Hatsu
+348. Headscale Admin
+349. Headstarr
+350. Helium
+351. Hemmelig
+352. Hermes Agent
+353. HeyForm
+354. `Hi.Events`
+355. hiSHtory Server
+356. Hive-Pal
+357. HiveDock
+358. Homebridge
+359. Homelab Monitor
+360. HOMER SIP Capture
+361. HomeTube
+362. HoneyWire
+363. Hoodik
+364. HortusFox
+365. Houndarr
+366. HRConvert2
+367. HS5
+368. HTPC Manager
+369. Hubleys
+370. HuggingChat UI
+371. HumHub
+372. Hunchly
+373. HyCanvas
+374. Hydrogen
+375. HyperBot
+376. HyperDX
+377. Hypersomnia
+378. Ideon
+379. IFM
+380. imagor
+381. Immich
+382. Immich Public Proxy
+383. ImmichFrame
+384. Inbucket
+385. Infisical
+386. InfluxDB
+387. Inkscape
+388. Insomnia
+389. InspIRCd
+390. IntelliJ IDEA
+391. InvenTree
+392. Invidious
+393. InvoicePlane
+394. InvoiceShelf
+395. ioBroker
+396. IronClaw
+397. Isso
+398. Itemized
+399. Jaeger
+400. Java Development Desktop
+401. JDownloader 2
+402. Jenkins
+403. jfa-go
+404. Jina Reader
+405. Jirafeau
+406. JMkvpropedit
+407. Joplin
+408. Jump
+409. Kafbat UI
+410. Kalende
+411. Kali Linux Desktop
+412. Kamailio
+413. Karakeep
+414. Karaoke Eternal
+415. karma
+416. Kasm Desktop Deluxe
+417. Kasm Terminal
+418. Kdenlive
+419. KeePassXC
+420. `Keeper.sh`
+421. KeeWeb
+422. Keila
+423. Kerberos Agent
+424. Kestra
+425. Keycloak
+426. Khoj
+427. KiCad
+428. Kinora
+429. Kinoshelf
+430. Kinto
+431. Kite
+432. Kiwix Serve
+433. KnightLoader
+434. KodBox
+435. Koel
+436. Kokoro TTS
+437. Kometa
+438. Kometa Quickstart
+439. Komf
+440. Kong Gateway
+441. kotaemon
+442. Krayin CRM
+443. Krita
+444. Kroki
+445. Krusader
+446. Kuvasz
+447. Kyoo
+448. Lago
+449. LAN Orangutan
+450. Langfuse
+451. Larasend
+452. LazyLibrarian
+453. LDAP Auth
+454. LedgerSMB
+455. Legejo
+456. Lemmy
+457. Lesma
+458. LibreBooking
+459. LibreChat
+460. LibreDB Studio
+461. LibreKB
+462. LibreOffice
+463. LibrePhotos
+464. LibreSpeed
+465. LibreWolf
+466. LidaTube
+467. LiftTrace
+468. LIMBAS
+469. LimeSurvey
+470. Limnoria
+471. LineDrive
+472. LinkAce
+473. LinkBreeze
+474. LiteCart
+475. LiteLLM
+476. Lithium
+477. LittleLink
+478. LiveKit Server
+479. Lively
+480. Liwan
+481. `llama.cpp` Server
+482. LLDAP
+483. LM Studio
+484. Local Content Share
+485. Lollypop
+486. Lottie Open Studio
+487. Lowcoder
+488. Luanti
+489. LubeLogger
+490. Lunalytics
+491. LuNetka
+492. Lyftr
+493. Lyrion Music Server
+494. MacroTrackr
+495. Mail Archiver
+496. MailCrab
+497. MailDev
+498. Maintainerr
+499. MakeMKV
+500. Maltego
+501. MAME
+502. ManageMeals
+503. MariaDB
+504. marimo
+505. Mastodon
+506. Matchering
+507. Mathesar
+508. Matterbridge
+509. Mattermost
+510. Mautic
+511. Mayan EDMS
+512. MAZANOKE
+513. MediaElch
+514. MediaInfo
+515. MediaTracker
+516. MediaWiki
+517. Medusa
+518. Medusa Commerce
+519. Meelo
+520. melonDS
+521. Meme Search
+522. Mere Medical
+523. MeshCentral
+524. MicroBin
+525. Microsoft Edge
+526. Microweber
+527. MijaScope
+528. MIND
+529. mindwendel
+530. Minecraft Server
+531. Mini QR
+532. MiniDLNA
+533. Minimal Git Server
+534. minisatip
+535. MiroTalk C2C
+536. Misago
+537. Misskey
+538. mitmproxy
+539. Mixpost
+540. MKV Muxing Batch GUI
+541. MKVCleaver
+542. MKVPriority
+543. MKVToolNix
+544. MLflow
+545. MockServer
+546. Modcron
+547. Modrinth App
+548. monetr
+549. Moodist
+550. Moodle
+551. Mopidy
+552. Morphos
+553. mosparo
+554. motionEye
+555. Movary
+556. MQTT Explorer
+557. MQTTX Web
+558. MSP360 Backup (CloudBerry)
+559. mStream
+560. Mullvad Browser
+561. Music Assistant
+562. MusicBrainz Picard
+563. Muxarr
+564. myCart
+565. MyMangaDB
+566. MySQL Workbench
+567. MyTube
+568. n8n
+569. NanoHive
+570. NAS Doctor
+571. NATS Server
+572. Navidrome
+573. Neko
+574. Neo4j
+575. `netboot.xyz`
+576. NetBox
+577. Netdata
+578. NetPulse
+579. Netronome
+580. Networking Toolbox
+581. nexbasket
+582. nexbooks
+583. nexcanvas
+584. nexcrate
+585. nexdeck
+586. nexdesign
+587. nexdiary
+588. nexfolk
+589. nexlore
+590. nexmail
+591. nexmark
+592. nexpaper
+593. nexpulse
+594. nexsift
+595. nextasks
+596. NextGBA
+597. nextime
+598. nextrans
+599. nextrmnl
+600. Nexus Repository
+601. nexview
+602. Nginx Proxy Manager
+603. Nginx UI
+604. ngIRCd
+605. Nielix
+606. Nightlight
+607. Nightlio
+608. Nimbus
+609. NodeBB
+610. Nogon
+611. nomacs
+612. Nominatim
+613. Notifuse
+614. Nova DSO Tracker
+615. Nozcast
+616. NPMplus
+617. NullClaw
+618. Numa
+619. NutriTrace
+620. NZBGet
+621. NZBHydra 2
+622. Obsidian
+623. Obsidian LiveSync
+624. OctoBot
+625. Ocular
+626. OliveTin
+627. Ollaya
+628. Onetime Secret
+629. OnionDrop
+630. Onloc
+631. ONLYOFFICE Desktop Editors
+632. Open Archiver
+633. Open-Meteo
+634. OpenBao
+635. OpenBudgeteer
+636. OpenCanary
+637. OpenCart
+638. OpenClaw
+639. OpenCloud
+640. OpenCode
+641. OpenEMR
+642. Openfire
+643. OpenHabits
+644. OpenHands Agent Canvas
+645. OpenList
+646. OpenObserve
+647. openplate
+648. OpenReader
+649. openrouteservice
+650. OpenSearch
+651. OpenShot
+652. OpenSIPS
+653. OpenSSH Server
+654. openSUSE Desktop
+655. OpenTrashmail
+656. OpenTripPlanner
+657. OpenTTD Server
+658. OpenWA
+659. Opera
+660. Operational
+661. OpnForm
+662. Oracle Linux Desktop
+663. OrcaSlicer
+664. Orkyo
+665. OSCam
+666. OSIRIS
+667. OTEL LGTM
+668. OTS
+669. OurBoard
+670. Outline Server
+671. OWASP Juice Shop
+672. OWASP WebGoat
+673. Ownfoil
+674. Paca
+675. Paisa
+676. Palmr
+677. Pangolin
+678. Paperclip
+679. Paperless-AI
+680. Parrot OS Desktop
+681. Parseable
+682. Parson
+683. Passbolt
+684. Pastefy
+685. PatchMon
+686. PCSX2
+687. pd3f
+688. PDF Anvil
+689. PeaNUT
+690. Peekaping
+691. Peergos
+692. PeerTube
+693. Pelican Panel
+694. Pellu Home Server
+695. Pelorus
+696. pgAdmin 4
+697. PgDog
+698. pgweb
+699. PhotoStructure
+700. phpList
+701. phpMyAdmin
+702. PicoClaw
+703. PicoShare
+704. Pidgin
+705. Pier
+706. PikoCI
+707. Piler
+708. PinePods
+709. Pinry
+710. Pinta
+711. Piper
+712. piqueserver
+713. Pixelfed
+714. PKVault
+715. Plainpad
+716. Plane
+717. Planning Poker
+718. PlantUML Server
+719. Plausible Analytics
+720. Playarr
+721. Playit Docker Web
+722. Plex Media Server
+723. PlugNPiN
+724. Plumio
+725. PocketBase
+726. Podgrab
+727. Polaris
+728. Portabase
+729. Portainer
+730. Portkey
+731. Posterr
+732. Postiz
+733. Postman
+734. PPSSPP
+735. Prefect
+736. Presidio
+737. pretalx
+738. pretix
+739. PriceBuddy
+740. PrintStash
+741. PrivateBin
+742. PrivateGPT
+743. Profilarr
+744. ProjectSend
+745. Prometheus
+746. Prometheus Alertmanager
+747. Prometheus Pushgateway
+748. promptfoo
+749. Pterodactyl
+750. puddletag
+751. PufferPanel
+752. Pulsarr
+753. PuTTY
+754. pwndrop
+755. PyCharm
+756. Pydio Cells
+757. pypiserver
+758. Pønskelisten
+759. qbit_manage
+760. QDirStat
+761. Qdrant
+762. QloApps
+763. QPixel
+764. QuestDB
+765. qui
+766. Quickwit
+767. QuizDock
+768. Quizmaster
+769. Quizz
+770. RabbitMQ
+771. RackPeek
+772. Raneto
+773. RapidBay
+774. RapidForge
+775. Ratelog
+776. rathole
+777. RawTherapee
+778. Razzia
+779. Razzoozle
+780. readflow
+781. Real-Debrid Client
+782. Reaparr
+783. Receipt Wrangler
+784. RecipeSage
+785. Red-DiscordBot
+786. Redash
+787. REDAXO
+788. Redis Commander
+789. Redis Insight
+790. Redlib
+791. Redmine
+792. Redoc
+793. Relaticle
+794. RelayTV
+795. Remmina
+796. REMnux Desktop
+797. Reposilite
+798. Request Inbox
+799. Requestrr
+800. Resilio Sync
+801. Restfox
+802. Retriever
+803. RetroArch
+804. RetroArch Web
+805. RetroArr
+806. Retrom
+807. Rocky Linux Desktop
+808. ROMarr
+809. Rootprint
+810. rotki
+811. Routr
+812. Rowflare
+813. RPCS3
+814. rqbit
+815. rsnapshot
+816. RStudio Server
+817. rTorrent and ruTorrent
+818. RustDesk
+819. RustFS
+820. Rybbit
+821. S3 Manager
+822. S3 Orchestrator
+823. SABnzbd
+824. Safebucket
+825. Saleor
+826. Saltcorn
+827. Samba
+828. scanservjs
+829. SCM-Manager
+830. Scoold
+831. Scrutiny
+832. Scrypted
+833. ScummVM
+834. SealSkin
+835. Seatsurfing
+836. SeaweedFS
+837. Securo
+838. Send
+839. Seq
+840. Series Troxide
+841. shadPS4
+842. Shaper
+843. Sharry
+844. Shelfmark
+845. ShellHub
+846. Shifter
+847. ShipShipShip
+848. Shlink
+849. Shlink Web Client
+850. Shotcut
+851. SickGear
+852. Signal
+853. Signature PDF
+854. SimpleX SMP Server
+855. sish
+856. sist2
+857. Slack
+858. Smart Home Dashboard
+859. SmokePing
+860. smtp4dev
+861. Snapcast
+862. SnapOtter
+863. SnowShare
+864. SOCKS5 Proxy Server
+865. SOLECTRUS
+866. SolidInvoice
+867. SolidPing
+868. solidtime
+869. Solidus
+870. SonarQube
+871. SOSSE
+872. SoundTouch Presets
+873. Spacebin
+874. Spacebot
+875. Spacedrive
+876. SparkyFitness
+877. Speaches
+878. SpeedKetchup
+879. SplitPro
+880. Sportarr
+881. SportTracker
+882. spotDL
+883. Spotube
+884. Spyglass
+885. SQLPad
+886. Squid
+887. Squidex
+888. Srcbook
+889. Sshwifty
+890. StackEdit
+891. StackRender
+892. StackStorm
+893. Stackyard
+894. Stalwart Mail Server
+895. Starbase 80
+896. Statping-ng
+897. Steam
+898. STL Quest
+899. STL-Copilot
+900. Storyteller
+901. Strapi
+902. Stringer
+903. Strix
+904. StroopwafelCast
+905. Structurizr Lite
+906. Sublime Text
+907. SuggestArr
+908. SuiteCRM
+909. sup3rS3cretMes5age
+910. SuperTuxKart
+911. Sure
+912. Surmai
+913. Svix
+914. SWAG
+915. Swagger Editor
+916. Swagger UI
+917. Sylius
+918. Sylo
+919. Synapse Admin
+920. Sync-in
+921. SyncLounge
+922. SyncTube
+923. syslog-ng
+924. Tagwise
+925. Tamari
+926. TasmoAdmin
+927. Tautulli
+928. Teable
+929. TeamCity
+930. TeamMapper
+931. TeamPass
+932. TeamSpeak 3 Server
+933. Technitium DNS Server
+934. Telegram
+935. Telegrapho
+936. Teleport
+937. Temps
+938. TeslaMate
+939. TextGen
+940. The Lounge
+941. Thingport
+942. ThingsBoard
+943. ThinkDashboard
+944. Threadfin
+945. Thumbor
+946. Thunderbird
+947. Tidarr
+948. TimeTracker
+949. Tinode
+950. Tiny Claw
+951. `TinyBench.Tools`
+952. tinyfeed
+953. tinyMediaManager
+954. Tinyproxy
+955. titra
+956. Tixati
+957. tModLoader
+958. Tome
+959. ToolJet
+960. Toparr
+961. Tor Browser
+962. TP-Link Omada Controller
+963. Trace Labs OSINT VM
+964. Tracim
+965. Tracks
+966. Traefik
+967. Transmute
+968. traQ
+969. TRIP
+970. tsMuxeR
+971. Tugtainer
+972. Tvheadend
+973. Twenty
+974. txtdot
+975. Tyk Gateway
+976. Typecho
+977. Typemill
+978. Ubooquity
+979. Ubuntu Desktop
+980. UISP
+981. UltiMaker Cura
+982. umbrelOS
+983. undb
+984. ungoogled-chromium
+985. UniFi Network Application
+986. Unity Hub
+987. Universal Media Server
+988. Unmanic
+989. Uploady
+990. Uptrace
+991. URL-to-PNG
+992. Usertour
+993. Vectura Garage Server
+994. Veloren Server
+995. Vendure
+996. VeraCrypt
+997. Verdaccio
+998. Vestigo
+999. Vibe Kanban
+1000. VictoriaLogs
+1001. VictoriaMetrics
+1002. Video Duplicate Finder
+1003. Viseron
+1004. Vivaldi
+1005. Vixipy
+1006. VLC
+1007. vLLM (CPU)
+1008. vod2pod-rss
+1009. VoucherVault
+1010. VSCodium Web
+1011. wanderer
+1012. Ward
+1013. Warpgate
+1014. WatchParty
+1015. Wavelog
+1016. WBO
+1017. Webarchive
+1018. WebCord
+1019. WebGrab+Plus
+1020. Weblate
+1021. webrcade
+1022. Webstation
+1023. Websurfx
+1024. Webtop
+1025. Weixin
+1026. WeKan
+1027. WeTTY
+1028. Whisper ASR Webservice
+1029. WhoDB
+1030. Whoogle Search
+1031. Wiki-Go
+1032. Windmill
+1033. WineGUI
+1034. Wingfit
+1035. WireGuard
+1036. Wireshark
+1037. Wizarr
+1038. Wondarr
+1039. Woodpecker CI
+1040. Workout Tracker
+1041. `Workout.cool`
+1042. WPS Office
+1043. WriteFreely
+1044. WUD
+1045. WYGIWYH
+1046. Xandikos
+1047. XBackBone
+1048. xemu
+1049. Xfburn
+1050. XnView MP
+1051. Yaak
+1052. YAFFA
+1053. Yopass
+1054. Your Spotify
+1055. youtube-dl NAS
+1056. youtube-dl-server
+1057. YoutubeDL-Material
+1058. YTPTube
+1059. Z-Wave JS UI
+1060. Zammad
+1061. Zen Browser
+1062. ZenTao
+1063. Zerobyte
+1064. ZeroClaw
+1065. Zigbee2MQTT
+1066. Ziit
+1067. ZimaTools
+1068. ZincSearch
+1069. Zipkin
+1070. ZNC
+1071. ZoneMinder
+1072. Zoom
+1073. zot
+1074. Zotero
+1075. Zulip
 
-Explore IceStore: `https://icestore.hsinghhira.me/`
+Explore IceStore: `https://icestore.app/`
 
 To install these apps, add this link as an app store source in ZimaOS:
-`https://icestore.hsinghhira.me/store.json`
+`https://icestore.app/store.json`
 
 Happy self-hosting!
