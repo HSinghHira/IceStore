@@ -1,0 +1,122 @@
+name: futo-notes
+
+services:
+  futo-notes:
+    image: ghcr.io/hsinghhira/futo-notes:latest
+    container_name: futo-notes
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COOKIE_SECURE=false
+    ports:
+      - target: 3000
+        published: "8738"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/futo-notes/icon.png
+    x-casaos:
+      id: com.icestore.futo-notes
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: COOKIE_SECURE
+          description:
+            en_US: >-
+              false lets sign-in work over plain http. Set true behind an
+              https reverse proxy.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              FUTO Notes Server web page (http), published on host as 8738
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your encrypted notes and the sync password (in .icestore).
+
+x-casaos:
+  id: com.icestore.futo-notes
+  architectures:
+    - amd64
+    - arm64
+  main: futo-notes
+  author: HSinghHira
+  category: Productivity
+  developer: "FUTO"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/futo-notes/icon.png
+  title:
+    en_US: FUTO Notes Server
+  tagline:
+    en_US: A private sync server for FUTO Notes, so your encrypted notes sync through your own server.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/futo-notes/](https://icestore.app/app/futo-notes/) for full details
+
+      This is the sync server for FUTO Notes, the note app for
+      phones and computers. Notes are encrypted on your device
+      before they are sent, so the server only ever keeps
+      scrambled data it cannot read. Point the FUTO Notes app at
+      it and your notes sync between your devices without a cloud
+      account.
+
+
+      **Features**
+
+      - Sync for the FUTO Notes apps
+
+      - Notes encrypted on your devices
+
+      - One sync password
+
+      - SQLite and files, no extra database
+
+      - Small and quick
+
+      - No cloud account
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box with the sync password.
+
+      2. In the FUTO Notes app, add a sync server at http://[ZIMAOS-IP-ADDRESS]:8738.
+
+      3. Enter the sync password and your notes start syncing.
+  tips:
+    before_install:
+      en_US: >-
+        1. The sync password is made on the first start. It is in
+        the CREDENTIALS box in the app log. Set FUTO_NOTES_PASSWORD
+        in the app settings to choose your own.
+  index: /
+  port_map: "8738"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.8.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on futotech/notes-server v0.8.1, with a start script that makes this install's own secrets
+  repo: "https://notes.futo.tech/"
+  support: "https://notes.futo.tech/issues"
+  docs: "https://notes.futo.tech/"
