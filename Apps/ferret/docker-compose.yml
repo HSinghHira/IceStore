@@ -1,0 +1,163 @@
+name: ferret
+
+services:
+  ferret:
+    image: ghcr.io/ferret-project/ferret:2026.12.10
+    container_name: ferret
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8453
+      - ALLOW_SIGNUP=true
+    ports:
+      - target: 8787
+        published: "8453"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferret/icon.png
+    x-casaos:
+      id: com.icestore.ferret
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open Ferret at. Put your ZimaOS IP address
+              in place of [ZIMAOS-IP-ADDRESS]. Sign-in only works from
+              this address.
+        - container: ALLOW_SIGNUP
+          description:
+            en_US: >-
+              Lets new people make an account. Set it to false once
+              everyone in your home has one.
+      ports:
+        - container: "8787"
+          description:
+            en_US: >-
+              Ferret web page (http), published on host as 8453
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Ferret database, photos, receipts and its own secret
+              keys. Back this folder up.
+        - container: /backups
+          description:
+            en_US: >-
+              Where Ferret writes its nightly backup copies.
+
+x-casaos:
+  id: com.icestore.ferret
+  architectures:
+    - amd64
+    - arm64
+  main: ferret
+  author: HSinghHira
+  category: Home
+  developer: "Ferret Project"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferret/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferret/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferret/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ferret/screenshot-1.png
+  title:
+    en_US: Ferret
+  tagline:
+    en_US: A home inventory for your household, with photos, receipts, warranties and QR box labels.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ferret/](https://icestore.app/app/ferret/) for full details
+
+      Ferret is a home inventory you run yourself. Keep your
+      properties, rooms and boxes and the things in them with
+      photos, receipts and manuals, plus warranties, maintenance
+      and stock, shared with the people you live with. When you
+      need something, Ferret tells you where it is.
+
+
+      **Features**
+
+      - Rooms, boxes and items with photos, prices, receipts and manuals
+
+      - QR labels for boxes and shelves, scan one to see what is inside
+
+      - Warranties, maintenance schedules, stock and a shopping list
+
+      - Remember what you lent and to whom
+
+      - Insurance report ready to print
+
+      - Optional AI photo analysis with Ollama or any OpenAI-style server
+
+
+      **How to use?**
+
+      1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:8453 with your ZimaOS IP address before you install.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8453 in your browser.
+
+      3. Make the first account. It becomes the server admin.
+
+      4. Open Settings, Server, Keys and save a key file somewhere safe, away from the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change PUBLIC_URL: put your ZimaOS IP
+        address in place of [ZIMAOS-IP-ADDRESS]. Ferret only lets
+        you sign in from that address.
+
+        2. The first account you make is the admin. Make it right
+        after you install.
+
+        3. Ferret makes its own secret keys and keeps them in the
+        data folder. Save a key file from Settings, Server, Keys.
+        Without it your uploaded files can not be read if the data
+        folder is lost.
+
+        4. More settings are listed on the Ferret page at
+        https://icestore.app/app/ferret/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8453"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12.10"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ferret-project/ferret 2026.12.10
+  repo: "https://github.com/ferret-project/ferret"
+  support: "https://github.com/ferret-project/ferret/issues"
+  docs: "https://ferret.digitalempire.us/docs/"
