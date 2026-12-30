@@ -1,0 +1,143 @@
+name: smart-home-dashboard
+
+services:
+  smart-home-dashboard:
+    image: ghcr.io/daddelgreis74/smart-home-dashboard:3.28.0
+    container_name: smart-home-dashboard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DATA_DIR=/app/data
+    ports:
+      - target: 8443
+        published: "8662"
+        protocol: tcp
+      - target: 8888
+        published: "8663"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8443/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/smart-home-dashboard/icon.png
+    x-casaos:
+      id: com.icestore.smart-home-dashboard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: DATA_DIR
+          description:
+            en_US: >-
+              Where the dashboard keeps its settings.
+              Leave it.
+      ports:
+        - container: "8443"
+          description:
+            en_US: >-
+              Smart Home Dashboard web page (http),
+              published on host as 8662
+        - container: "8888"
+          description:
+            en_US: >-
+              UDP packets from battery Tasmota sensors
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              Your dashboard settings, Fritz!Box login and
+              uploaded calendars.
+
+x-casaos:
+  id: com.icestore.smart-home-dashboard
+  architectures:
+    - amd64
+  main: smart-home-dashboard
+  author: HSinghHira
+  category: Home
+  developer: "Daddelgreis74"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/smart-home-dashboard/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/smart-home-dashboard/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/smart-home-dashboard/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/smart-home-dashboard/screenshot-1.png
+  title:
+    en_US: Smart Home Dashboard
+  tagline:
+    en_US: A wall panel for your home with weather, Tasmota devices, radio and a Fritz!Box call monitor.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/smart-home-dashboard/](https://icestore.app/app/smart-home-dashboard/) for full details
+
+      Smart Home Dashboard is a wall panel for a tablet in your
+      hallway or kitchen. It shows the time, weather, your Tasmota
+      sensors and switches, your calendar, live radio and notes,
+      with many themes to choose from. A Fritz!Box monitor shows
+      the line status and pops up who is calling.
+
+
+      **Features**
+
+
+      - Weather, time and calendar at a glance
+
+      - Tasmota sensors and switches, with battery sensors over UDP
+
+      - Fritz!Box line status and a live call monitor
+
+      - Live radio with your own stations
+
+      - Many themes, from dark glass to light
+
+      - Built for wall tablets and Fully Kiosk
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8662 in your browser or on your wall tablet.
+
+      2. Open the settings and add your location, Tasmota devices and Fritz!Box.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no sign-in. Keep it on your home network.
+
+        2. For the Fritz!Box call monitor, dial
+
+        3. Battery Tasmota sensors that send UDP packets must
+        send them to your ZimaOS on port 8663 instead of 8888.
+  index: /
+  port_map: "8662"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.28.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/daddelgreis74/smart-home-dashboard 3.28.0
+  repo: "https://github.com/Daddelgreis74/smart-home-dashboard"
+  support: "https://github.com/Daddelgreis74/smart-home-dashboard/issues"
+  docs: "https://github.com/Daddelgreis74/smart-home-dashboard"
