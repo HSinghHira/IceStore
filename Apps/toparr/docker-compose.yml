@@ -1,0 +1,141 @@
+name: toparr
+
+services:
+  toparr:
+    image: ghcr.io/ajthom90/toparr:2.0.1
+    container_name: toparr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    pid: host
+    cap_add:
+      - PERFMON
+      - SYS_ADMIN
+      - SYS_PTRACE
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - TZ=$TZ
+      - GPU_TDP_WATTS=60
+    ports:
+      - target: 8080
+        published: "8615"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /sys/kernel/debug
+        target: /sys/kernel/debug
+        read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/api/status')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/toparr/icon.png
+    x-casaos:
+      id: com.icestore.toparr
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: GPU_TDP_WATTS
+          description:
+            en_US: >-
+              Your GPU's power limit in watts, used for
+              the power gauge scale.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Toparr web page (http), published on host as
+              8615
+      volumes:
+        - container: /sys/kernel/debug
+          description:
+            en_US: >-
+              The kernel debug folder, read only, to find
+              GPU clients.
+
+x-casaos:
+  id: com.icestore.toparr
+  architectures:
+    - amd64
+    - arm64
+  main: toparr
+  author: HSinghHira
+  category: Others
+  developer: "ajthom90"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/toparr/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/toparr/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/toparr/screenshot-1.png
+  title:
+    en_US: Toparr
+  tagline:
+    en_US: Live Intel GPU use in your browser, with the apps that use it.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/toparr/](https://icestore.app/app/toparr/) for full details
+
+      Toparr shows what your Intel graphics chip is doing, live in
+      a web page. It wraps intel_gpu_top with gauges for use,
+      clock speed and power, a five minute history for each
+      engine, and a list of the programs using the GPU right now,
+      such as Plex, Jellyfin or Tdarr transcodes. Handy to check
+      that hardware transcoding really works.
+
+
+      **Features**
+
+
+      - Live use of the render, video, blitter and video enhance engines
+
+      - Clock speed and power gauges
+
+      - Five minute history charts
+
+      - Programs using the GPU, matched to their process
+
+      - Integrated Intel GPUs and Arc A and B series cards
+
+      - Updates every second
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8615 in your browser.
+
+      2. Start a video that transcodes in Plex, Jellyfin or Emby.
+
+      3. Watch the Video engine and Active Clients on the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Toparr works only with Intel graphics. It needs
+        /dev/dri and extra rights to read the GPU counters.
+  index: /
+  port_map: "8615"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/ajthom90/toparr 2.0.1
+  repo: "https://github.com/ajthom90/toparr"
+  support: "https://github.com/ajthom90/toparr/issues"
+  docs: "https://github.com/ajthom90/toparr"
