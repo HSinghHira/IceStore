@@ -1,0 +1,188 @@
+name: readmeabook
+
+services:
+  readmeabook:
+    image: ghcr.io/kikootwo/readmeabook:1.4.0
+    container_name: readmeabook
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8723
+    ports:
+      - target: 3030
+        published: "8723"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/pgdata
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/redis
+        target: /var/lib/redis
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /app/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Audiobooks
+        target: /media
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/icon.png
+    x-casaos:
+      id: com.icestore.readmeabook
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              The address you open ReadMeABook at. Put your ZimaOS IP
+              address in place of [ZIMAOS-IP-ADDRESS].
+      ports:
+        - container: "3030"
+          description:
+            en_US: >-
+              ReadMeABook web page (http), published on host as 8723
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              ReadMeABook's settings.
+        - container: /var/lib/postgresql/data
+          description:
+            en_US: >-
+              The built-in database. Back this folder up.
+        - container: /var/lib/redis
+          description:
+            en_US: >-
+              The built-in job queue.
+        - container: /app/cache
+          description:
+            en_US: >-
+              Covers and other cached files.
+        - container: /downloads
+          description:
+            en_US: >-
+              Your download client's folder. It must see the files at the
+              same path.
+        - container: /media
+          description:
+            en_US: >-
+              Your audiobook library.
+
+x-casaos:
+  id: com.icestore.readmeabook
+  architectures:
+    - amd64
+    - arm64
+  main: readmeabook
+  author: HSinghHira
+  category: Media
+  developer: "kikootwo"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/readmeabook/screenshot-1.png
+  title:
+    en_US: ReadMeABook
+  tagline:
+    en_US: Let your family request audiobooks, then find, download and file them for Audiobookshelf or Plex.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/readmeabook/](https://icestore.app/app/readmeabook/) for full details
+
+      ReadMeABook is a request app for audiobooks, like Overseerr
+      for books. People search Audible's catalog and ask for a
+      book, an admin approves it, and ReadMeABook finds a release
+      through Prowlarr, sends it to qBittorrent or SABnzbd, then
+      copies, tags and files the finished book in your library for
+      Audiobookshelf or Plex. It runs its own database inside the
+      container.
+
+
+      **Features**
+
+      - Requests with approval, from Audible's catalog
+
+      - Searches with Prowlarr, downloads with qBittorrent or SABnzbd
+
+      - Clean imports with tags and chapter merging
+
+      - Plex and Audiobookshelf sign-in
+
+      - Notifications by Apprise, Discord, ntfy and Pushover
+
+      - Bulk import of books you already have
+
+
+      **How to use?**
+
+      1. Set PUBLIC_URL in the app settings to http://[ZIMAOS-IP-ADDRESS]:8723 with your own IP address.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8723 and follow the setup steps. They make the admin account.
+
+      3. Connect Prowlarr, your download client and your library, then make a request.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install: set PUBLIC_URL to the address you
+        open the app at, and replace [ZIMAOS-IP-ADDRESS] with your
+        ZimaOS IP address.
+
+        2. Your download client must see finished files at
+        /DATA/Downloads, the same folder ReadMeABook uses.
+  index: /
+  port_map: "8723"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on kikootwo/readmeabook 1.4.0
+  repo: "https://github.com/kikootwo/ReadMeABook"
+  support: "https://github.com/kikootwo/ReadMeABook/issues"
+  docs: "https://github.com/kikootwo/ReadMeABook"
