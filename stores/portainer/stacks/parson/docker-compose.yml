@@ -1,0 +1,50 @@
+# Generated from Apps/parson/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/parson.yml.
+name: parson
+services:
+  parson:
+    image: ghcr.io/parsonlabs/parson:1.0.1
+    container_name: parson
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PARSON_DATA_DIR=/data
+    ports:
+    - target: 1993
+      published: '8608'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}/Music
+      target: /music
+      read_only: true
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:1993/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
