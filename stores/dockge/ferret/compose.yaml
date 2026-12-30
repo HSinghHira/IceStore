@@ -1,0 +1,46 @@
+# Generated from Apps/ferret/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/ferret.yml.
+name: ferret
+services:
+  ferret:
+    image: ghcr.io/ferret-project/ferret:2026.12.10
+    container_name: ferret
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:8453
+    - ALLOW_SIGNUP=true
+    ports:
+    - target: 8787
+      published: '8453'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /backups
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - node -e "fetch('http://localhost:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
