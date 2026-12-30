@@ -1,0 +1,47 @@
+# Generated from Apps/mediaman/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/mediaman.yml.
+name: mediaman
+services:
+  mediaman:
+    image: ghcr.io/mjwaters1985/mediaman:1.12.0
+    container_name: mediaman
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8765
+      published: '8669'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8765/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 32M

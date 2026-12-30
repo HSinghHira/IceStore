@@ -1,0 +1,65 @@
+# MediaMan from IceStore (https://icestore.app/app/mediaman/).
+# Generated from Apps/mediaman/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mediaman"
+description = "Rename, import and shrink your Jellyfin library while keeping HDR and every track."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8669/"]
+file_contents = '''
+# Generated from Apps/mediaman/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mediaman.yml.
+name: mediaman
+services:
+  mediaman:
+    image: ghcr.io/mjwaters1985/mediaman:1.12.0
+    container_name: mediaman
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8765
+      published: '8669'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8765/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

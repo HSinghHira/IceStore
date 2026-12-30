@@ -1,0 +1,62 @@
+# Patchboard from IceStore (https://icestore.app/app/patchboard/).
+# Generated from Apps/patchboard/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "patchboard"
+description = "A start page for your home server that puts what is broken at the top, one click from the fix."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8672/"]
+file_contents = '''
+# Generated from Apps/patchboard/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/patchboard.yml.
+name: patchboard
+services:
+  patchboard:
+    image: ghcr.io/sourpatchdad/patchboard:1.36.0
+    container_name: patchboard
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 3200
+      published: '8672'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:3200/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
