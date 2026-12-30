@@ -1,0 +1,137 @@
+name: mediaman
+
+services:
+  mediaman:
+    image: ghcr.io/mjwaters1985/mediaman:1.12.0
+    container_name: mediaman
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8765
+        published: "8669"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8765/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaman/icon.png
+    x-casaos:
+      id: com.icestore.mediaman
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "8765"
+          description:
+            en_US: >-
+              MediaMan web page (http), published on host as 8669
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              MediaMan's settings and database. Back this folder up.
+        - container: /media
+          description:
+            en_US: >-
+              Your media and downloads. Point it at the folder that holds
+              your Jellyfin library and your finished downloads.
+
+x-casaos:
+  id: com.icestore.mediaman
+  architectures:
+    - amd64
+  main: mediaman
+  author: HSinghHira
+  category: Media
+  developer: "MJWaters1985"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaman/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaman/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mediaman/screenshot-1.png
+  title:
+    en_US: MediaMan
+  tagline:
+    en_US: Rename, import and shrink your Jellyfin library while keeping HDR and every track.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/mediaman/](https://icestore.app/app/mediaman/) for full details
+
+      MediaMan is a media manager for a Jellyfin or Emby library.
+      It scans your library and proposes the right folder and file
+      names, watches your download folder and copies new downloads
+      into place under their Jellyfin name, and runs a transcode
+      queue that shrinks files while keeping their resolution,
+      HDR, Dolby Vision, every audio track and every subtitle.
+
+
+      **Features**
+
+      - Scans a library and proposes Jellyfin-correct names, nothing moves until you approve
+
+      - Watches the finished downloads folder and copies or hardlinks new files into the library
+
+      - Transcode queue aimed at a VMAF quality target, checked before the original is replaced
+
+      - Keeps HDR10, HDR10+, Dolby Vision, audio tracks and subtitles
+
+      - Uses Jellyfin's own TMDb search, no TMDb account needed
+
+      - Optional web UI password
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8669 in your browser.
+
+      2. In Settings, connect your Jellyfin server and pick your library and downloads folders under /media.
+
+      3. Run a scan and approve the names it proposes.
+  tips:
+    before_install:
+      en_US: >-
+        1. MediaMan sees the folder /DATA/Media as /media. Change
+        that folder in the app settings if your library is somewhere
+        else.
+
+        2. There is no password at first. Turn one on in Settings,
+        Web UI password.
+  index: /
+  port_map: "8669"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.12.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on mjwaters1985/mediaman 1.12.0
+  repo: "https://github.com/MJWaters1985/MediaMan"
+  support: "https://github.com/MJWaters1985/MediaMan/issues"
+  docs: "https://github.com/MJWaters1985/MediaMan"
