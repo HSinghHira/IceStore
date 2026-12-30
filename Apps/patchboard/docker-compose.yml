@@ -1,0 +1,141 @@
+name: patchboard
+
+services:
+  patchboard:
+    image: ghcr.io/sourpatchdad/patchboard:1.36.0
+    container_name: patchboard
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3200
+        published: "8672"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3200/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/icon.png
+    x-casaos:
+      id: com.icestore.patchboard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "3200"
+          description:
+            en_US: >-
+              Patchboard web page (http), published on host as 8672
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Patchboard's settings, links and history. Back this folder
+              up.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket, so Patchboard can find your apps, show
+              logs, restart and update them.
+
+x-casaos:
+  id: com.icestore.patchboard
+  architectures:
+    - amd64
+    - arm64
+  main: patchboard
+  author: HSinghHira
+  category: Developer
+  developer: "sourpatchdad"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/patchboard/screenshot-1.png
+  title:
+    en_US: Patchboard
+  tagline:
+    en_US: A start page for your home server that puts what is broken at the top, one click from the fix.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/patchboard/](https://icestore.app/app/patchboard/) for full details
+
+      Patchboard is a homelab dashboard and start page that tells
+      you what is broken. It reads the Docker socket, finds your
+      apps and puts a stopped container, a full disk, a stalled
+      download or an app that stopped answering at the top. Each
+      problem links to the fix, with live logs, restart, and
+      updates that show the release notes first and roll back if
+      the new image is not healthy.
+
+
+      **Features**
+
+      - Finds your Docker apps by itself and makes the start page
+
+      - Problems first, with the fix one click away
+
+      - Live logs, restart and safe updates with release notes and rollback
+
+      - Widgets for download clients, media servers and more
+
+      - Runbook notes for each app
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8672 in your browser.
+
+      2. On the first-run sheet, set a password.
+
+      3. Your running apps show up by themselves. Add links and widgets from Settings.
+  tips:
+    before_install:
+      en_US: >-
+        1. Patchboard can start, stop and update every container on
+        this ZimaOS. Open it right after you install and set a
+        password on the first-run sheet, or set PATCHBOARD_PASSWORD
+        now.
+
+        2. More settings are listed on the Patchboard page at
+        https://icestore.app/app/patchboard/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8672"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.36.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on sourpatchdad/patchboard 1.36.0
+  repo: "https://github.com/sourpatchdad/patchboard"
+  support: "https://github.com/sourpatchdad/patchboard/issues"
+  docs: "https://patchboard.run"
