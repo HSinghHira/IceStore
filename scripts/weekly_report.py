@@ -24,6 +24,7 @@ MAIN, REPORTS = "origin/main", "origin/reports"
 ICESTORE, ICEDASH = "HSinghHira/IceStore", "HSinghHira/IceDash"
 FORUM, FORUM_TOPIC = "https://community.zimaspace.com", 9736   # IceStore Weekly Digest
 FORUM_USER = "IceBot"
+FORUM_MAX = 30000   # the forum refuses a post over 32000 characters; keep some room
 COMPOSE = re.compile(r"^Apps/([^/]+)/docker-compose\.yml$")
 BOT = ["-c", "user.name=github-actions[bot]",
        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
@@ -211,8 +212,7 @@ def render(rng, n_new, n_img, apps, store, dash):
         "| New Apps | Image Updates |\n| -------- | ------------- |\n" f"| {n_new} | {n_img} |",
     ]
     if apps:
-        parts.append("\n".join(f"{i}. {nolink(a['title'])}: {nolink(sentence(a['tagline']))}"
-                               for i, a in enumerate(apps, 1)))
+        parts.append(None)  # the app list, filled in below to fit the forum's limit
     parts += [
         # A code span, not a link: IceBot is a new forum user, and Discourse refuses a new
         # user's post that links a host they have linked in earlier posts too often ("spamming_host").
@@ -221,7 +221,26 @@ def render(rng, n_new, n_img, apps, store, dash):
         "`https://icestore.app/store.json`",
         "Happy self-hosting!",
     ]
-    return report, "\n\n".join(parts) + "\n"
+    if not apps:
+        return report, "\n\n".join(parts) + "\n"
+    i = parts.index(None)
+
+    def body(lines):
+        return "\n\n".join(parts[:i] + ["\n".join(lines)] + parts[i + 1:]) + "\n"
+
+    full = [f"{n}. {nolink(a['title'])}: {nolink(sentence(a['tagline']))}"
+            for n, a in enumerate(apps, 1)]
+    if len(md := body(full)) <= FORUM_MAX:
+        return report, md
+    # Too long for one post (a big week): drop the taglines, then cut the list.
+    short = [f"{n}. {nolink(a['title'])}" for n, a in enumerate(apps, 1)]
+    if len(md := body(short)) <= FORUM_MAX:
+        return report, md
+    more = lambda k: f"...and {len(apps) - k} more, all listed on IceStore."
+    k = len(short)
+    while k and len(body(short[:k] + [more(k)])) > FORUM_MAX:
+        k -= 1
+    return report, body(short[:k] + [more(k)])
 
 
 # ---- forum ------------------------------------------------------------------
