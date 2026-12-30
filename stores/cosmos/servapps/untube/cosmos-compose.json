@@ -1,0 +1,67 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "UnTube opens on port 8700 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/untube/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/tomfriart/untube:4.6.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "UMASK=0022"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/untube/icon.png"
+      },
+      "ports": [
+        "8700:80/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/YouTube",
+          "Target": "/app/downloads"
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/Movies",
+          "Target": "/media/films",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/media/TV Shows",
+          "Target": "/media/series",
+          "ReadOnly": true
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:80",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}
