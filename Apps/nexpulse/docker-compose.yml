@@ -1,0 +1,148 @@
+name: nexpulse
+
+services:
+  nexpulse:
+    image: ghcr.io/derkezorm/nexpulse:0.6.0
+    container_name: nexpulse
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8648"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/icon.png
+    x-casaos:
+      id: com.icestore.nexpulse
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files nexpulse
+              writes. It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files nexpulse
+              writes. It is filled in from ZimaOS.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              nexpulse web page (http), published on host
+              as 8648
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The nexpulse database, files, logs, backups
+              and its secret key. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nexpulse
+  architectures:
+    - amd64
+    - arm64
+  main: nexpulse
+  author: HSinghHira
+  category: Networking
+  developer: "DerKezorm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexpulse/screenshot-1.png
+  title:
+    en_US: nexpulse
+  tagline:
+    en_US: Track your internet speed on a schedule and get alerts when it drops.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nexpulse/](https://icestore.app/app/nexpulse/) for full details
+
+      nexpulse is a speed test tracker for the homelab. It
+      measures your line on a schedule with Cloudflare, LibreSpeed
+      or Ookla, shows every test live and keeps the history with
+      charts. It sends an alert over ntfy, Gotify or a webhook
+      when the line is slower than your plan.
+
+
+      **Features**
+
+
+      - Speed tests on a schedule
+
+      - Cloudflare, LibreSpeed or Ookla
+
+      - Every test shown live
+
+      - History with charts
+
+      - Alerts over ntfy, Gotify or a webhook
+
+      - Optional password and API
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8648 in your browser.
+
+      2. Start a test, then add a schedule.
+  tips:
+    before_install:
+      en_US: >-
+        1. There is no account and no password at first. Set a
+        password under Settings, Access and API before you open
+        it to the internet.
+
+        2. Back up the data folder. It holds the database and
+        the key nexpulse made for itself on first start.
+
+        3. More settings are listed on the nexpulse page at
+        https://icestore.app/app/nexpulse/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8648"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.6.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/derkezorm/nexpulse 0.6.0
+  repo: "https://github.com/DerKezorm/nexpulse"
+  support: "https://github.com/DerKezorm/nexpulse/issues"
+  docs: "https://github.com/DerKezorm/nexpulse"
