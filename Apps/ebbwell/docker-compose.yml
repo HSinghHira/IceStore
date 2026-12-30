@@ -1,0 +1,159 @@
+name: ebbwell
+
+services:
+  ebbwell:
+    image: ghcr.io/hsinghhira/ebbwell:latest
+    container_name: ebbwell
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:8690
+      - LOCAL_LOGIN=local-network
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 8080
+        published: "8690"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/icon.png
+    x-casaos:
+      id: com.icestore.ebbwell
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: APP_URL
+          description:
+            en_US: >-
+              The address you open Ebbwell at. Put your ZimaOS IP address
+              in place of [ZIMAOS-IP-ADDRESS]. An http address means a
+              home-network install.
+        - container: LOCAL_LOGIN
+          description:
+            en_US: >-
+              Password sign-in. local-network allows it only from your
+              home network, everywhere allows it from anywhere, disabled
+              means single sign-on only.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The first administrator's user name, made on first start.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Ebbwell web page (http), published on host as 8690
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your encrypted cycle data, its backups and this install's
+              encryption key and first password (in .icestore). Back this
+              folder up.
+
+x-casaos:
+  id: com.icestore.ebbwell
+  architectures:
+    - amd64
+  main: ebbwell
+  author: HSinghHira
+  category: Home
+  developer: "Maxren2"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/screenshot-1.png
+  title:
+    en_US: Ebbwell
+  tagline:
+    en_US: A private period tracker and ovulation estimator that learns your own cycle.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/ebbwell/](https://icestore.app/app/ebbwell/) for full details
+
+      Ebbwell is a private, self-hosted period tracker and
+      ovulation estimator. It learns your own cycle instead of
+      assuming day 14, gives every prediction a range and a
+      confidence level, and can confirm ovulation from body signs
+      with the Sensiplan rules and LH tests. Your data is
+      encrypted on your own server, with reminders, an app lock
+      and partner sharing.
+
+
+      **Features**
+
+      - Predictions for the next periods, fertile window and ovulation, with ranges
+
+      - Confirms ovulation from temperature, cervical mucus and LH tests
+
+      - Flags irregular cycles
+
+      - Data encrypted at rest with this install's own key
+
+      - Reminders, app lock, partner sharing and phone install
+
+      - Local accounts with two-factor sign-in, or single sign-on
+
+
+      **How to use?**
+
+      1. Set APP_URL to http://[ZIMAOS-IP-ADDRESS]:8690 with your ZimaOS IP address before you install.
+
+      2. Open the app log and find the CREDENTIALS box with the admin password.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8690 and sign in as admin.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change APP_URL: put your ZimaOS IP
+        address in place of [ZIMAOS-IP-ADDRESS].
+
+        2. Ebbwell makes its encryption key and the admin password
+        on its first start. The password is in the CREDENTIALS box
+        in the app log. Both are kept in
+        AppData/ebbwell/data/.icestore. Without the key your data
+        can not be read, so back the folder up.
+
+        3. More settings are listed on the Ebbwell page at
+        https://icestore.app/app/ebbwell/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8690"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.7.6"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/maxren2/ebbwell 0.7.6, with a start script that makes this install's own secrets
+  repo: "https://github.com/Maxren2/ebbwell"
+  support: "https://github.com/Maxren2/ebbwell/issues"
+  docs: "https://github.com/Maxren2/ebbwell"
