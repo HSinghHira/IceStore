@@ -1,0 +1,59 @@
+# JusttPrint from IceStore (https://icestore.app/app/justtprint/).
+# Generated from Apps/justtprint/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "justtprint"
+description = "A library for your 3D printing models, with previews, tags, spools and print history."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8708/"]
+file_contents = '''
+# Generated from Apps/justtprint/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/justtprint.yml.
+name: justtprint
+services:
+  justtprint:
+    image: ghcr.io/hsinghhira/justtprint:latest
+    container_name: justtprint
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - JUSTTPRINT_USERNAME=admin
+    - STL_HOME=/models
+    ports:
+    - target: 5000
+      published: '8708'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /root/.config/justtprint
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${3D_PATH} Models
+      target: /models
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+3D_PATH=/srv/3d
+'''
