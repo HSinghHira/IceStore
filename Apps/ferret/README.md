@@ -90,8 +90,8 @@ Ferret is a home inventory you run yourself. Keep your properties, rooms and box
 
 ## How to use
 
-1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:8453 with your ZimaOS IP address before you install.
-2. Open http://[ZIMAOS-IP-ADDRESS]:8453 in your browser.
+1. Set PUBLIC_URL to http://[ZIMAOS-IP-ADDRESS]:8689 with your ZimaOS IP address before you install.
+2. Open http://[ZIMAOS-IP-ADDRESS]:8689 in your browser.
 3. Make the first account. It becomes the server admin.
 4. Open Settings, Server, Keys and save a key file somewhere safe, away from the server.
 
