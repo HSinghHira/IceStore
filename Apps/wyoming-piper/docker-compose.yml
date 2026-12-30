@@ -1,0 +1,131 @@
+name: wyoming-piper
+
+services:
+  wyoming-piper:
+    image: rhasspy/wyoming-piper:2.5.7
+    container_name: wyoming-piper
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    command:
+      - "--voice"
+      - "en_US-lessac-medium"
+      - "--web-server"
+      - "--web-server-host"
+      - "0.0.0.0"
+      - "--web-server-port"
+      - "5000"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "8679"
+        protocol: tcp
+      - target: 10200
+        published: "8680"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wyoming-piper/icon.png
+    x-casaos:
+      id: com.icestore.wyoming-piper
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              Wyoming Piper web page (http), published on host as 8679
+        - container: "10200"
+          description:
+            en_US: >-
+              Wyoming protocol port for Home Assistant, published on host
+              as 8680
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Downloaded Piper voices.
+
+x-casaos:
+  id: com.icestore.wyoming-piper
+  architectures:
+    - amd64
+    - arm64
+  main: wyoming-piper
+  author: HSinghHira
+  category: AI
+  developer: "Open Home Foundation"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/wyoming-piper/icon.png
+  title:
+    en_US: Wyoming Piper
+  tagline:
+    en_US: Fast, local text to speech for Home Assistant voice, with a small test page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/wyoming-piper/](https://icestore.app/app/wyoming-piper/) for full details
+
+      Wyoming Piper is a text to speech server that speaks the
+      Wyoming protocol used by Home Assistant. It runs Piper, a
+      fast neural voice that works fully on your own machine, even
+      on a Raspberry Pi. Add it to Home Assistant as a Wyoming
+      integration to give your voice assistant a voice, or try
+      voices on its web page.
+
+
+      **Features**
+
+      - Fast neural text to speech that runs locally
+
+      - Dozens of languages and voices, downloaded on first use
+
+      - Wyoming protocol for Home Assistant Assist
+
+      - Small web page to test voices
+
+      - Light enough for a Raspberry Pi
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8679 to test the voice.
+
+      2. In Home Assistant, add the Wyoming Protocol integration with host [ZIMAOS-IP-ADDRESS] and port 8680.
+
+      3. Pick Piper as the text to speech engine in your voice assistant.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first start downloads the voice and can take a few
+        minutes. To change the voice, edit the command in the app
+        settings and replace en_US-lessac-medium with another Piper
+        voice name.
+  index: /
+  port_map: "8679"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.5.7"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rhasspy/wyoming-piper 2.5.7
+  repo: "https://github.com/OHF-Voice/wyoming-piper"
+  support: "https://github.com/OHF-Voice/wyoming-piper/issues"
+  docs: "https://github.com/OHF-Voice/wyoming-piper"
