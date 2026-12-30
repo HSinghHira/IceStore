@@ -1,7 +1,7 @@
 # IceStore: community app store for ZimaOS, CasaOS, ReCasaOS, Homeio, MOS and more
 
 <!-- README-SVGS:START -->
-<p align="center"><a href="https://icestore.app/"><img src="readme/readme.svg" width="100%" alt="IceStore: 1562 apps for ZimaOS, CasaOS, ReCasaOS, Homeio, MOS, Portainer, Cosmos Cloud, Dockge, Komodo and Yacht. Categories: Productivity (359), Media (332), Developer (281), Networking (138), Home (86), AI (85), Social (83), Finance (41), Others (157). Bundles: Must Have Stack, *arr Stack, Home Cinema, Private AI, Photo Library, Your Own Cloud."></a></p>
+<p align="center"><a href="https://icestore.app/"><img src="readme/readme.svg" width="100%" alt="IceStore: 1565 apps for ZimaOS, CasaOS, ReCasaOS, Homeio, MOS, Portainer, Cosmos Cloud, Dockge, Komodo and Yacht. Categories: Productivity (359), Media (332), Developer (281), Networking (138), Home (88), AI (85), Social (83), Finance (41), Others (158). Bundles: Must Have Stack, *arr Stack, Home Cinema, Private AI, Photo Library, Your Own Cloud."></a></p>
 <!-- README-SVGS:END -->
 
 A free, open source app store for your home server, maintained by [HSinghHira](https://github.com/HSinghHira). Browse every app at **[icestore.app](https://icestore.app/)**.
