@@ -1,0 +1,132 @@
+name: signal-cli-rest-api
+
+services:
+  signal-cli-rest-api:
+    image: bbernhard/signal-cli-rest-api:0.102
+    container_name: signal-cli-rest-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MODE=native
+    ports:
+      - target: 8080
+        published: "8678"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/.local/share/signal-cli
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signal-cli-rest-api/icon.png
+    x-casaos:
+      id: com.icestore.signal-cli-rest-api
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MODE
+          description:
+            en_US: >-
+              How signal-cli runs. native is fast and light, json-rpc is
+              fastest, normal is slow but works everywhere.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              Signal REST API and its Swagger page (http)
+      volumes:
+        - container: /home/.local/share/signal-cli
+          description:
+            en_US: >-
+              Your linked Signal account and its keys. Back this folder up
+              and keep it private.
+
+x-casaos:
+  id: com.icestore.signal-cli-rest-api
+  architectures:
+    - amd64
+    - arm64
+  main: signal-cli-rest-api
+  author: HSinghHira
+  category: Social
+  developer: "bbernhard"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/signal-cli-rest-api/icon.png
+  title:
+    en_US: Signal CLI REST API
+  tagline:
+    en_US: Send and receive Signal messages from scripts, Home Assistant and n8n over a simple REST API.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/signal-cli-rest-api/](https://icestore.app/app/signal-cli-rest-api/) for full details
+
+      Signal CLI REST API wraps signal-cli in a small REST API.
+      Link it to your Signal account like a new device, or
+      register a spare number, then send messages and attachments
+      to people and groups, receive messages and manage groups
+      with plain HTTP calls. Home Assistant, n8n, Uptime Kuma and
+      many other apps can use it for Signal alerts.
+
+
+      **Features**
+
+      - Send messages and attachments to people and groups
+
+      - Receive messages, by polling or a websocket
+
+      - Link as a second device with a QR code, or register a number
+
+      - Manage groups, contacts, profiles and reactions
+
+      - Works with Home Assistant, n8n, Uptime Kuma and more
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8678/v1/qrcodelink?device_name=zimaos in your browser.
+
+      2. In Signal on your phone, open Settings, Linked devices and scan the QR code.
+
+      3. Send a test message with a POST to http://[ZIMAOS-IP-ADDRESS]:8678/v2/send.
+  tips:
+    before_install:
+      en_US: >-
+        1. The API has no password. Anyone on your network who can
+        reach the port can send messages as you. Do not open the
+        port to the internet.
+
+        2. More settings are listed on the Signal CLI REST API page
+        at https://icestore.app/app/signal-cli-rest-api/ (Variables
+        tab). You can add them now or later in the app settings.
+  index: /v1/qrcodelink?device_name=zimaos
+  port_map: "8678"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.102"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on bbernhard/signal-cli-rest-api 0.102
+  repo: "https://github.com/bbernhard/signal-cli-rest-api"
+  support: "https://github.com/bbernhard/signal-cli-rest-api/issues"
+  docs: "https://github.com/bbernhard/signal-cli-rest-api"
