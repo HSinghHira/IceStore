@@ -1,0 +1,175 @@
+name: filex
+
+services:
+  filex:
+    image: ghcr.io/brf-tech/filex:v0.75.3
+    container_name: filex
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - FILEX_DEFAULT_STORAGE_DRIVER=local
+      - FILEX_DEFAULT_STORAGE_PATH=/srv/files
+    ports:
+      - target: 5212
+        published: "8666"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /srv/files
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5212/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/icon.png
+    x-casaos:
+      id: com.icestore.filex
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files filex writes.
+              It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files filex writes.
+              It is filled in from ZimaOS.
+        - container: FILEX_DEFAULT_STORAGE_DRIVER
+          description:
+            en_US: >-
+              The first storage is a local folder. Leave
+              it.
+        - container: FILEX_DEFAULT_STORAGE_PATH
+          description:
+            en_US: >-
+              The folder the first storage shows. Leave
+              it.
+      ports:
+        - container: "5212"
+          description:
+            en_US: >-
+              filex web page (http), published on host as
+              8666
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The filex database, search index and
+              thumbnails. Back this folder up.
+        - container: /srv/files
+          description:
+            en_US: >-
+              Your ZimaOS files, shown as the first
+              storage.
+
+x-casaos:
+  id: com.icestore.filex
+  architectures:
+    - amd64
+    - arm64
+  main: filex
+  author: HSinghHira
+  category: Productivity
+  developer: "BRF Tech"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/filex/screenshot-1.png
+  title:
+    en_US: filex
+  tagline:
+    en_US: A file manager for your folders, S3, SFTP, WebDAV and SMB in one web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/filex/](https://icestore.app/app/filex/) for full details
+
+      filex is a file manager for your own server. It shows your
+      ZimaOS folders in a clean web page, and can add S3 buckets,
+      SFTP, WebDAV, FTP and SMB shares next to them. Share files
+      with links, find them with full text search, and get deleted
+      files back from the trash or an older version.
+
+
+      **Features**
+
+
+      - Your folders, S3, SFTP, WebDAV, FTP and SMB in one place
+
+      - Share links and file requests
+
+      - Full text search and tags
+
+      - Trash and file versions
+
+      - Accounts with their own drive page
+
+      - Office editor and more as apps from the admin panel
+
+
+      **How to use?**
+
+
+      1. Open the filex log in the ZimaOS app settings and copy the admin email and password it shows once.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8666/admin in your browser and sign in.
+
+      3. Change the password, then give people accounts. They use http://[ZIMAOS-IP-ADDRESS]:8666/drive
+  tips:
+    before_install:
+      en_US: >-
+        1. The first password is printed only once in the log.
+        Copy it right after the install.
+
+        2. filex shows your whole /DATA folder. Give other
+        accounts only the folders they need.
+
+        3. To save S3 keys and use Web Push, set
+        FILEX_SECRET_KEY to a long secret of your own in the app
+        settings.
+
+        4. More settings are listed on the filex page at
+        https://icestore.app/app/filex/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8666"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.75.3"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/brf-tech/filex v0.75.3
+  repo: "https://github.com/BRF-Tech/filex"
+  support: "https://github.com/BRF-Tech/filex/issues"
+  docs: "https://docs.filex.sh"
