@@ -1,5 +1,6 @@
 ---
 source: https://github.com/joiha-steven/quireink
+screenshots: [Front page, Admin, Book mode and dark theme]
 keywords: [blog, Ghost, WordPress, newsletter, Markdown, publishing, writing, Substack]
 ---
 
