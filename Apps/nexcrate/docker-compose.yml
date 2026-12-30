@@ -1,0 +1,161 @@
+name: nexcrate
+
+services:
+  nexcrate:
+    image: ghcr.io/derkezorm/nexcrate:1.13.0
+    container_name: nexcrate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8390
+        published: "8640"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8390/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/icon.png
+    x-casaos:
+      id: com.icestore.nexcrate
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files nexcrate
+              writes. It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files nexcrate
+              writes. It is filled in from ZimaOS.
+      ports:
+        - container: "8390"
+          description:
+            en_US: >-
+              nexcrate web page (http), published on host
+              as 8640
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The nexcrate database, files, logs, backups
+              and its secret key. Back this folder up.
+        - container: /media
+          description:
+            en_US: >-
+              Your movies, shows, music and downloads.
+              Pick folders in /media in the settings.
+
+x-casaos:
+  id: com.icestore.nexcrate
+  architectures:
+    - amd64
+    - arm64
+  main: nexcrate
+  author: HSinghHira
+  category: Media
+  developer: "DerKezorm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexcrate/screenshot-1.png
+  title:
+    en_US: nexcrate
+  tagline:
+    en_US: Movies, shows and music in one app, in place of Radarr, Sonarr and Lidarr.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nexcrate/](https://icestore.app/app/nexcrate/) for full details
+
+      nexcrate manages movies, shows and music in one app, in
+      place of Radarr, Sonarr and Lidarr. A movie or a show can
+      have several versions, such as Full HD and 4K, each with its
+      own profile and folder. It searches your Newznab and Torznab
+      indexers and sends downloads to the usual Usenet and torrent
+      clients.
+
+
+      **Features**
+
+
+      - Movies, shows and music in one app
+
+      - Several versions of one title, like Full HD and 4K
+
+      - Profiles with the TRaSH Guides rules built in
+
+      - Search over Newznab and Torznab indexers
+
+      - Downloads through the usual Usenet and torrent clients
+
+      - Switch over from an existing Radarr, Sonarr and Lidarr
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8640 in your browser.
+
+      2. Follow the setup and make your account. The first account runs the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make your account right after the install. Until then
+        anyone on your network who opens the page could make it.
+
+        2. Back up the data folder. It holds the database and
+        the key nexcrate made for itself on first start.
+
+        3. Add your indexers and your download client in the
+        settings, then pick your media folders in /media.
+
+        4. More settings are listed on the nexcrate page at
+        https://icestore.app/app/nexcrate/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8640"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.13.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/derkezorm/nexcrate 1.13.0
+  repo: "https://github.com/DerKezorm/nexcrate"
+  support: "https://github.com/DerKezorm/nexcrate/issues"
+  docs: "https://github.com/DerKezorm/nexcrate"
