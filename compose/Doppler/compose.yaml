@@ -1,0 +1,49 @@
+# Generated from Apps/doppler/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/mos/overrides/doppler.yml.
+name: doppler
+services:
+  doppler:
+    image: ghcr.io/hsinghhira/doppler:latest
+    container_name: doppler
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8000
+      published: '8453'
+      protocol: tcp
+    networks:
+    - doppler_network
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8000/static/style.css
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 768M
+        reservations:
+          cpus: '0.05'
+          memory: 128M
+networks:
+  doppler_network:
+    driver: bridge
