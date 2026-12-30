@@ -1,0 +1,163 @@
+name: hyperbot
+
+services:
+  hyperbot:
+    image: ghcr.io/hsinghhira/hyperbot:latest
+    container_name: hyperbot
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 3000
+        published: "8442"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom-plugins
+        target: /Application/dist/CustomPlugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/auth/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hyperbot/icon.png
+    x-casaos:
+      id: com.icestore.hyperbot
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone. Leave it unless you need another.
+        - container: ADMIN_USERNAME
+          description:
+            en_US: >-
+              The first admin's username, made on the first start. Its password is shown in the CREDENTIALS box in the app log.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              HyperBot web dashboard, published on host as 8442
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The PostgreSQL database (your bots with their tokens, users and plugin settings), Redis data and the app's secrets (icestore/secrets.env). Back this folder up and keep it private.
+        - container: /Application/dist/CustomPlugins
+          description:
+            en_US: >-
+              Your own plugins, one folder each. Plugins you import in the dashboard are saved here.
+
+x-casaos:
+  id: com.icestore.hyperbot
+  architectures:
+    - amd64
+  main: hyperbot
+  author: HSinghHira
+  category: Social
+  developer: "Totgocpro"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hyperbot/icon.png
+  title:
+    en_US: "HyperBot"
+  tagline:
+    en_US: "A modular Discord bot with a web dashboard and your own plugins."
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hyperbot/](https://icestore.app/app/hyperbot/) for full details
+
+
+      HyperBot is a self-hosted Discord bot that you set up from a web dashboard. It comes with 19 plugins, runs several bots at once, and you can add your own plugins as zip files. PostgreSQL and Redis run inside this one app.
+
+
+      **Features**
+
+
+      - Moderation with warnings, logs, AutoMod rules and spam detection
+
+
+      - Tickets, welcome messages, giveaways, reminders and custom commands
+
+
+      - Levels, achievements, invite tracking and server statistics
+
+
+      - Temporary voice rooms with music
+
+
+      - If-then automation rules and server backups
+
+
+      - Your own TypeScript plugins, with a settings page made for them
+
+
+      **How to use?**
+
+
+      1. Open the app log. The box marked CREDENTIALS shows the username and password.
+
+
+      2. Sign in, then add your bot's Client ID and token.
+
+
+      3. Invite the bot to your Discord server and pick the server in the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open https://discord.com/developers/applications and click New Application.
+
+
+        2. Copy the Application ID. You need it later.
+
+
+        3. Open Bot, click Reset Token and copy the token. Keep it secret.
+
+
+        4. On the same page, turn on Presence Intent, Server Members Intent and Message Content Intent.
+
+
+        5. Start the installation. Wait about 3 minutes for the first start.
+
+
+        6. Open the app's logs. Find the box marked CREDENTIALS. It shows your username and password.
+
+
+        7. Open HyperBot and sign in.
+
+
+        8. Add your bot. Paste the Application ID and the token.
+
+
+        9. Do not open this app to the internet. It holds your bot token.
+  index: /
+  port_map: "8442"
+  scheme: http
+  is_uncontrolled: false
+  version: "74a51b8"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, HyperBot built from upstream commit 74a51b8 (upstream publishes no image) on node 22.24.0-trixie-slim, with PostgreSQL 17 and Redis inside, port 8442
+      - Imported plugins load, and their settings can be saved in the dashboard; both fail in upstream's own Docker setup
+      - The first admin is made on the first start, so nobody else on the network can claim the dashboard
+  repo: "https://github.com/Totgocpro/HyperBot"
+  support: "https://github.com/Totgocpro/HyperBot/issues"
+  docs: "https://github.com/Totgocpro/HyperBot#readme"
