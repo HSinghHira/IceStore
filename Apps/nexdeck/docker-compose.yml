@@ -1,0 +1,161 @@
+name: nexdeck
+
+services:
+  nexdeck:
+    image: ghcr.io/derkezorm/nexdeck:1.15.1
+    container_name: nexdeck
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8641"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/icon.png
+    x-casaos:
+      id: com.icestore.nexdeck
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files nexdeck writes.
+              It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files nexdeck
+              writes. It is filled in from ZimaOS.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              nexdeck web page (http), published on host
+              as 8641
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The nexdeck database, files, logs, backups
+              and its secret key. Back this folder up.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              Lets nexdeck show your containers on the
+              Docker cards.
+
+x-casaos:
+  id: com.icestore.nexdeck
+  architectures:
+    - amd64
+    - arm64
+  main: nexdeck
+  author: HSinghHira
+  category: Networking
+  developer: "DerKezorm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexdeck/screenshot-1.png
+  title:
+    en_US: nexdeck
+  tagline:
+    en_US: A live dashboard of everything running in your homelab.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nexdeck/](https://icestore.app/app/nexdeck/) for full details
+
+      nexdeck is a live dashboard for the homelab. Its cards show
+      what Proxmox, Docker, the media and download stack, DNS
+      filters, backups and many more services are doing right now,
+      with actions for administrators, kiosk displays and
+      notifications. It runs in one container with one SQLite
+      database.
+
+
+      **Features**
+
+
+      - Live cards for Proxmox, Docker, media and downloads
+
+      - Actions for administrators right on the cards
+
+      - Users, roles and shared boards
+
+      - A history of every outage and restart
+
+      - Kiosk displays and notifications
+
+      - Import from Homepage or Homarr
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8641 in your browser.
+
+      2. Follow the setup and make your account. The first account runs the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make your account right after the install. Until then
+        anyone on your network who opens the page could make it.
+
+        2. Back up the data folder. It holds the database and
+        the key nexdeck made for itself on first start.
+
+        3. nexdeck reads Docker through its socket to fill the
+        Docker cards. Remove that folder in the app settings if
+        you do not want them.
+
+        4. More settings are listed on the nexdeck page at
+        https://icestore.app/app/nexdeck/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8641"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.15.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/derkezorm/nexdeck 1.15.1
+  repo: "https://github.com/DerKezorm/nexdeck"
+  support: "https://github.com/DerKezorm/nexdeck/issues"
+  docs: "https://github.com/DerKezorm/nexdeck"
