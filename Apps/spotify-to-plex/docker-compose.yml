@@ -1,0 +1,148 @@
+name: spotify-to-plex
+
+services:
+  spotify-to-plex:
+    image: ghcr.io/hsinghhira/spotify-to-plex:latest
+    container_name: spotify-to-plex
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SPOTIFY_API_CLIENT_ID=
+      - SPOTIFY_API_CLIENT_SECRET=
+      - SPOTIFY_API_REDIRECT_URI=https://jjdenhertog.github.io/spotify-to-plex/callback.html
+    ports:
+      - target: 9030
+        published: "8697"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotify-to-plex/icon.png
+    x-casaos:
+      id: com.icestore.spotify-to-plex
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SPOTIFY_API_CLIENT_ID
+          description:
+            en_US: >-
+              The Client ID of your own Spotify app, from
+              developer.spotify.com.
+        - container: SPOTIFY_API_CLIENT_SECRET
+          description:
+            en_US: >-
+              The Client Secret of your own Spotify app.
+        - container: SPOTIFY_API_REDIRECT_URI
+          description:
+            en_US: >-
+              The Redirect URI you add to your Spotify app. Leave it as it
+              is unless you host the callback page yourself.
+      ports:
+        - container: "9030"
+          description:
+            en_US: >-
+              Spotify to Plex web page (http), published on host as 8697
+      volumes:
+        - container: /app/config
+          description:
+            en_US: >-
+              Settings, matches, sync history and this install's
+              encryption key (in .icestore). Back this folder up.
+
+x-casaos:
+  id: com.icestore.spotify-to-plex
+  architectures:
+    - amd64
+    - arm64
+  main: spotify-to-plex
+  author: HSinghHira
+  category: Media
+  developer: "jjdenhertog"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotify-to-plex/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotify-to-plex/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotify-to-plex/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spotify-to-plex/screenshot-1.png
+  title:
+    en_US: Spotify to Plex
+  tagline:
+    en_US: Sync your Spotify playlists to Plex and fill in the songs you are missing.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/spotify-to-plex/](https://icestore.app/app/spotify-to-plex/) for full details
+
+      Spotify to Plex copies your Spotify playlists and albums
+      into Plex. It matches every track against your Plex music
+      library with several search methods, makes the playlists in
+      Plex, keeps them in sync on a schedule and lists the songs
+      you don't have yet, so Lidarr, slskd or Tidal can fetch
+      them.
+
+
+      **Features**
+
+      - Sync any Spotify playlist or album to Plex
+
+      - Smart track matching with a track analyzer
+
+      - Scheduled automatic syncs
+
+      - More than one Spotify user
+
+      - Send missing songs to Lidarr or slskd, or match them on Tidal
+
+      - MQTT for Home Assistant
+
+
+      **How to use?**
+
+      1. Make a Spotify app at developer.spotify.com and add the Redirect URI from the app settings to it.
+
+      2. Put its Client ID and Client Secret in the app settings and restart the app.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8697, connect Plex and your Spotify account, then pick a playlist to sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install: you need a Spotify app of your own.
+        Spotify only allows this for accounts with Premium.
+
+        2. Put SPOTIFY_API_CLIENT_ID and SPOTIFY_API_CLIENT_SECRET
+        in the app settings. Spotify to Plex can't read Spotify
+        without them.
+
+        3. The encryption key for saved Spotify sign-ins is made on
+        the first start and kept in the config folder.
+
+        4. More settings are listed on the Spotify to Plex page at
+        https://icestore.app/app/spotify-to-plex/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8697"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.0.116"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on jjdenhertog/spotify-to-plex 1.0.116, with a start script that makes this install's own secrets
+  repo: "https://github.com/jjdenhertog/spotify-to-plex"
+  support: "https://github.com/jjdenhertog/spotify-to-plex/issues"
+  docs: "https://jjdenhertog.github.io/spotify-to-plex/"
