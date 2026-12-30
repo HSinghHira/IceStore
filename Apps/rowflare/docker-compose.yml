@@ -1,0 +1,142 @@
+name: rowflare
+
+services:
+  rowflare:
+    image: ghcr.io/rowflare-oss/rowflare:0.1.0
+    container_name: rowflare
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MODE=selfhost
+    ports:
+      - target: 8787
+        published: "8661"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/config').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/icon.png
+    x-casaos:
+      id: com.icestore.rowflare
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: MODE
+          description:
+            en_US: >-
+              selfhost means the first account owns the
+              server and others join by invite.
+      ports:
+        - container: "8787"
+          description:
+            en_US: >-
+              Rowflare web page (http), published on host
+              as 8661
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your bases, files and the database. Back
+              this folder up.
+
+x-casaos:
+  id: com.icestore.rowflare
+  architectures:
+    - amd64
+    - arm64
+  main: rowflare
+  author: HSinghHira
+  category: Productivity
+  developer: "Rowflare"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/rowflare/screenshot-1.png
+  title:
+    en_US: Rowflare
+  tagline:
+    en_US: An open source Airtable with grids, boards, calendars and forms.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/rowflare/](https://icestore.app/app/rowflare/) for full details
+
+      Rowflare is an open source alternative to Airtable. Build
+      bases of your own with grid, kanban, calendar, timeline,
+      gallery and form views, formulas that work like Airtable's,
+      automations, a REST API and an MCP server for AI helpers.
+      Each base keeps its own SQLite database on your server.
+
+
+      **Features**
+
+
+      - Grid, kanban, calendar, timeline, gallery and form views
+
+      - Formulas that work like Airtable's
+
+      - Links, lookups and rollups between tables
+
+      - Automations and an hourly schedule
+
+      - A REST API and an MCP server
+
+      - Invite people to your workspace
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8661 in your browser.
+
+      2. Sign up right away. The first account owns the server and others join by invite.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make your account right after the install. Until then
+        anyone on your network who opens the page could make it.
+
+        2. To save AI or mail keys in the app, set SECRET_KEY to
+        a long secret of your own in the app settings.
+
+        3. More settings are listed on the Rowflare page at
+        https://icestore.app/app/rowflare/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8661"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.1.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/rowflare-oss/rowflare 0.1.0
+  repo: "https://github.com/rowflare-oss/rowflare"
+  support: "https://github.com/rowflare-oss/rowflare/issues"
+  docs: "https://github.com/rowflare-oss/rowflare/blob/main/docs/self-hosting.md"
