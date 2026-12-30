@@ -1,0 +1,138 @@
+name: shoko-server
+
+services:
+  shoko-server:
+    image: ghcr.io/shokoanime/server:v6.0.1
+    container_name: shoko-server
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8111
+        published: "8674"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/shoko/.shoko
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Anime
+        target: /anime
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shoko-server/icon.png
+    x-casaos:
+      id: com.icestore.shoko-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+      ports:
+        - container: "8111"
+          description:
+            en_US: >-
+              Shoko Server web page (http), published on host as 8674
+      volumes:
+        - container: /home/shoko/.shoko
+          description:
+            en_US: >-
+              Shoko's database, settings and image cache. Back this folder
+              up.
+        - container: /anime
+          description:
+            en_US: >-
+              Your anime folder. Add it as an import folder in Shoko.
+
+x-casaos:
+  id: com.icestore.shoko-server
+  architectures:
+    - amd64
+    - arm64
+  main: shoko-server
+  author: HSinghHira
+  category: Media
+  developer: "Shoko Anime"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/shoko-server/icon.png
+  title:
+    en_US: Shoko Server
+  tagline:
+    en_US: Organise your anime collection with AniDB data and feed it to Plex, Jellyfin and Kodi.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/shoko-server/](https://icestore.app/app/shoko-server/) for full details
+
+      Shoko Server manages your anime collection. It hashes your
+      files, matches them with AniDB, fills in series, episode and
+      artwork data and keeps track of what you have and what is
+      missing. Plugins then show your organised collection in
+      Plex, Jellyfin, Emby and Kodi without renaming files by
+      hand.
+
+
+      **Features**
+
+      - Matches files to AniDB by hash, no renaming needed
+
+      - Series, episode, group and artwork data filled in for you
+
+      - Finds missing episodes and tracks what you have watched
+
+      - Optional renamer and file mover
+
+      - Plugins for Plex, Jellyfin, Emby and Kodi
+
+      - Web UI for setup, collection browsing and import folders
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8674 in your browser.
+
+      2. Follow the first-run wizard, make your admin account and sign in to AniDB.
+
+      3. Add /anime as an import folder and start the first import.
+  tips:
+    before_install:
+      en_US: >-
+        1. Shoko needs an AniDB account. Make one at anidb.net
+        before you install.
+
+        2. Your anime folder /DATA/Media/Anime shows up as /anime
+        inside Shoko.
+  index: /
+  port_map: "8674"
+  scheme: http
+  is_uncontrolled: false
+  version: "v6.0.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on shokoanime/server v6.0.1
+  repo: "https://github.com/ShokoAnime/ShokoServer"
+  support: "https://github.com/ShokoAnime/ShokoServer/issues"
+  docs: "https://docs.shokoanime.com/"
