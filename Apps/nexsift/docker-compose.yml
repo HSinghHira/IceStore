@@ -1,0 +1,178 @@
+name: nexsift
+
+services:
+  nexsift:
+    image: ghcr.io/derkezorm/nexsift:0.14.0
+    container_name: nexsift
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - NEXSIFT_PUBLIC_PORTS=web=8649,gotify=8650,ntfy=8651,smtp=8652
+    ports:
+      - target: 8000
+        published: "8649"
+        protocol: tcp
+      - target: 8001
+        published: "8650"
+        protocol: tcp
+      - target: 8002
+        published: "8651"
+        protocol: tcp
+      - target: 2525
+        published: "8652"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/icon.png
+    x-casaos:
+      id: com.icestore.nexsift
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user that owns the files nexsift writes.
+              It is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group that owns the files nexsift
+              writes. It is filled in from ZimaOS.
+        - container: NEXSIFT_PUBLIC_PORTS
+          description:
+            en_US: >-
+              The ports as seen from outside, for the
+              setup hints. Keep it as it is.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              nexsift web page (http), published on host
+              as 8649
+        - container: "8001"
+          description:
+            en_US: >-
+              Answers like a Gotify server
+        - container: "8002"
+          description:
+            en_US: >-
+              Answers like an ntfy server
+        - container: "2525"
+          description:
+            en_US: >-
+              SMTP for devices that only send mail
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The nexsift database, files, logs, backups
+              and its secret key. Back this folder up.
+
+x-casaos:
+  id: com.icestore.nexsift
+  architectures:
+    - amd64
+    - arm64
+  main: nexsift
+  author: HSinghHira
+  category: Networking
+  developer: "DerKezorm"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/nexsift/screenshot-1.png
+  title:
+    en_US: nexsift
+  tagline:
+    en_US: One inbox that filters all your homelab notifications.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/nexsift/](https://icestore.app/app/nexsift/) for full details
+
+      nexsift is a filter for your homelab notifications. Your
+      services send to nexsift instead of to your phone, through
+      doors that answer like Gotify, ntfy, a Discord webhook, SMTP
+      or syslog. It sorts everything into one inbox, bundles the
+      routine and passes on only what matters.
+
+
+      **Features**
+
+
+      - One inbox for every notification
+
+      - Doors that answer like Gotify, ntfy, Discord, SMTP and syslog
+
+      - Rules that bundle the routine
+
+      - Only what matters goes to your phone
+
+      - Sends on through ntfy, Gotify, Telegram, Apprise or Web Push
+
+      - Quiet hours and summaries
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8649 in your browser.
+
+      2. Follow the setup and make your account. The first account runs the server.
+  tips:
+    before_install:
+      en_US: >-
+        1. Make your account right after the install. Until then
+        anyone on your network who opens the page could make it.
+
+        2. Back up the data folder. It holds the database and
+        the key nexsift made for itself on first start.
+
+        3. Point your services at ports 8650 for Gotify, 8651
+        for ntfy and 8652 for SMTP. The sources page shows each
+        address.
+
+        4. More settings are listed on the nexsift page at
+        https://icestore.app/app/nexsift/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8649"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.14.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/derkezorm/nexsift 0.14.0
+  repo: "https://github.com/DerKezorm/nexsift"
+  support: "https://github.com/DerKezorm/nexsift/issues"
+  docs: "https://github.com/DerKezorm/nexsift"
