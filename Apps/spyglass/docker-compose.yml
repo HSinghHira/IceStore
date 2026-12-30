@@ -1,0 +1,144 @@
+name: spyglass
+
+services:
+  spyglass:
+    image: ghcr.io/laith-droid/spyglass-for-jellyfin:1.18.0
+    container_name: spyglass
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - GL_DATABASE_PATH=/data/spyglass.sqlite3
+    ports:
+      - target: 8000
+        published: "8593"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spyglass/icon.png
+    x-casaos:
+      id: com.icestore.spyglass
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: GL_DATABASE_PATH
+          description:
+            en_US: >-
+              Where the database lives inside the
+              container. Leave it.
+      ports:
+        - container: "8000"
+          description:
+            en_US: >-
+              Spyglass web page (http), published on host
+              as 8593
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The Spyglass database and settings. Back
+              this folder up.
+
+x-casaos:
+  id: com.icestore.spyglass
+  architectures:
+    - amd64
+    - arm64
+  main: spyglass
+  author: HSinghHira
+  category: Media
+  developer: "laith-droid"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spyglass/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spyglass/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spyglass/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/spyglass/screenshot-1.png
+  title:
+    en_US: Spyglass
+  tagline:
+    en_US: Jellyfin requests where every guest gets their own storage budget.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/spyglass/](https://icestore.app/app/spyglass/) for full details
+
+      Spyglass lets the friends on your Jellyfin server ask for
+      films and shows themselves. Each person gets a storage
+      budget in gigabytes, requests are sized before they are made
+      and download into a guest folder, and space comes back as
+      soon as they remove something. You only step in when someone
+      asks for more.
+
+
+      **Features**
+
+
+      - A storage budget per guest, checked before each request
+
+      - Requests go to Radarr and Sonarr, one season at a time for shows
+
+      - Guest downloads live in their own folder, away from your library
+
+      - Promote a guest's title into your main library without downloading it again
+
+      - A help desk for missing subtitles or the wrong language
+
+      - Installs on phones from the browser, with notifications over HTTPS
+
+
+      **How to use?**
+
+
+      1. Open the app's logs in ZimaOS and copy the setup code.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8593 and type the setup code.
+
+      3. Connect Jellyfin, Radarr and Sonarr and pick the guest folders.
+
+      4. Sign in with your Jellyfin account and give people space on the Bridge.
+  tips:
+    before_install:
+      en_US: >-
+        1. First add a guest root folder in Radarr and Sonarr,
+        such as /data/guest/movies and /data/guest/tv, and add
+        them to Jellyfin as their own libraries.
+
+        2. Phones only install the web app and allow
+        notifications over HTTPS, so use a reverse proxy or
+        Tailscale for that.
+  index: /
+  port_map: "8593"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.18.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/laith-droid/spyglass-for-jellyfin 1.18.0
+  repo: "https://github.com/laith-droid/spyglass-for-jellyfin"
+  support: "https://github.com/laith-droid/spyglass-for-jellyfin/issues"
+  docs: "https://github.com/laith-droid/spyglass-for-jellyfin/blob/main/docs/install.md"
