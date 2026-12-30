@@ -1,0 +1,50 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Messer Swipe opens on port 8675 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/messer-swipe/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/jakobbjelver/messer-swipe:2.7.0",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PROVIDER=jellyfin",
+        "JELLYFIN_URL=",
+        "ALLOW_PRIVATE_PROVIDER_URLS=true"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/messer-swipe/icon.png"
+      },
+      "ports": [
+        "8675:4321/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/app/data"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:4321",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# Generated from Apps/timelinize/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/timelinize.yml.
+name: timelinize
+services:
+  timelinize:
+    image: ghcr.io/timelinize/timelinize:v0.0.28
+    container_name: timelinize
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - TLZ_ADMIN_ADDR=0.0.0.0:12002
+    - TLZ_ORIGIN=http://${SERVER_IP}:8676
+    ports:
+    - target: 12002
+      published: '8676'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /app/.config/timelinize
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/repo
+      target: /repo
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /import
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
