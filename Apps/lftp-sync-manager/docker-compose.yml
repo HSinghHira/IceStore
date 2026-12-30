@@ -1,0 +1,153 @@
+name: lftp-sync-manager
+
+services:
+  lftp-sync-manager:
+    image: cj0r/lftp-sync-manager:2.7.1
+    container_name: lftp-sync-manager
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9342
+        published: "8710"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads/LFTP
+        target: /local-pull
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Uploads/LFTP
+        target: /local-push
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/icon.png
+    x-casaos:
+      id: com.icestore.lftp-sync-manager
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+      ports:
+        - container: "9342"
+          description:
+            en_US: >-
+              LFTP Sync Manager web page (http), published on host as 8710
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Profiles, SSH keys, history and logs.
+        - container: /local-pull
+          description:
+            en_US: >-
+              Where files pulled from remote servers land.
+        - container: /local-push
+          description:
+            en_US: >-
+              Files put here are pushed to the remote server.
+
+x-casaos:
+  id: com.icestore.lftp-sync-manager
+  architectures:
+    - amd64
+    - arm64
+  main: lftp-sync-manager
+  author: HSinghHira
+  category: Networking
+  developer: "cj0r"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/screenshot-3.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lftp-sync-manager/screenshot-1.png
+  title:
+    en_US: LFTP Sync Manager
+  tagline:
+    en_US: Pull and push files to SFTP and FTP servers on a schedule, from a web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/lftp-sync-manager/](https://icestore.app/app/lftp-sync-manager/) for full details
+
+      LFTP Sync Manager runs lftp for you. Make profiles for your
+      SFTP or FTP servers, then pull new files down from a seedbox
+      or remote server, or push a local folder up, on a schedule
+      or by hand. It shows live progress and filtered logs, can
+      set up SSH keys for you, and has password and two-factor
+      sign-in.
+
+
+      **Features**
+
+      - Pull and push with lftp mirror over SFTP or FTP
+
+      - Schedules and manual runs
+
+      - Live progress and filtered logs
+
+      - SSH key setup from the web page
+
+      - Password and two-factor sign-in
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8710 and set a password under Settings, Web Security.
+
+      2. Add a profile with the host, port and login of your server.
+
+      3. Start a pull or push, or set a schedule.
+  tips:
+    before_install:
+      en_US: >-
+        1. Until you set a password, the web page only opens from
+        your home network. Set one first.
+
+        2. Pulled files are in /DATA/Downloads/LFTP. Files in
+        /DATA/Uploads/LFTP are pushed.
+
+        3. More settings are listed on the LFTP Sync Manager page at
+        https://icestore.app/app/lftp-sync-manager/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8710"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.7.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on cj0r/lftp-sync-manager 2.7.1
+  repo: "https://github.com/cj0r/lftp-sync-manager"
+  support: "https://github.com/cj0r/lftp-sync-manager/issues"
+  docs: "https://github.com/cj0r/lftp-sync-manager"
