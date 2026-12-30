@@ -1,0 +1,58 @@
+# n8n from IceStore (https://icestore.app/app/n8n/).
+# Generated from Apps/n8n/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "n8n"
+description = "Build workflows that connect your apps and run on their own."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8628/"]
+file_contents = '''
+# Generated from Apps/n8n/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/n8n.yml.
+name: n8n
+services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    container_name: n8n
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - N8N_SECURE_COOKIE=false
+    - N8N_DIAGNOSTICS_ENABLED=false
+    ports:
+    - target: 5678
+      published: '8628'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /home/node/.n8n
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O /dev/null http://127.0.0.1:5678/healthz || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
