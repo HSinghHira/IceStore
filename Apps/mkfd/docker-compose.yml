@@ -1,0 +1,133 @@
+name: mkfd
+
+services:
+  mkfd:
+    image: ghcr.io/hsinghhira/mkfd:latest
+    container_name: mkfd
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SSL=false
+    ports:
+      - target: 5000
+        published: "8691"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/configs
+        target: /app/configs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /app/extensions
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkfd/icon.png
+    x-casaos:
+      id: com.icestore.mkfd
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: SSL
+          description:
+            en_US: >-
+              Leave it false. Mkfd is served over plain http on your
+              network.
+      ports:
+        - container: "5000"
+          description:
+            en_US: >-
+              Mkfd web page (http), published on host as 8691
+      volumes:
+        - container: /app/configs
+          description:
+            en_US: >-
+              Your feeds and their settings, and this install's passkey
+              and keys (in .icestore). Back this folder up.
+        - container: /app/extensions
+          description:
+            en_US: >-
+              Optional custom extensions.
+
+x-casaos:
+  id: com.icestore.mkfd
+  architectures:
+    - amd64
+    - arm64
+  main: mkfd
+  author: HSinghHira
+  category: Productivity
+  developer: "TBosak"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/mkfd/icon.png
+  title:
+    en_US: Mkfd
+  tagline:
+    en_US: Make RSS feeds from any web page, JSON API or email inbox.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/mkfd/](https://icestore.app/app/mkfd/) for full details
+
+      Mkfd makes RSS feeds from sources that have none. Point it
+      at a web page and pick the parts with CSS selectors, read a
+      JSON API, or turn an IMAP mailbox like a newsletter folder
+      into a feed. Feeds refresh on a schedule and can call a
+      webhook when something new appears.
+
+
+      **Features**
+
+      - Feeds from web pages with CSS selectors, with a visual picker
+
+      - Feeds from JSON APIs
+
+      - Feeds from IMAP email folders, like newsletters
+
+      - Refresh schedules and webhooks on new items
+
+      - Works with any RSS reader
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box with the passkey.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8691 and sign in with the passkey.
+
+      3. Add a feed, pick its source and copy the feed address into your RSS reader.
+  tips:
+    before_install:
+      en_US: >-
+        1. Mkfd makes its passkey and keys on its first start. The
+        passkey is in the CREDENTIALS box in the app log, and in
+        AppData/mkfd/configs/.icestore.
+
+        2. More settings are listed on the Mkfd page at
+        https://icestore.app/app/mkfd/ (Variables tab). You can add
+        them now or later in the app settings.
+  index: /
+  port_map: "8691"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.1.3"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/tbosak/mkfd 2.1.3, with a start script that makes this install's own secrets
+  repo: "https://github.com/TBosak/mkfd"
+  support: "https://github.com/TBosak/mkfd/issues"
+  docs: "https://github.com/TBosak/mkfd"
