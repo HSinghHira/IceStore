@@ -1,0 +1,163 @@
+name: silo
+
+services:
+  silo:
+    image: ghcr.io/hsinghhira/silo:latest
+    container_name: silo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MINIO_ROOT_USER=admin
+      - MINIO_VOLUMES=/data
+      - MINIO_ADDRESS=:9000
+      - MINIO_CONSOLE_ADDRESS=:9001
+      - HOME=/tmp
+    ports:
+      - target: 9001
+        published: "8693"
+        protocol: tcp
+      - target: 9000
+        published: "8694"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/icon.png
+    x-casaos:
+      id: com.icestore.silo
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: MINIO_ROOT_USER
+          description:
+            en_US: >-
+              The admin user name for the console and the S3 API.
+        - container: MINIO_VOLUMES
+          description:
+            en_US: >-
+              Where Silo keeps your buckets. Leave it as it is.
+        - container: MINIO_ADDRESS
+          description:
+            en_US: >-
+              The S3 API port inside the container. Leave it as it is.
+        - container: MINIO_CONSOLE_ADDRESS
+          description:
+            en_US: >-
+              The console port inside the container. Leave it as it is.
+        - container: HOME
+          description:
+            en_US: >-
+              A home folder for Silo. Leave it as it is.
+      ports:
+        - container: "9001"
+          description:
+            en_US: >-
+              Silo web console (http), published on host as 8693
+        - container: "9000"
+          description:
+            en_US: >-
+              S3 API (http), published on host as 8694
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Your buckets and objects, and the admin password (in
+              .icestore). Back this folder up.
+
+x-casaos:
+  id: com.icestore.silo
+  architectures:
+    - amd64
+    - arm64
+  main: silo
+  author: HSinghHira
+  category: Developer
+  developer: "PGSTY"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/screenshot-1.png
+  title:
+    en_US: Silo
+  tagline:
+    en_US: Your own S3 object storage for backups and apps, a community fork of MinIO.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/silo/](https://icestore.app/app/silo/) for full details
+
+      Silo is S3-compatible object storage, a community-maintained
+      fork of the MinIO server by PGSTY. Make buckets, users and
+      access keys in its web console, then point backup tools,
+      photo apps and anything else that speaks S3 at it. It keeps
+      the MinIO console and API that people already know.
+
+
+      **Features**
+
+      - S3-compatible API for backup tools and apps
+
+      - Web console for buckets, users, policies and access keys
+
+      - Versioning, object locking and lifecycle rules
+
+      - Bucket notifications and metrics
+
+      - Community fork of MinIO with the full console
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box with the admin password.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8693 and sign in as admin.
+
+      3. Make a bucket and an access key, then use http://[ZIMAOS-IP-ADDRESS]:8694 as the S3 address in your app.
+  tips:
+    before_install:
+      en_US: >-
+        1. Silo makes the admin password on its first start. It is
+        in the CREDENTIALS box in the app log.
+
+        2. The console is on port 8693. Apps use the S3 API on port
+        8694.
+
+        3. More settings are listed on the Silo page at
+        https://icestore.app/app/silo/ (Variables tab). You can add
+        them now or later in the app settings.
+  index: /
+  port_map: "8693"
+  scheme: http
+  is_uncontrolled: false
+  version: "RELEASE.2026-12-26T00-00-00Z"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on pgsty/silo RELEASE.2026-12-26T00-00-00Z, with a start script that makes this install's own secrets
+  repo: "https://github.com/pgsty/silo"
+  support: "https://github.com/pgsty/silo/issues"
+  docs: "https://silo.pgsty.com/docs/"
