@@ -1,0 +1,61 @@
+# nexcanvas from IceStore (https://icestore.app/app/nexcanvas/).
+# Generated from Apps/nexcanvas/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nexcanvas"
+description = "An endless whiteboard for sticky notes, drawings and plans, shared live."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8639/"]
+file_contents = '''
+# Generated from Apps/nexcanvas/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nexcanvas.yml.
+name: nexcanvas
+services:
+  nexcanvas:
+    image: ghcr.io/derkezorm/nexcanvas:0.16.2
+    container_name: nexcanvas
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8000
+      published: '8639'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

@@ -1,0 +1,67 @@
+# nexcrate from IceStore (https://icestore.app/app/nexcrate/).
+# Generated from Apps/nexcrate/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nexcrate"
+description = "Movies, shows and music in one app, in place of Radarr, Sonarr and Lidarr."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8640/"]
+file_contents = '''
+# Generated from Apps/nexcrate/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nexcrate.yml.
+name: nexcrate
+services:
+  nexcrate:
+    image: ghcr.io/derkezorm/nexcrate:1.13.0
+    container_name: nexcrate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8390
+      published: '8640'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8390/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

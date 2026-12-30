@@ -1,0 +1,52 @@
+# Generated from Apps/nexsift/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/nexsift.yml.
+name: nexsift
+services:
+  nexsift:
+    image: ghcr.io/derkezorm/nexsift:0.14.0
+    container_name: nexsift
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - NEXSIFT_PUBLIC_PORTS=web=8649,gotify=8650,ntfy=8651,smtp=8652
+    ports:
+    - target: 8000
+      published: '8649'
+      protocol: tcp
+    - target: 8001
+      published: '8650'
+      protocol: tcp
+    - target: 8002
+      published: '8651'
+      protocol: tcp
+    - target: 2525
+      published: '8652'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

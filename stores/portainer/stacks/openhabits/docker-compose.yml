@@ -1,0 +1,42 @@
+# Generated from Apps/openhabits/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/openhabits.yml.
+name: openhabits
+services:
+  openhabits:
+    image: ghcr.io/veggies/openhabits-server:0.4.0
+    container_name: openhabits
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8080
+      published: '8658'
+      protocol: tcp
+    - target: 8443
+      published: '8659'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - /app/bin/server
+      - --healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 256M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

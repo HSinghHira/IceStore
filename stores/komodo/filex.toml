@@ -1,0 +1,70 @@
+# filex from IceStore (https://icestore.app/app/filex/).
+# Generated from Apps/filex/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "filex"
+description = "A file manager for your folders, S3, SFTP, WebDAV and SMB in one web page."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8666/"]
+file_contents = '''
+# Generated from Apps/filex/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/filex.yml.
+name: filex
+services:
+  filex:
+    image: ghcr.io/brf-tech/filex:v0.75.3
+    container_name: filex
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - FILEX_DEFAULT_STORAGE_DRIVER=local
+    - FILEX_DEFAULT_STORAGE_PATH=/srv/files
+    ports:
+    - target: 5212
+      published: '8666'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /srv/files
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:5212/healthz
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

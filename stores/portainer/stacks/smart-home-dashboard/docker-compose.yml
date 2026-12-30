@@ -1,0 +1,45 @@
+# Generated from Apps/smart-home-dashboard/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/portainer/overrides/smart-home-dashboard.yml.
+name: smart-home-dashboard
+services:
+  smart-home-dashboard:
+    image: ghcr.io/daddelgreis74/smart-home-dashboard:3.28.0
+    container_name: smart-home-dashboard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - DATA_DIR=/app/data
+    ports:
+    - target: 8443
+      published: '8662'
+      protocol: tcp
+    - target: 8888
+      published: '8663'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8443/
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

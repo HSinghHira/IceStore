@@ -1,0 +1,61 @@
+# nextrans from IceStore (https://icestore.app/app/nextrans/).
+# Generated from Apps/nextrans/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nextrans"
+description = "Hand over files for a while, with drawers that expire by themselves."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8655/"]
+file_contents = '''
+# Generated from Apps/nextrans/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nextrans.yml.
+name: nextrans
+services:
+  nextrans:
+    image: ghcr.io/derkezorm/nextrans:0.2.2
+    container_name: nextrans
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8000
+      published: '8655'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''

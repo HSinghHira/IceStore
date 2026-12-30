@@ -1,0 +1,65 @@
+# nexdeck from IceStore (https://icestore.app/app/nexdeck/).
+# Generated from Apps/nexdeck/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "nexdeck"
+description = "A live dashboard of everything running in your homelab."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8641/"]
+file_contents = '''
+# Generated from Apps/nexdeck/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/nexdeck.yml.
+name: nexdeck
+services:
+  nexdeck:
+    image: ghcr.io/derkezorm/nexdeck:1.15.1
+    container_name: nexdeck
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8000
+      published: '8641'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      read_only: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1:8000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+'''
