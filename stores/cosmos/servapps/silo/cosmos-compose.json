@@ -1,0 +1,68 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Silo opens on port 8693 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/silo/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/silo:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "MINIO_ROOT_USER=admin",
+        "MINIO_VOLUMES=/data",
+        "MINIO_ADDRESS=:9000",
+        "MINIO_CONSOLE_ADDRESS=:9001",
+        "HOME=/tmp"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/silo/icon.png"
+      },
+      "ports": [
+        "8693:9001/tcp",
+        "8694:9000/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 30,
+      "mem_limit": "1G",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:9000/minio/health/live"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 60,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:9001",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

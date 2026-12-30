@@ -1,0 +1,66 @@
+# Borg UI from IceStore (https://icestore.app/app/borg-ui/).
+# Generated from Apps/borg-ui/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "borg-ui"
+description = "A web interface for BorgBackup to run backups, browse archives and restore files."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8695/"]
+file_contents = '''
+# Generated from Apps/borg-ui/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/borg-ui.yml.
+name: borg-ui
+services:
+  borg-ui:
+    image: ghcr.io/hsinghhira/borg-ui:latest
+    container_name: borg-ui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - DATA_DIR=/data
+    - BORG_CACHE_DIR=/home/borg/.cache/borg
+    - LOCAL_MOUNT_POINTS=/local
+    - REDIS_HOST=disabled
+    ports:
+    - target: 8081
+      published: '8695'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /home/borg/.cache/borg
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /local
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

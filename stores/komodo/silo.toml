@@ -1,0 +1,68 @@
+# Silo from IceStore (https://icestore.app/app/silo/).
+# Generated from Apps/silo/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "silo"
+description = "Your own S3 object storage for backups and apps, a community fork of MinIO."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8693/"]
+file_contents = '''
+# Generated from Apps/silo/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/silo.yml.
+name: silo
+services:
+  silo:
+    image: ghcr.io/hsinghhira/silo:latest
+    container_name: silo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - MINIO_ROOT_USER=admin
+    - MINIO_VOLUMES=/data
+    - MINIO_ADDRESS=:9000
+    - MINIO_CONSOLE_ADDRESS=:9001
+    - HOME=/tmp
+    ports:
+    - target: 9001
+      published: '8693'
+      protocol: tcp
+    - target: 9000
+      published: '8694'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:9000/minio/health/live
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
