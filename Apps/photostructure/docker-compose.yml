@@ -1,0 +1,184 @@
+name: photostructure
+
+services:
+  photostructure:
+    image: ghcr.io/photostructure/server:2026.12.5
+    container_name: photostructure
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PS_AUTH_MODE=none
+    ports:
+      - target: 1787
+        published: "8623"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/library
+        target: /ps/library
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /ps/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /ps/tmp
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /media/Gallery
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/icon.png
+    x-casaos:
+      id: com.icestore.photostructure
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID PhotoStructure runs as. It is
+              filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID PhotoStructure runs as. It is
+              filled in from ZimaOS.
+        - container: PS_AUTH_MODE
+          description:
+            en_US: >-
+              How people sign in. none means no sign-in.
+              Use email or oidc to require one.
+      ports:
+        - container: "1787"
+          description:
+            en_US: >-
+              PhotoStructure web page (http), published on
+              host as 8623
+      volumes:
+        - container: /ps/library
+          description:
+            en_US: >-
+              The PhotoStructure library with its database
+              and previews. Back this folder up.
+        - container: /ps/config
+          description:
+            en_US: >-
+              PhotoStructure settings.
+        - container: /ps/tmp
+          description:
+            en_US: >-
+              Temporary files while importing.
+        - container: /media/Gallery
+          description:
+            en_US: >-
+              Your ZimaOS photo folder, read only, to
+              import from.
+
+x-casaos:
+  id: com.icestore.photostructure
+  architectures:
+    - amd64
+    - arm64
+  main: photostructure
+  author: HSinghHira
+  category: Media
+  developer: "PhotoStructure"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/photostructure/screenshot-1.png
+  title:
+    en_US: PhotoStructure
+  tagline:
+    en_US: One tidy library for every photo and video you own, without duplicates.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/photostructure/](https://icestore.app/app/photostructure/) for full details
+
+      PhotoStructure gathers the photos and videos from all your
+      folders, drives and phones into one library sorted by date.
+      It finds and merges duplicates, reads camera and lens
+      details, and lets you browse by when, where, camera, keyword
+      and folder. Your originals stay where they are, and the
+      library is plain folders you can read without
+      PhotoStructure.
+
+
+      **Features**
+
+
+      - One library from many folders and drives, sorted by date
+
+      - Finds and merges duplicate photos and videos
+
+      - Browse by date, camera, lens, keyword and folder
+
+      - RAW, HEIC and video support with fast previews
+
+      - Library kept as plain folders and files
+
+      - Sign-in by emailed codes or OpenID Connect
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8623 in your browser.
+
+      2. Follow the welcome steps and add your photo folders.
+
+      3. Wait while PhotoStructure imports and makes previews.
+
+      4. Browse your library by date, camera or folder.
+  tips:
+    before_install:
+      en_US: >-
+        1. Sign-in is off with PS_AUTH_MODE set to none. To make
+        people sign in, set PS_AUTH_MODE to email with
+        PS_AUTH_ADMIN_EMAIL and your mail server, or to oidc.
+
+        2. Your /DATA/Gallery folder appears as /media/Gallery.
+        Pick it in the welcome steps to import it.
+
+        3. More settings are listed on the PhotoStructure page
+        at https://icestore.app/app/photostructure/ (Variables
+        tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "8623"
+  scheme: http
+  is_uncontrolled: false
+  version: "2026.12.5"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/photostructure/server 2026.12.5
+  repo: "https://github.com/photostructure/photostructure-for-servers"
+  support: "https://github.com/photostructure/photostructure-for-servers/issues"
+  docs: "https://photostructure.com/guide/"
