@@ -1,0 +1,176 @@
+name: borg-ui
+
+services:
+  borg-ui:
+    image: ghcr.io/hsinghhira/borg-ui:latest
+    container_name: borg-ui
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - DATA_DIR=/data
+      - BORG_CACHE_DIR=/home/borg/.cache/borg
+      - LOCAL_MOUNT_POINTS=/local
+      - REDIS_HOST=disabled
+    ports:
+      - target: 8081
+        published: "8695"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /home/borg/.cache/borg
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /local
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/icon.png
+    x-casaos:
+      id: com.icestore.borg-ui
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+        - container: DATA_DIR
+          description:
+            en_US: >-
+              Where Borg UI keeps its data. Leave it as it is.
+        - container: BORG_CACHE_DIR
+          description:
+            en_US: >-
+              Borg's cache folder. Leave it as it is.
+        - container: LOCAL_MOUNT_POINTS
+          description:
+            en_US: >-
+              The folders inside the container you can back up and restore
+              to.
+        - container: REDIS_HOST
+          description:
+            en_US: >-
+              Borg UI runs without Redis here. Leave it as it is.
+      ports:
+        - container: "8081"
+          description:
+            en_US: >-
+              Borg UI web page (http), published on host as 8695
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Borg UI's database, SSH keys, settings and the first admin
+              password (in .icestore). Back this folder up.
+        - container: /home/borg/.cache/borg
+          description:
+            en_US: >-
+              Borg's cache. It can be made again.
+        - container: /local
+          description:
+            en_US: >-
+              Your files, to back up and to restore into. Local
+              repositories can live here too.
+
+x-casaos:
+  id: com.icestore.borg-ui
+  architectures:
+    - amd64
+    - arm64
+  main: borg-ui
+  author: HSinghHira
+  category: Developer
+  developer: "Karan Hudia"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/borg-ui/screenshot-1.png
+  title:
+    en_US: Borg UI
+  tagline:
+    en_US: A web interface for BorgBackup to run backups, browse archives and restore files.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/borg-ui/](https://icestore.app/app/borg-ui/) for full details
+
+      Borg UI is a modern web interface for BorgBackup. Add local,
+      SSH or SFTP repositories, run backups with live progress,
+      browse and restore files from any archive, and set up
+      schedules, pruning, checks and hooks. A dashboard shows the
+      health, activity and size of every repository.
+
+
+      **Features**
+
+      - Dashboard for repository health, activity and storage
+
+      - Local, SSH and SFTP repositories
+
+      - Live backup progress, archive browsing and restore
+
+      - Schedules, prune, compact and check jobs
+
+      - Pre and post backup hooks and notifications
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box with the admin password.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8695 and sign in as admin.
+
+      3. Add a repository, pick folders under /local and run your first backup.
+  tips:
+    before_install:
+      en_US: >-
+        1. Borg UI makes the first admin password on its first
+        start. It is in the CREDENTIALS box in the app log.
+
+        2. Borg UI can read and write everything in /DATA, which it
+        sees as /local.
+
+        3. More settings are listed on the Borg UI page at
+        https://icestore.app/app/borg-ui/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8695"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.4.15"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ainullcode/borg-ui 2.4.15, with a start script that makes this install's own secrets
+  repo: "https://github.com/karanhudia/borg-ui"
+  support: "https://github.com/karanhudia/borg-ui/issues"
+  docs: "https://docs.borgui.com"
