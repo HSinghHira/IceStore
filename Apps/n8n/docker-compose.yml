@@ -1,0 +1,153 @@
+name: n8n
+
+services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    container_name: n8n
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - N8N_SECURE_COOKIE=false
+      - N8N_DIAGNOSTICS_ENABLED=false
+    ports:
+      - target: 5678
+        published: "8628"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/node/.n8n
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/n8n/icon.png
+    x-casaos:
+      id: com.icestore.n8n
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: N8N_SECURE_COOKIE
+          description:
+            en_US: >-
+              Lets you sign in over plain http. Set to
+              true when you use an https address.
+        - container: N8N_DIAGNOSTICS_ENABLED
+          description:
+            en_US: >-
+              Set to true to send anonymous usage data to
+              n8n.
+      ports:
+        - container: "5678"
+          description:
+            en_US: >-
+              n8n web page (http), published on host as
+              8628
+      volumes:
+        - container: /home/node/.n8n
+          description:
+            en_US: >-
+              The n8n database, encryption key, workflows
+              and credentials. Back this folder up.
+
+x-casaos:
+  id: com.icestore.n8n
+  architectures:
+    - amd64
+    - arm64
+  main: n8n
+  author: HSinghHira
+  category: Productivity
+  developer: "n8n"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/n8n/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/n8n/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/n8n/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/n8n/screenshot-1.png
+  title:
+    en_US: n8n
+  tagline:
+    en_US: Build workflows that connect your apps and run on their own.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/n8n/](https://icestore.app/app/n8n/) for full details
+
+      n8n is a visual workflow automation tool. Build a workflow
+      by connecting steps on a canvas, and it runs on its own on a
+      schedule, when a webhook or form is called, when a chat
+      message arrives or when something happens in another app. It
+      has more than 500 built-in integrations, an HTTP Request
+      node for any other API, a Code node for JavaScript and
+      Python, and AI agent nodes.
+
+
+      **Features**
+
+
+      - Visual workflow editor with more than 500 integrations
+
+      - Triggers from schedules, webhooks, forms, chats and app events
+
+      - Code nodes for JavaScript and Python
+
+      - AI agents with your own models and tools
+
+      - Credentials kept encrypted on your server
+
+      - Execution history with each step's data
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8628 in your browser.
+
+      2. Create the owner account.
+
+      3. Click Create workflow and add a trigger.
+
+      4. Add the steps you need and turn the workflow on.
+  tips:
+    before_install:
+      en_US: >-
+        1. The first account made is the owner. Make it right
+        after you install.
+
+        2. For webhooks from the internet, set WEBHOOK_URL to
+        your public address in the Variables tab.
+
+        3. More settings are listed on the n8n page at
+        https://icestore.app/app/n8n/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8628"
+  scheme: http
+  is_uncontrolled: false
+  version: "3.7.6"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on n8nio/n8n 3.7.6
+  repo: "https://github.com/n8n-io/n8n"
+  support: "https://github.com/n8n-io/n8n/issues"
+  docs: "https://docs.n8n.io"
