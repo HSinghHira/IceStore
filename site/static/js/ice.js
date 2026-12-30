@@ -315,7 +315,7 @@ function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {
       /* Enter on a typed search opens All apps with every match; after picking a row with the arrows it opens that row */
       if (input.value.trim() && nApps && !moved) { e.preventDefault(); onDone && onDone(); showResults(input.value); return; }
       const a = list[Math.max(cur, 0)];
-      if (a) { e.preventDefault(); onDone && onDone(); location.hash = a.s ? 'app-' + a.s : a.h.slice(1); }
+      if (a) { e.preventDefault(); onDone && onDone(); go(a.s ? 'app-' + a.s : a.h.slice(1)); }
     }
   });
   ul.addEventListener('click', e => { if (e.target.closest('a')) onDone && onDone(); });
@@ -326,7 +326,7 @@ function finder(input, ul, { limit = 6, base, label, onDone, more, onCount } = {
 /* All apps, filtered by q */
 function showResults(q) {
   list.startQ = q.trim();
-  if (location.hash === '#apps') route(curKey); else location.hash = 'apps';
+  if (keyAt(location) === 'apps') route(curKey); else go('apps');
 }
 
 /* ---------- views ---------- */
@@ -693,7 +693,7 @@ function customPanel(slugs, what) {
   </section>`;
 }
 function customView() {
-  const raw = (location.hash.match(/^#custom-(.*)$/) || [])[1] || '';
+  const raw = (String(curKey).match(/^custom-(.*)$/) || [])[1] || '';
   const asked = [...new Set(decodeURIComponent(raw).split(/[,+\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean))];
   const a = asked.map(s => BY[s]).filter(Boolean), miss = asked.filter(s => !BY[s]);
   view.innerHTML = `<div class="page"><div class="wrap"><a class="crumb" href="#my-bundle">${ic('arrow-left')}My bundle</a>
@@ -1717,32 +1717,111 @@ function pageTitle(k) {
   const t = c ? c[0] + ' apps' : k.startsWith('faq-') ? PAGE_T.faq : k.startsWith('custom-') ? PAGE_T.custom : PAGE_T[k];
   return t ? t + ' · IceStore' : 'IceStore';
 }
+/* ---------- addresses ----------
+   Every view has a real address under the site's base: app/<slug>/, apps/, bundles/<id>/, roadmap/ ...
+   (the same pages build.py writes and sitemap.xml lists), so the address a search engine opens is the
+   address the visitor stays on. Links in the code are still written as #views (#app-<slug>, #apps ...):
+   fixLinks() turns them into those addresses and clicks on them move with history.pushState. Old
+   links (/#app-<slug>, apps/?q=&cat=&sort=, app-badge/?=<slug>) still open their view. */
+const isBadge = k => k === 'badge' || k.startsWith('badge-');
+const HOME_ANCHORS = ['add', 'bundles', 'new', 'cats', 'top'];
+function key(h) { return !h || HOME_ANCHORS.includes(h) ? 'home' : h; }
+const ROOT = ICE.path || '/';
+const PAGE_PATH = { apps: 'apps/', roadmap: 'roadmap/', faq: 'faq/', 'whats-new': 'whats-new/', saved: 'saved/', 'my-bundle': 'my-bundle/', custom: 'custom/', privacy: 'privacy/', terms: 'terms/', badge: 'app-badge/', bundles: 'bundles/' };
+const PATH_KEY = Object.fromEntries(Object.entries(PAGE_PATH).map(([k, v]) => [v, k]));
+const isView = h => !h || HOME_ANCHORS.includes(h) || h in PAGE_PATH || h === '404' || /^(app|b|c|faq|badge|custom)-./.test(h);
+/* a view's address, relative to the base */
+function pathOf(k) {
+  if (!k || k === 'home' || k === 'top') return './';
+  if (PAGE_PATH[k]) return PAGE_PATH[k];
+  if (HOME_ANCHORS.includes(k)) return './#' + k;
+  const i = k.indexOf('-'), p = k.slice(0, i), r = k.slice(i + 1), u = encodeURIComponent(r);
+  if (p === 'app') return `app/${u}/`;
+  if (p === 'b') return `bundles/${u}/`;
+  if (p === 'c') return `apps/?cat=${u}`;
+  if (p === 'faq') return `faq/#${u}`;
+  if (p === 'badge') return `app-badge/?=${u}`;
+  if (p === 'custom') return `custom/?apps=${encodeURIComponent(r).replace(/%2C/g, ',')}`;
+  return './#' + k;
+}
+const urlOf = k => new URL(pathOf(k), document.baseURI);
+/* the view at an address (a URL or location), or null when it is not one of the site's pages */
+function keyAt(u) {
+  if (!u.pathname.startsWith(ROOT)) return null;
+  const rel = decodeURIComponent(u.pathname.slice(ROOT.length)).replace(/^\/+/, '').replace(/index\.html$/, '');
+  const h = decodeURIComponent(u.hash.slice(1)), qs = new URLSearchParams(u.search);
+  if (!rel) return isView(h) ? h : '';   /* the homepage, or an old /#view link */
+  let m;
+  if ((m = rel.match(/^app\/([^/]+)\/?$/))) return 'app-' + m[1];
+  if ((m = rel.match(/^bundles\/([^/]+)\/?$/))) return 'b-' + m[1];
+  const k = PATH_KEY[rel.replace(/\/?$/, '/')];
+  if (!k) return null;
+  if (k === 'apps' && qs.get('cat')) {
+    const v = qs.get('cat').toLowerCase(), c = CATS.find(x => x[0].toLowerCase() === v || slugC(x[0]) === v);
+    if (c) return 'c-' + slugC(c[0]);
+  }
+  if (k === 'faq' && h) return 'faq-' + h.replace(/^q-/, '');
+  if (k === 'badge' && qs.get('')) return 'badge-' + qs.get('');
+  if (k === 'custom' && qs.get('apps')) return 'custom-' + qs.get('apps');
+  return k;
+}
+/* open a view: a new history entry at its address */
+function go(k) {
+  const u = urlOf(k);
+  if (u.href === location.href) return;
+  history.pushState(null, '', u);
+  route(curKey);
+}
+/* #view links become the view's real address, so they work when opened in a new tab and crawlers follow them */
+function fixLinks(root) {
+  if (!root.querySelectorAll) return;
+  const as = root.matches && root.matches('a[href^="#"]') ? [root] : [];
+  as.push(...root.querySelectorAll('a[href^="#"]'));
+  as.forEach(a => { const h = decodeURIComponent(a.getAttribute('href').slice(1)); if (h && isView(h) && !a.dataset.to) a.setAttribute('href', pathOf(h)); });
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && fixLinks(n)))).observe(document.body, { childList: true, subtree: true });
+fixLinks(document.body);
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]');
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  const raw = a.getAttribute('href');
+  if (raw.startsWith('#') && raw.length > 1 && !isView(decodeURIComponent(raw.slice(1)))) {
+    /* a heading on this page: the base would send it to the homepage */
+    const el = document.getElementById(decodeURIComponent(raw.slice(1)));
+    if (el) { e.preventDefault(); goTo(el); }
+    return;
+  }
+  const u = new URL(a.href);
+  if (u.origin !== location.origin) return;
+  const k = keyAt(u);
+  if (k === null) return;   /* a file: docker-compose.yml, an icon, store.json ... */
+  e.preventDefault();
+  if (u.href === location.href) return;
+  if (a.dataset.sort) list.sortNext = a.dataset.sort;
+  history.pushState(null, '', u);
+  route(curKey);
+});
 let firstKey = null;
-/* A page built for one address (app/<slug>/, apps/, roadmap/ ...) opens that view, then moves the
-   address to <base>#<view> so every link on the page works in place. Old query links still work:
-   apps/?q=&cat=&sort= and app-badge/?=<slug>. 404.html keeps the missing address. */
+/* An old link (/#app-<slug>, apps/?q=&sort=) moves to its view's real address. 404.html keeps the
+   missing address. */
 function startRoute() {
-  const r = ICE.route;
-  if (!r) return;
-  const qs = new URLSearchParams(location.search);
-  if (r === '404') { if (!location.hash) firstKey = '404'; return; }
-  let to = r;
-  if (r === 'badge' && BY[qs.get('')]) to = 'badge-' + qs.get('');
-  if (r === 'custom' && qs.get('apps')) to = 'custom-' + qs.get('apps');
-  if (r === 'apps') {
-    const c = CATS.find(x => x[0].toLowerCase() === (qs.get('cat') || '').toLowerCase());
-    if (c) to = 'c-' + slugC(c[0]);
+  const r = ICE.route, qs = new URLSearchParams(location.search);
+  let k = keyAt(location);
+  if (r === '404' && (k === null || !k)) { firstKey = '404'; return; }
+  if (k === null) return;
+  if (k === 'apps') {
     if (qs.get('q')) list.startQ = qs.get('q');
     const s = { name: 'n', stars: 'st', forks: 'fk', added: 'ad', updated: 'ud' }[qs.get('sort')];
     if (s) LS.sort = s;
   }
-  history.replaceState(history.state, '', (ICE.path || '/') + (location.hash || '#' + to));
+  if (k && !HOME_ANCHORS.includes(k) && k !== 'top') {
+    const u = urlOf(k);
+    if (u.href !== location.href) history.replaceState(history.state, '', u);
+  }
 }
-const isBadge = k => k === 'badge' || k.startsWith('badge-');
-const HOME_ANCHORS = ['add', 'bundles', 'new', 'cats', 'top'];
-function key(h) { return !h || HOME_ANCHORS.includes(h) ? 'home' : h; }
 function route(prev) {
-  const h = firstKey ?? decodeURIComponent(location.hash.slice(1));
+  const h = firstKey ?? keyAt(location) ?? '404';
   firstKey = null;
   const k = key(h);
   if (prev !== undefined) pos[prev] = scrollY;
@@ -1779,11 +1858,8 @@ function route(prev) {
   onScroll();
   if (lenis) lenis.resize();
 }
-addEventListener('popstate', () => { route.back = true; });
-addEventListener('hashchange', e => {
-  const old = key(decodeURIComponent((new URL(e.oldURL).hash || '').slice(1)));
-  route(old);
-});
+/* back, forward, or a new #anchor typed in the address bar */
+addEventListener('popstate', () => { route.back = true; route(curKey); });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-sort]');
   if (a) list.sortNext = a.dataset.sort;
