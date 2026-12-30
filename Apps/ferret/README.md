@@ -1,6 +1,6 @@
 ---
 source: https://github.com/ferret-project/ferret
-screenshots: [Home, places and maintenance, Dark theme]
+screenshots: [Home and maintenance, Dark theme]
 keywords: [home inventory, household, receipts, warranty, QR labels, insurance, Homebox, Sortly]
 variables:
   - name: TRUSTED_ORIGINS
