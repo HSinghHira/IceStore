@@ -1,0 +1,65 @@
+# HyperBot from IceStore (https://icestore.app/app/hyperbot/).
+# Generated from Apps/hyperbot/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "hyperbot"
+description = "A modular Discord bot with a web dashboard and your own plugins."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8442/"]
+file_contents = '''
+# Generated from Apps/hyperbot/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/hyperbot.yml.
+name: hyperbot
+services:
+  hyperbot:
+    image: ghcr.io/hsinghhira/hyperbot:latest
+    container_name: hyperbot
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - ADMIN_USERNAME=admin
+    ports:
+    - target: 3000
+      published: '8442'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/custom-plugins
+      target: /Application/dist/CustomPlugins
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/api/auth/status
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2048M
+        reservations:
+          cpus: '0.00'
+          memory: 384M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
