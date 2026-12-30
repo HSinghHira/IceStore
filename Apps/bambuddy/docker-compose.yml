@@ -1,0 +1,159 @@
+name: bambuddy
+
+services:
+  bambuddy:
+    image: ghcr.io/maziggy/bambuddy:1.4.1
+    container_name: bambuddy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PORT=8602
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8602/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/icon.png
+    x-casaos:
+      id: com.icestore.bambuddy
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID that owns the data folders. It
+              is filled in from ZimaOS.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID that owns the data folders. It
+              is filled in from ZimaOS.
+        - container: PORT
+          description:
+            en_US: >-
+              The port the Bambuddy web page uses on your
+              ZimaOS. Change it only if 8602 is taken.
+      volumes:
+        - container: /app/data
+          description:
+            en_US: >-
+              The Bambuddy database, archives, photos and
+              time-lapses. Back this folder up.
+        - container: /app/logs
+          description:
+            en_US: >-
+              Bambuddy log files.
+
+x-casaos:
+  id: com.icestore.bambuddy
+  architectures:
+    - amd64
+    - arm64
+  main: bambuddy
+  author: HSinghHira
+  category: Home
+  developer: "maziggy"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/bambuddy/screenshot-1.png
+  title:
+    en_US: Bambuddy
+  tagline:
+    en_US: Runs your Bambu Lab printers on your own network, no cloud needed.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/bambuddy/](https://icestore.app/app/bambuddy/) for full details
+
+      Bambuddy is a home for your Bambu Lab 3D printers. It talks
+      to them over your own network in LAN mode, shows each
+      printer with its camera, AMS slots and temperatures, and
+      keeps an archive of every print with its 3MF, photos and
+      time-lapse. Queue and schedule prints, track your spools,
+      and send files from your slicer to Bambuddy as if it were a
+      printer.
+
+
+      **Features**
+
+
+      - Live printer cards with camera, AMS slots, temperatures and controls
+
+      - Archive of every print with 3MF files, photos and time-lapse videos
+
+      - Print queue with scheduling, preheat and smart plug power off
+
+      - Projects, spool tracking, statistics and maintenance reminders
+
+      - Virtual printer so Bambu Studio and OrcaSlicer send prints to Bambuddy
+
+      - MakerWorld import, notifications and optional user accounts
+
+
+      **How to use?**
+
+
+      1. Turn on LAN mode on your printer and note its IP address, serial number and access code.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8602 in your browser.
+
+      3. Click Add Printer and type in the IP address, serial number and access code.
+
+      4. In Settings, turn on Authentication and make your admin account.
+  tips:
+    before_install:
+      en_US: >-
+        1. Bambuddy uses the host network so it can find
+        printers and act as a virtual printer. Port 8602 must be
+        free on your ZimaOS.
+
+        2. Sign-in is off until you turn on Authentication in
+        Settings. Do that before others on your network find the
+        page.
+  index: /
+  port_map: "8602"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.4.1"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/maziggy/bambuddy 1.4.1
+  repo: "https://github.com/maziggy/bambuddy"
+  support: "https://github.com/maziggy/bambuddy/issues"
+  docs: "https://wiki.bambuddy.cool"
