@@ -56,9 +56,11 @@ What the build writes besides the pages:
   shots/<app>-<n>.webp       screenshots, at most 800 px wide (encoded once, kept in .cache/site-shots)
   app/<app>/                 the app's page, its original icon and screenshots and docker-compose.yml
 
-Links inside the site are #views (#apps, #app-<slug>, #b-<bundle>, #whats-new ...). The pages at
-app/<slug>/, apps/, bundles/, roadmap/ and app-badge/ open their view and move the address to /#view,
-so old links keep working. Without JavaScript a page shows a plain list of its apps and links.
+Every view of the site has its own address, the page written for it here: app/<slug>/, apps/,
+bundles/<id>/, roadmap/, app-badge/ ... (the addresses sitemap.xml lists). js/ice.js opens the view
+and keeps that address, moving between views with history.pushState, so search engines see no
+redirect. Old /#view links still open their view and move to its address. Without JavaScript a page
+shows a plain list of its apps and links.
 """
 import argparse
 import datetime
@@ -1142,6 +1144,12 @@ def write_pages(apps, bundles, cfg, out):
             {"@context": "https://schema.org", "@graph": [
                 {"@type": "WebPage", "name": name, "url": f"{base}{path}/",
                  "isPartOf": {"@id": base + "#website"}}, crumbs((site, ""), (name, path + "/"))]}),
+              f"<h1>{e(name)}</h1><p>{e(desc)}</p>")
+
+    # saved apps and my bundle live in the visitor's browser: their own addresses, kept out of search
+    for path, name, desc in (("saved", "Saved apps", f"The {site} apps you saved on this device."),
+                             ("my-bundle", "My bundle", f"The {site} apps you picked, as one store link.")):
+        write(f"{path}/index.html", path, head_html(cfg, f"{name} | {site}", desc, f"{base}{path}/", None, noindex=True),
               f"<h1>{e(name)}</h1><p>{e(desc)}</p>")
 
     # custom bundles (cloudflare/src/index.js): custom/?apps=a,b shows that store's links
