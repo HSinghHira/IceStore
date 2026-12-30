@@ -1,0 +1,146 @@
+name: gptwol
+
+services:
+  gptwol:
+    image: ghcr.io/hsinghhira/gptwol:latest
+    container_name: gptwol
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+      - PORT=8696
+      - ENABLE_LOGIN=true
+      - USERNAME=admin
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /app/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cron
+        target: /etc/cron.d
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gptwol/icon.png
+    x-casaos:
+      id: com.icestore.gptwol
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PORT
+          description:
+            en_US: >-
+              The port GPTWOL listens on. It must match the port in the
+              app settings.
+        - container: ENABLE_LOGIN
+          description:
+            en_US: >-
+              Asks for a user name and password. Leave it on.
+        - container: USERNAME
+          description:
+            en_US: >-
+              The user name to sign in.
+      ports:
+        - container: "8696"
+          description:
+            en_US: >-
+              GPTWOL web page (http) on the host network
+      volumes:
+        - container: /app/db
+          description:
+            en_US: >-
+              Your computers and settings, and the password (in
+              .icestore).
+        - container: /etc/cron.d
+          description:
+            en_US: >-
+              Scheduled wake and sleep jobs.
+
+x-casaos:
+  id: com.icestore.gptwol
+  architectures:
+    - amd64
+    - arm64
+  main: gptwol
+  author: HSinghHira
+  category: Networking
+  developer: "Misterbabou"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gptwol/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gptwol/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gptwol/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/gptwol/screenshot-1.png
+  title:
+    en_US: GPTWOL
+  tagline:
+    en_US: Wake up and shut down the computers on your network from a simple web page.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/gptwol/](https://icestore.app/app/gptwol/) for full details
+
+      GPTWOL is a simple Wake on LAN and Sleep on LAN web page.
+      Add your computers by name, MAC and IP address, see which
+      are online, wake them with one click, put them to sleep with
+      the Sleep on LAN helper, and schedule wake-ups with cron.
+
+
+      **Features**
+
+      - Wake on LAN with one click
+
+      - Sleep on LAN with the small helper on the computer
+
+      - Shows which computers are online
+
+      - Scheduled wake-ups
+
+      - Light and dark themes, works on phones
+
+      - Optional single sign-on with OpenID Connect
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box with the password.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8696 and sign in as admin.
+
+      3. Add a computer with its name, MAC address and IP address, then press Wake.
+  tips:
+    before_install:
+      en_US: >-
+        1. GPTWOL uses the host network so it can send wake-up
+        packets to your computers.
+
+        2. The password is made on the first start. It is in the
+        CREDENTIALS box in the app log.
+
+        3. More settings are listed on the GPTWOL page at
+        https://icestore.app/app/gptwol/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8696"
+  scheme: http
+  is_uncontrolled: false
+  version: "7.1.7"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on misterbabou/gptwol 7.1.7, with a start script that makes this install's own secrets
+  repo: "https://github.com/Misterbabou/gptwol"
+  support: "https://github.com/Misterbabou/gptwol/issues"
+  docs: "https://github.com/Misterbabou/gptwol"
