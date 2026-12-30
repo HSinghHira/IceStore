@@ -1,0 +1,183 @@
+name: doppler
+
+services:
+  doppler:
+    image: ghcr.io/hsinghhira/doppler:latest
+    container_name: doppler
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "8453"
+        protocol: tcp
+    networks:
+      - doppler_network
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/static/style.css"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doppler/icon.png
+    x-casaos:
+      id: com.icestore.doppler
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone and
+              sets the times in the bot's log.
+      ports:
+        - container: "8000"
+          description:
+            en_US: Doppler web dashboard, published on host as 8453
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Everything Doppler keeps: the bot's database and embed images
+              (savedata/), installed plugins (plugins/), plugin sources
+              (config/), AI provider keys (secrets/), the dashboard's bot
+              token and login secret (web/.env), logs (logs/) and the
+              Lavalink password made on first start (state/). Back up the
+              whole folder.
+        - container: /var/run/docker.sock
+          description:
+            en_US: >-
+              The Docker socket. Only Doppler's plugin broker uses it, to
+              start the side containers plugins ask for (Lavalink for the
+              Music plugin). Plugin code itself never gets it.
+
+networks:
+  doppler_network:
+    driver: bridge
+
+x-casaos:
+  id: com.icestore.doppler
+  architectures:
+    - amd64
+    - arm64
+  main: doppler
+  author: HSinghHira
+  category: Social
+  developer: "omka-1337"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doppler/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doppler/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doppler/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/doppler/screenshot-1.png
+  title:
+    en_US: Doppler
+  tagline:
+    en_US: Discord bot built from plugins, set up from a web dashboard.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/doppler/](https://icestore.app/app/doppler/) for full details
+
+
+      Doppler is a self-hosted Discord bot with a web dashboard. The bot
+      ships empty: music, AI chat, translation, temporary voice channels,
+      moderation, embeds and raid protection are plugins you install,
+      configure and reload from the dashboard while the bot stays online.
+      Upstream's three containers (bot, dashboard, plugin broker) run here
+      in one, each as its own user.
+
+
+      **Features**
+
+
+      - Plugin browser: install, turn on, set up and reload plugins without
+        a restart
+
+      - Music with a queue (Lavalink is started for you as a side container)
+
+      - AI chat and translation with Gemini, DeepSeek or OpenAI; the keys
+        stay with the broker, away from plugin code
+
+      - Live stats and the bot's log as it is written
+
+      - Login with Discord: only your server's owner or an Administrator
+        gets in
+
+
+      **How to use?**
+
+
+      1. Make a bot in the Discord Developer Portal and copy its token and
+         OAuth2 client secret.
+
+
+      2. Open Doppler from the Zima OS dashboard and paste both on the setup
+         page.
+
+
+      3. Add the redirect address the setup page shows under OAuth2 >
+         Redirects, then invite the bot to your server.
+
+
+      4. Install plugins from Plugins > Browse.
+  tips:
+    before_install:
+      en_US: >-
+        1. Open the Discord Developer Portal at
+           https://discord.com/developers/applications and make a new
+           application.
+
+
+        2. On its Bot page, copy the token and turn on Message Content
+           Intent. Turn on Server Members Intent too if you want the Server
+           Protect plugin.
+
+
+        3. On its OAuth2 page, copy the Client Secret.
+
+
+        4. Install Doppler. Then open http://[ZIMAOS-IP-ADDRESS]:8453 and
+           paste the token and the client secret on the setup page.
+
+
+        5. The setup page shows a redirect address. Add it under OAuth2 >
+           Redirects in the Developer Portal, then log in with Discord.
+
+
+        6. Invite the bot to your Discord server. Doppler works with one
+           server: the first one it joins.
+
+
+        7. Doppler uses the Docker socket to start Lavalink for the Music
+           plugin. AI keys and other settings are listed on the Doppler page
+           at https://icestore.app/app/doppler/ (Variables tab).
+  index: /
+  port_map: "8453"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.5.0-bc21b85"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore release: Doppler 0.5.0 plus upstream's later fixes (dev branch commit bc21b85), built from upstream's source (upstream publishes no image), on python 3.11.18-slim-trixie. The v0.5.0 tag can't install the official plugins any more, since they moved to omka-1337/doppler-plugins.
+      - Upstream's bot, web dashboard and plugin broker in one container on port 8453, each as its own user, so plugin code still can't reach the Docker socket or the AI provider keys.
+      - The Lavalink password for the Music plugin is made on first start. Side containers the broker starts are removed when Doppler stops.
+  repo: "https://github.com/omka-1337/doppler"
+  support: "https://github.com/omka-1337/doppler/issues"
+  docs: "https://github.com/omka-1337/doppler/blob/releases/documentation.md"
