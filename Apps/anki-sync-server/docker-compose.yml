@@ -1,0 +1,181 @@
+name: anki-sync-server
+
+services:
+  anki-sync-server:
+    image: chrislongros/anki-sync-server-enhanced:26.09.5
+    container_name: anki-sync-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SYNC_USER1=
+      - DASHBOARD_ENABLED=true
+      - DASHBOARD_AUTH=
+    ports:
+      - target: 8081
+        published: "8619"
+        protocol: tcp
+      - target: 8080
+        published: "8620"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anki-sync-server/icon.png
+    x-casaos:
+      id: com.icestore.anki-sync-server
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+        - container: SYNC_USER1
+          description:
+            en_US: >-
+              Required. The first user as name:password,
+              such as alice:MyLongPassword.
+        - container: DASHBOARD_ENABLED
+          description:
+            en_US: >-
+              Turns the web dashboard on. Set to false to
+              turn it off.
+        - container: DASHBOARD_AUTH
+          description:
+            en_US: >-
+              A name:password for the dashboard sign-in.
+              Empty means no sign-in.
+      ports:
+        - container: "8081"
+          description:
+            en_US: >-
+              Anki Sync Server dashboard (http), published
+              on host as 8619
+        - container: "8080"
+          description:
+            en_US: >-
+              The sync address for your Anki apps (http),
+              published on host as 8620
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Every user's Anki collection and media. Back
+              this folder up.
+        - container: /backups
+          description:
+            en_US: >-
+              Automatic backups of the collections.
+        - container: /config
+          description:
+            en_US: >-
+              Server settings.
+
+x-casaos:
+  id: com.icestore.anki-sync-server
+  architectures:
+    - amd64
+    - arm64
+  main: anki-sync-server
+  author: HSinghHira
+  category: Productivity
+  developer: "chrislongros"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anki-sync-server/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anki-sync-server/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/anki-sync-server/screenshot-1.png
+  title:
+    en_US: Anki Sync Server
+  tagline:
+    en_US: Sync your Anki flashcards through your own server, with backups.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/anki-sync-server/](https://icestore.app/app/anki-sync-server/) for full details
+
+      Anki Sync Server lets Anki on your computer, phone and
+      AnkiWeb-free devices sync through your own server in place
+      of AnkiWeb. It is built from the official Anki source and
+      adds several users, automatic backups, a web dashboard,
+      metrics and notifications, so your decks and review history
+      stay at home.
+
+
+      **Features**
+
+
+      - Sync for Anki desktop, AnkiDroid and AnkiMobile
+
+      - Several users, each with their own collection
+
+      - Automatic backups with optional S3 upload
+
+      - Web dashboard with users, backups, logs and sync activity
+
+      - Prometheus metrics and notifications
+
+      - Built from the official Anki source
+
+
+      **How to use?**
+
+
+      1. Before you install, set SYNC_USER1 to a name and password like alice:MyLongPassword.
+
+      2. Install and open http://[ZIMAOS-IP-ADDRESS]:8619 to see the dashboard.
+
+      3. In Anki open Preferences, Syncing and set the self-hosted sync server to http://[ZIMAOS-IP-ADDRESS]:8620/ in place of AnkiWeb.
+
+      4. Sign in with the name and password from SYNC_USER1 and press Sync.
+  tips:
+    before_install:
+      en_US: >-
+        1. SYNC_USER1 must be filled in before you install, as
+        name:password. Add more people with SYNC_USER2,
+        SYNC_USER3 and so on.
+
+        2. Set DASHBOARD_AUTH to a name:password so the
+        dashboard asks for a sign-in.
+
+        3. On AnkiDroid also set the media sync address to
+        http://[ZIMAOS-IP-ADDRESS]:8620/msync/ in place of the
+        default.
+
+        4. More settings are listed on the Anki Sync Server page
+        at https://icestore.app/app/anki-sync-server/ (Variables
+        tab). You can add them now or later in the app settings.
+  index: /
+  port_map: "8619"
+  scheme: http
+  is_uncontrolled: false
+  version: "26.09.5"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on chrislongros/anki-sync-server-enhanced 26.09.5
+  repo: "https://github.com/chrislongros/anki-sync-server-enhanced"
+  support: "https://github.com/chrislongros/anki-sync-server-enhanced/issues"
+  docs: "https://github.com/chrislongros/anki-sync-server-enhanced"
