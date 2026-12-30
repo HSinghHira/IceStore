@@ -1,0 +1,155 @@
+name: timelinize
+
+services:
+  timelinize:
+    image: ghcr.io/timelinize/timelinize:v0.0.28
+    container_name: timelinize
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - TLZ_ADMIN_ADDR=0.0.0.0:12002
+      - TLZ_ORIGIN=http://[ZIMAOS-IP-ADDRESS]:8676
+    ports:
+      - target: 12002
+        published: "8676"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/.config/timelinize
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/repo
+        target: /repo
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /import
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/timelinize/icon.png
+    x-casaos:
+      id: com.icestore.timelinize
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: TLZ_ADMIN_ADDR
+          description:
+            en_US: >-
+              Where Timelinize listens inside the container. Leave it as
+              it is.
+        - container: TLZ_ORIGIN
+          description:
+            en_US: >-
+              The address you open Timelinize at. Put your ZimaOS IP
+              address in place of [ZIMAOS-IP-ADDRESS]. Other addresses are
+              refused.
+      ports:
+        - container: "12002"
+          description:
+            en_US: >-
+              Timelinize web page (http), published on host as 8676
+      volumes:
+        - container: /app/.config/timelinize
+          description:
+            en_US: >-
+              Timelinize settings.
+        - container: /repo
+          description:
+            en_US: >-
+              Your timeline: the database and every photo, message and
+              file you import. Back this folder up.
+        - container: /import
+          description:
+            en_US: >-
+              Your files, read only, so you can import exports and photos
+              you keep on ZimaOS.
+
+x-casaos:
+  id: com.icestore.timelinize
+  architectures:
+    - amd64
+    - arm64
+  main: timelinize
+  author: HSinghHira
+  category: Productivity
+  developer: "Timelinize"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/timelinize/icon.png
+  title:
+    en_US: Timelinize
+  tagline:
+    en_US: Bring photos, messages, locations and posts from all your accounts into one timeline you own.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/timelinize/](https://icestore.app/app/timelinize/) for full details
+
+      Timelinize organises your photos and videos, chats and
+      messages, location history, social media content, contacts
+      and more into one timeline on your own server. Import
+      exports from Google Takeout, Apple, Facebook, Instagram,
+      phones, cameras and GPS devices in their original format,
+      then explore your life by date, map, person and
+      conversation.
+
+
+      **Features**
+
+      - Imports Google Takeout, Apple, Facebook, Instagram, SMS, WhatsApp and many more
+
+      - One timeline of photos, messages, places and posts
+
+      - Map, conversation and person views
+
+      - Skips data it already has, so you can import again later
+
+      - Everything stays on your own server
+
+
+      **How to use?**
+
+      1. Set TLZ_ORIGIN to http://[ZIMAOS-IP-ADDRESS]:8676 with your ZimaOS IP address before you install.
+
+      2. Put an export, like a Google Takeout archive, in a folder under /DATA.
+
+      3. Open http://[ZIMAOS-IP-ADDRESS]:8676, make a timeline in /repo and import the export from /import.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install, change TLZ_ORIGIN: put your ZimaOS IP
+        address in place of [ZIMAOS-IP-ADDRESS].
+
+        2. Timelinize has no sign-in. Anyone on your network who
+        opens the page can see your timeline.
+
+        3. Timelinize is early software. Keep your original exports
+        too.
+  index: /
+  port_map: "8676"
+  scheme: http
+  is_uncontrolled: false
+  version: "v0.0.28"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on timelinize/timelinize v0.0.28
+  repo: "https://github.com/timelinize/timelinize"
+  support: "https://github.com/timelinize/timelinize/issues"
+  docs: "https://timelinize.com/docs/"
