@@ -1,29 +1,27 @@
 ---
-site: https://networking-toolbox.as93.net
+site: https://networking-toolbox.as93.net/
 source: https://github.com/Lissy93/networking-toolbox
-screenshots: [Tools]
-keywords: [network tools, subnet calculator, CIDR, DNS lookup, IPv6, TLS, sysadmin, WHOIS]
+keywords: [networking toolbox, subnet calculator, cidr, dns lookup, network tools, ip calculator]
 ---
 
 # Networking Toolbox
 
-Networking Toolbox is the sysadmin's Swiss Army knife in your browser. It has more than 130 tools for subnetting, CIDR, IPv4 and IPv6, DNS lookups and record checks, SPF and DMARC, TLS certificates, port checks, BGP, WHOIS and more, with a reference section. Most tools work offline, with no accounts and no tracking.
+Networking Toolbox is a set of more than 100 network tools in one web page: subnet and CIDR calculators, IP converters, DNS, TLS and HTTP lookups, diagnostics and reference tables. It works offline and needs no account.
 
 ## Features
 
-- Subnet, CIDR and IPv6 calculators
-- DNS lookups, propagation, blacklist and zone transfer checks
-- SPF, DMARC, CAA and email record tools
-- TLS certificate and handshake analysers
-- TCP port checks, service banners, BGP and WHOIS lookups
-- Search, bookmarks, light and dark mode and a mobile layout
+- Subnet, CIDR and VLSM calculators
+- IP address converters
+- DNS, TLS and HTTP lookups
+- Diagnostics and reference tables
+- Works offline, no account
 
 ## How to use
 
-1. Open http://[ZIMAOS-IP-ADDRESS]:8629 in your browser.
-2. Search for a tool with Ctrl+K or pick one from the menu.
-3. Bookmark the tools you use most.
+1. Open http://[ZIMAOS-IP-ADDRESS]:8201.
+2. Pick a tool from the list or search.
+3. Pin the tools you use most.
 
 ## Before you install
 
-Some tools look things up on the internet from your ZimaOS, such as DNS and WHOIS.
+Start the installation. It is ready in a second.
