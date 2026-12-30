@@ -1,0 +1,54 @@
+# StroopwafelCast from IceStore (https://icestore.app/app/stroopwafelcast/).
+# Generated from Apps/stroopwafelcast/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "stroopwafelcast"
+description = "A media server for movies, shows, music, live TV and radio."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8611/"]
+file_contents = '''
+# Generated from Apps/stroopwafelcast/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/stroopwafelcast.yml.
+name: stroopwafelcast
+services:
+  stroopwafelcast:
+    image: ghcr.io/stroopwafelcast/stroopwafelcast:0.9.17
+    container_name: stroopwafelcast
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8097
+      published: '8611'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

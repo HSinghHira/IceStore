@@ -1,0 +1,63 @@
+# Anki Sync Server from IceStore (https://icestore.app/app/anki-sync-server/).
+# Generated from Apps/anki-sync-server/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "anki-sync-server"
+description = "Sync your Anki flashcards through your own server, with backups."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8619/"]
+file_contents = '''
+# Generated from Apps/anki-sync-server/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/anki-sync-server.yml.
+name: anki-sync-server
+services:
+  anki-sync-server:
+    image: chrislongros/anki-sync-server-enhanced:26.09.5
+    container_name: anki-sync-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - SYNC_USER1=
+    - DASHBOARD_ENABLED=true
+    - DASHBOARD_AUTH=
+    ports:
+    - target: 8081
+      published: '8619'
+      protocol: tcp
+    - target: 8080
+      published: '8620'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /backups
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

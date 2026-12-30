@@ -1,0 +1,69 @@
+# PhotoStructure from IceStore (https://icestore.app/app/photostructure/).
+# Generated from Apps/photostructure/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "photostructure"
+description = "One tidy library for every photo and video you own, without duplicates."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8623/"]
+file_contents = '''
+# Generated from Apps/photostructure/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/photostructure.yml.
+name: photostructure
+services:
+  photostructure:
+    image: ghcr.io/photostructure/server:2026.12.5
+    container_name: photostructure
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - PS_AUTH_MODE=none
+    ports:
+    - target: 1787
+      published: '8623'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/library
+      target: /ps/library
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /ps/config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/cache
+      target: /ps/tmp
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${GALLERY_PATH}
+      target: /media/Gallery
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 2G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+GALLERY_PATH=/srv/gallery
+'''
