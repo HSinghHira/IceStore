@@ -1,0 +1,152 @@
+name: tagwise
+
+services:
+  tagwise:
+    image: ghcr.io/deleonwd94/tagwise:1.2.0.10
+    container_name: tagwise
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8767
+        published: "8595"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8767/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/icon.png
+    x-casaos:
+      id: com.icestore.tagwise
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "8767"
+          description:
+            en_US: >-
+              Tagwise web page (http), published on host
+              as 8595
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              Tagwise settings, account and history. Back
+              this folder up.
+        - container: /music
+          description:
+            en_US: >-
+              Your music folder. Tagwise makes Inbox,
+              Library, _Review, _Discarded and _Trash
+              inside it.
+
+x-casaos:
+  id: com.icestore.tagwise
+  architectures:
+    - amd64
+    - arm64
+  main: tagwise
+  author: HSinghHira
+  category: Media
+  developer: "DeleONwd94"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/screenshot-3.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/screenshot-4.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/tagwise/screenshot-1.png
+  title:
+    en_US: Tagwise
+  tagline:
+    en_US: Identifies, tags and organizes your music library, with a preview and undo.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/tagwise/](https://icestore.app/app/tagwise/) for full details
+
+      Tagwise reads your music files, finds the right artist,
+      album, title and track number online, and shows each
+      suggested fix next to the current tags. After you approve,
+      it copies or moves the songs into tidy artist and album
+      folders with covers and lyrics. New music dropped in the
+      Inbox is sorted by itself.
+
+
+      **Features**
+
+
+      - Suggested tag fixes from Deezer, iTunes and MusicBrainz, next to the current tags
+
+      - Duplicates, low quality files and unreadable songs found for you
+
+      - Albums checked against the official track list, with missing tracks listed
+
+      - Preview of the new folders before anything is copied or moved
+
+      - Covers and lyrics, with undo and a trash folder
+
+      - Automatic inbox and a monthly library check
+
+
+      **How to use?**
+
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8595 in your browser and create your account.
+
+      2. Choose /music as the main folder. Tagwise makes Inbox, Library and _Review folders inside it.
+
+      3. Drop new music in the Inbox folder, or point it at your existing library.
+
+      4. Click Analyze music, review the suggestions and organize.
+  tips:
+    before_install:
+      en_US: >-
+        1. Your /DATA/Media/Music folder is shared with Tagwise
+        as /music.
+
+        2. Analyzing only reads files. Nothing changes until you
+        organize.
+
+        3. More settings are listed on the Tagwise page at
+        https://icestore.app/app/tagwise/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8595"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.2.0.10"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/deleonwd94/tagwise 1.2.0.10
+  repo: "https://github.com/DeleONwd94/tagwise"
+  support: "https://github.com/DeleONwd94/tagwise/issues"
+  docs: "https://github.com/DeleONwd94/tagwise/blob/main/server/README.md"
