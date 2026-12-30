@@ -1,0 +1,149 @@
+name: hoard
+
+services:
+  hoard:
+    image: ghcr.io/hsinghhira/hoard:latest
+    container_name: hoard
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HOARD_ADMIN_USERNAME=admin
+      - HOARD_ADMIN_DEVICE=zimaos
+    ports:
+      - target: 12421
+        published: "8752"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/hoard
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/hoard
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hoard/icon.png
+    x-casaos:
+      id: com.icestore.hoard
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+        - container: HOARD_ADMIN_USERNAME
+          description:
+            en_US: >-
+              The admin made on the first start.
+        - container: HOARD_ADMIN_DEVICE
+          description:
+            en_US: >-
+              The name of the first device token printed in the log.
+      ports:
+        - container: "12421"
+          description:
+            en_US: >-
+              Hoard web page (http), published on host as 8752
+      volumes:
+        - container: /var/lib/hoard
+          description:
+            en_US: >-
+              The database and every version of every save. Back this
+              folder up.
+        - container: /etc/hoard
+          description:
+            en_US: >-
+              config.toml, written on first start.
+
+x-casaos:
+  id: com.icestore.hoard
+  architectures:
+    - amd64
+    - arm64
+  main: hoard
+  author: HSinghHira
+  category: Others
+  developer: "rleeon"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/hoard/icon.png
+  title:
+    en_US: Hoard
+  tagline:
+    en_US: Back up and sync your PC game saves, with every version kept so you can go back.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/hoard/](https://icestore.app/app/hoard/) for full details
+
+      Hoard backs up and syncs game saves between your gaming PCs.
+      Its desktop app watches the save folders, sends each new
+      save to this server and keeps every version, so you can go
+      back to yesterday's run, and puts the newest save on
+      whichever PC you play on next. The web panel shows your
+      games, saves, devices and accounts.
+
+
+      **Features**
+
+      - Backs up game saves from your PCs
+
+      - Keeps every version
+
+      - Syncs the newest save to your other PCs
+
+      - Web panel for games and devices
+
+      - Accounts and device tokens
+
+      - Works with the Hoard desktop app
+
+
+      **How to use?**
+
+      1. Open the app log and find the CREDENTIALS box.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8752/panel and sign in as admin.
+
+      3. Install the Hoard desktop app on your PC and connect it to this server.
+  tips:
+    before_install:
+      en_US: >-
+        1. The admin password is made on the first start. It is in
+        the CREDENTIALS box in the app log.
+
+        2. More settings are listed on the Hoard page at
+        https://icestore.app/app/hoard/ (Variables tab). You can add
+        them now or later in the app settings.
+  index: /panel
+  port_map: "8752"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.0.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on rleeon/hoard 2.0.0, with a start script that makes this install's own secrets
+  repo: "https://github.com/rleeon/hoard"
+  support: "https://github.com/rleeon/hoard/issues"
+  docs: "https://github.com/rleeon/hoard"
