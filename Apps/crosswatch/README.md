@@ -1,5 +1,6 @@
 ---
 source: https://github.com/cenodude/CrossWatch
+screenshots: [Main, Media hub, Editor]
 keywords: [Plex, Jellyfin, Emby, Trakt, watch history, sync, scrobble, SIMKL]
 variables:
   - name: APP_UID
