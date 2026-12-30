@@ -1,0 +1,160 @@
+name: opencode
+
+services:
+  opencode:
+    image: ghcr.io/anomalyco/opencode:2.7.0
+    container_name: opencode
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+      - "serve"
+      - "--hostname"
+      - "0.0.0.0"
+      - "--port"
+      - "4096"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4096
+        published: "8636"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /root/.local/share/opencode
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /root/.config/opencode
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/workspace
+        target: /workspace
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencode/icon.png
+    x-casaos:
+      id: com.icestore.opencode
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your
+              ZimaOS time zone. Leave it unless you need
+              another.
+      ports:
+        - container: "4096"
+          description:
+            en_US: >-
+              OpenCode web page (http), published on host
+              as 8636
+      volumes:
+        - container: /root/.local/share/opencode
+          description:
+            en_US: >-
+              Your sessions and the database. Back this
+              folder up.
+        - container: /root/.config/opencode
+          description:
+            en_US: >-
+              Your OpenCode settings and providers.
+        - container: /workspace
+          description:
+            en_US: >-
+              Your code projects. OpenCode works on the
+              files here.
+
+x-casaos:
+  id: com.icestore.opencode
+  architectures:
+    - amd64
+    - arm64
+  main: opencode
+  author: HSinghHira
+  category: AI
+  developer: "Anomaly"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencode/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencode/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/opencode/screenshot-1.png
+  title:
+    en_US: OpenCode
+  tagline:
+    en_US: An open source AI coding agent you use from your browser.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/opencode/](https://icestore.app/app/opencode/) for full details
+
+      OpenCode is an open source coding agent. Describe what you
+      want to build, change or fix, and it writes and edits the
+      files for you, runs tests and explains code you did not
+      write. Pick the AI you want: Anthropic, OpenAI, Google,
+      OpenRouter or a model at home with Ollama. Your sessions
+      stay on your server, so you can start on one device and
+      carry on from another.
+
+
+      **Features**
+
+
+      - Writes, edits and explains code in your projects
+
+      - Shows every change with the lines added and removed
+
+      - Works with many AI providers and local models
+
+      - Browse files and open a terminal next to the chat
+
+      - Several sessions at once, each in its own tab
+
+      - Sessions saved on your server
+
+
+      **How to use?**
+
+
+      1. Open the app's log in ZimaOS and copy the server password it shows.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8636 in your browser and sign in with that password.
+
+      3. Connect an AI provider in the settings and open a folder in /workspace.
+  tips:
+    before_install:
+      en_US: >-
+        1. A new password is made on every start unless you set
+        your own. Add OPENCODE_PASSWORD in the app settings to
+        keep one password.
+
+        2. Put your projects in the workspace folder. OpenCode
+        can read and change every file there.
+
+        3. If you pick a cloud model, your messages and the code
+        it works on are sent to that provider.
+
+        4. More settings are listed on the OpenCode page at
+        https://icestore.app/app/opencode/ (Variables tab). You
+        can add them now or later in the app settings.
+  index: /
+  port_map: "8636"
+  scheme: http
+  is_uncontrolled: false
+  version: "2.7.0"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/anomalyco/opencode 2.7.0
+  repo: "https://github.com/anomalyco/opencode"
+  support: "https://github.com/anomalyco/opencode/issues"
+  docs: "https://opencode.ai/docs/"
