@@ -1,0 +1,61 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Ebbwell opens on port 8690 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/ebbwell/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/ebbwell:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "APP_URL=http://YOUR-SERVER-IP:8690",
+        "LOCAL_LOGIN=local-network",
+        "ADMIN_USERNAME=admin"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/ebbwell/icon.png"
+      },
+      "ports": [
+        "8690:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/data",
+          "Target": "/data"
+        }
+      ],
+      "user": "0:0",
+      "stop_grace_period": 30,
+      "mem_limit": "512M",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 60,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:8080",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

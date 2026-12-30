@@ -1,0 +1,42 @@
+# Generated from Apps/ebbwell/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/ebbwell.yml.
+name: ebbwell
+services:
+  ebbwell:
+    image: ghcr.io/hsinghhira/ebbwell:latest
+    container_name: ebbwell
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - APP_URL=http://${SERVER_IP}:8690
+    - LOCAL_LOGIN=local-network
+    - ADMIN_USERNAME=admin
+    ports:
+    - target: 8080
+      published: '8690'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
