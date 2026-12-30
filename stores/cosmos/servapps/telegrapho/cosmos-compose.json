@@ -1,0 +1,51 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Telegrapho opens on port 8576 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/telegrapho/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/egzola/telegrapho:1.0.1",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PORT=3712"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/telegrapho/icon.png"
+      },
+      "ports": [
+        "8576:3712/tcp"
+      ],
+      "stop_grace_period": 40,
+      "mem_limit": "256M",
+      "cpus": 1.0,
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:3712/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "start_period": 20,
+        "retries": 5
+      },
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:3712",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

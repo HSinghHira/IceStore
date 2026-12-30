@@ -6,11 +6,11 @@ of every app: https://icestore.app
 
 | Platform | Apps | Add it |
 |---|---|---|
-| Portainer | 1537 apps | Settings → General → App Templates: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/portainer/templates.json` |
-| Cosmos Cloud | 1514 apps | Market → Sources → Add: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/cosmos/index.json` |
-| Yacht | 1389 apps | Templates → New Template → URL: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/yacht/templates.json` |
-| Dockge | 1537 apps | Copy `stores/dockge/<app>/` into your stacks folder (below) |
-| Komodo | 1537 apps | Add `stores/komodo/<app>.toml` as a Resource Sync (below) |
+| Portainer | 1565 apps | Settings → General → App Templates: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/portainer/templates.json` |
+| Cosmos Cloud | 1542 apps | Market → Sources → Add: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/cosmos/index.json` |
+| Yacht | 1416 apps | Templates → New Template → URL: `https://raw.githubusercontent.com/HSinghHira/IceStore/main/stores/yacht/templates.json` |
+| Dockge | 1565 apps | Copy `stores/dockge/<app>/` into your stacks folder (below) |
+| Komodo | 1565 apps | Add `stores/komodo/<app>.toml` as a Resource Sync (below) |
 
 ## Portainer
 

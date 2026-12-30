@@ -1,0 +1,43 @@
+# Generated from Apps/arrvantage/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/arrvantage.yml.
+name: arrvantage
+services:
+  arrvantage:
+    image: ghcr.io/kazwahs/arrvantage:v1.7.1
+    container_name: arrvantage
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - CONFIG_DIR=/app/data
+    - PORT=5000
+    - FORCE_HTTPS_COOKIES=false
+    ports:
+    - target: 5000
+      published: '8582'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')" ||
+        exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

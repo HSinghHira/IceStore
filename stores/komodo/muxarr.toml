@@ -1,0 +1,55 @@
+# Muxarr from IceStore (https://icestore.app/app/muxarr/).
+# Generated from Apps/muxarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "muxarr"
+description = "Removes unwanted audio and subtitle tracks from your media without re-encoding."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8588/"]
+file_contents = '''
+# Generated from Apps/muxarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/muxarr.yml.
+name: muxarr
+services:
+  muxarr:
+    image: ghcr.io/kirovair/muxarr:0.9.24
+    container_name: muxarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    ports:
+    - target: 8183
+      published: '8588'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: ${DATA_PATH}
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1G
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+DATA_PATH=/srv
+'''

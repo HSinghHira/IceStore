@@ -1,0 +1,59 @@
+# Generated from Apps/nas-doctor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/nas-doctor.yml.
+name: nas-doctor
+services:
+  nas-doctor:
+    image: ghcr.io/mcdays94/nas-doctor:0.11.0
+    container_name: nas-doctor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    pid: host
+    privileged: true
+    environment:
+    - TZ=$TZ
+    - NAS_DOCTOR_LISTEN=:8060
+    - NAS_DOCTOR_DATA=/data
+    - NAS_DOCTOR_INTERVAL=6h
+    ports:
+    - target: 8060
+      published: '8603'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      read_only: true
+    - type: bind
+      source: /var/log
+      target: /host/log
+      read_only: true
+    - type: bind
+      source: ${DATA_PATH}
+      target: /host/mnt
+      read_only: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8060/api/v1/health
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M

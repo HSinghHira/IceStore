@@ -1,0 +1,58 @@
+# Spyglass from IceStore (https://icestore.app/app/spyglass/).
+# Generated from Apps/spyglass/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "spyglass"
+description = "Jellyfin requests where every guest gets their own storage budget."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8593/"]
+file_contents = '''
+# Generated from Apps/spyglass/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/spyglass.yml.
+name: spyglass
+services:
+  spyglass:
+    image: ghcr.io/laith-droid/spyglass-for-jellyfin:1.18.0
+    container_name: spyglass
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - GL_DATABASE_PATH=/data/spyglass.sqlite3
+    ports:
+    - target: 8000
+      published: '8593'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+        || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 64M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
