@@ -1,0 +1,149 @@
+name: speedtest-monitor
+
+services:
+  speedtest-monitor:
+    image: ghcr.io/hsinghhira/speedtest-monitor:latest
+    container_name: speedtest-monitor
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - BETTER_AUTH_URL=http://[ZIMAOS-IP-ADDRESS]:8717
+      - SPEEDTEST_INTERVAL_MINUTES=15
+      - SPEEDTEST_DB_PATH=/data/speedtest.db
+    ports:
+      - target: 3000
+        published: "8717"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/speedtest-monitor/icon.png
+    x-casaos:
+      id: com.icestore.speedtest-monitor
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+        - container: BETTER_AUTH_URL
+          description:
+            en_US: >-
+              The address you open the dashboard at. Put your ZimaOS IP
+              address in place of [ZIMAOS-IP-ADDRESS].
+        - container: SPEEDTEST_INTERVAL_MINUTES
+          description:
+            en_US: >-
+              Minutes between speed tests. You can change it later in the
+              settings.
+        - container: SPEEDTEST_DB_PATH
+          description:
+            en_US: >-
+              The database file. Leave it as it is.
+      ports:
+        - container: "3000"
+          description:
+            en_US: >-
+              Speedtest Monitor web page (http), published on host as 8717
+      volumes:
+        - container: /data
+          description:
+            en_US: >-
+              The test history database and this install's session key (in
+              .icestore).
+
+x-casaos:
+  id: com.icestore.speedtest-monitor
+  architectures:
+    - amd64
+    - arm64
+  main: speedtest-monitor
+  author: HSinghHira
+  category: Networking
+  developer: "Greite"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/speedtest-monitor/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/speedtest-monitor/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/speedtest-monitor/screenshot-1.png
+  title:
+    en_US: Speedtest Monitor
+  tagline:
+    en_US: Test your internet speed on a schedule and see the history on a live dashboard.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/speedtest-monitor/](https://icestore.app/app/speedtest-monitor/) for full details
+
+      Speedtest Monitor runs a download, upload and latency test
+      every few minutes and keeps the results. Its dashboard shows
+      live charts and the history, and it can alert you by ntfy,
+      Discord, Slack, Telegram, email or webhook when the speed
+      drops below what you pay for. It has user accounts and
+      single sign-on.
+
+
+      **Features**
+
+      - Scheduled speed tests with live progress
+
+      - History charts for download, upload, latency and jitter
+
+      - Alerts by ntfy, Discord, Slack, Telegram, email or webhook
+
+      - User accounts and OIDC single sign-on
+
+      - Tunable streams and test length for fast links
+
+
+      **How to use?**
+
+      1. Set BETTER_AUTH_URL in the app settings to http://[ZIMAOS-IP-ADDRESS]:8717 with your own IP address.
+
+      2. Open http://[ZIMAOS-IP-ADDRESS]:8717 and make the first admin in the setup page.
+
+      3. Watch the first test run on the dashboard.
+  tips:
+    before_install:
+      en_US: >-
+        1. Before you install: set BETTER_AUTH_URL to the address
+        you open the app at, with your ZimaOS IP in place of
+        [ZIMAOS-IP-ADDRESS]. Sign-in fails without it.
+
+        2. More settings are listed on the Speedtest Monitor page at
+        https://icestore.app/app/speedtest-monitor/ (Variables tab).
+        You can add them now or later in the app settings.
+  index: /
+  port_map: "8717"
+  scheme: http
+  is_uncontrolled: false
+  version: "1.24.33"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/greite/speedtest-monitor 1.24.33, with a start script that makes this install's own secrets
+  repo: "https://github.com/Greite/speedtest-monitor"
+  support: "https://github.com/Greite/speedtest-monitor/issues"
+  docs: "https://github.com/Greite/speedtest-monitor"
