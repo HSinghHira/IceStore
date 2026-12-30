@@ -38,6 +38,16 @@ RUN set -eux; \
     [ "$(grep -c 'await ScanAllPluginManifests()' "$route")" = 3 ]; \
     grep -q 'await ScanAllPluginManifests()' src/Bot/Main.ts; \
     grep -q '^import { ScanAllPluginManifests }' src/Bot/Main.ts; \
+    # The first admin is made before the first visit, so the sign-in page
+    # skipped straight to "Configure first bot" without signing in, and adding
+    # the bot failed with 401. Ask for the bot only once signed in, and check
+    # again after signing in so the bot step still follows.
+    status='app/api/auth/status/route.ts'; panel='src/Web/Components/LoginPanel.tsx'; \
+    sed -i 's/NeedsBot: BotCount === 0 \&\& UserCount > 0,/NeedsBot: BotCount === 0 \&\& UserCount > 0 \&\& Boolean(User),/' "$status"; \
+    grep -q 'UserCount > 0 && Boolean(User),' "$status"; \
+    [ "$(grep -c '^    if (NeedsSetup) {$' "$panel")" = 1 ]; \
+    sed -i 's/^    if (NeedsSetup) {$/    if (true) {/' "$panel"; \
+    grep -q '^    if (true) {$' "$panel"; \
     npm ci --include=dev --no-audit --no-fund; \
     npm run build; \
     mkdir -p dist/Plugins; \
