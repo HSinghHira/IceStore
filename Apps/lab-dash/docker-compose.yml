@@ -1,0 +1,148 @@
+name: lab-dash
+
+services:
+  lab-dash:
+    image: ghcr.io/hsinghhira/lab-dash:latest
+    container_name: lab-dash
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 2022
+        published: "8724"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/public/uploads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /sys
+        target: /sys
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lab-dash/icon.png
+    x-casaos:
+      id: com.icestore.lab-dash
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUID
+          description:
+            en_US: >-
+              The user ID the app runs as. Leave it as it is.
+        - container: PGID
+          description:
+            en_US: >-
+              The group ID the app runs as. Leave it as it is.
+      ports:
+        - container: "2022"
+          description:
+            en_US: >-
+              Lab Dash web page (http), published on host as 8724
+      volumes:
+        - container: /config
+          description:
+            en_US: >-
+              Your dashboard layout, widgets and this install's secret key
+              (in .icestore).
+        - container: /app/public/uploads
+          description:
+            en_US: >-
+              Pictures and icons you upload.
+        - container: /sys
+          description:
+            en_US: >-
+              System information for the stats widgets.
+
+x-casaos:
+  id: com.icestore.lab-dash
+  architectures:
+    - amd64
+    - arm64
+  main: lab-dash
+  author: HSinghHira
+  category: Others
+  developer: "AnthonyGress"
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/lab-dash/icon.png
+  title:
+    en_US: Lab Dash
+  tagline:
+    en_US: A drag-and-drop dashboard for your homelab, with app links, widgets and live system stats.
+  description:
+    en_US: >-
+      Visit: [https://icestore.app/app/lab-dash/](https://icestore.app/app/lab-dash/) for full details
+
+      Lab Dash is a start page for your home server. Arrange links
+      to your apps by dragging them, group them into pages, and
+      add widgets for the weather, the time, system stats, disks,
+      Pi-hole, AdGuard, qBittorrent, Sonarr, Radarr and more. The
+      passwords and API keys of your widgets are stored encrypted.
+
+
+      **Features**
+
+      - Drag-and-drop app links and pages
+
+      - System, disk and network stats
+
+      - Widgets for Pi-hole, AdGuard, torrents and the arr apps
+
+      - Weather, clock and search
+
+      - Encrypted widget passwords and API keys
+
+      - Themes and backgrounds
+
+
+      **How to use?**
+
+      1. Open http://[ZIMAOS-IP-ADDRESS]:8724.
+
+      2. Make your admin account when asked.
+
+      3. Press edit and drag in app links and widgets.
+  tips:
+    before_install:
+      en_US: >-
+        1. The secret key that protects your widget passwords is
+        made on the first start and kept in the config folder.
+
+        2. More settings are listed on the Lab Dash page at
+        https://icestore.app/app/lab-dash/ (Variables tab). You can
+        add them now or later in the app settings.
+  index: /
+  port_map: "8724"
+  scheme: http
+  is_uncontrolled: false
+  version: "v2.1.2"
+  update_at: "2026-12-30"
+  release_notes:
+    en_US: |-
+      - First IceStore version, on ghcr.io/anthonygress/lab-dash v2.1.2, with a start script that makes this install's own secrets
+  repo: "https://github.com/AnthonyGress/lab-dash"
+  support: "https://github.com/AnthonyGress/lab-dash/issues"
+  docs: "https://github.com/AnthonyGress/lab-dash"
