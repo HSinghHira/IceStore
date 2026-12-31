@@ -1,0 +1,60 @@
+# MytView from IceStore (https://icestore.app/app/mytview/).
+# Generated from Apps/mytview/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "mytview"
+description = "A clean, fast player for your own video library, from YouTube downloads to movies and series."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8751/"]
+file_contents = '''
+# Generated from Apps/mytview/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/mytview.yml.
+name: mytview
+services:
+  mytview:
+    image: fbartolini/mytview:0.4.17
+    container_name: mytview
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    ports:
+    - target: 8700
+      published: '8751'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/transcodes
+      target: /transcodes
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${MEDIA_PATH}
+      target: /media
+      read_only: true
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+MEDIA_PATH=/srv/media
+'''

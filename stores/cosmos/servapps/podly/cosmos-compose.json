@@ -1,0 +1,51 @@
+{
+  "cosmos-installer": {
+    "post-install": [
+      {
+        "type": "info",
+        "name": "icestore",
+        "label": "Podly opens on port 8726 and keeps its data in {DefaultDataPath}/{ServiceName}. Full details and the first sign-in: https://icestore.app/app/podly/"
+      }
+    ]
+  },
+  "minVersion": "0.20.0",
+  "services": {
+    "{ServiceName}": {
+      "image": "ghcr.io/hsinghhira/podly:latest",
+      "container_name": "{ServiceName}",
+      "restart": "unless-stopped",
+      "environment": [
+        "TZ=Etc/UTC",
+        "PUID=1000",
+        "PGID=1000",
+        "REQUIRE_AUTH=true",
+        "PODLY_ADMIN_USERNAME=admin"
+      ],
+      "labels": {
+        "cosmos-icon": "https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/podly/icon.png"
+      },
+      "ports": [
+        "8726:5001/tcp"
+      ],
+      "volumes": [
+        {
+          "Type": "bind",
+          "Source": "{DefaultDataPath}/{ServiceName}/instance",
+          "Target": "/app/src/instance"
+        }
+      ],
+      "stop_grace_period": 30,
+      "mem_limit": "2G",
+      "cpus": 1.0,
+      "routes": [
+        {
+          "name": "{ServiceName}",
+          "description": "Expose {ServiceName} to the web",
+          "useHost": true,
+          "target": "http://{ServiceName}:5001",
+          "mode": "SERVAPP"
+        }
+      ]
+    }
+  }
+}

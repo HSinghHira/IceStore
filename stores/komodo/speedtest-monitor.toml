@@ -1,0 +1,55 @@
+# Speedtest Monitor from IceStore (https://icestore.app/app/speedtest-monitor/).
+# Generated from Apps/speedtest-monitor/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "speedtest-monitor"
+description = "Test your internet speed on a schedule and see the history on a live dashboard."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8717/"]
+file_contents = '''
+# Generated from Apps/speedtest-monitor/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/speedtest-monitor.yml.
+name: speedtest-monitor
+services:
+  speedtest-monitor:
+    image: ghcr.io/hsinghhira/speedtest-monitor:latest
+    container_name: speedtest-monitor
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUID=$PUID
+    - PGID=$PGID
+    - BETTER_AUTH_URL=http://${SERVER_IP}:8717
+    - SPEEDTEST_INTERVAL_MINUTES=15
+    - SPEEDTEST_DB_PATH=/data/speedtest.db
+    ports:
+    - target: 3000
+      published: '8717'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /data
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+PUID=1000
+PGID=1000
+APPDATA=./data
+SERVER_IP=YOUR-SERVER-IP
+'''

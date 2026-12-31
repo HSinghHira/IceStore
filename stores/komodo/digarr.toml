@@ -1,0 +1,55 @@
+# Digarr from IceStore (https://icestore.app/app/digarr/).
+# Generated from Apps/digarr/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "digarr"
+description = "Find new artists and albums from what you already listen to, and send them to Lidarr."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8736/"]
+file_contents = '''
+# Generated from Apps/digarr/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/digarr.yml.
+name: digarr
+services:
+  digarr:
+    image: ghcr.io/hsinghhira/digarr:latest
+    container_name: digarr
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: 0:0
+    environment:
+    - TZ=$TZ
+    - DIGARR_INITIAL_USERNAME=admin
+    - DIGARR_ALLOW_INSECURE_COOKIES=true
+    ports:
+    - target: 3000
+      published: '8736'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /app/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/backups
+      target: /app/backups
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''

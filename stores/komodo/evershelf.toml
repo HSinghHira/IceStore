@@ -1,0 +1,53 @@
+# EverShelf from IceStore (https://icestore.app/app/evershelf/).
+# Generated from Apps/evershelf/ by platforms/generate.py. Do not edit here.
+# Set `server` to the name of the Komodo server that should run it.
+
+[[stack]]
+name = "evershelf"
+description = "Track the food in your pantry, fridge and freezer, and what expires soon."
+
+[stack.config]
+server = ""
+links = ["http://YOUR-SERVER-IP:8716/"]
+file_contents = '''
+# Generated from Apps/evershelf/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/komodo/overrides/evershelf.yml.
+name: evershelf
+services:
+  evershelf:
+    image: ghcr.io/dadaloop82/evershelf:2.5.1
+    container_name: evershelf
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - EVERSHELF_ENV_FILE=/config/.env
+    ports:
+    - target: 80
+      published: '8716'
+      protocol: tcp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/www/html/data
+      bind:
+        create_host_path: true
+    - type: bind
+      source: ${APPDATA}/config
+      target: /config
+      bind:
+        create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.00'
+          memory: 32M
+'''
+environment = '''
+TZ=Etc/UTC
+APPDATA=./data
+'''
