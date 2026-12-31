@@ -23,7 +23,7 @@ import yaml
 
 from model import deep_merge, dump_yaml, env_list, parse_port, parse_volume, text, walk
 
-from .base import Adapter, Skip
+from .base import Adapter, Skip, path_var
 
 SECRET = re.compile(r"pass(?:word)?|secret|token|api[_-]?key|private[_-]?key|encryption", re.I)
 # ZimaOS fills these in itself, so the master descriptions say so; MOS does not.
@@ -279,7 +279,7 @@ class MOS(Adapter):
         # Host folders and the IP placeholder become .env settings, so people change them in one place.
         env, pm = {}, {}
         for src, dst in self.path_map_for(app).items():
-            var = "APPDATA" if src.endswith("$AppID") else src.rstrip("/").rsplit("/", 1)[-1].upper() + "_PATH"
+            var = path_var(src)
             pm[src] = "${" + var + "}"
             env[var] = dst.replace("{slug}", app.slug)
         holders = {k: "${SERVER_IP}" for k in self.cfg.get("placeholders") or {}}

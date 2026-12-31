@@ -10,10 +10,7 @@ import re
 
 from model import deep_merge, dump_yaml
 
-
-def path_var(src):
-    """/DATA/AppData/$AppID -> APPDATA, /DATA/Media -> MEDIA_PATH, /DATA -> DATA_PATH."""
-    return "APPDATA" if src.endswith("$AppID") else src.rstrip("/").rsplit("/", 1)[-1].upper() + "_PATH"
+from .base import path_var
 
 
 def strip_casaos(c):

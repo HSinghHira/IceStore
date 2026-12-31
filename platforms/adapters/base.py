@@ -9,6 +9,25 @@ from model import fmt, map_paths, sub_var, walk
 DATA_FOLDER = re.compile(r"/DATA/(?!AppData\b)([A-Za-z0-9_-]+)")
 
 
+def path_var(src):
+    """The variable for a host folder: /DATA/AppData/$AppID -> APPDATA, /DATA/Media -> MEDIA_PATH,
+    /DATA -> DATA_PATH, /DATA/3D Models -> DATA_3D_MODELS_PATH (a name may only hold letters,
+    digits and _, and not start with a digit)."""
+    if src.endswith("$AppID"):
+        return "APPDATA"
+    name = re.sub(r"[^A-Z0-9_]", "_", src.rstrip("/").rsplit("/", 1)[-1].upper())
+    return ("DATA_" if name[0].isdigit() else "") + name + "_PATH"
+
+
+def spaced_folders(app):
+    """Top-level /DATA folders the app mounts whose name has a space. DATA_FOLDER stops at the
+    space, because in descriptions the next word is not part of the path."""
+    sources = [v.get("source") if isinstance(v, dict) else str(v).split(":")[0]
+               for svc in (app.compose.get("services") or {}).values() for v in svc.get("volumes") or []]
+    found = (re.match(r"/DATA/([^/]+)", str(x)) for x in sources)
+    return sorted({m.group(1) for m in found if m and " " in m.group(1)})
+
+
 class Skip(Exception):
     """Raise from build_app when an app cannot run on this platform. The message is the reason."""
 
@@ -88,7 +107,7 @@ class Adapter:
         pm = dict(self.cfg.get("path_map") or {})
         fallback = self.cfg.get("path_fallback")
         if fallback:
-            for folder in sorted(set(DATA_FOLDER.findall(str(app.compose)))):
+            for folder in sorted(set(DATA_FOLDER.findall(str(app.compose))) | set(spaced_folders(app))):
                 if not any(k == f"/DATA/{folder}" or k.startswith(f"/DATA/{folder}/") for k in pm):
                     pm[f"/DATA/{folder}"] = fallback.replace("{folder}", folder.lower()).replace("{Folder}", folder)
         return pm
@@ -102,6 +121,8 @@ class Adapter:
             s = re.sub(r"/DATA/AppData/" + re.escape(app.slug) + r"\b", lambda _m: fmt(own, app), s)
         fallback = self.cfg.get("path_fallback")
         if fallback:
+            for folder in spaced_folders(app):
+                s = s.replace(f"/DATA/{folder}", fallback.replace("{folder}", folder.lower()).replace("{Folder}", folder))
             s = DATA_FOLDER.sub(lambda m: fallback.replace("{folder}", m.group(1).lower())
                                 .replace("{Folder}", m.group(1)), s)
         root = (self.cfg.get("path_map") or {}).get("/DATA")
