@@ -1,5 +1,5 @@
 #!/bin/bash
-# IceStore start script for Doppler. Lays out /data the way upstream's three
+# IceStore start script for Doppler. Lays out /data the way Doppler's three
 # containers mount it, makes this install's Lavalink password, finds the host
 # path of /data for the broker, then hands over to supervisord
 # (broker, bot, web).
@@ -10,7 +10,7 @@ LOG_TAG=icestore
 . "${AIO_LIB:-/usr/local/lib/icestore/lib.sh}"
 
 STATE=$DATA/state
-mkdir -p "$STATE" "$DATA/config" "$DATA/plugins" "$DATA/secrets" "$DATA/savedata" "$DATA/logs" "$DATA/web"
+mkdir -p "$STATE" "$DATA/config" "$DATA/plugins" "$DATA/packages" "$DATA/secrets" "$DATA/savedata" "$DATA/logs" "$DATA/web"
 SECRETS=$STATE/secrets.env
 touch "$SECRETS"
 chmod 600 "$SECRETS"
@@ -19,12 +19,12 @@ ensure_secret LAVALINK_PASSWORD 16
 # Blank settings from the app settings mean "use the default".
 for v in DISCORD_BOT_TOKEN DISCORD_CLIENT_SECRET LAVALINK_PASSWORD LAVALINK_URI \
          YOUTUBE_OAUTH_REFRESH_TOKEN GEMINI_API_KEY DEEPSEEK_API_KEY OPENAI_API_KEY \
-         DEEPL_API_KEY GOOGLE_TRANSLATE_API_KEY HOST_PROJECT_DIR; do
+         HOST_PROJECT_DIR; do
   [ -n "${!v:-}" ] || unset "$v"
 done
 export LAVALINK_PASSWORD=${LAVALINK_PASSWORD:-$(secret LAVALINK_PASSWORD)}
 
-# The default plugin sources (upstream's config/sources.json) on a new install.
+# The default plugin sources (config/sources.json) on a new install.
 if [ ! -e "$DATA/config/sources.json" ] && [ -d /usr/local/share/doppler-config ]; then
   cp -a /usr/local/share/doppler-config/. "$DATA/config/"
 fi
@@ -41,19 +41,25 @@ if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   exit 0
 fi
 
-# Who may touch what (upstream enforced this with read-only mounts):
-#   config/ plugins/ secrets/   written by the broker (root) only; the bot
-#                                reads config/ and plugins/, never secrets/
-#   savedata/ logs/             shared by the bot and the dashboard
+# Who may touch what (Doppler's compose file does this with separate mounts):
+#   config/ plugins/ packages/  written by the broker (root) only; the bot and
+#                                the dashboard read them
+#   secrets/                    the broker's alone
+#   savedata/ logs/             shared by the bots and the dashboard
 #   web/.env                    the dashboard's own secrets, nobody else's
-chown -R root:root "$DATA/config" "$DATA/plugins" "$DATA/secrets"
-chmod -R u+rwX,go+rX,go-w "$DATA/config" "$DATA/plugins"
+#   /run/doppler-access         the token the broker makes for the dashboard
+chown -R root:root "$DATA/config" "$DATA/plugins" "$DATA/packages" "$DATA/secrets"
+chmod -R u+rwX,go+rX,go-w "$DATA/config" "$DATA/plugins" "$DATA/packages"
 chmod 700 "$DATA/secrets"
+rm -rf /run/doppler-access
+install -d -o root -g doppler-access -m 2750 /run/doppler-access
 # SQLite makes its files 0644 minus the umask, so the shared database is made
 # here, group-writable, for the dashboard to save settings in too.
-[ -e "$DATA/savedata/bot.db" ] || touch "$DATA/savedata/bot.db"
-chown -R doppler-bot:doppler "$DATA/savedata" "$DATA/logs"
-chmod -R u+rwX,g+rwX,o-rwx "$DATA/savedata" "$DATA/logs"
+[ -e "$DATA/savedata/bot.db" ] || [ -L "$DATA/savedata/bot.db" ] || touch "$DATA/savedata/bot.db"
+# Not links of either kind: plugins write here, and could have left one to a
+# file they may only read, such as config/sources.json.
+find "$DATA/savedata" "$DATA/logs" \( -type d -o -type f -links 1 \) \
+  -exec chown -h doppler-bot:doppler {} + -exec chmod u+rwX,g+rwX,o-rwx {} +
 find "$DATA/savedata" "$DATA/logs" -type d -exec chmod g+s {} +
 chown -R doppler-web:doppler "$DATA/web"
 chmod 700 "$DATA/web"
@@ -63,6 +69,8 @@ chmod 700 "$STATE"
 
 if [ ! -S /var/run/docker.sock ]; then
   log "WARNING: /var/run/docker.sock is not mounted. Plugins that need a side container (Music's Lavalink) will not start."
+elif setpriv --reuid=doppler-bot --regid=doppler --init-groups test -w /var/run/docker.sock; then
+  log "WARNING: every user may write to /var/run/docker.sock on this server, plugin code included. Its mode should be 660."
 fi
 
 # Where /data is on the host, for the broker's bind mounts.
@@ -94,6 +102,8 @@ PY
   exit 0
 }
 trap cleanup TERM INT
+
+python3 /usr/local/lib/icestore/hold-ports.py
 
 /usr/bin/supervisord -n -c /etc/supervisor/icestore.conf &
 sv=$!

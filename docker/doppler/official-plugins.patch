@@ -1,0 +1,68 @@
+The official plugins moved to omka-1337/doppler-plugins, where each is in a
+folder that the catalogue names in "path". This Doppler still points new
+installs at the old address (gone, 404) and looks for plugins only at the top
+of a repository, so no official plugin could be installed or updated.
+Drop this file, and its lines in the Dockerfile, once DOPPLER_REF has the fix.
+
+diff --git a/broker/sources.py b/broker/sources.py
+index 64d5372..9335714 100644
+--- a/broker/sources.py
++++ b/broker/sources.py
+@@ -250,6 +250,20 @@ async def catalog(cached: bool = False) -> tuple[list[dict], dict[str, str]]:
+     return entries, errors
+ 
+ 
++def plugin_path(catalog: dict, plugin_id: str) -> str:
++    """Where a plugin is in its source's repository.
++
++    A catalogue may group its plugins in folders and give each one's ``path``.
++    Without one, it is a folder named after the plugin.
++    """
++    entry = next((p for p in catalog["plugins"] if isinstance(p, dict) and p.get("id") == plugin_id), {})
++    path = entry.get("path") or plugin_id
++    # From someone else's repository: only ever down into that repository.
++    if not isinstance(path, str) or any(part in ("", ".", "..") for part in path.split("/")):
++        raise SourceError(f"The catalogue has an invalid path for {plugin_id!r}.")
++    return path
++
++
+ def _safe_members(tar: tarfile.TarFile, wanted_prefix: str):
+     """Yield only regular files under wanted_prefix.
+ 
+@@ -272,6 +286,7 @@ def _safe_members(tar: tarfile.TarFile, wanted_prefix: str):
+ async def install(source_name: str, plugin_id: str) -> dict:
+     """Download one plugin from a source and put it in the plugins directory."""
+     source = find_source(source_name)
++    path = plugin_path(await fetch_catalog(source), plugin_id)
+     url = _archive_url(source)
+ 
+     chunks: list[bytes] = []
+@@ -301,11 +316,11 @@ async def install(source_name: str, plugin_id: str) -> dict:
+         # GitHub wraps everything in a single top-level directory whose name
+         # depends on the repo and branch, so take it from the archive itself.
+         top = names[0].split("/")[0]
+-        prefix = f"{top}/{plugin_id}/"
++        prefix = f"{top}/{path}/"
+ 
+         members = list(_safe_members(tar, prefix))
+         if not members:
+-            raise SourceError(f"{source_name!r} has no plugin {plugin_id!r} at its branch root.")
++            raise SourceError(f"{source_name!r} has no plugin {plugin_id!r} at {path}/.")
+ 
+         with tempfile.TemporaryDirectory() as staging:
+             staging_path = Path(staging)
+diff --git a/config/sources.json b/config/sources.json
+index 3817e60..f2c72a4 100644
+--- a/config/sources.json
++++ b/config/sources.json
+@@ -3,8 +3,8 @@
+     {
+       "name": "doppler-official",
+       "label": "Doppler official plugins",
+-      "repo": "omka-1337/Doppler-DiscordBot",
+-      "branch": "doppler/plugins",
++      "repo": "omka-1337/doppler-plugins",
++      "branch": "main",
+       "trusted": true
+     }
+   ]
