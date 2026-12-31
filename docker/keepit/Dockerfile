@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/keepit/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM richy1989/keepit:1.9.2
+FROM richy1989/keepit:1.12.1
 
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.
 COPY --chmod=755 icestore-init.sh /usr/local/bin/icestore-init

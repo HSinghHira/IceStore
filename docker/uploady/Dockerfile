@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/farisc0de/uploady:4.3.0
+FROM ghcr.io/farisc0de/uploady:4.3.1
 
 USER root
 RUN set -eux; \

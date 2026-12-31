@@ -12,7 +12,7 @@
 #                        the Badger auth plugin; routes come from Pangolin over HTTP)
 #   gateway    built-in (nginx on 8080: a local page that sends people to the dashboard)
 
-FROM fosrl/pangolin:1.29.0 AS img-pangolin
+FROM fosrl/pangolin:1.29.1 AS img-pangolin
 FROM fosrl/gerbil:1.6.1 AS img-gerbil
 # auto-update: keep-minor (the Traefik line Pangolin's installer ships with)
 FROM traefik:v3.7.23 AS img-traefik

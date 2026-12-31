@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/we-promise/sure:2026.12.9
+FROM ghcr.io/we-promise/sure:2026.12.31
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends postgresql postgresql-contrib supervisor openssl util-linux curl ca-certificates tzdata redis-server && rm -rf /var/lib/apt/lists/*

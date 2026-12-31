@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM inovector/mixpost:v3.0.2
+FROM inovector/mixpost:v3.1.0
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor mariadb-server mariadb-client redis-server && rm -rf /var/lib/apt/lists/*

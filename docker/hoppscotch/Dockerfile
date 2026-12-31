@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM hoppscotch/hoppscotch:2026.11.1
+FROM hoppscotch/hoppscotch:2026.12.0
 
 RUN apk add --no-cache postgresql18 postgresql18-contrib postgresql18-client supervisor setpriv openssl tzdata
 

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM raimohanska/ourboard:03944fc972485e38cff9e63da05e46f72fde2d7d
+FROM raimohanska/ourboard:9de02ff450045956aeb88a0b5a57bb541d599c78
 
 USER 0:0
 RUN mkdir -p /etc/postgresql-common/createcluster.d \

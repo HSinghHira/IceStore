@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM zoneminderhq/zoneminder:1.39.63
+FROM zoneminderhq/zoneminder:1.39.64
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends mariadb-server openssl \

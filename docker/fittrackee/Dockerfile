@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM fittrackee/fittrackee:v1.4.0
+FROM fittrackee/fittrackee:v1.4.1
 
 USER root
 RUN apk add --no-cache postgresql18 postgresql18-contrib postgresql18-client postgis \

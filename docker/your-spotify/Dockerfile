@@ -14,7 +14,7 @@
 # auto-update: keep-minor
 FROM mongo:8.0.40 AS img-mongo
 
-FROM lscr.io/linuxserver/your_spotify:1.20.0-ls178
+FROM lscr.io/linuxserver/your_spotify:1.20.0-ls179
 
 COPY --from=img-mongo / /opt/rootfs/mongo/
 COPY --chmod=755 mongo-run.sh /usr/local/bin/mongo-run

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/flexget:v3.23.0-ls412
+FROM lscr.io/linuxserver/flexget:v3.25.0-ls414
 
 RUN apk add --no-cache openssl
 COPY icestore-init.sh /usr/local/bin/icestore-init

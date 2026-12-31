@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM m4r10/beelzebub:v3.10.3
+FROM m4r10/beelzebub:v3.10.4
 
 USER 0:0
 # The upstream image is FROM scratch, so a static busybox is added for the

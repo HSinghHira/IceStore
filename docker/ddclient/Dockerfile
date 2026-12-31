@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/ddclient:v4.0.0-ls242
+FROM lscr.io/linuxserver/ddclient:v4.0.0-ls243
 
 RUN apk add --no-cache busybox-extras
 COPY --chmod=755 root/ /

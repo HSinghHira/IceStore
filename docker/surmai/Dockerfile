@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/rohitkumbhar/surmai:v0.9.1
+FROM ghcr.io/rohitkumbhar/surmai:v0.10.1
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY --from=common lib.sh credentials.sh /usr/local/lib/icestore/

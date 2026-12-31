@@ -15,7 +15,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kestra/kestra:v2.1.2
+FROM kestra/kestra:v2.1.3
 
 USER root
 # PostgreSQL's major version is pinned (18), so a newer Debian under the

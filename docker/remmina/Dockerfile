@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/remmina:1.4.43dfsg-0ubuntu0.26.04.2-ls240
+FROM lscr.io/linuxserver/remmina:1.4.43dfsg-0ubuntu0.26.04.2-ls241
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

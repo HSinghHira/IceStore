@@ -13,7 +13,7 @@
 # The daily bumper (update-upstream.yml) moves the tags below.
 
 FROM ghcr.io/traptitech/traq:3.34.1 AS img-traq
-FROM ghcr.io/traptitech/traq-ui:3.35.3
+FROM ghcr.io/traptitech/traq-ui:3.36.1
 
 USER 0:0
 RUN apk add --no-cache mariadb mariadb-client supervisor setpriv openssl tzdata curl bash jq \

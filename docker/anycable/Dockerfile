@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM anycable/anycable-go:1.6.23-alpine
+FROM anycable/anycable-go:1.6.24-alpine
 
 USER 0:0
 COPY icestore-init.sh /usr/local/bin/icestore-init

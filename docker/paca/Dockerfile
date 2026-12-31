@@ -18,11 +18,11 @@
 #
 # The daily bumper (update-upstream.yml) moves the tags below.
 
-FROM pacaai/paca-web:0.24.0 AS img-web
-FROM pacaai/paca-realtime:0.24.0 AS img-realtime
+FROM pacaai/paca-web:0.25.0 AS img-web
+FROM pacaai/paca-realtime:0.25.0 AS img-realtime
 FROM rustfs/rustfs:1.1.0 AS img-rustfs
 
-FROM pacaai/paca-api:0.24.0
+FROM pacaai/paca-api:0.25.0
 
 USER root
 RUN apk add --no-cache supervisor postgresql16 postgresql16-contrib postgresql16-client valkey tzdata openssl su-exec libstdc++ libgcc

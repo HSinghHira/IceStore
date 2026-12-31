@@ -15,11 +15,11 @@
 #   docker buildx build --build-context common=docker/_common docker/orkyo
 # Upstream publishes amd64 images only.
 
-FROM ghcr.io/kymr10n/orkyo-community-api:2.4.1 AS img-api
-FROM ghcr.io/kymr10n/orkyo-community-worker:2.4.1 AS img-worker
-FROM ghcr.io/kymr10n/orkyo-community-migrator:2.4.1 AS img-migrator
-FROM ghcr.io/kymr10n/orkyo-community-keycloak:2.4.1 AS img-keycloak
-FROM ghcr.io/kymr10n/orkyo-community-frontend:2.4.1 AS img-frontend
+FROM ghcr.io/kymr10n/orkyo-community-api:2.4.2 AS img-api
+FROM ghcr.io/kymr10n/orkyo-community-worker:2.4.2 AS img-worker
+FROM ghcr.io/kymr10n/orkyo-community-migrator:2.4.2 AS img-migrator
+FROM ghcr.io/kymr10n/orkyo-community-keycloak:2.4.2 AS img-keycloak
+FROM ghcr.io/kymr10n/orkyo-community-frontend:2.4.2 AS img-frontend
 
 FROM debian:trixie-slim
 

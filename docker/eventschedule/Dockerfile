@@ -10,7 +10,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/eventschedule/eventschedule:1.0.160
+FROM ghcr.io/eventschedule/eventschedule:1.0.163
 
 USER 0:0
 RUN apk add --no-cache mariadb mariadb-client setpriv

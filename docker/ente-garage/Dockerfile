@@ -18,7 +18,7 @@
 #                        embed, paste, locker, memories)
 
 FROM ghcr.io/ente/server:0ff1d2c49460a197e041035aceab44a4a1b1a132 AS img-museum
-FROM ghcr.io/ente/web:b8e87d0b705a6c0ca19d0719e94adc4424da4c03 AS img-web
+FROM ghcr.io/ente/web:57ff85529dafac5aafb5b7053a63bd4aff08eda5 AS img-web
 FROM axllent/mailpit:v1.35.1 AS img-mailpit
 FROM dxflrs/garage:v2.6.0 AS img-garage
 

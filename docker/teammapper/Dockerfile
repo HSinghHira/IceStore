@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/b310-digital/teammapper:v0.4.4-7
+FROM ghcr.io/b310-digital/teammapper:v0.4.4-8
 
 USER root
 RUN apk add --no-cache bash postgresql17 postgresql17-client postgresql17-contrib supervisor setpriv openssl curl tzdata

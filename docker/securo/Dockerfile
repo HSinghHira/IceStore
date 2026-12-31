@@ -10,9 +10,9 @@
 # The daily bumper (update-upstream.yml) moves the tag below.
 
 # The web app's built files come from upstream's frontend image.
-FROM ghcr.io/securo-finance/securo-frontend:0.29.0 AS img-frontend
+FROM ghcr.io/securo-finance/securo-frontend:0.30.0 AS img-frontend
 
-FROM ghcr.io/securo-finance/securo-backend:0.29.0
+FROM ghcr.io/securo-finance/securo-backend:0.30.0
 
 USER 0:0
 RUN mkdir -p /etc/postgresql-common/createcluster.d \

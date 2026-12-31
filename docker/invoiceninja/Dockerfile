@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM invoiceninja/invoiceninja-debian:5.14.1
+FROM invoiceninja/invoiceninja-debian:5.14.3
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends mariadb-server nginx \

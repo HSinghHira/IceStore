@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM teampass/teampass:3.2.5.3
+FROM teampass/teampass:3.2.5.4
 
 USER root
 RUN apk add --no-cache bash mariadb mariadb-client supervisor setpriv openssl

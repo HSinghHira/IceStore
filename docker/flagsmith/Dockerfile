@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM flagsmith/flagsmith:2.301.2
+FROM flagsmith/flagsmith:2.304.0
 
 USER root
 RUN apk add --no-cache postgresql-18 postgresql-18-client su-exec openssl curl \

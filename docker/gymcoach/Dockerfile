@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/gymcoach-app/gymcoach:sha-b88d460
+FROM ghcr.io/gymcoach-app/gymcoach:sha-811e2eb
 
 USER 0:0
 RUN apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client supervisor setpriv openssl tzdata curl bash

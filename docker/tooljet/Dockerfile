@@ -12,7 +12,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 FROM postgrest/postgrest:v13.0.8 AS img-postgrest
-FROM tooljet/tooljet-ce:v4.0.18-lts AS img-tooljet
+FROM tooljet/tooljet-ce:v4.0.20-lts AS img-tooljet
 
 FROM debian:trixie-slim
 

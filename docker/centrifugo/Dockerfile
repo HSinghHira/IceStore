@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM centrifugo/centrifugo:v6.10.6
+FROM centrifugo/centrifugo:v6.11.0
 USER root
 RUN apk add --no-cache setpriv openssl
 

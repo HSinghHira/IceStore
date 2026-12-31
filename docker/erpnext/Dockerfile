@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM frappe/erpnext:v16.64.1
+FROM frappe/erpnext:v16.64.2
 
 USER root
 RUN apt-get update \

@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM gerbera/gerbera:3.3.0
+FROM gerbera/gerbera:3.4.0
 USER root
 RUN apk add --no-cache openssl
 

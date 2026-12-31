@@ -1,4 +1,4 @@
-FROM portabase/portabase:1.39.3
+FROM portabase/portabase:1.39.4
 
 LABEL org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 LABEL org.opencontainers.image.description="Portabase for IceStore: a secret key and database password made for each install"

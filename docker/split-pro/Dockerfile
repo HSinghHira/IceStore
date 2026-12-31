@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ossapps/splitpro:v2.2.0
+FROM ossapps/splitpro:v2.2.1
 
 USER root
 RUN apk add --no-cache postgresql18 postgresql18-contrib postgresql-pg_cron supervisor setpriv openssl bash

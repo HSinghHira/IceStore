@@ -13,7 +13,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM inventree/inventree:1.7.8 AS img-server
+FROM inventree/inventree:1.8.0 AS img-server
 
 FROM debian:trixie-slim
 

@@ -12,10 +12,10 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM clickhouse/clickhouse-server:26.12.11.7 AS img-clickhouse
+FROM clickhouse/clickhouse-server:26.12.12.6 AS img-clickhouse
 FROM rustfs/rustfs:1.1.0 AS img-rustfs
-FROM langfuse/langfuse:4.106.0 AS img-web
-FROM langfuse/langfuse-worker:4.106.0 AS img-worker
+FROM langfuse/langfuse:4.107.0 AS img-web
+FROM langfuse/langfuse-worker:4.107.0 AS img-worker
 
 FROM debian:trixie-slim
 

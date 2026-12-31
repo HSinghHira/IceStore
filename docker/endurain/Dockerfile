@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/endurain-project/endurain:v0.22.4
+FROM ghcr.io/endurain-project/endurain:v0.22.5
 
 USER root
 RUN apk add --no-cache postgresql17 postgresql17-contrib postgresql17-client supervisor setpriv openssl bash tzdata curl

@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/mohamedelashri/snipo:2.2.9
+FROM ghcr.io/mohamedelashri/snipo:2.2.10
 
 USER root
 COPY icestore-init.sh /usr/local/bin/icestore-init

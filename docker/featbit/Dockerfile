@@ -10,9 +10,9 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM featbit/featbit-api-server:6.1.5 AS img-api
-FROM featbit/featbit-evaluation-server:6.1.5 AS img-eval
-FROM featbit/featbit-ui:6.1.5 AS img-ui
+FROM featbit/featbit-api-server:6.1.6 AS img-api
+FROM featbit/featbit-evaluation-server:6.1.6 AS img-eval
+FROM featbit/featbit-ui:6.1.6 AS img-ui
 
 # The API image knows its own version; the schema scripts below follow it.
 FROM img-api AS env-api

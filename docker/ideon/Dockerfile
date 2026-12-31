@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/3xpyth0n/ideon:1.2.2
+FROM ghcr.io/3xpyth0n/ideon:1.2.3
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends postgresql-17 supervisor openssl gosu \

@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/tobysuch/shifter:0.10.0
+FROM ghcr.io/tobysuch/shifter:0.10.1
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers (docker/_common; built with --build-context common=docker/_common).
