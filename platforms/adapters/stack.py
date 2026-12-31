@@ -10,10 +10,7 @@ import re
 
 from model import deep_merge, dump_yaml
 
-
-def path_var(src):
-    """/DATA/AppData/$AppID -> APPDATA, /DATA/Media -> MEDIA_PATH, /DATA -> DATA_PATH."""
-    return "APPDATA" if src.endswith("$AppID") else src.rstrip("/").rsplit("/", 1)[-1].upper() + "_PATH"
+from .base import path_var
 
 
 def strip_casaos(c):
@@ -83,11 +80,11 @@ HINTS = {
 def label(var):
     if var in LABELS:
         return LABELS[var]
-    return var.removesuffix("_PATH").replace("_", " ").title() + " folder"
+    return var.removesuffix("_PATH").removeprefix("FOLDER_").replace("_", " ").title() + " folder"
 
 
 def hint(var):
-    return HINTS.get(var) or f"A shared folder on this server ({var.removesuffix('_PATH').lower()})."
+    return HINTS.get(var) or f"A shared folder on this server ({label(var).removesuffix(' folder').lower()})."
 
 
 def check_body(body, r, data_ok=False):

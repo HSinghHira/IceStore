@@ -7,6 +7,48 @@ from model import fmt, map_paths, sub_var, walk
 
 # A ZimaOS top-level data folder in a path, like /DATA/Gallery (AppData is mapped per app).
 DATA_FOLDER = re.compile(r"/DATA/(?!AppData\b)([A-Za-z0-9_-]+)")
+# The same folder as a whole path segment, spaces and all ("/DATA/3D Models"). Only used on
+# volume sources, where the segment's end is known; prose has no such end.
+DATA_SEGMENT = re.compile(r"^/DATA/(?!AppData(?:/|$))([^/:]+)")
+
+
+def path_var(src):
+    """Host folder -> the variable that holds it in a stack: /DATA/AppData/$AppID -> APPDATA,
+    /DATA/Media -> MEDIA_PATH, /DATA -> DATA_PATH, /DATA/3D Models -> FOLDER_3D_MODELS_PATH.
+    Always a valid compose variable name (letters, digits, _; no leading digit)."""
+    if src.endswith("$AppID"):
+        return "APPDATA"
+    name = re.sub(r"[^A-Z0-9]+", "_", src.rstrip("/").rsplit("/", 1)[-1].upper()).strip("_") or "DATA"
+    return ("FOLDER_" if name[0].isdigit() else "") + name + "_PATH"
+
+
+def volume_sources(compose):
+    """Every host path a service mounts (long and short volume syntax)."""
+    for svc in (compose.get("services") or {}).values():
+        for v in svc.get("volumes") or []:
+            if isinstance(v, dict):
+                if v.get("source"):
+                    yield str(v["source"])
+            elif isinstance(v, str):
+                yield v.split(":", 1)[0]
+
+
+def spaced_folders(compose):
+    """Top-level /DATA folders with a space in the name, like "3D Models". DATA_FOLDER stops at
+    the space, so these are mapped as a whole, or a stack would get "${3D_PATH} Models"."""
+    out = set()
+    for src in volume_sources(compose):
+        m = DATA_SEGMENT.match(src)
+        if m and " " in m.group(1).strip():
+            out.add(m.group(1).strip())
+    return sorted(out)
+
+
+def spaced_lower(folder):
+    """"3D Models" -> "3d Models": only the first word is lower-cased, which is what these
+    folders got before they were mapped whole, so form-based platforms keep the same default."""
+    first, _, rest = folder.partition(" ")
+    return first.lower() + " " + rest
 
 
 class Skip(Exception):
@@ -88,7 +130,13 @@ class Adapter:
         pm = dict(self.cfg.get("path_map") or {})
         fallback = self.cfg.get("path_fallback")
         if fallback:
+            for folder in spaced_folders(app.compose):
+                if not any(k == f"/DATA/{folder}" or k.startswith(f"/DATA/{folder}/") for k in pm):
+                    pm[f"/DATA/{folder}"] = fallback.replace("{folder}", spaced_lower(folder)).replace("{Folder}", folder)
             for folder in sorted(set(DATA_FOLDER.findall(str(app.compose)))):
+                if any(f.startswith(folder + " ") for f in spaced_folders(app.compose)) \
+                        and not re.search(r"/DATA/" + re.escape(folder) + r"(?![ \w-])", str(app.compose)):
+                    continue   # only seen as the start of a spaced folder, mapped above
                 if not any(k == f"/DATA/{folder}" or k.startswith(f"/DATA/{folder}/") for k in pm):
                     pm[f"/DATA/{folder}"] = fallback.replace("{folder}", folder.lower()).replace("{Folder}", folder)
         return pm
@@ -102,6 +150,9 @@ class Adapter:
             s = re.sub(r"/DATA/AppData/" + re.escape(app.slug) + r"\b", lambda _m: fmt(own, app), s)
         fallback = self.cfg.get("path_fallback")
         if fallback:
+            for folder in spaced_folders(app.compose):   # before DATA_FOLDER cuts them at the space
+                s = s.replace(f"/DATA/{folder}", fallback.replace("{folder}", spaced_lower(folder))
+                              .replace("{Folder}", folder))
             s = DATA_FOLDER.sub(lambda m: fallback.replace("{folder}", m.group(1).lower())
                                 .replace("{Folder}", m.group(1)), s)
         root = (self.cfg.get("path_map") or {}).get("/DATA")
