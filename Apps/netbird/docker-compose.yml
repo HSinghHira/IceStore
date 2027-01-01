@@ -1,0 +1,190 @@
+name: netbird
+
+services:
+  netbird:
+    image: ghcr.io/hsinghhira/netbird:1.0.0
+    container_name: netbird
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8775
+    ports:
+      - target: 8080
+        published: "8775"
+        protocol: tcp
+      - target: 8776
+        published: "8776"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/netbird
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/instance"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbird/icon.png
+    x-casaos:
+      id: com.icestore.netbird
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: PUBLIC_URL
+          description:
+            en_US: >-
+              Required. The address your devices and browser reach NetBird
+              at. For the dashboard's sign-in it must be https, like
+              https://netbird.example.com from a reverse proxy pointed at
+              port 8775. To connect devices on your home network only,
+              replace [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+              http://192.168.1.20:8775. Devices remember it, so pick it
+              before you connect them.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              NetBird dashboard, API, sign-in, management, signal and relay,
+              all on one port, published on host as 8775
+        - container: "8776"
+          description:
+            en_US: >-
+              STUN (UDP), which helps devices find a direct path to each
+              other, published on host as 8776
+      volumes:
+        - container: /var/lib/netbird
+          description:
+            en_US: >-
+              The NetBird database (accounts, peers, groups, policies),
+              sign-in accounts, events and icestore-secrets.env, this
+              install's own relay secret and encryption keys made on first
+              start. Back this folder up; the data can't be read without
+              the keys.
+
+x-casaos:
+  id: com.icestore.netbird
+  architectures:
+    - amd64
+    - arm64
+  main: netbird
+  author: HSinghHira
+  category: Networking
+  developer: NetBird
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbird/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbird/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbird/screenshot-2.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/netbird/screenshot-1.png
+  title:
+    en_US: NetBird
+  tagline:
+    en_US: Your own WireGuard mesh VPN with a web dashboard, sign-in and access control
+  description:
+    en_US: >-
+      NetBird connects your computers, phones and servers into one private
+      network over WireGuard, wherever they are, without opening ports on
+      your router. This is the whole self-hosted NetBird in one container:
+      the management server, signal, relay, STUN, the built-in sign-in and
+      the web dashboard, behind one port.
+
+
+      **Features**
+
+
+      - Peer-to-peer WireGuard tunnels, with a relay when a direct path is
+        blocked
+
+      - Web dashboard for peers, users, groups and setup keys
+
+      - Access control policies, so each group reaches only what it should
+
+      - Network routes and DNS, to reach whole home networks and services
+
+      - Built-in user accounts, or sign in with your own identity provider
+
+      - Apps for Windows, macOS, Linux, Android and iOS
+
+
+      **How to use?**
+
+
+      1. Point a reverse proxy with your domain and HTTPS at port 8775 and
+         set PUBLIC_URL to that address, like https://netbird.example.com.
+
+      2. Open that address and make the admin account on the first visit.
+
+      3. In the dashboard, go to Setup Keys and make a key, or use Add Peer.
+
+      4. Install the NetBird app on a device and connect it with your
+         address and the key.
+
+      5. Add more devices the same way. They can now reach each other by
+         their NetBird IPs.
+  tips:
+    before_install:
+      en_US: >-
+        1. You must set PUBLIC_URL before you install, or nothing can
+           connect. Devices remember it, so pick it now.
+
+
+        2. For the dashboard, NetBird needs an https address. Point a
+           reverse proxy with your domain (Nginx Proxy Manager, Caddy,
+           Traefik or a tunnel) at port 8775. It must pass gRPC (HTTP/2)
+           through.
+
+
+        3. Then set PUBLIC_URL to that address, like
+           https://netbird.example.com.
+
+
+        4. Only for devices on your home network, you can use
+           http://[ZIMAOS-IP-ADDRESS]:8775 instead. Replace
+           [ZIMAOS-IP-ADDRESS] with your ZimaOS IP, like
+           http://192.168.1.20:8775. The dashboard then shows a note on
+           how to sign in.
+
+
+        5. Open UDP port 8776 on your router too if devices outside your
+           home should find direct paths.
+
+
+        6. More settings, like log level and trusted proxies, are listed on
+           the NetBird page at https://icestore.app/app/netbird/ (Variables
+           tab). You can add them now or later in the app settings.
+
+
+        7. Start the installation. It is ready in under a minute.
+
+
+        8. Open your PUBLIC_URL address and make the admin account.
+  index: /
+  port_map: "8775"
+  scheme: http
+  is_uncontrolled: false
+  version: "0.86.1"
+  update_at: "2027-01-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on netbirdio/netbird-server 0.86.1 and netbirdio/dashboard v2.104.0
+      - Management, signal, relay, STUN, sign-in and the dashboard in one container, on port 8775 (and 8776/udp for STUN)
+      - Each install makes its own relay secret and encryption keys on first start, kept in the data folder
+  repo: "https://github.com/netbirdio/netbird"
+  support: "https://github.com/netbirdio/netbird/issues"
+  docs: "https://docs.netbird.io/selfhosted/selfhosted-quickstart"
