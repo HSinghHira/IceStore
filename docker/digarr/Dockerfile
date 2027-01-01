@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/digarr/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM iuliandita/digarr:2.7.0
+FROM iuliandita/digarr:2.8.0
 
 USER 0:0
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.

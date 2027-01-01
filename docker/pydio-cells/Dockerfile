@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/pydio-cells:v5.1.2-ls224
+FROM lscr.io/linuxserver/pydio-cells:v5.1.2-ls225
 
 RUN apk add --no-cache mariadb mariadb-client openssl
 

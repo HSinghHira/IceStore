@@ -11,7 +11,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM getconvoy/convoy:v26.11.1 AS img-server
+FROM getconvoy/convoy:v26.11.2 AS img-server
 
 FROM debian:trixie-slim
 

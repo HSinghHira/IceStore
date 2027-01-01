@@ -21,7 +21,7 @@ ARG DOPPLER_REF=612b0d2a5b5a37bc64e510d14387a190e99c02ed
 
 # auto-update: keep-minor (Doppler's own image is python 3.11, and packages
 # approved for plugins are installed for that version)
-FROM python:3.11.18-slim-trixie
+FROM python:3.15.3-slim-trixie
 ARG DOPPLER_REF
 ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 

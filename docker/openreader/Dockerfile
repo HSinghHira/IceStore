@@ -11,7 +11,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM ghcr.io/richardr1126/openreader:v5.8.1 AS img-app
+FROM ghcr.io/richardr1126/openreader:v5.8.2 AS img-app
 
 FROM debian:trixie-slim
 

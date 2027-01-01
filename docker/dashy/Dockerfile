@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lissy93/dashy:4.10.17
+FROM lissy93/dashy:4.11.0
 
 USER root
 RUN apk add --no-cache su-exec \

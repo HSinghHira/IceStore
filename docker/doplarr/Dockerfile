@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/doplarr_rs:v4.7.0-ls12
+FROM lscr.io/linuxserver/doplarr_rs:v4.7.0-ls13
 
 RUN apk add --no-cache busybox-extras
 COPY --chmod=755 root/ /

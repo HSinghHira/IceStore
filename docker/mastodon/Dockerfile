@@ -15,7 +15,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/mastodon:v5.0.4-ls235
+FROM lscr.io/linuxserver/mastodon:v5.0.4-ls236
 
 RUN apk add --no-cache postgresql17 postgresql17-contrib redis openssl
 

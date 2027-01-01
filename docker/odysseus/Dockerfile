@@ -11,7 +11,7 @@
 #
 # Left out: ntfy (push notifications) and the GPU / host-Docker overlays.
 
-FROM ghcr.io/odysseus-dev/odysseus:1.0.3 AS img-odysseus
+FROM ghcr.io/odysseus-dev/odysseus:1.0.7 AS img-odysseus
 FROM chromadb/chroma:1.5.9 AS img-chromadb
 FROM searxng/searxng:2026.10.24-ef0ec03da AS img-searxng
 

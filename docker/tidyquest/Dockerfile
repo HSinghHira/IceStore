@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/tidyquest/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM tidyquest/tidyquest:0.20.2
+FROM tidyquest/tidyquest:0.21.0
 
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.
 COPY --chmod=755 icestore-init.sh /usr/local/bin/icestore-init

@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM onetimesecret/onetimesecret:v0.27.1
+FROM onetimesecret/onetimesecret:v0.27.2
 
 USER root
 RUN apt-get update \

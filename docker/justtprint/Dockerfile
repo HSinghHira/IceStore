@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/justtprint/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ace2123/justtprint:10.23.0
+FROM ace2123/justtprint:10.23.2
 
 USER 0:0
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.

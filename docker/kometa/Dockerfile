@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/kometa:v2.5.5-ls9
+FROM lscr.io/linuxserver/kometa:v3.0.0-ls11
 
 RUN apk add --no-cache busybox-extras
 COPY --chmod=755 root/ /

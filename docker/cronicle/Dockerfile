@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM soulteary/cronicle:0.9.80
+FROM soulteary/cronicle:0.9.150
 
 RUN set -eux; cd /opt/cronicle; \
     mkdir -p /data; \

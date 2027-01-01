@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM chrislusf/seaweedfs:4.59
+FROM chrislusf/seaweedfs:4.60
 
 RUN apk add --no-cache openssl
 

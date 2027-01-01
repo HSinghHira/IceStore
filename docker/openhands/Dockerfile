@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/openhands/agent-canvas:1.60.0
+FROM ghcr.io/openhands/agent-canvas:1.60.1
 
 USER 0:0
 COPY icestore-init.sh /usr/local/bin/icestore-init

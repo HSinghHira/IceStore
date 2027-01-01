@@ -11,7 +11,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM fchaussin/quizdock:standalone-0.26.0
+FROM fchaussin/quizdock:standalone-0.26.2
 
 USER root
 RUN apt-get update \

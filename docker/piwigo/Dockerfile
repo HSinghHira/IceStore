@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/piwigo:16.5.0
+FROM lscr.io/linuxserver/piwigo:17.0.0
 
 RUN apk add --no-cache bash mariadb mariadb-client setpriv openssl curl
 

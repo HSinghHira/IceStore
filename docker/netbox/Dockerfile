@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/netbox:v4.7.8-ls402
+FROM lscr.io/linuxserver/netbox:v4.7.8-ls403
 
 RUN apk add --no-cache postgresql17 postgresql17-contrib redis openssl
 

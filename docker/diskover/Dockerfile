@@ -12,7 +12,7 @@
 # auto-update: keep-minor
 FROM elasticsearch:7.17.28 AS img-elasticsearch
 
-FROM lscr.io/linuxserver/diskover:v2.3.5-ls259
+FROM lscr.io/linuxserver/diskover:v2.3.5-ls260
 
 RUN apk add --no-cache openjdk17-jre-headless openssl
 COPY --from=img-elasticsearch /usr/share/elasticsearch /opt/elasticsearch
