@@ -17,7 +17,7 @@
 # x-casaos.version in the compose file), bump docker/doppler/VERSION and
 # rebuild.
 
-ARG DOPPLER_REF=93201dc0da57c4b57b50663378ae75d64a1eb33b
+ARG DOPPLER_REF=612b0d2a5b5a37bc64e510d14387a190e99c02ed
 
 # auto-update: keep-minor (Doppler's own image is python 3.11, and packages
 # approved for plugins are installed for that version)
@@ -27,19 +27,16 @@ ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends supervisor curl ca-certificates openssl tzdata procps util-linux patch \
+    apt-get install -y --no-install-recommends supervisor curl ca-certificates openssl tzdata procps util-linux \
       # For the images plugins draw, as in Doppler's own Dockerfile.
       fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji libfribidi0; \
     rm -rf /var/lib/apt/lists/*
 
-COPY official-plugins.patch source-buttons.patch /tmp/
 ADD https://github.com/HSinghHira/doppler/archive/${DOPPLER_REF}.tar.gz /tmp/doppler.tar.gz
 RUN set -eux; \
     mkdir -p /tmp/src /app /srv/dopplerbot/plugins; \
     tar -xzf /tmp/doppler.tar.gz -C /tmp/src --strip-components=1; \
     cd /tmp/src; \
-    patch -p1 --fuzz=0 < /tmp/official-plugins.patch; \
-    patch -p1 --fuzz=0 < /tmp/source-buttons.patch; \
     pip install --no-cache-dir -r requirements.txt -r broker/requirements.txt; \
     cp -a dopplerbot web utils config secrets documentation.md CHANGELOG.md LICENSE README.md /app/; \
     cp -a docs /app/ 2>/dev/null || true; \
@@ -83,7 +80,7 @@ RUN set -eux; \
     ln -s /data/savedata /app/savedata; \
     ln -s /data/logs /app/logs; \
     ln -s /data/web/.env /app/.env; \
-    rm -rf /tmp/src /tmp/doppler.tar.gz /tmp/official-plugins.patch /tmp/source-buttons.patch /root/.cache; \
+    rm -rf /tmp/src /tmp/doppler.tar.gz /root/.cache; \
     chmod -R a+rX /app /srv; \
     # Fixed ids, far from the ones systems give out: the Docker socket belongs
     # to a group of the host, and a matching number would open it to the bot.
@@ -107,7 +104,7 @@ RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/doppler-svc /usr/local/
 
 LABEL org.opencontainers.image.title="doppler" \
       org.opencontainers.image.description="Doppler Discord bot with its web dashboard and plugin broker, built from HSinghHira/doppler" \
-      org.opencontainers.image.version="0.5.0-93201dc" \
+      org.opencontainers.image.version="0.5.0-612b0d2" \
       org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 
 EXPOSE 8000
