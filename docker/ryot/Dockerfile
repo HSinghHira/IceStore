@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 #
 # Ryot, as upstream ships it, plus:
-#   - PostgreSQL 15 (Debian bookworm's package; Ryot needs 15 or newer) and
+#   - PostgreSQL 15 (from PGDG; Ryot needs 15 or newer) and
 #     supervisord, so the database upstream runs as a second container lives
 #     in the same one;
 #   - one IceStore start script that gives every install its own
@@ -12,8 +12,17 @@
 FROM ghcr.io/ignisda/ryot:v11.1.0
 
 USER root
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends postgresql-15 supervisor openssl && \
+# Upstream moved to Debian trixie, which has no postgresql-15, so it comes from
+# the PostgreSQL apt repository (PGDG); existing installs keep their 15 data.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
+    install -d /usr/share/keyrings; \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg; \
+    . /etc/os-release; \
+    echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends postgresql-15 supervisor openssl; \
     rm -rf /var/lib/apt/lists/*
 
 COPY icestore-init.sh /usr/local/bin/icestore-init

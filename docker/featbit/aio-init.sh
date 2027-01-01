@@ -102,6 +102,11 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_add "Email" "test@featbit.com"
+cred_add "Password" "$ADMIN_PASSWORD"
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -137,10 +142,6 @@ hash=$(perl -e 'print pack("H*", $ARGV[0])' "01000000010000271000000010$salt$key
 pg_psql -d featbit -c "UPDATE users SET password='$hash' WHERE email='test@featbit.com' AND password='$SEED_HASH';"
 pg_stop_local
 
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_add "Email" "test@featbit.com"
-cred_add "Password" "$ADMIN_PASSWORD"
 
 log "starting PostgreSQL, api, eval and the gateway"
 # The env files above are private; the services get the usual umask back.
