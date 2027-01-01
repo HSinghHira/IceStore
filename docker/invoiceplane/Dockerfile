@@ -33,7 +33,8 @@ FROM img-node AS assets
 WORKDIR /app
 COPY --from=src /src/package.json /src/yarn.lock /src/Gruntfile.js ./
 COPY --from=src /src/assets ./assets
-RUN yarn install --frozen-lockfile && yarn build
+# Node 25 and later ship no yarn, so install classic yarn first.
+RUN npm install -g --no-audit --no-fund yarn@1 && yarn install --frozen-lockfile && yarn build
 
 # Upstream's Containerfile builds on PHP 8.2, so keep that line.
 # auto-update: keep-minor

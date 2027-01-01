@@ -103,6 +103,11 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_add "User" "$ADMIN_USERNAME"
+cred_add "Password" "$ADMIN_PASSWORD"
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -122,10 +127,6 @@ pg_psql -tAc "SELECT 1 FROM pg_database WHERE datname='librephotos'" | grep -q 1
   || pg_psql -c "CREATE DATABASE librephotos OWNER librephotos;"
 pg_stop_local
 
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_add "User" "$ADMIN_USERNAME"
-cred_add "Password" "$ADMIN_PASSWORD"
 
 log "starting PostgreSQL, backend and the gateway"
 # The env files above are private; the services get the usual umask back.

@@ -27,13 +27,13 @@ RUN (apt-get update || true) && apt-get install -y --no-install-recommends opens
 ARG TARGETARCH
 RUN curl -fsSL -o /tmp/vchord.deb https://github.com/tensorchord/VectorChord/releases/download/0.4.3/postgresql-14-vchord_0.4.3-1_${TARGETARCH}.deb && apt-get install -y /tmp/vchord.deb && rm /tmp/vchord.deb
 
-# Machine learning: upstream's Python 3.11, virtualenv and code.
-COPY --from=img-ml /usr/local/bin/python3.11 /usr/local/bin/python3.11
-COPY --from=img-ml /usr/local/lib/python3.11/ /usr/local/lib/python3.11/
-COPY --from=img-ml /usr/local/lib/libpython3.11.so.1.0 /usr/local/lib/
+# Machine learning: upstream's Python 3.13, virtualenv and code.
+COPY --from=img-ml /usr/local/bin/python3.13 /usr/local/bin/python3.13
+COPY --from=img-ml /usr/local/lib/python3.13/ /usr/local/lib/python3.13/
+COPY --from=img-ml /usr/local/lib/libpython3.13.so.1.0 /usr/local/lib/
 COPY --from=img-ml /opt/venv/ /opt/venv/
 COPY --from=img-ml /usr/src/immich_ml/ /usr/src/immich_ml/
-RUN ln -sf python3.11 /usr/local/bin/python3 && ldconfig && cd /usr/src && PYTHONPATH=/usr/src /opt/venv/bin/python -c 'import immich_ml.main, onnxruntime'
+RUN ln -sf python3.13 /usr/local/bin/python3 && ldconfig && cd /usr/src && PYTHONPATH=/usr/src /opt/venv/bin/python -c 'import immich_ml.main, onnxruntime'
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY svc.sh /usr/local/bin/immich-svc

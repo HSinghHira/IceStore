@@ -108,15 +108,16 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_add "Admin email" "$ADMIN_EMAIL"
+cred_note "Sign up with the ADMIN_EMAIL address; that account is the admin."
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
 fi
 
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_add "Admin email" "$ADMIN_EMAIL"
-cred_note "Sign up with the ADMIN_EMAIL address; that account is the admin."
 
 log "starting para, scoold and the gateway"
 # The env files above are private; the services get the usual umask back.

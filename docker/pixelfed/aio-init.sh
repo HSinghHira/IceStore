@@ -44,7 +44,7 @@ ADMIN_PASSWORD=$(secret ADMIN_PASSWORD)
 
 mkdir -p "$DATA/storage"
 # Start from the files the image ships in storage (cities.json and others).
-cp -an /opt/pixelfed-storage-seed/. "$DATA/storage/"
+cp -an "${AIO_STORAGE_SEED:-/opt/pixelfed-storage-seed}/." "$DATA/storage/"
 # Pixelfed's storage folder, with the folders it expects.
 for d in app/public app/backups app/bouncer app/nlp app/remcache framework/cache framework/sessions framework/views logs purify debugbar; do
   mkdir -p "$DATA/storage/$d"
@@ -269,6 +269,12 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
+cred_reset
+cred_add URL "$(cred_url "$PUBLIC_URL")"
+cred_add "Email" "$ADMIN_EMAIL"
+cred_add "User" "admin"
+cred_add "Password" "$ADMIN_PASSWORD"
+
 if [ "${AIO_DRY_RUN:-}" = 1 ]; then
   log "dry run finished"
   exit 0
@@ -290,11 +296,6 @@ pg_stop_local
 
 chown redis:redis "$DATA/redis"
 
-cred_reset
-cred_add URL "$(cred_url "$PUBLIC_URL")"
-cred_add "Email" "$ADMIN_EMAIL"
-cred_add "User" "admin"
-cred_add "Password" "$ADMIN_PASSWORD"
 
 log "starting PostgreSQL, Redis, web, horizon, scheduler, setup and the gateway"
 # The env files above are private; the services get the usual umask back.

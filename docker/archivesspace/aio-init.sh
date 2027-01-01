@@ -148,16 +148,17 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
-if [ "${AIO_DRY_RUN:-}" = 1 ]; then
-  log "dry run finished"
-  exit 0
-fi
-
 cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add "Staff app" "$PUBLIC_URL/staff/"
 cred_add "User" "admin"
 cred_add "Password" "$ADMIN_PASSWORD"
+
+if [ "${AIO_DRY_RUN:-}" = 1 ]; then
+  log "dry run finished"
+  exit 0
+fi
+
 
 log "starting mysql, solr, app, setup and the gateway"
 # The env files above are private; the services get the usual umask back.

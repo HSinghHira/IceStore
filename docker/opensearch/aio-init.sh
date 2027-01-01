@@ -102,16 +102,17 @@ for f in "$STATE"/overrides/*.env; do
   cat "$f" >> "$RUN/$svc.env"
 done
 
-if [ "${AIO_DRY_RUN:-}" = 1 ]; then
-  log "dry run finished"
-  exit 0
-fi
-
 cred_reset
 cred_add URL "$(cred_url "$PUBLIC_URL")"
 cred_add "User" "admin"
 cred_add "Password" "$OS_ADMIN_PASSWORD"
 cred_add "REST API" "port 7839 with the same user and password"
+
+if [ "${AIO_DRY_RUN:-}" = 1 ]; then
+  log "dry run finished"
+  exit 0
+fi
+
 
 log "starting os, dash, setup and the gateway"
 # The env files above are private; the services get the usual umask back.
