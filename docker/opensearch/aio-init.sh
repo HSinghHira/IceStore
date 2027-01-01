@@ -40,7 +40,7 @@ OS_KIBANA=$(secret OS_KIBANA)
 OSD_COOKIE=$(secret OSD_COOKIE)
 
 mkdir -p "$DATA/os"
-chown -R 1000:1000 "$DATA/os"
+[ "${AIO_DRY_RUN:-}" = 1 ] || chown -R 1000:1000 "$DATA/os"
 OS_ADMIN_PASSWORD="Ice-$(secret OS_ADMIN)-Os"
 OS_KIBANA_PASSWORD="Ice-$(secret OS_KIBANA)-Kb"
 OSD_CONF=/opt/rootfs/dash/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml

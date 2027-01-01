@@ -49,7 +49,7 @@ cp -an "${AIO_STORAGE_SEED:-/opt/pixelfed-storage-seed}/." "$DATA/storage/"
 for d in app/public app/backups app/bouncer app/nlp app/remcache framework/cache framework/sessions framework/views logs purify debugbar; do
   mkdir -p "$DATA/storage/$d"
 done
-chown -R 33:33 "$DATA/storage"
+[ "${AIO_DRY_RUN:-}" = 1 ] || chown -R 33:33 "$DATA/storage"
 APP_KEY="base64:$(printf '%s' "$APP_SECRET" | head -c 32 | base64)"
 PF_HOST=${hostport%%:*}
 ADMIN_EMAIL=${ADMIN_EMAIL:-admin@example.com}

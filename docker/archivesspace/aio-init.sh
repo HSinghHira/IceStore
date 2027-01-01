@@ -53,8 +53,8 @@ STAFF_USER_SECRET=$(secret STAFF_USER_SECRET)
 ADMIN_PASSWORD=$(secret ADMIN_PASSWORD)
 
 mkdir -p "$DATA/mysql" "$DATA/solr" "$DATA/aspace"
-chown -R 1000:1000 "$DATA/aspace"
-chown -R 8983:8983 "$DATA/solr"
+[ "${AIO_DRY_RUN:-}" = 1 ] || chown -R 1000:1000 "$DATA/aspace"
+[ "${AIO_DRY_RUN:-}" = 1 ] || chown -R 8983:8983 "$DATA/solr"
 
 chroot_extra() {
   local d=$1 name=$2 own
