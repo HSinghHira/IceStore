@@ -1,0 +1,200 @@
+name: crowdsec
+
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3
+    container_name: crowdsec
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - COLLECTIONS=crowdsecurity/linux crowdsecurity/sshd
+      - ENROLL_KEY=
+      - ENROLL_INSTANCE_NAME=zimaos
+    ports:
+      - target: 8080
+        published: "8631"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/crowdsec
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/crowdsec/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/log
+        target: /var/log/host
+        read_only: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 96M
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crowdsec/icon.png
+    x-casaos:
+      id: com.icestore.crowdsec
+      envs:
+        - container: TZ
+          description:
+            en_US: >-
+              Your time zone. It is filled in from your ZimaOS time zone.
+              Leave it unless you need another.
+        - container: COLLECTIONS
+          description:
+            en_US: >-
+              The CrowdSec Hub collections to install, separated by spaces.
+              Each one teaches CrowdSec to read one kind of log, like
+              crowdsecurity/nginx or crowdsecurity/traefik. Find more at
+              https://app.crowdsec.net/hub/collections.
+        - container: ENROLL_KEY
+          description:
+            en_US: >-
+              Optional. The enrollment key from the free CrowdSec Console at
+              https://app.crowdsec.net, so you can see alerts and decisions
+              in your browser. Leave it empty to skip.
+        - container: ENROLL_INSTANCE_NAME
+          description:
+            en_US: >-
+              The name this server gets in the CrowdSec Console when
+              ENROLL_KEY is set.
+      ports:
+        - container: "8080"
+          description:
+            en_US: >-
+              CrowdSec Local API, where bouncers (firewall, reverse proxy)
+              fetch the IPs to block, published on host as 8631
+      volumes:
+        - container: /etc/crowdsec
+          description:
+            en_US: >-
+              CrowdSec's settings: acquis.yaml (which logs to read),
+              profiles, notifications, installed collections and the local
+              API login made on first start.
+        - container: /var/lib/crowdsec/data
+          description:
+            en_US: >-
+              The database of alerts, decisions and bouncers, plus data
+              files downloaded from the CrowdSec Hub.
+        - container: /var/log/host
+          description:
+            en_US: >-
+              The ZimaOS /var/log folder, read-only, so CrowdSec can read
+              the host's logs.
+
+x-casaos:
+  id: com.icestore.crowdsec
+  architectures:
+    - amd64
+    - arm64
+  main: crowdsec
+  author: HSinghHira
+  category: Networking
+  developer: CrowdSec
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crowdsec/icon.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crowdsec/screenshot-1.png
+  thumbnail: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@main/Apps/crowdsec/screenshot-1.png
+  title:
+    en_US: CrowdSec
+  tagline:
+    en_US: Crowd-powered security engine that reads your logs and blocks attackers
+  description:
+    en_US: >-
+      CrowdSec reads your server and app logs, spots attacks like password
+      guessing, scans and bad bots, and shares what it sees with a crowd of
+      other users. It then gives a block list to bouncers, small add-ons for
+      your firewall or reverse proxy that stop those IPs. This is the
+      security engine with its Local API; it has no web page of its own.
+
+
+      **Features**
+
+
+      - Detects brute force, port scans, web attacks and more from logs
+
+      - Thousands of parsers and scenarios on the CrowdSec Hub, installed
+        with one variable
+
+      - Community block list of IPs already seen attacking others
+
+      - Local API that bouncers for nginx, Traefik, Caddy, Nginx Proxy
+        Manager and firewalls connect to
+
+      - Optional free CrowdSec Console to see alerts in your browser
+
+
+      **How to use?**
+
+
+      1. Open the Files app and go to /DATA/AppData/crowdsec/config.
+
+      2. Edit acquis.yaml and list the log files to read (examples are on
+         the IceStore page).
+
+      3. Restart CrowdSec from your dashboard.
+
+      4. Open the app's terminal and run cscli bouncers add my-bouncer to
+         get a key for a bouncer.
+
+      5. Give that key and http://[ZIMAOS-IP-ADDRESS]:8631 to your bouncer.
+
+      6. Run cscli alerts list and cscli decisions list to see what CrowdSec
+         found.
+  tips:
+    before_install:
+      en_US: >-
+        1. CrowdSec has no web page. You use it from the app's terminal with
+           the cscli command, or from the free CrowdSec Console.
+
+
+        2. If you want the Console, make a free account at
+           https://app.crowdsec.net and copy your enrollment key into
+           ENROLL_KEY.
+
+
+        3. Add the collections for the logs you have to COLLECTIONS, like
+           crowdsecurity/nginx for a reverse proxy.
+
+
+        4. Start the installation. The first start takes about a minute
+           while it downloads its rules.
+
+
+        5. Open the Files app and edit acquis.yaml in
+           /DATA/AppData/crowdsec/config so CrowdSec knows which logs to
+           read. Then restart the app.
+
+
+        6. More settings, like bouncer keys and log level, are listed on the
+           CrowdSec page at https://icestore.app/app/crowdsec/ (Variables
+           tab). You can add them now or later in the app settings.
+  index: /health
+  port_map: "8631"
+  scheme: http
+  is_uncontrolled: false
+  version: "v1.8.3"
+  update_at: "2027-01-01"
+  release_notes:
+    en_US: |-
+      - First IceStore release, on crowdsecurity/crowdsec v1.8.3
+      - Local API on port 8631, settings and database kept in /DATA/AppData/crowdsec
+      - The ZimaOS /var/log folder is shared read-only at /var/log/host
+  repo: "https://github.com/crowdsecurity/crowdsec"
+  support: "https://github.com/crowdsecurity/crowdsec/issues"
+  docs: "https://docs.crowdsec.net/"
