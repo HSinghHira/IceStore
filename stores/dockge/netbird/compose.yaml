@@ -1,0 +1,46 @@
+# Generated from Apps/netbird/docker-compose.yml by platforms/generate.py.
+# Do not edit here; change the master file or platforms/dockge/overrides/netbird.yml.
+name: netbird
+services:
+  netbird:
+    image: ghcr.io/hsinghhira/netbird:1.0.0
+    container_name: netbird
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+    - TZ=$TZ
+    - PUBLIC_URL=http://${SERVER_IP}:8775
+    ports:
+    - target: 8080
+      published: '8775'
+      protocol: tcp
+    - target: 8776
+      published: '8776'
+      protocol: udp
+    volumes:
+    - type: bind
+      source: ${APPDATA}/data
+      target: /var/lib/netbird
+      bind:
+        create_host_path: true
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1:8080/api/instance
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.00'
+          memory: 1G
+        reservations:
+          cpus: '0.05'
+          memory: 128M
