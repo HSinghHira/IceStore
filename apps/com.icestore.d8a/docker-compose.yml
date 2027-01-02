@@ -1,0 +1,45 @@
+name: d8a
+
+services:
+  d8a:
+    image: ghcr.io/d8a-tech/d8a:1.10.11
+    container_name: d8a
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - WAREHOUSE_DRIVER=files
+      - WAREHOUSE_FILES_STORAGE=filesystem
+      - WAREHOUSE_FILES_FILESYSTEM_PATH=/storage/warehouse
+      - WAREHOUSE_FILES_FORMAT=csv
+      - PROTOCOL=ga4
+    ports:
+      - target: 8080
+        published: "8391"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /storage
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.d8a
+  main: d8a
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.d8a/assets/icon.png
+  title:
+    en_US: d8a
+  index: /healthz
+  port_map: "8391"
+  scheme: http
+  version: "1.10.11"

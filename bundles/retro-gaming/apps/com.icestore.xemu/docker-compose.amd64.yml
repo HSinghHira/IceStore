@@ -1,0 +1,48 @@
+name: xemu
+
+services:
+  xemu:
+    image: ghcr.io/hsinghhira/xemu:latest@sha256:ac614e2a4358add922646b52126b79a18acda404ce6775fc9a9ff3e36bf3744f
+    container_name: xemu
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7889"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.xemu
+  main: xemu
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.xemu/assets/icon.png
+  title:
+    en_US: xemu
+  index: /
+  port_map: "7889"
+  scheme: https
+  version: "v0.8.134-ls101"

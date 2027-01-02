@@ -1,0 +1,46 @@
+name: java-dev
+
+services:
+  java-dev:
+    image: ghcr.io/hsinghhira/java-dev:latest@sha256:b6c98a5189503de348052edb32f925a754705e92f20ef28fd7ed3b996b74f9aa
+    container_name: java-dev
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8155"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.java-dev
+  main: java-dev
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.java-dev/assets/icon.png
+  title:
+    en_US: Java Development Desktop
+  index: /
+  port_map: "8155"
+  scheme: https
+  version: "1.19.0"

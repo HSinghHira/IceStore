@@ -1,0 +1,53 @@
+name: webgrabplus
+
+services:
+  webgrabplus:
+    image: ghcr.io/hsinghhira/webgrabplus:latest@sha256:5e576d56a707486a921d7b10bba44d3dc0ab057e5bf7913ea85d617a77c741e5
+    container_name: webgrabplus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    hostname: webgrabplus
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8552"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.webgrabplus
+  main: webgrabplus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.webgrabplus/assets/icon.png
+  title:
+    en_US: "WebGrab+Plus"
+  index: /
+  port_map: "8552"
+  scheme: http
+  version: "5.6.1-ls312"

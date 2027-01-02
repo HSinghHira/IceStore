@@ -1,0 +1,54 @@
+name: filex
+
+services:
+  filex:
+    image: ghcr.io/brf-tech/filex:v0.76.3@sha256:ae0baba03fcfb6d55817832c94c262a0f037b848535118ff6403f43d8baef33f
+    container_name: filex
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - FILEX_DEFAULT_STORAGE_DRIVER=local
+      - FILEX_DEFAULT_STORAGE_PATH=/srv/files
+    ports:
+      - target: 5212
+        published: "8666"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /srv/files
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5212/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.filex
+  main: filex
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.filex/assets/icon.png
+  title:
+    en_US: filex
+  index: /
+  port_map: "8666"
+  scheme: http
+  version: "v0.76.3"

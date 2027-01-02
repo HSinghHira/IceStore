@@ -1,0 +1,46 @@
+name: dreamfactory
+
+services:
+  dreamfactory:
+    image: ghcr.io/hsinghhira/dreamfactory:latest@sha256:91c94c816735e83d195c7e573c69da49e67660bf30225d2addd5a1ca8d2ae8cd
+    container_name: dreamfactory
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 80
+        published: "7499"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /opt/dreamfactory/storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.dreamfactory
+  main: dreamfactory
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dreamfactory/assets/icon.png
+  title:
+    en_US: "DreamFactory"
+  index: /
+  port_map: "7499"
+  scheme: http
+  version: "7.8.0"

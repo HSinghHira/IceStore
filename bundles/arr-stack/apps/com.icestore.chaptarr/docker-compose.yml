@@ -1,0 +1,50 @@
+name: chaptarr
+
+services:
+  chaptarr:
+    image: chaptarr/chaptarr:0.9.1002
+    container_name: chaptarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8789
+        published: "8585"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8789/ping || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.chaptarr
+  main: chaptarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.chaptarr/assets/icon.png
+  title:
+    en_US: Chaptarr
+  index: /
+  port_map: "8585"
+  scheme: http
+  version: "0.9.1002"

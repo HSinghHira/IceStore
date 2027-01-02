@@ -1,0 +1,54 @@
+name: fail2ban
+
+services:
+  fail2ban:
+    image: ghcr.io/hsinghhira/fail2ban:latest@sha256:41f8c7a3712f11fbbfaa913d0265cab0e5e82a84d6cf55e7115d631dc0ddea1b
+    container_name: fail2ban
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/log
+        target: /var/log
+        read_only: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8549/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.fail2ban
+  main: fail2ban
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fail2ban/assets/icon.png
+  title:
+    en_US: "fail2ban"
+  index: /
+  port_map: "8549"
+  scheme: http
+  version: "1.1.0-r2-ls53"

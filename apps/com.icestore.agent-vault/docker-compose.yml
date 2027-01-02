@@ -1,0 +1,53 @@
+name: agent-vault
+
+services:
+  agent-vault:
+    image: ghcr.io/hsinghhira/agent-vault:latest
+    container_name: agent-vault
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 14321
+        published: "7522"
+        protocol: tcp
+      - target: 14322
+        published: "7523"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "-q"
+        - "--spider"
+        - "http://127.0.0.1:14321/health"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.agent-vault
+  main: agent-vault
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.agent-vault/assets/icon.png
+  title:
+    en_US: "Agent Vault"
+  index: /
+  port_map: "7522"
+  scheme: http
+  version: "0.40.2"

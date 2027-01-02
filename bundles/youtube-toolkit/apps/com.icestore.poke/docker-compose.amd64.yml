@@ -1,0 +1,45 @@
+name: poke
+
+services:
+  poke:
+    image: ghcr.io/hsinghhira/poke:latest@sha256:adef15972c009bc434cd237eecb4000bc48f141524badcddb27ca8a1212bb65b
+    container_name: poke
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6133"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/version.json"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3072M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.poke
+  main: poke
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.poke/assets/icon.png
+  title:
+    en_US: Poke
+  index: /
+  port_map: "6133"
+  scheme: http
+  version: "20.25"

@@ -1,0 +1,49 @@
+name: mariadb
+
+services:
+  mariadb:
+    image: ghcr.io/hsinghhira/mariadb:latest@sha256:7bf9ae7294720821b24650883c581973481b383d8ca4cdf375db8b6048a5e101
+    container_name: mariadb
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - MYSQL_DATABASE=
+      - MYSQL_USER=
+    ports:
+      - target: 3306
+        published: "8528"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/3306' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.mariadb
+  main: mariadb
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mariadb/assets/icon.png
+  title:
+    en_US: "MariaDB"
+  index: /
+  port_map: "8528"
+  scheme: http
+  version: "11.8.10-r0-ls246"

@@ -1,0 +1,60 @@
+name: relaytv
+
+services:
+  relaytv:
+    image: ghcr.io/mcgeezy/relaytv:v0.15.0@sha256:3ba10a0270465bf3da52e55bd9754bc0a6573ad6aaea45a6c5e85af75a80ec1f
+    container_name: relaytv
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: host
+    privileged: true
+    init: true
+    shm_size: 512m
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      - TZ=$TZ
+      - RELAYTV_PORT=7525
+      - RELAYTV_MODE=drm-qt
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "http://127.0.0.1:7525/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.relaytv
+  main: relaytv
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.relaytv/assets/icon.png
+  title:
+    en_US: "RelayTV"
+  index: /ui
+  port_map: "7525"
+  scheme: http
+  version: "v0.15.0"

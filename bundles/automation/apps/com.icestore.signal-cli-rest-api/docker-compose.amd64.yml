@@ -1,0 +1,47 @@
+name: signal-cli-rest-api
+
+services:
+  signal-cli-rest-api:
+    image: bbernhard/signal-cli-rest-api:0.102@sha256:2636c9bff946368c31199033b166fde4a00cfd3d285ba144cf38140d03af92d4
+    container_name: signal-cli-rest-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MODE=native
+    ports:
+      - target: 8080
+        published: "8678"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/.local/share/signal-cli
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.signal-cli-rest-api
+  main: signal-cli-rest-api
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.signal-cli-rest-api/assets/icon.png
+  title:
+    en_US: Signal CLI REST API
+  index: /v1/qrcodelink?device_name=zimaos
+  port_map: "8678"
+  scheme: http
+  version: "0.102"

@@ -1,0 +1,45 @@
+name: teamcity
+
+services:
+  teamcity:
+    image: jetbrains/teamcity-server:2026.3.1
+    container_name: teamcity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8111
+        published: "7984"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/datadir
+        target: /data/teamcity_server/datadir
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/teamcity/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.teamcity
+  main: teamcity
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.teamcity/assets/icon.png
+  title:
+    en_US: TeamCity
+  index: /
+  port_map: "7984"
+  scheme: http
+  version: "2026.3.1"

@@ -1,0 +1,55 @@
+name: rqbit
+
+services:
+  rqbit:
+    image: ghcr.io/hsinghhira/rqbit:latest@sha256:2cfa7e5f5e22dfb2940600566f6937eaf3120b686c1d44579cd8c919ba16bd75
+    container_name: rqbit
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RQBIT_HTTP_BASIC_AUTH_USERPASS=
+      - RQBIT_TCP_LISTEN_MIN_PORT=8344
+      - RQBIT_TCP_LISTEN_MAX_PORT=8344
+    ports:
+      - target: 3030
+        published: "8343"
+        protocol: tcp
+      - target: 8344
+        published: "8344"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /home/rqbit/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /home/rqbit/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /home/rqbit/downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.rqbit
+  main: rqbit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rqbit/assets/icon.png
+  title:
+    en_US: rqbit
+  index: /web/
+  port_map: "8343"
+  scheme: http
+  version: "v7.0.1"

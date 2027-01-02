@@ -1,0 +1,46 @@
+name: pinta
+
+services:
+  pinta:
+    image: ghcr.io/hsinghhira/pinta:latest@sha256:18dc3664893ac9dc86fafe7568497449a0a494d853213041f10bbd88dff519a6
+    container_name: pinta
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8152"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.pinta
+  main: pinta
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pinta/assets/icon.png
+  title:
+    en_US: Pinta
+  index: /
+  port_map: "8152"
+  scheme: https
+  version: "1.19.0"

@@ -1,0 +1,50 @@
+name: headstarr
+
+services:
+  headstarr:
+    image: ghcr.io/hsinghhira/headstarr:latest@sha256:9f72154a28274571cf7199c5929192593909b4066dede1d90777875459bcd295
+    container_name: headstarr
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: bridge
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7337
+      - JELLYFIN_API_KEY=
+      - RADARR_API_KEY=
+      - SONARR_API_KEY=
+      - QBITTORRENT_USERNAME=admin
+      - QBITTORRENT_PASSWORD=
+    ports:
+      - target: 8097
+        published: "7337"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.headstarr
+  main: headstarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.headstarr/assets/icon.png
+  title:
+    en_US: Headstarr
+  index: /
+  port_map: "7337"
+  scheme: http
+  version: "v0.3.0"

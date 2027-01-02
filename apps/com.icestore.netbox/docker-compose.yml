@@ -1,0 +1,47 @@
+name: netbox
+
+services:
+  netbox:
+    image: ghcr.io/hsinghhira/netbox:latest
+    container_name: netbox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8536"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.netbox
+  main: netbox
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.netbox/assets/icon.png
+  title:
+    en_US: "NetBox"
+  index: /
+  port_map: "8536"
+  scheme: http
+  version: "v4.7.8-ls403"

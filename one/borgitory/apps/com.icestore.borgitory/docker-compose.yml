@@ -1,0 +1,53 @@
+name: borgitory
+
+services:
+  borgitory:
+    image: mlapaglia/borgitory:3.4.2
+    container_name: borgitory
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - UMASK=022
+    ports:
+      - target: 8000
+        published: "8729"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Backups/Borg
+        target: /mnt/repos
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /mnt/data
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.borgitory
+  main: borgitory
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.borgitory/assets/icon.png
+  title:
+    en_US: Borgitory
+  index: /
+  port_map: "8729"
+  scheme: http
+  version: "3.4.2"

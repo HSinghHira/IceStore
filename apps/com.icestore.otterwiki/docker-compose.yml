@@ -1,0 +1,48 @@
+name: otterwiki
+
+services:
+  otterwiki:
+    image: redimp/otterwiki:2.29.0
+    container_name: otterwiki
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SITE_NAME=Otterwiki
+    ports:
+      - target: 80
+        published: "7543"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -A docker-healthcheck http://127.0.0.1:8080/-/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.otterwiki
+  main: otterwiki
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.otterwiki/assets/icon.png
+  title:
+    en_US: An Otter Wiki
+  index: /
+  port_map: "7543"
+  scheme: http
+  version: "2.29.0"

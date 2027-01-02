@@ -1,0 +1,51 @@
+name: diskover
+
+services:
+  diskover:
+    image: ghcr.io/hsinghhira/diskover:latest
+    container_name: diskover
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "8543"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/login.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.diskover
+  main: diskover
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.diskover/assets/icon.png
+  title:
+    en_US: "diskover"
+  index: /
+  port_map: "8543"
+  scheme: http
+  version: "v2.3.5-ls260"

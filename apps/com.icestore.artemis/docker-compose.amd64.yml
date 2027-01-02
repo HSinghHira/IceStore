@@ -1,0 +1,45 @@
+name: artemis
+
+services:
+  artemis:
+    image: ghcr.io/hsinghhira/artemis:latest@sha256:64eba05ba48419b58505268aebf7b4abce27166a887ce295afb467413c990f7b
+    container_name: artemis
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ARTEMIS_USER=artemis
+      - ARTEMIS_PASSWORD=
+    ports:
+      - target: 8161
+        published: "8345"
+        protocol: tcp
+      - target: 61616
+        published: "8346"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/instance
+        target: /var/lib/artemis-instance
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.artemis
+  main: artemis
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.artemis/assets/icon.png
+  title:
+    en_US: ActiveMQ Artemis
+  index: /console
+  port_map: "8345"
+  scheme: http
+  version: "2.44.0"

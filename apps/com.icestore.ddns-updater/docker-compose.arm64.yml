@@ -1,0 +1,41 @@
+name: ddns-updater
+
+services:
+  ddns-updater:
+    image: qmcgaw/ddns-updater:v2.10.0
+    container_name: ddns-updater
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PERIOD=5m
+    ports:
+      - target: 8000
+        published: "8291"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /updater/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 8M
+x-casaos:
+  id: com.icestore.ddns-updater
+  main: ddns-updater
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ddns-updater/assets/icon.png
+  title:
+    en_US: DDNS Updater
+  index: /
+  port_map: "8291"
+  scheme: http
+  version: "v2.10.0"

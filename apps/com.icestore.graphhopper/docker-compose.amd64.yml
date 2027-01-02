@@ -1,0 +1,43 @@
+name: graphhopper
+
+services:
+  graphhopper:
+    image: israelhikingmap/graphhopper:11.3
+    container_name: graphhopper
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - URL=https://download.geofabrik.de/europe/andorra-latest.osm.pbf
+      - FILE=/data/map.osm.pbf
+      - JAVA_OPTS=-Xmx1g -Xms1g
+      - GH_WEB_OPTS=-Ddw.server.application_connectors[0].bind_host=0.0.0.0
+    ports:
+      - target: 8989
+        published: "8374"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.graphhopper
+  main: graphhopper
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.graphhopper/assets/icon.png
+  title:
+    en_US: GraphHopper
+  index: /maps/
+  port_map: "8374"
+  scheme: http
+  version: "11.3"

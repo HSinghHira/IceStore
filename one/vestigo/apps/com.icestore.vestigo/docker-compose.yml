@@ -1,0 +1,49 @@
+name: vestigo
+
+services:
+  vestigo:
+    image: ghcr.io/cmgfender/vestigo:1.3.2
+    container_name: vestigo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - VESTIGO_DATA=/data
+      - VESTIGO_CAPTURES_DIR=/captures
+    ports:
+      - target: 7720
+        published: "8600"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/captures
+        target: /captures
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.vestigo
+  main: vestigo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.vestigo/assets/icon.png
+  title:
+    en_US: Vestigo
+  index: /
+  port_map: "8600"
+  scheme: http
+  version: "1.3.2"

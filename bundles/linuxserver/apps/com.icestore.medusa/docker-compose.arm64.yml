@@ -1,0 +1,52 @@
+name: medusa
+
+services:
+  medusa:
+    image: lscr.io/linuxserver/medusa:v1.0.29-ls306@sha256:19add33ae2ae8fa5264dff39f4a9a57997f8084cb2fafd697d0fdf20da5d8488
+    container_name: medusa
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8081
+        published: "7630"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.medusa
+  main: medusa
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.medusa/assets/icon.png
+  title:
+    en_US: Medusa
+  index: /
+  port_map: "7630"
+  scheme: http
+  version: "v1.0.29-ls306"

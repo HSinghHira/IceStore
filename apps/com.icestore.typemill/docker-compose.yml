@@ -1,0 +1,70 @@
+name: typemill
+
+services:
+  typemill:
+    image: ghcr.io/hsinghhira/typemill:latest
+    container_name: typemill
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7842"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/content
+        target: /var/www/html/content
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /var/www/html/media
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/settings
+        target: /var/www/html/settings
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/themes
+        target: /var/www/html/themes
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/plugins
+        target: /var/www/html/plugins
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/html/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.typemill
+  main: typemill
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.typemill/assets/icon.png
+  title:
+    en_US: "Typemill"
+  index: /
+  port_map: "7842"
+  scheme: http
+  version: "v2.29.2"

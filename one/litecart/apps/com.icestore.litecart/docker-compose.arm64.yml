@@ -1,0 +1,45 @@
+name: litecart
+
+services:
+  litecart:
+    image: ghcr.io/hsinghhira/litecart:latest@sha256:284b018526353ccef72f0ad3f61ff1e2ccb1b524a2cf2fcac229d85e22fa1f53
+    container_name: litecart
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7531"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.litecart
+  main: litecart
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.litecart/assets/icon.png
+  title:
+    en_US: "LiteCart"
+  index: /
+  port_map: "7531"
+  scheme: http
+  version: "2.7.3"

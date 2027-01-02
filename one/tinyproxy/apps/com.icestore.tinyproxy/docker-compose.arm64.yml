@@ -1,0 +1,45 @@
+name: tinyproxy
+
+services:
+  tinyproxy:
+    image: ghcr.io/hsinghhira/tinyproxy:latest@sha256:e1144bcc07eb7f3ec5689a1449230e553d3b5d10016f96f6a74349db74e70da4
+    container_name: tinyproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8888
+        published: "7594"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8888 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.tinyproxy
+  main: tinyproxy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tinyproxy/assets/icon.png
+  title:
+    en_US: Tinyproxy
+  index: /
+  port_map: "7594"
+  scheme: http
+  version: "1.7"

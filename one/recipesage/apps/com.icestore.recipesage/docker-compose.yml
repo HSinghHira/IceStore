@@ -1,0 +1,47 @@
+name: recipesage
+
+services:
+  recipesage:
+    image: ghcr.io/hsinghhira/recipesage:latest
+    container_name: recipesage
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7840
+    ports:
+      - target: 8080
+        published: "7840"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.recipesage
+  main: recipesage
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.recipesage/assets/icon.png
+  title:
+    en_US: "RecipeSage"
+  index: /
+  port_map: "7840"
+  scheme: http
+  version: "api-v4.1.8"

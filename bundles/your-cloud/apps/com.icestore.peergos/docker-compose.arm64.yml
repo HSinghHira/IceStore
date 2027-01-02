@@ -1,0 +1,47 @@
+name: peergos
+
+services:
+  peergos:
+    image: ghcr.io/peergos/web-ui:v1.50.0@sha256:8f34298824651b7eb52d9c0bcc95b6e8c20b6d5bda87c0553180345fee26e66f
+    container_name: peergos
+    restart: unless-stopped
+    stop_grace_period: 60s
+    command:
+      - "daemon"
+      - "-listen-host"
+      - "0.0.0.0"
+      - "-generate-token"
+      - "true"
+      - "-log-to-console"
+      - "true"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "7566"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/peergos/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.peergos
+  main: peergos
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.peergos/assets/icon.png
+  title:
+    en_US: "Peergos"
+  index: /
+  port_map: "7566"
+  scheme: http
+  version: "v1.50.0"

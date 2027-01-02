@@ -1,0 +1,51 @@
+name: kubo
+
+services:
+  kubo:
+    image: ghcr.io/hsinghhira/kubo:latest@sha256:22c287939116e923f65ae6949a1aa0bbcb995ab85f2cd8b1015c9bc4adc36e40
+    container_name: kubo
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5001
+        published: "7070"
+        protocol: tcp
+      - target: 8080
+        published: "7071"
+        protocol: tcp
+      - target: 7072
+        published: "7072"
+        protocol: tcp
+      - target: 7072
+        published: "7072"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/ipfs
+        target: /data/ipfs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/export
+        target: /export
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.kubo
+  main: kubo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kubo/assets/icon.png
+  title:
+    en_US: "Kubo (IPFS)"
+  index: /webui
+  port_map: "7070"
+  scheme: http
+  version: "v0.43.2"

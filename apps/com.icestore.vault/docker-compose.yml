@@ -1,0 +1,47 @@
+name: vault
+
+services:
+  vault:
+    image: hashicorp/vault:2.2.3
+    container_name: vault
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command: ["server"]
+    environment:
+      - TZ=$TZ
+      - VAULT_LOCAL_CONFIG={"storage":{"file":{"path":"/vault/file"}},"listener":[{"tcp":{"address":"0.0.0.0:8200","tls_disable":true}}],"ui":true,"disable_mlock":true,"api_addr":"http://127.0.0.1:8200"}
+    ports:
+      - target: 8200
+        published: "8311"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/file
+        target: /vault/file
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /vault/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.vault
+  main: vault
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.vault/assets/icon.png
+  title:
+    en_US: HashiCorp Vault
+  index: /
+  port_map: "8311"
+  scheme: http
+  version: "2.2.3"

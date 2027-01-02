@@ -1,0 +1,57 @@
+name: nzbget
+
+services:
+  nzbget:
+    image: ghcr.io/hsinghhira/nzbget:latest@sha256:b890c345d4cba88f0c11d6caf53aeecc863f6fd3123c69142b033ee872389b45
+    container_name: nzbget
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6789
+        published: "7647"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:6789/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nzbget
+  main: nzbget
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nzbget/assets/icon.png
+  title:
+    en_US: NZBGet
+  index: /
+  port_map: "7647"
+  scheme: http
+  version: "v26.3-ls279"

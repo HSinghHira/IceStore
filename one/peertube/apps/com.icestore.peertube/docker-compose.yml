@@ -1,0 +1,58 @@
+name: peertube
+
+services:
+  peertube:
+    image: ghcr.io/hsinghhira/peertube:latest
+    container_name: peertube
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7338
+      - PEERTUBE_ADMIN_EMAIL=admin@example.com
+    ports:
+      - target: 9000
+        published: "7338"
+        protocol: tcp
+      - target: 7339
+        published: "7339"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /db
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/api/v1/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 512M
+x-casaos:
+  id: com.icestore.peertube
+  main: peertube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.peertube/assets/icon.png
+  title:
+    en_US: PeerTube
+  index: /
+  port_map: "7338"
+  scheme: http
+  version: "v9.0.1"

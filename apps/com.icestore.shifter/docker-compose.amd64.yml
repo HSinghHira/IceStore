@@ -1,0 +1,52 @@
+name: shifter
+
+services:
+  shifter:
+    image: ghcr.io/hsinghhira/shifter:latest@sha256:30131d0ebae28c35ba451f7ff0823d4cd0c7feb9a838245f11e5e2952b763ce5
+    container_name: shifter
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SHIFTER_URL=
+      - TIMEZONE=$TZ
+    ports:
+      - target: 8000
+        published: "7590"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /home/app/web/db
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/media
+        target: /home/app/web/media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.shifter
+  main: shifter
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.shifter/assets/icon.png
+  title:
+    en_US: Shifter
+  index: /
+  port_map: "7590"
+  scheme: http
+  version: "0.10.1"

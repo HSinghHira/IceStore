@@ -1,0 +1,57 @@
+name: nexsift
+
+services:
+  nexsift:
+    image: ghcr.io/derkezorm/nexsift:0.14.0@sha256:7e4eac2165413d8354698bc9283e229a67b01a49ce636588c90718747caff835
+    container_name: nexsift
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - NEXSIFT_PUBLIC_PORTS=web=8649,gotify=8650,ntfy=8651,smtp=8652
+    ports:
+      - target: 8000
+        published: "8649"
+        protocol: tcp
+      - target: 8001
+        published: "8650"
+        protocol: tcp
+      - target: 8002
+        published: "8651"
+        protocol: tcp
+      - target: 2525
+        published: "8652"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexsift
+  main: nexsift
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexsift/assets/icon.png
+  title:
+    en_US: nexsift
+  index: /
+  port_map: "8649"
+  scheme: http
+  version: "0.14.0"

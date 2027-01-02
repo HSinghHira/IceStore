@@ -1,0 +1,47 @@
+name: ngircd
+
+services:
+  ngircd:
+    image: lscr.io/linuxserver/ngircd:28-r0-ls174@sha256:00fca63179886fbb9625a30107daf9f32edc4d1145c393caf9f49edd79dba7f1
+    container_name: ngircd
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6667
+        published: "8526"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6667' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 64M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.ngircd
+  main: ngircd
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ngircd/assets/icon.png
+  title:
+    en_US: "ngIRCd"
+  index: /
+  port_map: "8526"
+  scheme: http
+  version: "28-r0-ls174"

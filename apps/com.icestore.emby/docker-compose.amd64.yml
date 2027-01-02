@@ -1,0 +1,52 @@
+name: emby
+
+services:
+  emby:
+    image: lscr.io/linuxserver/emby:4.10.3.0-ls315@sha256:a5438a374b608aaec5d5b0907ae9a2d2605956696a30249666c203e3b2c27522
+    container_name: emby
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8096
+        published: "7629"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8096/emby/System/Ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.emby
+  main: emby
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.emby/assets/icon.png
+  title:
+    en_US: Emby Server
+  index: /
+  port_map: "7629"
+  scheme: http
+  version: "4.10.3.0-ls315"

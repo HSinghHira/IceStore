@@ -1,0 +1,44 @@
+name: shelfmark
+
+services:
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:v1.9.2@sha256:07ef2ae378f611adb58e661e1c7d914b44d876595383590df8bf8b4a7d32ad7f
+    container_name: shelfmark
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8084
+        published: "8198"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books/ingest
+        target: /books
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.shelfmark
+  main: shelfmark
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.shelfmark/assets/icon.png
+  title:
+    en_US: Shelfmark
+  index: /
+  port_map: "8198"
+  scheme: http
+  version: "v1.9.2"

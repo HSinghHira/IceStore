@@ -1,0 +1,45 @@
+name: picoshare
+
+services:
+  picoshare:
+    image: ghcr.io/hsinghhira/picoshare:latest@sha256:3cddda5e7d40074b5043b3b743b95a83f1fb288c78be1c752416a37c20282015
+    container_name: picoshare
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4001
+        published: "7579"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.picoshare
+  main: picoshare
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.picoshare/assets/icon.png
+  title:
+    en_US: PicoShare
+  index: /
+  port_map: "7579"
+  scheme: http
+  version: "v1.5.5"

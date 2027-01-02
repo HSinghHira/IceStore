@@ -1,0 +1,50 @@
+name: ldap-auth
+
+services:
+  ldap-auth:
+    image: lscr.io/linuxserver/ldap-auth:3.4.8-ls21@sha256:168f5e402cabfae21849327341f6583738547c1c3a4c9cfe2791da14a381af15
+    container_name: ldap-auth
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9000
+        published: "8521"
+        protocol: tcp
+      - target: 8888
+        published: "8522"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8888' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.ldap-auth
+  main: ldap-auth
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ldap-auth/assets/icon.png
+  title:
+    en_US: "LDAP Auth"
+  index: /ldaplogin
+  port_map: "8521"
+  scheme: http
+  version: "3.4.8-ls21"

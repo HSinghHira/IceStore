@@ -1,0 +1,46 @@
+name: opnform
+
+services:
+  opnform:
+    image: ghcr.io/hsinghhira/opnform:latest@sha256:81971145cb0987b6f861bae2e6ab987cbf1ec747018c1ca9d90831b3d892ff63
+    container_name: opnform
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7487
+    ports:
+      - target: 8080
+        published: "7487"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 240s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.opnform
+  main: opnform
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opnform/assets/icon.png
+  title:
+    en_US: "OpnForm"
+  index: /
+  port_map: "7487"
+  scheme: http
+  version: "2.10.0"

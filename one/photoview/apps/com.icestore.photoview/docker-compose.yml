@@ -1,0 +1,51 @@
+name: photoview
+
+services:
+  photoview:
+    image: photoview/photoview:2.4.0
+    container_name: photoview
+    restart: unless-stopped
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PHOTOVIEW_LISTEN_IP=0.0.0.0
+      - PHOTOVIEW_DATABASE_DRIVER=sqlite
+      - PHOTOVIEW_SQLITE_PATH=/home/photoview/database/photoview.db
+    ports:
+      - target: 80
+        published: "7201"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /home/photoview/database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /home/photoview/media-cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /photos
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.photoview
+  main: photoview
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.photoview/assets/icon.png
+  title:
+    en_US: "Photoview"
+  index: /
+  port_map: "7201"
+  scheme: http
+  version: "2.4.0"

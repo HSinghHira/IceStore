@@ -1,0 +1,48 @@
+name: pycharm
+
+services:
+  pycharm:
+    image: ghcr.io/hsinghhira/pycharm:latest@sha256:2e882497ca041a191e58c635bd48eb66567c92cfb32d7eb719c8f5e8f0512029
+    container_name: pycharm
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7869"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.pycharm
+  main: pycharm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pycharm/assets/icon.png
+  title:
+    en_US: PyCharm
+  index: /
+  port_map: "7869"
+  scheme: https
+  version: "2026.3.1-ls76"

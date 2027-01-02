@@ -1,0 +1,54 @@
+name: photoprism
+
+services:
+  photoprism:
+    image: ghcr.io/hsinghhira/photoprism:latest
+    container_name: photoprism
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PHOTOPRISM_ADMIN_USER=admin
+      - PHOTOPRISM_SITE_URL=http://[ZIMAOS-IP-ADDRESS]:6858/
+      - PHOTOPRISM_DATABASE_DRIVER=sqlite
+    ports:
+      - target: 2342
+        published: "6858"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /photoprism/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Gallery
+        target: /photoprism/originals
+      - type: bind
+        source: /DATA/AppData/$AppID/import
+        target: /photoprism/import
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "photoprism", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 256M
+x-casaos:
+  id: com.icestore.photoprism
+  main: photoprism
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.photoprism/assets/icon.png
+  title:
+    en_US: PhotoPrism
+  index: /
+  port_map: "6858"
+  scheme: http
+  version: "20220121"

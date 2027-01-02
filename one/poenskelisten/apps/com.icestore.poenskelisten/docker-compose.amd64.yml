@@ -1,0 +1,55 @@
+name: poenskelisten
+
+services:
+  poenskelisten:
+    image: ghcr.io/aunefyren/poenskelisten:v2.8.0@sha256:c898289f307a45e8cd7e32b825a825900541714eef5d97f527a96f1408cb3a10
+    container_name: poenskelisten
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - externalurl=
+      - timezone=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - dbtype=sqlite
+      - generateinvite=true
+    ports:
+      - target: 8080
+        published: "7620"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /app/files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /app/images
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.poenskelisten
+  main: poenskelisten
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.poenskelisten/assets/icon.png
+  title:
+    en_US: Pønskelisten
+  index: /
+  port_map: "7620"
+  scheme: http
+  version: "v2.8.0"

@@ -1,0 +1,54 @@
+name: passbolt
+
+services:
+  passbolt:
+    image: ghcr.io/hsinghhira/passbolt:latest
+    container_name: passbolt
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_FULL_BASE_URL=http://[ZIMAOS-IP-ADDRESS]:8469
+      - PASSBOLT_ADMIN_EMAIL=
+    ports:
+      - target: 80
+        published: "8469"
+        protocol: tcp
+      - target: 443
+        published: "8470"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/gpg
+        target: /etc/passbolt/gpg
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/jwt
+        target: /etc/passbolt/jwt
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.passbolt
+  main: passbolt
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.passbolt/assets/icon.png
+  title:
+    en_US: Passbolt
+  index: /
+  port_map: "8469"
+  scheme: http
+  version: "5.19.0-1-ce"

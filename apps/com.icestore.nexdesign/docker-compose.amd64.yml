@@ -1,0 +1,47 @@
+name: nexdesign
+
+services:
+  nexdesign:
+    image: ghcr.io/derkezorm/nexdesign:0.7.6@sha256:46936f363fc98c6f5674e09e4151e9203981d5bc08d388d1da794f66e036329a
+    container_name: nexdesign
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8642"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexdesign
+  main: nexdesign
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexdesign/assets/icon.png
+  title:
+    en_US: nexdesign
+  index: /
+  port_map: "8642"
+  scheme: http
+  version: "0.7.6"

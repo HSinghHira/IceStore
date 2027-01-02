@@ -1,0 +1,55 @@
+name: anki-sync-server
+
+services:
+  anki-sync-server:
+    image: chrislongros/anki-sync-server-enhanced:26.09.5
+    container_name: anki-sync-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SYNC_USER1=
+      - DASHBOARD_ENABLED=true
+      - DASHBOARD_AUTH=
+    ports:
+      - target: 8081
+        published: "8619"
+        protocol: tcp
+      - target: 8080
+        published: "8620"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.anki-sync-server
+  main: anki-sync-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.anki-sync-server/assets/icon.png
+  title:
+    en_US: Anki Sync Server
+  index: /
+  port_map: "8619"
+  scheme: http
+  version: "26.09.5"

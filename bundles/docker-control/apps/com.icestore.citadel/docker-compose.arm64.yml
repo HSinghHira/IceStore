@@ -1,0 +1,53 @@
+name: citadel
+
+services:
+  citadel:
+    image: ghcr.io/hsinghhira/citadel:latest@sha256:bc137bc9d5c25e64f7749793e732c5b41b05a1943cc686049dedf839ce54a106
+    container_name: citadel
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7482
+    ports:
+      - target: 8000
+        published: "7482"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/citadel-entrypoint", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 192M
+x-casaos:
+  id: com.icestore.citadel
+  main: citadel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.citadel/assets/icon.png
+  title:
+    en_US: "Citadel"
+  index: /
+  port_map: "7482"
+  scheme: http
+  version: "0.3.2"

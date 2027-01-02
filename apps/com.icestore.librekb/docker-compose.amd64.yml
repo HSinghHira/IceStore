@@ -1,0 +1,46 @@
+name: librekb
+
+services:
+  librekb:
+    image: ghcr.io/hsinghhira/librekb:latest@sha256:63aa49e4210ab46648ef3f22d7a93a212175f22353344b74f949bf3cb2bf0659
+    container_name: librekb
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7493
+    ports:
+      - target: 8080
+        published: "7493"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.librekb
+  main: librekb
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.librekb/assets/icon.png
+  title:
+    en_US: "LibreKB"
+  index: /
+  port_map: "7493"
+  scheme: http
+  version: "v2.3.6"

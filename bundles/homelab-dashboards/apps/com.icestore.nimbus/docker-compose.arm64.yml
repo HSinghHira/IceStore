@@ -1,0 +1,50 @@
+name: nimbus
+
+services:
+  nimbus:
+    image: ghcr.io/hsinghhira/nimbus:latest@sha256:ea6084cf0c156ccf049be68ae0d69377f83c11e237d6ced55fb115099ca332a7
+    container_name: nimbus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7592"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /app/backend/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.nimbus
+  main: nimbus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nimbus/assets/icon.png
+  title:
+    en_US: Nimbus
+  index: /
+  port_map: "7592"
+  scheme: http
+  version: "2.2.0"

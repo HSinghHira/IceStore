@@ -1,0 +1,53 @@
+name: filezilla
+
+services:
+  filezilla:
+    image: ghcr.io/hsinghhira/filezilla:latest@sha256:6f4e71363cd29cb828bcc48ae27c96daf3594af0debe540e6bdefd88c39a7989
+    container_name: filezilla
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7683"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.filezilla
+  main: filezilla
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.filezilla/assets/icon.png
+  title:
+    en_US: FileZilla
+  index: /
+  port_map: "7683"
+  scheme: https
+  version: "3.69.6-1-ls50"

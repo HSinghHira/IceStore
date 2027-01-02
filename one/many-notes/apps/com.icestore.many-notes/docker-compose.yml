@@ -1,0 +1,54 @@
+name: many-notes
+
+services:
+  many-notes:
+    image: ghcr.io/hsinghhira/many-notes:latest
+    container_name: many-notes
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_TIMEZONE=$TZ
+    ports:
+      - target: 8080
+        published: "7118"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /var/www/html/database/sqlite
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/vaults
+        target: /var/www/html/storage/app/private
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/typesense
+        target: /var/www/html/typesense
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 128M
+x-casaos:
+  id: com.icestore.many-notes
+  main: many-notes
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.many-notes/assets/icon.png
+  title:
+    en_US: "Many Notes"
+  index: /
+  port_map: "7118"
+  scheme: http
+  version: "0.19"

@@ -1,0 +1,51 @@
+name: bambuddy
+
+services:
+  bambuddy:
+    image: ghcr.io/maziggy/bambuddy:1.4.1@sha256:0329f9f1f4e94429b6347b31326fa77b378ef3c9fd1ff19d170112a7fbf355e8
+    container_name: bambuddy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: host
+    cap_add:
+      - NET_BIND_SERVICE
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PORT=8602
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8602/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.bambuddy
+  main: bambuddy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bambuddy/assets/icon.png
+  title:
+    en_US: Bambuddy
+  index: /
+  port_map: "8602"
+  scheme: http
+  version: "1.4.1"

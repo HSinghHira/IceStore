@@ -1,0 +1,47 @@
+name: tautulli
+
+services:
+  tautulli:
+    image: lscr.io/linuxserver/tautulli:v2.19.2-ls258@sha256:6f120ffc9772fd7966123d128b4cb4268809e450c7983315fcb40bfb08c07bf9
+    container_name: tautulli
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8181
+        published: "7624"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8181/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.tautulli
+  main: tautulli
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tautulli/assets/icon.png
+  title:
+    en_US: Tautulli
+  index: /
+  port_map: "7624"
+  scheme: http
+  version: "v2.19.2-ls258"

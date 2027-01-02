@@ -1,0 +1,48 @@
+name: altus
+
+services:
+  altus:
+    image: ghcr.io/hsinghhira/altus:latest@sha256:88cf6bef4b5c821526015a2b19128a27f3fd41bbe2788016f99327bc64265ad4
+    container_name: altus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7880"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.altus
+  main: altus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.altus/assets/icon.png
+  title:
+    en_US: Altus
+  index: /
+  port_map: "7880"
+  scheme: https
+  version: "5.11.0-ls174"

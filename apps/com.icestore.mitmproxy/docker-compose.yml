@@ -1,0 +1,43 @@
+name: mitmproxy
+
+services:
+  mitmproxy:
+    image: mitmproxy/mitmproxy:12.3.2
+    container_name: mitmproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["mitmweb", "--web-host", "0.0.0.0", "--set", "web_open_browser=false"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8081
+        published: "8264"
+        protocol: tcp
+      - target: 8080
+        published: "8265"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/certs
+        target: /home/mitmproxy/.mitmproxy
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.mitmproxy
+  main: mitmproxy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mitmproxy/assets/icon.png
+  title:
+    en_US: mitmproxy
+  index: /
+  port_map: "8264"
+  scheme: http
+  version: "12.3.2"

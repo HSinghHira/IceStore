@@ -1,0 +1,52 @@
+name: mstream
+
+services:
+  mstream:
+    image: lscr.io/linuxserver/mstream:v6.36.1-ls55@sha256:581b5b354bd6b4bdc12f0b1d3dff52c971b54bc4745db6bb01684a53dcf79d37
+    container_name: mstream
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3000
+        published: "7639"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /music
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.mstream
+  main: mstream
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mstream/assets/icon.png
+  title:
+    en_US: mStream
+  index: /
+  port_map: "7639"
+  scheme: http
+  version: "v6.36.1-ls55"

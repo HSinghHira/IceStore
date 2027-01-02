@@ -1,0 +1,48 @@
+name: zen
+
+services:
+  zen:
+    image: ghcr.io/hsinghhira/zen:latest@sha256:b93c74361c9fffe885d821a13175aadd0ebc00d61c2ce234bae64b75d612618c
+    container_name: zen
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7877"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.zen
+  main: zen
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.zen/assets/icon.png
+  title:
+    en_US: Zen Browser
+  index: /
+  port_map: "7877"
+  scheme: https
+  version: "1.28b-ls97"

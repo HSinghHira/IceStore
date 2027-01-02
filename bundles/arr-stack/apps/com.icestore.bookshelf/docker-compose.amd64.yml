@@ -1,0 +1,51 @@
+name: bookshelf
+
+services:
+  bookshelf:
+    image: ghcr.io/pennydreadful/bookshelf:hardcover-v0.4.21.182@sha256:b9915d9b9dced0939cc1f6252df8fcbb20ae75c9d155e7024d8c4bf728bbf737
+    container_name: bookshelf
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8787
+        published: "8315"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.bookshelf
+  main: bookshelf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bookshelf/assets/icon.png
+  title:
+    en_US: Bookshelf
+  index: /
+  port_map: "8315"
+  scheme: http
+  version: "hardcover-v0.4.21.182"

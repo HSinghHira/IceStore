@@ -1,0 +1,46 @@
+name: gathio
+
+services:
+  gathio:
+    image: ghcr.io/hsinghhira/gathio:latest
+    container_name: gathio
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7480
+    ports:
+      - target: 8080
+        published: "7480"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.gathio
+  main: gathio
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gathio/assets/icon.png
+  title:
+    en_US: "Gathio"
+  index: /
+  port_map: "7480"
+  scheme: http
+  version: "1.7.1"

@@ -1,0 +1,47 @@
+name: bewcloud
+
+services:
+  bewcloud:
+    image: ghcr.io/hsinghhira/bewcloud:latest
+    container_name: bewcloud
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7802
+    ports:
+      - target: 8080
+        published: "7802"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.bewcloud
+  main: bewcloud
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bewcloud/assets/icon.png
+  title:
+    en_US: "bewCloud"
+  index: /
+  port_map: "7802"
+  scheme: http
+  version: "v4.27.0"

@@ -1,0 +1,47 @@
+name: open-archiver
+
+services:
+  open-archiver:
+    image: ghcr.io/hsinghhira/open-archiver:latest
+    container_name: open-archiver
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7812
+    ports:
+      - target: 8080
+        published: "7812"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.open-archiver
+  main: open-archiver
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.open-archiver/assets/icon.png
+  title:
+    en_US: "Open Archiver"
+  index: /
+  port_map: "7812"
+  scheme: http
+  version: "v0.7.0"

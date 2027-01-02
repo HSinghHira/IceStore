@@ -1,0 +1,46 @@
+name: parrot-os-desktop
+
+services:
+  parrot-os-desktop:
+    image: ghcr.io/hsinghhira/parrot-os-desktop:latest
+    container_name: parrot-os-desktop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8166"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.parrot-os-desktop
+  main: parrot-os-desktop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.parrot-os-desktop/assets/icon.png
+  title:
+    en_US: Parrot OS Desktop
+  index: /
+  port_map: "8166"
+  scheme: https
+  version: "1.19.0"

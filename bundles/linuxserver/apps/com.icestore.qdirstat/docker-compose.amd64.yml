@@ -1,0 +1,53 @@
+name: qdirstat
+
+services:
+  qdirstat:
+    image: ghcr.io/hsinghhira/qdirstat:latest@sha256:2a85179a79c77f35b6a542cfbfbf75e9ac567b6315589aec5c18704fc658950e
+    container_name: qdirstat
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7685"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.qdirstat
+  main: qdirstat
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.qdirstat/assets/icon.png
+  title:
+    en_US: QDirStat
+  index: /
+  port_map: "7685"
+  scheme: https
+  version: "2.0.1-ls255"

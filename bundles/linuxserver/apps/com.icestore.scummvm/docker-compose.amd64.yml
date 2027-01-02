@@ -1,0 +1,48 @@
+name: scummvm
+
+services:
+  scummvm:
+    image: ghcr.io/hsinghhira/scummvm:latest@sha256:3fa77a713e76fff13f580242316496f6e8701d1ff90a00e7bbf77049665a4d72
+    container_name: scummvm
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7888"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.scummvm
+  main: scummvm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.scummvm/assets/icon.png
+  title:
+    en_US: ScummVM
+  index: /
+  port_map: "7888"
+  scheme: https
+  version: "v2026.4.0-ls48"

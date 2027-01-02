@@ -1,0 +1,53 @@
+name: audacity
+
+services:
+  audacity:
+    image: ghcr.io/hsinghhira/audacity:latest@sha256:05512fd14977c0235bdeb7fe012a5ffe628cf887b677fbe4e4de7ff017525d50
+    container_name: audacity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7690"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.audacity
+  main: audacity
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.audacity/assets/icon.png
+  title:
+    en_US: Audacity
+  index: /
+  port_map: "7690"
+  scheme: https
+  version: "4.0.2-ls297"

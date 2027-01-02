@@ -1,0 +1,50 @@
+name: clickhouse
+
+services:
+  clickhouse:
+    image: ghcr.io/hsinghhira/clickhouse:latest@sha256:916fbbcc4a0accb643582f6c300e63b0a11c9c263b5851382e1563aef76ad9b0
+    container_name: clickhouse
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      - TZ=$TZ
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=
+    ports:
+      - target: 8123
+        published: "8351"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/clickhouse
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log/clickhouse-server
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.clickhouse
+  main: clickhouse
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.clickhouse/assets/icon.png
+  title:
+    en_US: ClickHouse
+  index: /play
+  port_map: "8351"
+  scheme: http
+  version: "26.12.15.4"

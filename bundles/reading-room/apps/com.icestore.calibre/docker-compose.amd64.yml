@@ -1,0 +1,53 @@
+name: calibre
+
+services:
+  calibre:
+    image: ghcr.io/hsinghhira/calibre:latest@sha256:54cfac8218c3ae373fb19d9e1c919c1fabea5731789eb59f1d5c0f91c961bccb
+    container_name: calibre
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7696"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.calibre
+  main: calibre
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.calibre/assets/icon.png
+  title:
+    en_US: calibre
+  index: /
+  port_map: "7696"
+  scheme: https
+  version: "v9.22.0-ls441"

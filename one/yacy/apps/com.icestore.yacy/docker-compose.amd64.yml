@@ -1,0 +1,46 @@
+name: yacy
+
+services:
+  yacy:
+    image: ghcr.io/hsinghhira/yacy:latest@sha256:b3a72dc24997f6190a7c5b62de8f50ae713d24d090d392e38dc5850869518a42
+    container_name: yacy
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - YACY_ADMIN_PASSWORD=
+    ports:
+      - target: 8090
+        published: "7269"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/yacy_search_server/DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8090/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.yacy
+  main: yacy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.yacy/assets/icon.png
+  title:
+    en_US: YaCy
+  index: /
+  port_map: "7269"
+  scheme: http
+  version: "1.941"

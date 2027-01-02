@@ -1,0 +1,48 @@
+name: alf-io
+
+services:
+  alf-io:
+    image: ghcr.io/hsinghhira/alf-io:latest@sha256:fbc6fceaead5dce53182fe8d7fc3661323885e3c5149cc1e6a1e4bd4ba163ba8
+    container_name: alf-io
+    restart: unless-stopped
+    stop_grace_period: 40s
+    privileged: true
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7799
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7799"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.alf-io
+  main: alf-io
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.alf-io/assets/icon.png
+  title:
+    en_US: "alf.io"
+  index: /
+  port_map: "7799"
+  scheme: http
+  version: "2.0-M5-2609-2"

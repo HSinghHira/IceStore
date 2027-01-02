@@ -1,0 +1,46 @@
+name: norish
+
+services:
+  norish:
+    image: ghcr.io/hsinghhira/norish:latest@sha256:9ccfe59e5e4fbb67ab7ace30d10c29812737e7eee68aeb5860db9fc525c932a1
+    container_name: norish
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:6134
+    ports:
+      - target: 8080
+        published: "6134"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.norish
+  main: norish
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.norish/assets/icon.png
+  title:
+    en_US: Norish
+  index: /
+  port_map: "6134"
+  scheme: http
+  version: "v0.28.0-beta"

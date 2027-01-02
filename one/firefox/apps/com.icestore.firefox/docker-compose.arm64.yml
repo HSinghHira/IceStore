@@ -1,0 +1,48 @@
+name: firefox
+
+services:
+  firefox:
+    image: ghcr.io/hsinghhira/firefox:latest@sha256:3684879bef58a97c67e8c30a8fb3b986df2346751b44d66d1100925240f7d36d
+    container_name: firefox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7649"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.firefox
+  main: firefox
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.firefox/assets/icon.png
+  title:
+    en_US: Firefox
+  index: /
+  port_map: "7649"
+  scheme: https
+  version: "1162.0.3build1-1xtradeb1.2404.1-ls148"

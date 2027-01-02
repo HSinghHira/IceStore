@@ -1,0 +1,45 @@
+name: keeper-sh
+
+services:
+  keeper-sh:
+    image: ghcr.io/hsinghhira/keeper-sh:latest@sha256:28d4267c50514e6d9dcb9243c47b7c60f3d4297c93332ab0095811c5d561580e
+    container_name: keeper-sh
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7780
+    ports:
+      - target: 80
+        published: "7780"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.keeper-sh
+  main: keeper-sh
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.keeper-sh/assets/icon.png
+  title:
+    en_US: "Keeper.sh"
+  index: /
+  port_map: "7780"
+  scheme: http
+  version: "2.34.18"

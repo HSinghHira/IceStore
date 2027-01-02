@@ -1,0 +1,49 @@
+name: hass-configurator
+
+services:
+  hass-configurator:
+    image: causticlab/hass-configurator-docker:0.6.0
+    container_name: hass-configurator
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HC_BASEPATH=/hass-config
+      - HC_HASS_API=http://172.17.0.1:8123/api/
+      - HC_HASS_API_PASSWORD=
+      - HC_USERNAME=
+      - HC_PASSWORD=
+    ports:
+      - target: 3218
+        published: "8299"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/hass-config
+        target: /hass-config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.hass-configurator
+  main: hass-configurator
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hass-configurator/assets/icon.png
+  title:
+    en_US: HASS Configurator
+  index: /
+  port_map: "8299"
+  scheme: http
+  version: "0.6.0"

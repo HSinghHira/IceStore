@@ -1,0 +1,46 @@
+name: oracle-linux-desktop
+
+services:
+  oracle-linux-desktop:
+    image: ghcr.io/hsinghhira/oracle-linux-desktop:latest@sha256:478a7170afe64d719c3131e43a1d2b0d170c724fc98524765b5a21d4de42850d
+    container_name: oracle-linux-desktop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8161"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.oracle-linux-desktop
+  main: oracle-linux-desktop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.oracle-linux-desktop/assets/icon.png
+  title:
+    en_US: Oracle Linux Desktop
+  index: /
+  port_map: "8161"
+  scheme: https
+  version: "1.19.0"

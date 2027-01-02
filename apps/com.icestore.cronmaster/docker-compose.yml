@@ -1,0 +1,61 @@
+name: cronmaster
+
+services:
+  cronmaster:
+    image: ghcr.io/hsinghhira/cronmaster:latest
+    container_name: cronmaster
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    privileged: true
+    pid: host
+    init: true
+    environment:
+      - TZ=$TZ
+      - AUTH_PASSWORD=
+      - HOST_DATA_DIR=/DATA/AppData/$AppID/data
+      - HOST_SCRIPTS_DIR=/DATA/AppData/$AppID/scripts
+    ports:
+      - target: 3000
+        published: "7604"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/scripts
+        target: /app/scripts
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/snippets
+        target: /app/snippets
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.cronmaster
+  main: cronmaster
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cronmaster/assets/icon.png
+  title:
+    en_US: "Cronmaster"
+  index: /
+  port_map: "7604"
+  scheme: http
+  version: "2.5.1"

@@ -1,0 +1,62 @@
+name: temps
+
+services:
+  temps:
+    image: ghcr.io/hsinghhira/temps:latest@sha256:91fd3bf99f492380284ae3a11ee61a671e4f409daa78f2ecd384a362df135252
+    container_name: temps
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - ADMIN_EMAIL=CHANGEME@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "8544"
+        protocol: tcp
+      - target: 3000
+        published: "8545"
+        protocol: tcp
+      - target: 3443
+        published: "8546"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    networks:
+      - workloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/readyz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 1024M
+networks:
+  workloads:
+    name: temps-docker-workloads
+
+x-casaos:
+  id: com.icestore.temps
+  main: temps
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.temps/assets/icon.png
+  title:
+    en_US: Temps
+  index: /
+  port_map: "8544"
+  scheme: http
+  version: "0.1.0-beta.71"

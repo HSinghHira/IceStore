@@ -1,0 +1,46 @@
+name: crontab-ui
+
+services:
+  crontab-ui:
+    image: alseambusher/crontab-ui:0.4.2@sha256:aabd30803f7e9fa1632b5cc5d091a3f70845012e8c9d4d3171f0283ff5d41e0c
+    container_name: crontab-ui
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BASIC_AUTH_USER=
+      - BASIC_AUTH_PWD=
+    ports:
+      - target: 8000
+        published: "8307"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /crontab-ui/crontabs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cron
+        target: /etc/crontabs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.crontab-ui
+  main: crontab-ui
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.crontab-ui/assets/icon.png
+  title:
+    en_US: Crontab UI
+  index: /
+  port_map: "8307"
+  scheme: http
+  version: "0.4.2"

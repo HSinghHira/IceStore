@@ -1,0 +1,47 @@
+name: nexmark
+
+services:
+  nexmark:
+    image: ghcr.io/derkezorm/nexmark:0.1.2@sha256:db547252c9610ec2835a9e51984fe27b6d058da770015c262581eb90f7e18793
+    container_name: nexmark
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8646"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexmark
+  main: nexmark
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexmark/assets/icon.png
+  title:
+    en_US: nexmark
+  index: /
+  port_map: "8646"
+  scheme: http
+  version: "0.1.2"

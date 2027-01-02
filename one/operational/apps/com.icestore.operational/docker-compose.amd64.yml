@@ -1,0 +1,46 @@
+name: operational
+
+services:
+  operational:
+    image: ghcr.io/hsinghhira/operational:latest@sha256:099fd61b97ae47aa7bd4ac075ef0572c076ad0d35ef038d88a02780d53880a2c
+    container_name: operational
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:7823
+    ports:
+      - target: 80
+        published: "7823"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.operational
+  main: operational
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.operational/assets/icon.png
+  title:
+    en_US: "Operational"
+  index: /
+  port_map: "7823"
+  scheme: http
+  version: "0.4.0"

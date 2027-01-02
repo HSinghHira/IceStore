@@ -1,0 +1,48 @@
+name: thunderbird
+
+services:
+  thunderbird:
+    image: ghcr.io/hsinghhira/thunderbird:latest
+    container_name: thunderbird
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7699"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.thunderbird
+  main: thunderbird
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.thunderbird/assets/icon.png
+  title:
+    en_US: Thunderbird
+  index: /
+  port_map: "7699"
+  scheme: https
+  version: "1153.9.0build1-0ubuntu0.24.04.1mt1-ls67"

@@ -1,0 +1,50 @@
+name: calit
+
+services:
+  calit:
+    image: ghcr.io/hsinghhira/calit:latest@sha256:1585cd9c33906913ca474fc528d20f628ea020c1b6eb749ac8a77cb1f001b049
+    container_name: calit
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6137
+      - MAIL_HOST=
+      - MAIL_USERNAME=
+      - MAIL_PASSWORD=
+      - MAIL_FROM=
+    ports:
+      - target: 8080
+        published: "6137"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/q/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+x-casaos:
+  id: com.icestore.calit
+  main: calit
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.calit/assets/icon.png
+  title:
+    en_US: calit
+  index: /
+  port_map: "6137"
+  scheme: http
+  version: "1.30.0"

@@ -1,0 +1,53 @@
+name: webtop
+
+services:
+  webtop:
+    image: ghcr.io/hsinghhira/webtop:latest@sha256:08a7a64cd9a9d5605841b89d168a55b5a63826fe2c50ab80b2fe9b152484d87d
+    container_name: webtop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7848"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.webtop
+  main: webtop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.webtop/assets/icon.png
+  title:
+    en_US: Webtop
+  index: /
+  port_map: "7848"
+  scheme: https
+  version: "ubuntu-kde-86c6718f-ls201"

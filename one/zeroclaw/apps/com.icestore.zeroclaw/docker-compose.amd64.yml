@@ -1,0 +1,48 @@
+name: zeroclaw
+
+services:
+  zeroclaw:
+    image: ghcr.io/zeroclaw-labs/zeroclaw:v0.9.1@sha256:6359555cac7839bc608d05e26a78c56185d52d21782cf164969d4640fb51287e
+    container_name: zeroclaw
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - ZEROCLAW_gateway__host=0.0.0.0
+      - ZEROCLAW_gateway__allow_public_bind=true
+    ports:
+      - target: 42617
+        published: "7460"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /zeroclaw-data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "zeroclaw", "status", "--format=exit-code"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.zeroclaw
+  main: zeroclaw
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.zeroclaw/assets/icon.png
+  title:
+    en_US: "ZeroClaw"
+  index: /
+  port_map: "7460"
+  scheme: http
+  version: "v0.9.1"

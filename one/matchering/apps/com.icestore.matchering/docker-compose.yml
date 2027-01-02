@@ -1,0 +1,46 @@
+name: matchering
+
+services:
+  matchering:
+    image: sergree/matchering-web:1.0.1
+    container_name: matchering
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MGW_ALLOWED_HOST=
+    ports:
+      - target: 8360
+        published: "7585"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8360/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.matchering
+  main: matchering
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.matchering/assets/icon.png
+  title:
+    en_US: Matchering
+  index: /
+  port_map: "7585"
+  scheme: http
+  version: "1.0.1"

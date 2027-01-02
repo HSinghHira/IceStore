@@ -1,0 +1,49 @@
+name: scrutiny
+
+services:
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:v0.11.0-omnibus@sha256:424fd66ff0104cf1b5c32bd4a24e0b199ffb783afc0262a2715b15bea85b5f17
+    container_name: scrutiny
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7379"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+        read_only: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /opt/scrutiny/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/influxdb
+        target: /opt/scrutiny/influxdb
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.scrutiny
+  main: scrutiny
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.scrutiny/assets/icon.png
+  title:
+    en_US: Scrutiny
+  index: /
+  port_map: "7379"
+  scheme: http
+  version: "v0.11.0-omnibus"

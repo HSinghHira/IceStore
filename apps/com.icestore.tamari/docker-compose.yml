@@ -1,0 +1,45 @@
+name: tamari
+
+services:
+  tamari:
+    image: alexbates/tamari:1.8.1
+    container_name: tamari
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4888
+        published: "7580"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/appdata
+        target: /app/appdata
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4888/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.tamari
+  main: tamari
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tamari/assets/icon.png
+  title:
+    en_US: Tamari
+  index: /
+  port_map: "7580"
+  scheme: http
+  version: "1.8.1"

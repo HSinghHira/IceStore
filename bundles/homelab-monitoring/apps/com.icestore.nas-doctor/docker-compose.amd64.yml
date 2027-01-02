@@ -1,0 +1,62 @@
+name: nas-doctor
+
+services:
+  nas-doctor:
+    image: ghcr.io/mcdays94/nas-doctor:0.11.1@sha256:49727a4fbda5eab6c2fcd3d1e13a209f207cf92e6c7b2f123ce6765c8efd5f23
+    container_name: nas-doctor
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    pid: host
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - NAS_DOCTOR_LISTEN=:8060
+      - NAS_DOCTOR_DATA=/data
+      - NAS_DOCTOR_INTERVAL=6h
+    ports:
+      - target: 8060
+        published: "8603"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+      - type: bind
+        source: /var/log
+        target: /host/log
+        read_only: true
+      - type: bind
+        source: /DATA
+        target: /host/mnt
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8060/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nas-doctor
+  main: nas-doctor
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nas-doctor/assets/icon.png
+  title:
+    en_US: NAS Doctor
+  index: /
+  port_map: "8603"
+  scheme: http
+  version: "0.11.1"

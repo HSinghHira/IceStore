@@ -1,0 +1,48 @@
+name: signal
+
+services:
+  signal:
+    image: ghcr.io/hsinghhira/signal:latest@sha256:82ee47ef72778849e6a67f8e6574e2311b5360fb0bf9f2693074554dad1603a1
+    container_name: signal
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7855"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.signal
+  main: signal
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.signal/assets/icon.png
+  title:
+    en_US: Signal
+  index: /
+  port_map: "7855"
+  scheme: https
+  version: "8.39.3-ls123"

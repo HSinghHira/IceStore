@@ -1,0 +1,45 @@
+name: consul
+
+services:
+  consul:
+    image: hashicorp/consul:2.1.1
+    container_name: consul
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["agent", "-server", "-bootstrap-expect=1", "-ui", "-client=0.0.0.0", "-bind=0.0.0.0", "-advertise=127.0.0.1"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8500
+        published: "8352"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /consul/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /consul/config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.consul
+  main: consul
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.consul/assets/icon.png
+  title:
+    en_US: Consul
+  index: /
+  port_map: "8352"
+  scheme: http
+  version: "2.1.1"

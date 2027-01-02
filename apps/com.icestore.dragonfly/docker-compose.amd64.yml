@@ -1,0 +1,45 @@
+name: dragonfly
+
+services:
+  dragonfly:
+    image: ghcr.io/hsinghhira/dragonfly:latest@sha256:bbeda5cc4cc37468b8acfa54f741eacd88d2c3418c3c6050113f155187de08ca
+    container_name: dragonfly
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6379
+        published: "7588"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.dragonfly
+  main: dragonfly
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dragonfly/assets/icon.png
+  title:
+    en_US: Dragonfly
+  index: /
+  port_map: "7588"
+  scheme: http
+  version: "v2.2.3"

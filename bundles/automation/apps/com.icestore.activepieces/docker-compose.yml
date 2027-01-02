@@ -1,0 +1,53 @@
+name: activepieces
+
+services:
+  activepieces:
+    image: ghcr.io/hsinghhira/activepieces:latest
+    container_name: activepieces
+    restart: unless-stopped
+    stop_grace_period: 705s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - AP_FRONTEND_URL=http://localhost:7261
+      - AP_DB_TYPE=PGLITE
+      - AP_REDIS_TYPE=MEMORY
+    ports:
+      - target: 80
+        published: "7261"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /root/.activepieces
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /usr/src/app/cache
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+x-casaos:
+  id: com.icestore.activepieces
+  main: activepieces
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.activepieces/assets/icon.png
+  title:
+    en_US: Activepieces
+  index: /
+  port_map: "7261"
+  scheme: http
+  version: "0.95.0"

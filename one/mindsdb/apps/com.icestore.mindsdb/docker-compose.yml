@@ -1,0 +1,48 @@
+name: mindsdb
+
+services:
+  mindsdb:
+    image: mindsdb/mindsdb:v26.1.0
+    container_name: mindsdb
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 47334
+        published: "7284"
+        protocol: tcp
+      - target: 47335
+        published: "7285"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /root/mdb_storage
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:47334/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.mindsdb
+  main: mindsdb
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mindsdb/assets/icon.png
+  title:
+    en_US: MindsDB
+  index: /
+  port_map: "7284"
+  scheme: http
+  version: "v26.1.0"

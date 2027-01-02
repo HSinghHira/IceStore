@@ -1,0 +1,53 @@
+name: unifi-network-application
+
+services:
+  unifi-network-application:
+    image: ghcr.io/hsinghhira/unifi-network-application:latest@sha256:fb1f4ce97f751acdf6c897d0333cf6807a3e10819b325dd54fe9707e8bfcde3e
+    container_name: unifi-network-application
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8538
+        published: "8538"
+        protocol: tcp
+      - target: 8539
+        published: "8539"
+        protocol: tcp
+      - target: 8540
+        published: "8540"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsSk", "-o", "/dev/null", "https://127.0.0.1:8538/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.unifi-network-application
+  main: unifi-network-application
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.unifi-network-application/assets/icon.png
+  title:
+    en_US: "UniFi Network Application"
+  index: /
+  port_map: "8538"
+  scheme: https
+  version: "10.6.111-ls161"

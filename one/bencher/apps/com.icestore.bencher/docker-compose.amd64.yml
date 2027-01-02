@@ -1,0 +1,66 @@
+name: bencher
+
+services:
+  bencher:
+    image: ghcr.io/bencherdev/bencher-console:v0.6.25@sha256:c199e40879f0ec5f7c12d2de852940ec59250115f184c78e86537e07d353f23d
+    container_name: bencher
+    depends_on:
+      - bencher-api
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - INTERNAL_API_URL=http://bencher-api:6610
+    ports:
+      - target: 3000
+        published: "8457"
+        protocol: tcp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+  bencher-api:
+    image: ghcr.io/bencherdev/bencher-api:v0.6.25@sha256:821cbdab77cc23da5093e12b12e4dbe9370de33910d3235c9e6421143762af28
+    container_name: bencher-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      - TZ=$TZ
+      - INTERNAL_CONSOLE_URL=http://bencher:3000
+    ports:
+      - target: 6610
+        published: "8458"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/bencher
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/bencher/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.bencher
+  main: bencher
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bencher/assets/icon.png
+  title:
+    en_US: Bencher
+  index: /
+  port_map: "8457"
+  scheme: http
+  version: "v0.6.25"

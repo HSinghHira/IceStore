@@ -1,0 +1,52 @@
+name: sickgear
+
+services:
+  sickgear:
+    image: lscr.io/linuxserver/sickgear:release_3.38.9-ls374@sha256:2db227d43282ad482bdae460d47025c4f9db8d068c978188511575523ad125fa
+    container_name: sickgear
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8081
+        published: "7631"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8081/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.sickgear
+  main: sickgear
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sickgear/assets/icon.png
+  title:
+    en_US: SickGear
+  index: /
+  port_map: "7631"
+  scheme: http
+  version: "release_3.38.9-ls374"

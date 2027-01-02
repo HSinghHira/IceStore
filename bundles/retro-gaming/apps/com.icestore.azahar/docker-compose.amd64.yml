@@ -1,0 +1,48 @@
+name: azahar
+
+services:
+  azahar:
+    image: ghcr.io/hsinghhira/azahar:latest@sha256:35288430845726f1360637947701053c0c2a24b0a5b6bdb7c24ba00d584095f7
+    container_name: azahar
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7890"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.azahar
+  main: azahar
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.azahar/assets/icon.png
+  title:
+    en_US: Azahar
+  index: /
+  port_map: "7890"
+  scheme: https
+  version: "2127.1.1-ls57"

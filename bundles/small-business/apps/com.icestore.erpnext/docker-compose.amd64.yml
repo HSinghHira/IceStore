@@ -1,0 +1,55 @@
+name: erpnext
+
+services:
+  erpnext:
+    image: ghcr.io/hsinghhira/erpnext:latest@sha256:6ab331e0920206665d1274d2a0795e709cecf4dac00e1a34b532f381f07373a8
+    container_name: erpnext
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7494"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /home/frappe/frappe-bench/sites
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /home/frappe/frappe-bench/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/api/method/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.erpnext
+  main: erpnext
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.erpnext/assets/icon.png
+  title:
+    en_US: "ERPNext"
+  index: /
+  port_map: "7494"
+  scheme: http
+  version: "v16.64.2"

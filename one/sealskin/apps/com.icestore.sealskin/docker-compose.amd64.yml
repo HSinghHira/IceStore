@@ -1,0 +1,52 @@
+name: sealskin
+
+services:
+  sealskin:
+    image: lscr.io/linuxserver/sealskin:0.6.1-ls82@sha256:789ad47e77deb3eb3f440627c7c7a0a9c75b97e29fd6ff5e67b101d536d4bb51
+    container_name: sealskin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8443
+        published: "8534"
+        protocol: tcp
+      - target: 8000
+        published: "8535"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.sealskin
+  main: sealskin
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sealskin/assets/icon.png
+  title:
+    en_US: "SealSkin"
+  index: /
+  port_map: "8534"
+  scheme: https
+  version: "0.6.1-ls82"

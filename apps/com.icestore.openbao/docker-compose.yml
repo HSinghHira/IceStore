@@ -1,0 +1,45 @@
+name: openbao
+
+services:
+  openbao:
+    image: ghcr.io/hsinghhira/openbao:latest
+    container_name: openbao
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8200
+        published: "7996"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /openbao/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8200/v1/sys/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.openbao
+  main: openbao
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openbao/assets/icon.png
+  title:
+    en_US: OpenBao
+  index: /
+  port_map: "7996"
+  scheme: http
+  version: "2.7.4"

@@ -1,0 +1,47 @@
+name: xbackbone
+
+services:
+  xbackbone:
+    image: lscr.io/linuxserver/xbackbone:3.8.4-ls257@sha256:57c5c7c2c64d4ac205e23cb0a5fbca25bdf31531aaff0b9351577a7bc099d8bf
+    container_name: xbackbone
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7638"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.xbackbone
+  main: xbackbone
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.xbackbone/assets/icon.png
+  title:
+    en_US: XBackBone
+  index: /
+  port_map: "7638"
+  scheme: http
+  version: "3.8.4-ls257"

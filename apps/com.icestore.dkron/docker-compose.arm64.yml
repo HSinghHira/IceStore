@@ -1,0 +1,40 @@
+name: dkron
+
+services:
+  dkron:
+    image: dkron/dkron:v3.1.11
+    container_name: dkron
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command: ["agent", "--server", "--bootstrap-expect=1", "--data-dir=/dkron.data", "--node-name=dkron"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "8267"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /dkron.data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.dkron
+  main: dkron
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dkron/assets/icon.png
+  title:
+    en_US: Dkron
+  index: /ui
+  port_map: "8267"
+  scheme: http
+  version: "v3.1.11"

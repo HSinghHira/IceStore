@@ -1,0 +1,46 @@
+name: gocron
+
+services:
+  gocron:
+    image: ghcr.io/flohoss/gocron:2026.12.4@sha256:30a288eae04416254c4dd4302cd99bc65309efc4ed4d8f5500ee3de0154726e4
+    container_name: gocron
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - GC_TIME_ZONE=$TZ
+    ports:
+      - target: 8156
+        published: "7586"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8156/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.gocron
+  main: gocron
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gocron/assets/icon.png
+  title:
+    en_US: GoCron
+  index: /
+  port_map: "7586"
+  scheme: http
+  version: "2026.12.4"

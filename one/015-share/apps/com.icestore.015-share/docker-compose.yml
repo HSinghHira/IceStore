@@ -1,0 +1,46 @@
+name: 015-share
+
+services:
+  015-share:
+    image: ghcr.io/hsinghhira/015-share:latest
+    container_name: 015-share
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7491
+    ports:
+      - target: 80
+        published: "7491"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.015-share
+  main: 015-share
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.015-share/assets/icon.png
+  title:
+    en_US: "015"
+  index: /
+  port_map: "7491"
+  scheme: http
+  version: "0.17.0"

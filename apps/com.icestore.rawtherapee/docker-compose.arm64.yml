@@ -1,0 +1,53 @@
+name: rawtherapee
+
+services:
+  rawtherapee:
+    image: ghcr.io/hsinghhira/rawtherapee:latest@sha256:4bc9dfacbfc754de0d7d46a9a040fff0e34f66633d765415286375b008133cfd
+    container_name: rawtherapee
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7858"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.rawtherapee
+  main: rawtherapee
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rawtherapee/assets/icon.png
+  title:
+    en_US: RawTherapee
+  index: /
+  port_map: "7858"
+  scheme: https
+  version: "5.13-ls118"

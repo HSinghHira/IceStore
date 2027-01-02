@@ -1,0 +1,45 @@
+name: openclaw
+
+services:
+  openclaw:
+    image: ghcr.io/hsinghhira/openclaw:latest@sha256:a37a6c8514adee9a3de6a606c546c367d16def297d7e31b32d8b7611deb7c7a5
+    container_name: openclaw
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 18789
+        published: "7484"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /home/node/.openclaw
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "/app/dist/docker-healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.openclaw
+  main: openclaw
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openclaw/assets/icon.png
+  title:
+    en_US: "OpenClaw"
+  index: /
+  port_map: "7484"
+  scheme: http
+  version: "2026.12.27"

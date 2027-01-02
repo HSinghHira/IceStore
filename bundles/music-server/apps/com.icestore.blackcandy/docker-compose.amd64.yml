@@ -1,0 +1,51 @@
+name: blackcandy
+
+services:
+  blackcandy:
+    image: ghcr.io/hsinghhira/blackcandy:latest@sha256:d350c6505cd64ed1a4ea31cf7c7291fd8cdebbdd028f5dcfc802a02ba41cf913
+    container_name: blackcandy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MEDIA_PATH=/media
+    ports:
+      - target: 80
+        published: "7589"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /rails/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Music
+        target: /media
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/sessions/new"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.blackcandy
+  main: blackcandy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.blackcandy/assets/icon.png
+  title:
+    en_US: Black Candy
+  index: /
+  port_map: "7589"
+  scheme: http
+  version: "3.2.2"

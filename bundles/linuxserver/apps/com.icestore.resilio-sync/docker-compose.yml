@@ -1,0 +1,58 @@
+name: resilio-sync
+
+services:
+  resilio-sync:
+    image: lscr.io/linuxserver/resilio-sync:3.1.2.1076-1-ls273
+    container_name: resilio-sync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8888
+        published: "7635"
+        protocol: tcp
+      - target: 7642
+        published: "7642"
+        protocol: tcp
+      - target: 7642
+        published: "7642"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /sync
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8888/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.resilio-sync
+  main: resilio-sync
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.resilio-sync/assets/icon.png
+  title:
+    en_US: Resilio Sync
+  index: /gui/
+  port_map: "7635"
+  scheme: http
+  version: "3.1.2.1076-1-ls273"

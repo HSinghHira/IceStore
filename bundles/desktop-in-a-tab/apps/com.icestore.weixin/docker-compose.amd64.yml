@@ -1,0 +1,48 @@
+name: weixin
+
+services:
+  weixin:
+    image: ghcr.io/hsinghhira/weixin:latest@sha256:5f6adb0a4d5c45f1b847ec6872e1c0235364747ab0a1340db8ce92dca1327f6d
+    container_name: weixin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8517"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.weixin
+  main: weixin
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.weixin/assets/icon.png
+  title:
+    en_US: Weixin
+  index: /
+  port_map: "8517"
+  scheme: https
+  version: "293fa0bd-ls60"

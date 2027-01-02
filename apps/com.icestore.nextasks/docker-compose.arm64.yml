@@ -1,0 +1,47 @@
+name: nextasks
+
+services:
+  nextasks:
+    image: ghcr.io/derkezorm/nextasks:0.20.0@sha256:7c652da3b3d108adc2d36e43ae675522962b202759726e1b95824ffa9695ebb7
+    container_name: nextasks
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8653"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nextasks
+  main: nextasks
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nextasks/assets/icon.png
+  title:
+    en_US: nextasks
+  index: /
+  port_map: "8653"
+  scheme: http
+  version: "0.20.0"

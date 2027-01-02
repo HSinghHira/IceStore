@@ -1,0 +1,45 @@
+name: documize
+
+services:
+  documize:
+    image: ghcr.io/hsinghhira/documize:latest@sha256:fb7cfbfab4e287d0bdc07c52e80fd86ae0868de83396094982e09e248d6bddd8
+    container_name: documize
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7492"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.documize
+  main: documize
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.documize/assets/icon.png
+  title:
+    en_US: "Documize"
+  index: /
+  port_map: "7492"
+  scheme: http
+  version: "v5.14.0"

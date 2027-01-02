@@ -1,0 +1,48 @@
+name: piper
+
+services:
+  piper:
+    image: lscr.io/linuxserver/piper:2.5.7-ls149@sha256:03018b658f479f23b8a9ac484ba1985f0c965db580ee37355a61f0a3cddea64b
+    container_name: piper
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PIPER_VOICE=en_US-lessac-medium
+    ports:
+      - target: 10200
+        published: "8524"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/10200' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.piper
+  main: piper
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.piper/assets/icon.png
+  title:
+    en_US: "Piper"
+  index: /
+  port_map: "8524"
+  scheme: http
+  version: "2.5.7-ls149"

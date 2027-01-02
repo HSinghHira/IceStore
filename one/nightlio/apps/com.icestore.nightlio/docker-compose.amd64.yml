@@ -1,0 +1,45 @@
+name: nightlio
+
+services:
+  nightlio:
+    image: ghcr.io/hsinghhira/nightlio:latest@sha256:e0c63d5eca94b8b0ed3472cc362d1b671507c862be7133921f44bf79784d9b2c
+    container_name: nightlio
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7914"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+x-casaos:
+  id: com.icestore.nightlio
+  main: nightlio
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nightlio/assets/icon.png
+  title:
+    en_US: "Nightlio"
+  index: /
+  port_map: "7914"
+  scheme: http
+  version: "0.1.7"

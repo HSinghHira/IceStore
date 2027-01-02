@@ -1,0 +1,52 @@
+name: bazarr
+
+services:
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:v1.6.3-ls379@sha256:91facbdfb3c9d7c2a85bea5d3c1e6240ffc28e2779f5bcb175ce0c0dc90a9a56
+    container_name: bazarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 6767
+        published: "7625"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:6767/api/system/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.bazarr
+  main: bazarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.bazarr/assets/icon.png
+  title:
+    en_US: Bazarr
+  index: /
+  port_map: "7625"
+  scheme: http
+  version: "v1.6.3-ls379"

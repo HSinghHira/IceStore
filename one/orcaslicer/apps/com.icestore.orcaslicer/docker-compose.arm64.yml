@@ -1,0 +1,53 @@
+name: orcaslicer
+
+services:
+  orcaslicer:
+    image: ghcr.io/hsinghhira/orcaslicer:latest@sha256:6ec40c90c7d9daae3ef967aec9e48b2dab3a3a1b1961287e6ab56b552e711f12
+    container_name: orcaslicer
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7688"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.orcaslicer
+  main: orcaslicer
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.orcaslicer/assets/icon.png
+  title:
+    en_US: OrcaSlicer
+  index: /
+  port_map: "7688"
+  scheme: https
+  version: "v2.5.5-ls62"

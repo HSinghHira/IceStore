@@ -1,0 +1,52 @@
+name: ezbookkeeping
+
+services:
+  ezbookkeeping:
+    image: ghcr.io/hsinghhira/ezbookkeeping:latest@sha256:6120f9eb8a8341b4b56c479e5d96eef36d8b94bde5757f4ca25a422f9c640afc
+    container_name: ezbookkeeping
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7197"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /ezbookkeeping/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /ezbookkeeping/storage
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/log
+        target: /ezbookkeeping/log
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz.json"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.ezbookkeeping
+  main: ezbookkeeping
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ezbookkeeping/assets/icon.png
+  title:
+    en_US: "ezBookkeeping"
+  index: /
+  port_map: "7197"
+  scheme: http
+  version: "2.2.0"

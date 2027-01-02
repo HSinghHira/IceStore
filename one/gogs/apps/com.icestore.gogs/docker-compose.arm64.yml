@@ -1,0 +1,48 @@
+name: gogs
+
+services:
+  gogs:
+    image: ghcr.io/hsinghhira/gogs:latest@sha256:ab69f97d78361a144306af2a57a80641f28c4adde88e854136f73bb0b65763f5
+    container_name: gogs
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7024"
+        protocol: tcp
+      - target: 2222
+        published: "7025"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.gogs
+  main: gogs
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gogs/assets/icon.png
+  title:
+    en_US: Gogs
+  index: /
+  port_map: "7024"
+  scheme: http
+  version: "next-0.14.4"

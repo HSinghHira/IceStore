@@ -1,0 +1,41 @@
+name: fmd-server
+
+services:
+  fmd-server:
+    image: registry.gitlab.com/fmd-foss/fmd-server:0.17.1@sha256:6b64899a387daceaf6eeeaf0766108eadd618f11c96072ed7da4cc0bb9008d19
+    container_name: fmd-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - FMD_METRICSADDRPORT=127.0.0.1:9100
+    ports:
+      - target: 8080
+        published: "8186"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /var/lib/fmd-server/db
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.fmd-server
+  main: fmd-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fmd-server/assets/icon.png
+  title:
+    en_US: FMD Server
+  index: /
+  port_map: "8186"
+  scheme: http
+  version: "0.17.1"

@@ -1,0 +1,52 @@
+name: wg-easy
+
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15.5.0@sha256:709d053b19ecf1deca376e62f6f71c660f2147ed9cdf3175c77177265f0cd291
+    container_name: wg-easy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - TZ=$TZ
+      - INSECURE=true
+      - DISABLE_IPV6=true
+    ports:
+      - target: 51821
+        published: "7061"
+        protocol: tcp
+      - target: 7060
+        published: "7060"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/wireguard
+        target: /etc/wireguard
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /lib/modules
+        target: /lib/modules
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.wg-easy
+  main: wg-easy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wg-easy/assets/icon.png
+  title:
+    en_US: "wg-easy"
+  index: /
+  port_map: "7061"
+  scheme: http
+  version: "15.5.0"

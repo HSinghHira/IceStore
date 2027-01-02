@@ -1,0 +1,46 @@
+name: kong
+
+services:
+  kong:
+    image: ghcr.io/hsinghhira/kong:latest@sha256:73f8c69b236a59d8b7174bd4b386d4b9e5f175219e55813314d70f3995850eb3
+    container_name: kong
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - KONG_ADMIN_GUI_API_URL=http://CHANGEME_LAN_IP:7762
+    ports:
+      - target: 8002
+        published: "7761"
+        protocol: tcp
+      - target: 8001
+        published: "7762"
+        protocol: tcp
+      - target: 8000
+        published: "7763"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.kong
+  main: kong
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kong/assets/icon.png
+  title:
+    en_US: "Kong Gateway"
+  index: /
+  port_map: "7761"
+  scheme: http
+  version: "3.9.5"

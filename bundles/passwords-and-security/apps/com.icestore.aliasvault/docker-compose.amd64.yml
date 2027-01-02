@@ -1,0 +1,61 @@
+name: aliasvault
+
+services:
+  aliasvault:
+    image: ghcr.io/aliasvault/aliasvault:0.33.1@sha256:44d0d897ad95155d51475c5ab2e7685c263e905aa662093a0aea745500b9b538
+    container_name: aliasvault
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 443
+        published: "7709"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/database
+        target: /database
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/secrets
+        target: /secrets
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsk"
+        - "-o"
+        - "/dev/null"
+        - "https://127.0.0.1/api"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.aliasvault
+  main: aliasvault
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.aliasvault/assets/icon.png
+  title:
+    en_US: "AliasVault"
+  index: /
+  port_map: "7709"
+  scheme: https
+  version: "0.33.1"

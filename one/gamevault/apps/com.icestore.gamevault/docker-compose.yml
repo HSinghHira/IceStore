@@ -1,0 +1,53 @@
+name: gamevault
+
+services:
+  gamevault:
+    image: ghcr.io/hsinghhira/gamevault:latest
+    container_name: gamevault
+    restart: unless-stopped
+    stop_grace_period: 90s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://localhost:6149
+    ports:
+      - target: 8080
+        published: "6149"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /files
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.25"
+          memory: 384M
+x-casaos:
+  id: com.icestore.gamevault
+  main: gamevault
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.gamevault/assets/icon.png
+  title:
+    en_US: GameVault
+  index: /
+  port_map: "6149"
+  scheme: http
+  version: "17.2.0"

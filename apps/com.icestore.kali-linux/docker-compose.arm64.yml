@@ -1,0 +1,46 @@
+name: kali-linux
+
+services:
+  kali-linux:
+    image: ghcr.io/hsinghhira/kali-linux:latest@sha256:1ac0c3ae3f17504af06ad6381c6bd082d9ca96957e97a5de80e1c75e366f4458
+    container_name: kali-linux
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8157"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.kali-linux
+  main: kali-linux
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kali-linux/assets/icon.png
+  title:
+    en_US: Kali Linux Desktop
+  index: /
+  port_map: "8157"
+  scheme: https
+  version: "1.19.0"

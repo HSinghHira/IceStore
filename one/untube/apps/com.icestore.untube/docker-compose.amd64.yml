@@ -1,0 +1,59 @@
+name: untube
+
+services:
+  untube:
+    image: ghcr.io/tomfriart/untube:4.10.4@sha256:79e5e2afcaa0c945cfe9f47d23e0953a4c943f33e8616ba8894ba6eb55c2f330
+    container_name: untube
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - UMASK=0022
+    ports:
+      - target: 80
+        published: "8700"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/YouTube
+        target: /app/downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Movies
+        target: /media/films
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/TV Shows
+        target: /media/series
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.untube
+  main: untube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.untube/assets/icon.png
+  title:
+    en_US: UnTube
+  index: /
+  port_map: "8700"
+  scheme: http
+  version: "4.10.4"

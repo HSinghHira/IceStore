@@ -1,0 +1,67 @@
+name: readmeabook
+
+services:
+  readmeabook:
+    image: ghcr.io/kikootwo/readmeabook:1.4.0@sha256:73734a94bc8357ab22eadeeee41c67159a89d295295f4ab15d684389c9c0e338
+    container_name: readmeabook
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8723
+    ports:
+      - target: 3030
+        published: "8723"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/pgdata
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/redis
+        target: /var/lib/redis
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /app/cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads
+        target: /downloads
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Audiobooks
+        target: /media
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.readmeabook
+  main: readmeabook
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.readmeabook/assets/icon.png
+  title:
+    en_US: ReadMeABook
+  index: /
+  port_map: "8723"
+  scheme: http
+  version: "1.4.0"

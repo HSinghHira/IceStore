@@ -1,0 +1,46 @@
+name: tor-browser
+
+services:
+  tor-browser:
+    image: ghcr.io/hsinghhira/tor-browser:latest@sha256:0d00e3bcc96e454f1eaef1c6aac1bca32d8ff581eddcaffe9e103379b2e3f0b6
+    container_name: tor-browser
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8153"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.tor-browser
+  main: tor-browser
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.tor-browser/assets/icon.png
+  title:
+    en_US: Tor Browser
+  index: /
+  port_map: "8153"
+  scheme: https
+  version: "1.19.0"

@@ -1,0 +1,62 @@
+name: mautic
+
+services:
+  mautic:
+    image: ghcr.io/hsinghhira/mautic:latest@sha256:42bd4b93793134d8d5fe0fad9ba05e99c1fe048b611d35a26f0990f46a4724d3
+    container_name: mautic
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7790
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 80
+        published: "7790"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /var/www/html/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /var/www/html/docroot/media/files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/images
+        target: /var/www/html/docroot/media/images
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/www/html/var/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.mautic
+  main: mautic
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mautic/assets/icon.png
+  title:
+    en_US: "Mautic"
+  index: /
+  port_map: "7790"
+  scheme: http
+  version: "7.2.4-apache"

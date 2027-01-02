@@ -1,0 +1,50 @@
+name: youtube-dl-server
+
+services:
+  youtube-dl-server:
+    image: nbr23/youtube-dl-server:1.6.0-yt-dlp
+    container_name: youtube-dl-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7549"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app_config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads/youtube-dl-server
+        target: /youtube-dl
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.youtube-dl-server
+  main: youtube-dl-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.youtube-dl-server/assets/icon.png
+  title:
+    en_US: youtube-dl-server
+  index: /
+  port_map: "7549"
+  scheme: http
+  version: "1.6.0-yt-dlp"

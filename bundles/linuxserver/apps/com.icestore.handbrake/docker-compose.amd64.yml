@@ -1,0 +1,48 @@
+name: handbrake
+
+services:
+  handbrake:
+    image: ghcr.io/hsinghhira/handbrake:latest@sha256:3500055220612ea947d2954b70d5f78d12b00c4cbbb5577568c3fc3a285fa672
+    container_name: handbrake
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7895"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.handbrake
+  main: handbrake
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.handbrake/assets/icon.png
+  title:
+    en_US: HandBrake
+  index: /
+  port_map: "7895"
+  scheme: https
+  version: "1.12.0-ls60"

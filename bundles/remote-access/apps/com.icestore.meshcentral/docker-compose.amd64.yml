@@ -1,0 +1,51 @@
+name: meshcentral
+
+services:
+  meshcentral:
+    image: ghcr.io/ylianst/meshcentral:1.3.3@sha256:abe8ad9546203d75bacfa46e6586f1c587274a06a1bbfa6a3ababc6d99f16109
+    container_name: meshcentral
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - HOSTNAME=CHANGEME_LAN_IP
+      - PORT=7708
+    ports:
+      - target: 7708
+        published: "7708"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/meshcentral/meshcentral-data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/files
+        target: /opt/meshcentral/meshcentral-files
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /opt/meshcentral/meshcentral-backups
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.meshcentral
+  main: meshcentral
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.meshcentral/assets/icon.png
+  title:
+    en_US: "MeshCentral"
+  index: /
+  port_map: "7708"
+  scheme: https
+  version: "1.3.3"

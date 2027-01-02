@@ -1,0 +1,47 @@
+name: adguardhome-sync
+
+services:
+  adguardhome-sync:
+    image: lscr.io/linuxserver/adguardhome-sync:v0.10.4-ls188@sha256:1d39bb96cfd65e9c7a0b22e8fd81f11631465a969b4bc303cb41a6ccee5efe16
+    container_name: adguardhome-sync
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8511"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.adguardhome-sync
+  main: adguardhome-sync
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.adguardhome-sync/assets/icon.png
+  title:
+    en_US: "AdGuard Home Sync"
+  index: /
+  port_map: "8511"
+  scheme: http
+  version: "v0.10.4-ls188"

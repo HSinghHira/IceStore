@@ -1,0 +1,46 @@
+name: unity-hub
+
+services:
+  unity-hub:
+    image: ghcr.io/hsinghhira/unity-hub:latest@sha256:1f4e4fd2b282de673024905611d698c607dbb687d3b927497e19948a53656f55
+    container_name: unity-hub
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8154"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.unity-hub
+  main: unity-hub
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.unity-hub/assets/icon.png
+  title:
+    en_US: Unity Hub
+  index: /
+  port_map: "8154"
+  scheme: https
+  version: "1.19.0"

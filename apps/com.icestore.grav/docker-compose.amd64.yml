@@ -1,0 +1,47 @@
+name: grav
+
+services:
+  grav:
+    image: lscr.io/linuxserver/grav:2.2.50-ls312@sha256:f36407c145cd67934f2e9eac7f982dffc12c79a433ca719f764f6dbfd5396967
+    container_name: grav
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 80
+        published: "7637"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.grav
+  main: grav
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.grav/assets/icon.png
+  title:
+    en_US: Grav
+  index: /
+  port_map: "7637"
+  scheme: http
+  version: "2.2.50-ls312"

@@ -1,0 +1,45 @@
+name: planning-poker
+
+services:
+  planning-poker:
+    image: axeleroy/self-host-planning-poker:1.2.1@sha256:6b0bff92162e5686a15f3c9291f8bfb5dc3d61943dc6b3a534b81f73abcae183
+    container_name: planning-poker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "8557"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.planning-poker
+  main: planning-poker
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.planning-poker/assets/icon.png
+  title:
+    en_US: Planning Poker
+  index: /
+  port_map: "8557"
+  scheme: http
+  version: "1.2.1"

@@ -1,0 +1,48 @@
+name: mkvpriority
+
+services:
+  mkvpriority:
+    image: ghcr.io/kennethsible/mkvpriority:2.4.0
+    container_name: mkvpriority
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MKVPRIORITY_WEBHOOK_PORT=8080
+      - MKVPRIORITY_CRON_SCHEDULE=@daily
+      - MKVPRIORITY_CRON_TARGET_PATHS=/media
+      - MKVPRIORITY_CRON_TIMEZONE=$TZ
+      - MKVPRIORITY_ARGUMENTS=--archive /config/archive.db
+    ports:
+      - target: 8080
+        published: "8406"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.mkvpriority
+  main: mkvpriority
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mkvpriority/assets/icon.png
+  title:
+    en_US: MKVPriority
+  index: /
+  port_map: "8406"
+  scheme: http
+  version: "2.4.0"

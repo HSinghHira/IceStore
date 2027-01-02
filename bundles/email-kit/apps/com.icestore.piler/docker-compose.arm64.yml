@@ -1,0 +1,56 @@
+name: piler
+
+services:
+  piler:
+    image: ghcr.io/hsinghhira/piler:latest@sha256:9b2682944c304c257d52982e14e426cea11ea9cefce20a387c4bdef2afa4998f
+    container_name: piler
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7671
+    ports:
+      - target: 8080
+        published: "7671"
+        protocol: tcp
+      - target: 25
+        published: "7672"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.piler
+  main: piler
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.piler/assets/icon.png
+  title:
+    en_US: Piler
+  index: /
+  port_map: "7671"
+  scheme: http
+  version: "1.4.9"

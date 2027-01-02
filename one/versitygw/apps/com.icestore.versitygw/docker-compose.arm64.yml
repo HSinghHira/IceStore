@@ -1,0 +1,51 @@
+name: versitygw
+
+services:
+  versitygw:
+    image: ghcr.io/hsinghhira/versitygw:latest@sha256:5f9665663560dea40d4cf91854f38f46e0ec9f7e8530b277d415977b87e75b07
+    container_name: versitygw
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7109
+        published: "7109"
+        protocol: tcp
+      - target: 7110
+        published: "7110"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/iam
+        target: /iam
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:7109/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 64M
+x-casaos:
+  id: com.icestore.versitygw
+  main: versitygw
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.versitygw/assets/icon.png
+  title:
+    en_US: "Versity S3 Gateway"
+  index: /
+  port_map: "7109"
+  scheme: http
+  version: "v1.12.0"

@@ -1,0 +1,45 @@
+name: openhands
+
+services:
+  openhands:
+    image: ghcr.io/hsinghhira/openhands:latest@sha256:1f1a11a30c3b100da31d6474cf2984ddacfcb09e283e9cb36fc5d1dda7a2cdbb
+    container_name: openhands
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true
+    ports:
+      - target: 8000
+        published: "8415"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/state
+        target: /home/openhands/.openhands
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/projects
+        target: /projects
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.openhands
+  main: openhands
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.openhands/assets/icon.png
+  title:
+    en_US: OpenHands Agent Canvas
+  index: /canvas
+  port_map: "8415"
+  scheme: http
+  version: "1.60.1"

@@ -1,0 +1,54 @@
+name: kite
+
+services:
+  kite:
+    image: ghcr.io/hsinghhira/kite:latest@sha256:7ccf5ad6e5b140fa0d9cace7b65da8e1a3f885f0b2368a53d6ce2bd9cc71cbd0
+    container_name: kite
+    restart: unless-stopped
+    stop_grace_period: 60s
+    privileged: true
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8425
+      - KITE_DISCORD__CLIENT_ID=CHANGEME
+      - KITE_DISCORD__CLIENT_SECRET=CHANGEME
+    ports:
+      - target: 8080
+        published: "8425"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.kite
+  main: kite
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kite/assets/icon.png
+  title:
+    en_US: "Kite"
+  index: /
+  port_map: "8425"
+  scheme: http
+  version: "v0.14.0"

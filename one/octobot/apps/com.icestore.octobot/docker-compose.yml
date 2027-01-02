@@ -1,0 +1,66 @@
+name: octobot
+
+services:
+  octobot:
+    image: drakkarsoftware/octobot:3.0.0
+    container_name: octobot
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5001
+        published: "7706"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/user
+        target: /octobot/user
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/tentacles
+        target: /octobot/tentacles
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /octobot/logs
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backtesting
+        target: /octobot/backtesting
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:5001"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1024M
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.octobot
+  main: octobot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.octobot/assets/icon.png
+  title:
+    en_US: "OctoBot"
+  index: /
+  port_map: "7706"
+  scheme: http
+  version: "3.0.0"

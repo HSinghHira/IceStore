@@ -1,0 +1,48 @@
+name: hishtory-server
+
+services:
+  hishtory-server:
+    image: lscr.io/linuxserver/hishtory-server:v0.335-ls173@sha256:593b48dfa3e2b46a89cd6a4b478018ac8ddac5799b8796b19980526f4deab804
+    container_name: hishtory-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HISHTORY_SQLITE_DB=/config/hishtory.db
+    ports:
+      - target: 8080
+        published: "8520"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.hishtory-server
+  main: hishtory-server
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hishtory-server/assets/icon.png
+  title:
+    en_US: "hiSHtory Server"
+  index: /
+  port_map: "8520"
+  scheme: http
+  version: "v0.335-ls173"

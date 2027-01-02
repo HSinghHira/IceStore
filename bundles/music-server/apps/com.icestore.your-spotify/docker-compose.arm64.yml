@@ -1,0 +1,50 @@
+name: your-spotify
+
+services:
+  your-spotify:
+    image: ghcr.io/hsinghhira/your-spotify:latest@sha256:09a592034b0a42fb0211fb00e62a140a6818ce32ee686027d582e7a3cd7a2347
+    container_name: your-spotify
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:8541
+      - SPOTIFY_PUBLIC=
+      - SPOTIFY_SECRET=
+    ports:
+      - target: 80
+        published: "8541"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.your-spotify
+  main: your-spotify
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.your-spotify/assets/icon.png
+  title:
+    en_US: "Your Spotify"
+  index: /
+  port_map: "8541"
+  scheme: http
+  version: "1.20.0-ls179"

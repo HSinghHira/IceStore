@@ -1,0 +1,54 @@
+name: silo
+
+services:
+  silo:
+    image: ghcr.io/hsinghhira/silo:latest@sha256:5bd13635cafb72c3631ff22e12b68fc13097dfdc3c3830127d0ba30063dbc495
+    container_name: silo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MINIO_ROOT_USER=admin
+      - MINIO_VOLUMES=/data
+      - MINIO_ADDRESS=:9000
+      - MINIO_CONSOLE_ADDRESS=:9001
+      - HOME=/tmp
+    ports:
+      - target: 9001
+        published: "8693"
+        protocol: tcp
+      - target: 9000
+        published: "8694"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.silo
+  main: silo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.silo/assets/icon.png
+  title:
+    en_US: Silo
+  index: /
+  port_map: "8693"
+  scheme: http
+  version: "RELEASE.2027-01-01T00-00-00Z"

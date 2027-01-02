@@ -1,0 +1,46 @@
+name: suitecrm
+
+services:
+  suitecrm:
+    image: ghcr.io/hsinghhira/suitecrm:latest@sha256:bdf9e54c1d08c795d1bbd7f4bda790baed9e1512d8855e7e74679ae6495d0ed4
+    container_name: suitecrm
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7533
+    ports:
+      - target: 8080
+        published: "7533"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.suitecrm
+  main: suitecrm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.suitecrm/assets/icon.png
+  title:
+    en_US: "SuiteCRM"
+  index: /
+  port_map: "7533"
+  scheme: http
+  version: "8.10.4"

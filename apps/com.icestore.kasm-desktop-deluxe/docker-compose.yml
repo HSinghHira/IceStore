@@ -1,0 +1,46 @@
+name: kasm-desktop-deluxe
+
+services:
+  kasm-desktop-deluxe:
+    image: ghcr.io/hsinghhira/kasm-desktop-deluxe:latest
+    container_name: kasm-desktop-deluxe
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8168"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 8G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.kasm-desktop-deluxe
+  main: kasm-desktop-deluxe
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kasm-desktop-deluxe/assets/icon.png
+  title:
+    en_US: Kasm Desktop Deluxe
+  index: /
+  port_map: "8168"
+  scheme: https
+  version: "1.19.0"

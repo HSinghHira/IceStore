@@ -1,0 +1,54 @@
+name: ganymede
+
+services:
+  ganymede:
+    image: ghcr.io/hsinghhira/ganymede:latest@sha256:e317c50e43967d5dac67454cb41d26b4220325e22ab1bd3db22c769cdf7a382a
+    container_name: ganymede
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - TWITCH_CLIENT_ID=CHANGEME
+      - TWITCH_CLIENT_SECRET=
+    ports:
+      - target: 4000
+        published: "7658"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Ganymede
+        target: /data/videos
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "4.00"
+          memory: 4096M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.ganymede
+  main: ganymede
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ganymede/assets/icon.png
+  title:
+    en_US: "Ganymede"
+  index: /
+  port_map: "7658"
+  scheme: http
+  version: "5.1.1"

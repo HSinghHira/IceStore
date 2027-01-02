@@ -1,0 +1,50 @@
+name: pkvault
+
+services:
+  pkvault:
+    image: ghcr.io/chnapy/pkvault:2.6.1
+    container_name: pkvault
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 3000
+        published: "7351"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /pkvault
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Documents/PKVault/saves
+        target: /data/saves
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.pkvault
+  main: pkvault
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pkvault/assets/icon.png
+  title:
+    en_US: PKVault
+  index: /
+  port_map: "7351"
+  scheme: http
+  version: "2.6.1"

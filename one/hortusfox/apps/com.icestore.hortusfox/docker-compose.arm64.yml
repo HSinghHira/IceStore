@@ -1,0 +1,65 @@
+name: hortusfox
+
+services:
+  hortusfox:
+    image: ghcr.io/hsinghhira/hortusfox:latest@sha256:21a142cbc068f82c666dcc1831ddb2fda9d2ccd6ed76f5d418aaecd4ea62b32e
+    container_name: hortusfox
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7622"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/img
+        target: /var/www/html/public/img
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/attachments
+        target: /var/www/html/public/attachments
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backup
+        target: /var/www/html/public/backup
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/themes
+        target: /var/www/html/public/themes
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:80/auth || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.hortusfox
+  main: hortusfox
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hortusfox/assets/icon.png
+  title:
+    en_US: HortusFox
+  index: /
+  port_map: "7622"
+  scheme: http
+  version: "v6.6"

@@ -1,0 +1,50 @@
+name: lunalytics
+
+services:
+  lunalytics:
+    image: ksjaay/lunalytics:0.10.24
+    container_name: lunalytics
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 2308
+        published: "8562"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /app/logs
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 2308 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.lunalytics
+  main: lunalytics
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lunalytics/assets/icon.png
+  title:
+    en_US: Lunalytics
+  index: /
+  port_map: "8562"
+  scheme: http
+  version: "0.10.24"

@@ -1,0 +1,51 @@
+name: lftp-sync-manager
+
+services:
+  lftp-sync-manager:
+    image: cj0r/lftp-sync-manager:2.7.1
+    container_name: lftp-sync-manager
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 9342
+        published: "8710"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Downloads/LFTP
+        target: /local-pull
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Uploads/LFTP
+        target: /local-push
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.lftp-sync-manager
+  main: lftp-sync-manager
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.lftp-sync-manager/assets/icon.png
+  title:
+    en_US: LFTP Sync Manager
+  index: /
+  port_map: "8710"
+  scheme: http
+  version: "2.7.1"

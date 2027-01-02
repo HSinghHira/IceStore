@@ -1,0 +1,53 @@
+name: nexbooks
+
+services:
+  nexbooks:
+    image: ghcr.io/derkezorm/nexbooks:0.3.3@sha256:c551cc2f166c29b2e31c7c5dc5910239247ec3d9378ae1a3e220f289fcd992ac
+    container_name: nexbooks
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8638"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        read_only: true
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexbooks
+  main: nexbooks
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexbooks/assets/icon.png
+  title:
+    en_US: nexbooks
+  index: /
+  port_map: "8638"
+  scheme: http
+  version: "0.3.3"

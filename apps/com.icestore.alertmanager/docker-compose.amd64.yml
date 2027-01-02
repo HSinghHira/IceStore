@@ -1,0 +1,46 @@
+name: alertmanager
+
+services:
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    container_name: alertmanager
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    command: ["--config.file=/config/alertmanager.yml", "--storage.path=/alertmanager"]
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9093
+        published: "8328"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /alertmanager
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.alertmanager
+  main: alertmanager
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.alertmanager/assets/icon.png
+  title:
+    en_US: Prometheus Alertmanager
+  index: /
+  port_map: "8328"
+  scheme: http
+  version: "v0.35.1"

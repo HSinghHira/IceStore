@@ -1,0 +1,53 @@
+name: timelinize
+
+services:
+  timelinize:
+    image: ghcr.io/timelinize/timelinize:v0.0.28@sha256:e803a419b3c4d7ac58724b9ed244485d9cdb97c30b15095be25068da9c9f6043
+    container_name: timelinize
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - TLZ_ADMIN_ADDR=0.0.0.0:12002
+      - TLZ_ORIGIN=http://[ZIMAOS-IP-ADDRESS]:8676
+    ports:
+      - target: 12002
+        published: "8676"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/.config/timelinize
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/repo
+        target: /repo
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /import
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.timelinize
+  main: timelinize
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.timelinize/assets/icon.png
+  title:
+    en_US: Timelinize
+  index: /
+  port_map: "8676"
+  scheme: http
+  version: "v0.0.28"

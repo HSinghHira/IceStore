@@ -1,0 +1,46 @@
+name: select
+
+services:
+  select:
+    image: ghcr.io/hsinghhira/select:latest@sha256:b152756daea100217fa9c3f65d0f44f0de9a47c237dcba0a42361ff137ac8756
+    container_name: select
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:6702
+    ports:
+      - target: 3000
+        published: "6702"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1536M
+        reservations:
+          cpus: "0.10"
+          memory: 256M
+x-casaos:
+  id: com.icestore.select
+  main: select
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.select/assets/icon.png
+  title:
+    en_US: Select
+  index: /
+  port_map: "6702"
+  scheme: http
+  version: "v1.0.0"

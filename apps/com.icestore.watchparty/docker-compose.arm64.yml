@@ -1,0 +1,45 @@
+name: watchparty
+
+services:
+  watchparty:
+    image: ghcr.io/hsinghhira/watchparty:latest@sha256:746fd7b6642ed75f538fbc50699033eb193e2919cf4dcaa1a95834f2902238c3
+    container_name: watchparty
+    hostname: watchparty
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    ports:
+      - target: 8080
+        published: "7335"
+        protocol: tcp
+    environment:
+      - TZ=$TZ
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "3", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.watchparty
+  main: watchparty
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.watchparty/assets/icon.png
+  title:
+    en_US: WatchParty
+  index: /
+  port_map: "7335"
+  scheme: http
+  version: "24f23f1"

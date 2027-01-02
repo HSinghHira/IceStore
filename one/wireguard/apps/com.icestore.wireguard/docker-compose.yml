@@ -1,0 +1,52 @@
+name: wireguard
+
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls136
+    container_name: wireguard
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - SERVERURL=auto
+      - SERVERPORT=8527
+      - PEERS=phone,laptop
+    ports:
+      - target: 51820
+        published: "8527"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /lib/modules
+        target: /lib/modules
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.wireguard
+  main: wireguard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.wireguard/assets/icon.png
+  title:
+    en_US: "WireGuard"
+  index: /
+  port_map: "8527"
+  scheme: http
+  version: "1.0.20260223-r0-ls136"

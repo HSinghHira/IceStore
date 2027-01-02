@@ -1,0 +1,42 @@
+name: chat-ui
+
+services:
+  chat-ui:
+    image: ghcr.io/huggingface/chat-ui-db:0.20.0@sha256:ee6bf0844972990d32696fa5875fbca6bd6ae271b24952e94c6c413e5dcaad1a
+    container_name: chat-ui
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - OPENAI_BASE_URL=https://router.huggingface.co/v1
+      - OPENAI_API_KEY=
+      - PUBLIC_ORIGIN=http://[ZIMAOS-IP-ADDRESS]:8288
+    ports:
+      - target: 3000
+        published: "8288"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/db
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.chat-ui
+  main: chat-ui
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.chat-ui/assets/icon.png
+  title:
+    en_US: HuggingChat UI
+  index: /
+  port_map: "8288"
+  scheme: http
+  version: "0.20.0"

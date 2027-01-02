@@ -1,0 +1,48 @@
+name: mastodon
+
+services:
+  mastodon:
+    image: ghcr.io/hsinghhira/mastodon:latest@sha256:c9b77c68e2633341ad2b7d17290608557129d81c465a19918c283872a06a9212
+    container_name: mastodon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - LOCAL_DOMAIN=
+    ports:
+      - target: 443
+        published: "8542"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 900s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 512M
+x-casaos:
+  id: com.icestore.mastodon
+  main: mastodon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mastodon/assets/icon.png
+  title:
+    en_US: "Mastodon"
+  index: /
+  port_map: "8542"
+  scheme: https
+  version: "v5.0.4-ls236"

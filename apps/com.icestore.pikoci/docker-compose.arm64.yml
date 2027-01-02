@@ -1,0 +1,55 @@
+name: pikoci
+
+services:
+  pikoci:
+    image: ghcr.io/hsinghhira/pikoci:latest@sha256:8b8835d5d23fc5e6e1728286c526dee5050068f82bf13f1b2f099e15b7ef7d47
+    container_name: pikoci
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_PASSWORD=
+    ports:
+      - target: 8080
+        published: "7564"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1:8080/health"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.pikoci
+  main: pikoci
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pikoci/assets/icon.png
+  title:
+    en_US: "PikoCI"
+  index: /
+  port_map: "7564"
+  scheme: http
+  version: "v0.8.0"

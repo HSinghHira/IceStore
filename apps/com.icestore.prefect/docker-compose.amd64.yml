@@ -1,0 +1,45 @@
+name: prefect
+
+services:
+  prefect:
+    image: prefecthq/prefect:3.10.0-python3.15
+    container_name: prefect
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+      - "prefect"
+      - "server"
+      - "start"
+      - "--host"
+      - "0.0.0.0"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4200
+        published: "8179"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /root/.prefect
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.prefect
+  main: prefect
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.prefect/assets/icon.png
+  title:
+    en_US: Prefect
+  index: /
+  port_map: "8179"
+  scheme: http
+  version: "3.10.0-python3.15"

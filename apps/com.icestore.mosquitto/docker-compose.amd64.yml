@@ -1,0 +1,49 @@
+name: mosquitto
+
+services:
+  mosquitto:
+    image: ghcr.io/hsinghhira/mosquitto:latest@sha256:cab64140eb7f7dc81bd086b6e557735681ff28dd55167b278b3a6353b4965010
+    container_name: mosquitto
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - MQTT_USER=mqtt
+      - MQTT_PASSWORD=
+    ports:
+      - target: 1883
+        published: "7911"
+        protocol: tcp
+      - target: 9001
+        published: "7912"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /mosquitto/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /mosquitto/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.mosquitto
+  main: mosquitto
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mosquitto/assets/icon.png
+  title:
+    en_US: "Eclipse Mosquitto"
+  index: /
+  port_map: "7911"
+  scheme: http
+  version: "2.1.4-alpine"

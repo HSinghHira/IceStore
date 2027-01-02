@@ -1,0 +1,49 @@
+name: netbird
+
+services:
+  netbird:
+    image: ghcr.io/hsinghhira/netbird:1.0.0
+    container_name: netbird
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8775
+    ports:
+      - target: 8080
+        published: "8775"
+        protocol: tcp
+      - target: 8776
+        published: "8776"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/netbird
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/instance"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.netbird
+  main: netbird
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.netbird/assets/icon.png
+  title:
+    en_US: NetBird
+  index: /
+  port_map: "8775"
+  scheme: http
+  version: "0.86.1"

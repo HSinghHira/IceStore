@@ -1,0 +1,53 @@
+name: rclone
+
+services:
+  rclone:
+    image: ghcr.io/hsinghhira/rclone:latest
+    container_name: rclone
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - RCLONE_GUI_USER=admin
+    ports:
+      - target: 8080
+        published: "6803"
+        protocol: tcp
+      - target: 5572
+        published: "6804"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /data
+      - type: bind
+        source: /media
+        target: /media
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 32M
+x-casaos:
+  id: com.icestore.rclone
+  main: rclone
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rclone/assets/icon.png
+  title:
+    en_US: Rclone
+  index: /
+  port_map: "6803"
+  scheme: http
+  version: "1.76.1"

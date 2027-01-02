@@ -1,0 +1,44 @@
+name: cloudberry-backup
+
+services:
+  cloudberry-backup:
+    image: ghcr.io/hsinghhira/cloudberry-backup:latest
+    container_name: cloudberry-backup
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8234"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /storage
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.cloudberry-backup
+  main: cloudberry-backup
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.cloudberry-backup/assets/icon.png
+  title:
+    en_US: MSP360 Backup (CloudBerry)
+  index: /
+  port_map: "8234"
+  scheme: https
+  version: "v26.12.2"

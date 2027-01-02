@@ -1,0 +1,48 @@
+name: mullvad-browser
+
+services:
+  mullvad-browser:
+    image: ghcr.io/hsinghhira/mullvad-browser:latest@sha256:ea8b1e747d51576b000a2c758251642bf29d64faa621589f96a93a54e74e602a
+    container_name: mullvad-browser
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7853"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.mullvad-browser
+  main: mullvad-browser
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mullvad-browser/assets/icon.png
+  title:
+    en_US: Mullvad Browser
+  index: /
+  port_map: "7853"
+  scheme: https
+  version: "16.0.4-ls218"

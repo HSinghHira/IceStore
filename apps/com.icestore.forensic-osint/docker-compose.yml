@@ -1,0 +1,46 @@
+name: forensic-osint
+
+services:
+  forensic-osint:
+    image: ghcr.io/hsinghhira/forensic-osint:latest
+    container_name: forensic-osint
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8171"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.forensic-osint
+  main: forensic-osint
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.forensic-osint/assets/icon.png
+  title:
+    en_US: Forensic OSINT Desktop
+  index: /
+  port_map: "8171"
+  scheme: https
+  version: "1.19.0"

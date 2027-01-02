@@ -1,0 +1,44 @@
+name: kerberos-agent
+
+services:
+  kerberos-agent:
+    image: ghcr.io/hsinghhira/kerberos-agent:latest@sha256:6e58dc10799d2b5ac1b2b8cb74128e2c6220d1f76e91aa82bac8edf8e453e240
+    container_name: kerberos-agent
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "8230"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /home/agent/data/config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/recordings
+        target: /home/agent/data/recordings
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.kerberos-agent
+  main: kerberos-agent
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kerberos-agent/assets/icon.png
+  title:
+    en_US: Kerberos Agent
+  index: /
+  port_map: "8230"
+  scheme: http
+  version: "v3.17.5"

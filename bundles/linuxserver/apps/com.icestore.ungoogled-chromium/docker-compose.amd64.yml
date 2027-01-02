@@ -1,0 +1,48 @@
+name: ungoogled-chromium
+
+services:
+  ungoogled-chromium:
+    image: ghcr.io/hsinghhira/ungoogled-chromium:latest@sha256:e6ec4ea128a685a28cc4dbef99589bf5d3f7877a8e9b3a9c929dcf98af5fd6e6
+    container_name: ungoogled-chromium
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7874"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.ungoogled-chromium
+  main: ungoogled-chromium
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ungoogled-chromium/assets/icon.png
+  title:
+    en_US: ungoogled-chromium
+  index: /
+  port_map: "7874"
+  scheme: https
+  version: "159.0.8154.112-1-ls206"

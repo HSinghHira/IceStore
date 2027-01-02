@@ -1,0 +1,51 @@
+name: hyperbot
+
+services:
+  hyperbot:
+    image: ghcr.io/hsinghhira/hyperbot:1.0.1
+    container_name: hyperbot
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 3000
+        published: "8442"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/custom-plugins
+        target: /Application/dist/CustomPlugins
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/api/auth/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+x-casaos:
+  id: com.icestore.hyperbot
+  main: hyperbot
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hyperbot/assets/icon.png
+  title:
+    en_US: "HyperBot"
+  index: /
+  port_map: "8442"
+  scheme: http
+  version: "74a51b8"

@@ -1,0 +1,51 @@
+name: relaticle
+
+services:
+  relaticle:
+    image: ghcr.io/hsinghhira/relaticle:latest@sha256:8da50bb66ff01002443e49ebc085a83b087284f1a2709b8cc27d335f6709a90f
+    container_name: relaticle
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7488
+    ports:
+      - target: 8080
+        published: "7488"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/storage
+        target: /var/www/html/storage/app
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.relaticle
+  main: relaticle
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.relaticle/assets/icon.png
+  title:
+    en_US: "Relaticle"
+  index: /
+  port_map: "7488"
+  scheme: http
+  version: "3.25.4"

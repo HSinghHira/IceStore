@@ -1,0 +1,52 @@
+name: technitium-dns
+
+services:
+  technitium-dns:
+    image: ghcr.io/hsinghhira/technitium-dns:latest@sha256:45c5a8d11e83f85425f3ba2ceb141ae080a301111fdde5d37879db0011b3a595
+    container_name: technitium-dns
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DNS_SERVER_DOMAIN=dns-server
+    ports:
+      - target: 5380
+        published: "7540"
+        protocol: tcp
+      - target: 53
+        published: "53"
+        protocol: udp
+      - target: 53
+        published: "53"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/dns
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5380/api/dnsClient/healthCheck | grep -q ok || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.technitium-dns
+  main: technitium-dns
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.technitium-dns/assets/icon.png
+  title:
+    en_US: Technitium DNS Server
+  index: /
+  port_map: "7540"
+  scheme: http
+  version: "15.6.2"

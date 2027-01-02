@@ -1,0 +1,50 @@
+name: chyrp-lite
+
+services:
+  chyrp-lite:
+    image: ghcr.io/hsinghhira/chyrp-lite:latest
+    container_name: chyrp-lite
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7843"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/uploads
+        target: /var/www/html/uploads
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/favicon.svg"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.chyrp-lite
+  main: chyrp-lite
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.chyrp-lite/assets/icon.png
+  title:
+    en_US: "Chyrp Lite"
+  index: /install.php
+  port_map: "7843"
+  scheme: http
+  version: "v2026.03.01"

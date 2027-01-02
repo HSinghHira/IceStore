@@ -1,0 +1,54 @@
+name: plex
+
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls340
+    container_name: plex
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - VERSION=docker
+      - PLEX_CLAIM=
+    ports:
+      - target: 32400
+        published: "7623"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.plex
+  main: plex
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.plex/assets/icon.png
+  title:
+    en_US: Plex Media Server
+  index: /web
+  port_map: "7623"
+  scheme: http
+  version: "1.43.6.11212-fa660d0cd-ls340"

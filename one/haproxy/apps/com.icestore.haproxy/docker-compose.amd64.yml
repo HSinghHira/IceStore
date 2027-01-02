@@ -1,0 +1,43 @@
+name: haproxy
+
+services:
+  haproxy:
+    image: ghcr.io/hsinghhira/haproxy:latest@sha256:28de198b6222d99a24da41d4b1882a2e13caa21f2ee6186ee5a9f628bec90dc6
+    container_name: haproxy
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - BACKEND_ADDRESS=[ZIMAOS-IP-ADDRESS]:80
+    ports:
+      - target: 8404
+        published: "8398"
+        protocol: tcp
+      - target: 8080
+        published: "8399"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.haproxy
+  main: haproxy
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.haproxy/assets/icon.png
+  title:
+    en_US: HAProxy
+  index: /
+  port_map: "8398"
+  scheme: http
+  version: "3.5.2"

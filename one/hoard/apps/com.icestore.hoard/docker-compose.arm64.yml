@@ -1,0 +1,48 @@
+name: hoard
+
+services:
+  hoard:
+    image: ghcr.io/hsinghhira/hoard:latest@sha256:ced0e9512e8d493fe0553ccddef453bcfa091625f07879f19ed3222eb63f2e63
+    container_name: hoard
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - HOARD_ADMIN_USERNAME=admin
+      - HOARD_ADMIN_DEVICE=zimaos
+    ports:
+      - target: 12421
+        published: "8752"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/hoard
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/hoard
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.hoard
+  main: hoard
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.hoard/assets/icon.png
+  title:
+    en_US: Hoard
+  index: /panel
+  port_map: "8752"
+  scheme: http
+  version: "2.0.0"

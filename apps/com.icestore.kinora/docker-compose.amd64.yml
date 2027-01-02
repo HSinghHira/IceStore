@@ -1,0 +1,53 @@
+name: kinora
+
+services:
+  kinora:
+    image: ghcr.io/scotylucas/kinora:v1.2.4@sha256:7cef13e5f644df061bc848ff78abfc4d8a3e958e2e830f2a8c104b0c084b7c6f
+    container_name: kinora
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - KINORA_METADATA_LANG=en-US
+    ports:
+      - target: 8096
+        published: "8634"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /cache
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.kinora
+  main: kinora
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.kinora/assets/icon.png
+  title:
+    en_US: Kinora
+  index: /
+  port_map: "8634"
+  scheme: http
+  version: "v1.2.4"

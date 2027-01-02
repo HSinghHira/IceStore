@@ -1,0 +1,45 @@
+name: fossbilling
+
+services:
+  fossbilling:
+    image: ghcr.io/hsinghhira/fossbilling:latest@sha256:b0c3a5828f9c1a9adf76799922d538db6ca062c0e65cf8148e5584a4cca9fe87
+    container_name: fossbilling
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7479"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.fossbilling
+  main: fossbilling
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fossbilling/assets/icon.png
+  title:
+    en_US: "FOSSBilling"
+  index: /
+  port_map: "7479"
+  scheme: http
+  version: "0.8.9"

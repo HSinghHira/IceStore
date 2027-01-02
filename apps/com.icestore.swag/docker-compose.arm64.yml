@@ -1,0 +1,50 @@
+name: swag
+
+services:
+  swag:
+    image: lscr.io/linuxserver/swag:5.12.1-ls512@sha256:03e4aa3e310230938dd12a567ce5e2170f1f8da10b3a357397be5c9d6ddd97b6
+    container_name: swag
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - URL=example.com
+      - SUBDOMAINS=wildcard
+      - VALIDATION=dns
+      - DNSPLUGIN=cloudflare
+    ports:
+      - target: 443
+        published: "8532"
+        protocol: tcp
+      - target: 80
+        published: "8533"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.swag
+  main: swag
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.swag/assets/icon.png
+  title:
+    en_US: "SWAG"
+  index: /
+  port_map: "8532"
+  scheme: https
+  version: "5.12.1-ls512"

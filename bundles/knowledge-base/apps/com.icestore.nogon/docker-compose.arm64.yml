@@ -1,0 +1,48 @@
+name: nogon
+
+services:
+  nogon:
+    image: ghcr.io/asciimoo/nogon:v0.23.0@sha256:29fb714f61600432540206eced3b7feae7c9921ef3966141f8d537d734044a5c
+    container_name: nogon
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - NOGON_DATA_DIR=/nogon/data
+      - NOGON__SERVER__BASE_URL=http://[ZIMAOS-IP-ADDRESS]:8575
+    ports:
+      - target: 4433
+        published: "8575"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /nogon/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:4433/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nogon
+  main: nogon
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nogon/assets/icon.png
+  title:
+    en_US: Nogon
+  index: /
+  port_map: "8575"
+  scheme: http
+  version: "v0.23.0"

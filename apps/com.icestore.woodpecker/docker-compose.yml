@@ -1,0 +1,44 @@
+name: woodpecker
+
+services:
+  woodpecker:
+    image: ghcr.io/hsinghhira/woodpecker:latest
+    container_name: woodpecker
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - WOODPECKER_HOST=http://[ZIMAOS-IP-ADDRESS]:8441
+      - WOODPECKER_ADMIN=
+    ports:
+      - target: 8000
+        published: "8441"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/woodpecker
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.woodpecker
+  main: woodpecker
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.woodpecker/assets/icon.png
+  title:
+    en_US: Woodpecker CI
+  index: /
+  port_map: "8441"
+  scheme: http
+  version: "v3.21.0-alpine"

@@ -1,0 +1,48 @@
+name: dogwalk
+
+services:
+  dogwalk:
+    image: ghcr.io/hsinghhira/dogwalk:latest@sha256:f3af6f77d6ce7e3bab7015002c097c3a4e946c1e98621a7c8f63689bb318b775
+    container_name: dogwalk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "8508"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.dogwalk
+  main: dogwalk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.dogwalk/assets/icon.png
+  title:
+    en_US: DOGWALK
+  index: /
+  port_map: "8508"
+  scheme: https
+  version: "ebb1fb5a-ls66"

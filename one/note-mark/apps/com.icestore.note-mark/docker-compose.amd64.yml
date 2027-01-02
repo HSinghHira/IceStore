@@ -1,0 +1,45 @@
+name: note-mark
+
+services:
+  note-mark:
+    image: ghcr.io/hsinghhira/note-mark:latest@sha256:5b07d4c9eeaed6d4838655db45fba528eea4f5fda9b26bcae83921b69e620aaa
+    container_name: note-mark
+    restart: unless-stopped
+    stop_grace_period: 10s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7018
+      - ENABLE_INTERNAL_SIGNUP=true
+    ports:
+      - target: 8080
+        published: "7018"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "-T", "5", "http://127.0.0.1:8080/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 16M
+x-casaos:
+  id: com.icestore.note-mark
+  main: note-mark
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.note-mark/assets/icon.png
+  title:
+    en_US: Note Mark
+  index: /
+  port_map: "7018"
+  scheme: http
+  version: "1.1.3"

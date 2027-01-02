@@ -1,0 +1,45 @@
+name: teslamate
+
+services:
+  teslamate:
+    image: ghcr.io/hsinghhira/teslamate:latest@sha256:2235c769d2f8df50e2bad8bfd377eb7d69b39c8555be06a846763acd8c24f6a1
+    container_name: teslamate
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 4000
+        published: "7517"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.teslamate
+  main: teslamate
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.teslamate/assets/icon.png
+  title:
+    en_US: "TeslaMate"
+  index: /
+  port_map: "7517"
+  scheme: http
+  version: "4.6.0"

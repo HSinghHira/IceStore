@@ -1,0 +1,54 @@
+name: mlflow
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0@sha256:ad6bd537903b7ddc55cf2737ca07b5335aea3f71c0bd2633fd16afc343545d2a
+    container_name: mlflow
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    command:
+      - "mlflow"
+      - "server"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "5000"
+      - "--backend-store-uri"
+      - "sqlite:////mlflow/mlflow.db"
+      - "--artifacts-destination"
+      - "/mlflow/artifacts"
+      - "--allowed-hosts"
+      - "*"
+      - "--workers"
+      - "2"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "8191"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /mlflow
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.mlflow
+  main: mlflow
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.mlflow/assets/icon.png
+  title:
+    en_US: MLflow
+  index: /
+  port_map: "8191"
+  scheme: http
+  version: "v3.19.0"

@@ -1,0 +1,46 @@
+name: signaturepdf
+
+services:
+  signaturepdf:
+    image: ghcr.io/hsinghhira/signaturepdf:latest
+    container_name: signaturepdf
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - DEFAULT_LANGUAGE=en_US.UTF-8
+    ports:
+      - target: 80
+        published: "7575"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.signaturepdf
+  main: signaturepdf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.signaturepdf/assets/icon.png
+  title:
+    en_US: Signature PDF
+  index: /
+  port_map: "7575"
+  scheme: http
+  version: "1.11.0"

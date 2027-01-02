@@ -1,0 +1,48 @@
+name: qpixel
+
+services:
+  qpixel:
+    image: ghcr.io/hsinghhira/qpixel:latest@sha256:0a6e3d1948e5d8ede435bd6c24f1eeb6858754d149451bf34daa00c25af7bc21
+    container_name: qpixel
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7536
+      - ADMIN_EMAIL=admin@example.com
+      - COMMUNITY_NAME=Q&A
+    ports:
+      - target: 8080
+        published: "7536"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/robots.txt"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.qpixel
+  main: qpixel
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.qpixel/assets/icon.png
+  title:
+    en_US: "QPixel"
+  index: /
+  port_map: "7536"
+  scheme: http
+  version: "0.13.0"

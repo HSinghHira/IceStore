@@ -1,0 +1,46 @@
+name: freescout
+
+services:
+  freescout:
+    image: ghcr.io/hsinghhira/freescout:latest@sha256:43a9347a8f8c6a88a0610baeabac8db09bd3cf7e9b9756c793abe78b3de646cf
+    container_name: freescout
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7496
+    ports:
+      - target: 80
+        published: "7496"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.freescout
+  main: freescout
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.freescout/assets/icon.png
+  title:
+    en_US: "FreeScout"
+  index: /
+  port_map: "7496"
+  scheme: http
+  version: "2.2.31"

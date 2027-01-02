@@ -1,0 +1,46 @@
+name: slack
+
+services:
+  slack:
+    image: ghcr.io/hsinghhira/slack:latest@sha256:b0669c2fdd7034f33ff96912772ef76e523d049dd740e444b7850f7360c41ff0
+    container_name: slack
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 6901
+        published: "8149"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/home
+        target: /home/kasm-user
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/6901' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.slack
+  main: slack
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.slack/assets/icon.png
+  title:
+    en_US: Slack
+  index: /
+  port_map: "8149"
+  scheme: https
+  version: "1.19.0"

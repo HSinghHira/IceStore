@@ -1,0 +1,47 @@
+name: rowflare
+
+services:
+  rowflare:
+    image: ghcr.io/rowflare-oss/rowflare:0.1.0@sha256:12b60af70da0c1fcf1cdba2126c0b3e265349dd62d081f8a66e781e0adf7c42f
+    container_name: rowflare
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - MODE=selfhost
+    ports:
+      - target: 8787
+        published: "8661"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/config').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 1m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.rowflare
+  main: rowflare
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.rowflare/assets/icon.png
+  title:
+    en_US: Rowflare
+  index: /
+  port_map: "8661"
+  scheme: http
+  version: "0.1.0"

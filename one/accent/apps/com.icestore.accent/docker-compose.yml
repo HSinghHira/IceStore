@@ -1,0 +1,47 @@
+name: accent
+
+services:
+  accent:
+    image: ghcr.io/hsinghhira/accent:latest
+    container_name: accent
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7478
+      - DUMMY_LOGIN_ENABLED=1
+    ports:
+      - target: 4000
+        published: "7478"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:4000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.accent
+  main: accent
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.accent/assets/icon.png
+  title:
+    en_US: "Accent"
+  index: /
+  port_map: "7478"
+  scheme: http
+  version: "v1.32.1"

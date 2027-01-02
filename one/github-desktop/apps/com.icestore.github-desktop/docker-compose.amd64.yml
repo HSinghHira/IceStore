@@ -1,0 +1,48 @@
+name: github-desktop
+
+services:
+  github-desktop:
+    image: ghcr.io/hsinghhira/github-desktop:latest@sha256:5c7bfcbedef05410e8b8d92e38c1dc03ef2d663e38527e5c30b3ebad3ce0b309
+    container_name: github-desktop
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7864"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.github-desktop
+  main: github-desktop
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.github-desktop/assets/icon.png
+  title:
+    en_US: GitHub Desktop
+  index: /
+  port_map: "7864"
+  scheme: https
+  version: "release-3.4.13-linux1-ls235"

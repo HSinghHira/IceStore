@@ -1,0 +1,48 @@
+name: webcord
+
+services:
+  webcord:
+    image: ghcr.io/hsinghhira/webcord:latest@sha256:fc57113f6f6d6a4dc2195340ef61d2cab1cf1b53489d29bb9e6f7d1ca388414a
+    container_name: webcord
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7692"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.webcord
+  main: webcord
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.webcord/assets/icon.png
+  title:
+    en_US: WebCord
+  index: /
+  port_map: "7692"
+  scheme: https
+  version: "v5.0.3-ls217"

@@ -1,0 +1,46 @@
+name: fess
+
+services:
+  fess:
+    image: ghcr.io/hsinghhira/fess:latest@sha256:03a8f6387f55786483787ea3047a1acf86b423725d143d9c70717f73b0687b82
+    container_name: fess
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:7465
+      - OPENSEARCH_HEAP=1g
+      - FESS_HEAP=512m
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    ports:
+      - target: 8080
+        published: "7465"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 3G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.fess
+  main: fess
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.fess/assets/icon.png
+  title:
+    en_US: "Fess"
+  index: /
+  port_map: "7465"
+  scheme: http
+  version: "15.10.0"

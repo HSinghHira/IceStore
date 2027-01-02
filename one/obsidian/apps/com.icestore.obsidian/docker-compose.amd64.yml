@@ -1,0 +1,53 @@
+name: obsidian
+
+services:
+  obsidian:
+    image: ghcr.io/hsinghhira/obsidian:latest@sha256:048abb373d78b1fff7610aaf103308d2f50cc96eb44347d32774bd2cab3173c5
+    container_name: obsidian
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7698"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.obsidian
+  main: obsidian
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.obsidian/assets/icon.png
+  title:
+    en_US: Obsidian
+  index: /
+  port_map: "7698"
+  scheme: https
+  version: "v1.16.2-ls159"

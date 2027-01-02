@@ -1,0 +1,50 @@
+name: homer-sip
+
+services:
+  homer-sip:
+    image: ghcr.io/sipcapture/homer:11.0.394
+    container_name: homer-sip
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - HOMER_COORDINATOR_ENABLE=true
+    ports:
+      - target: 8080
+        published: "8444"
+        protocol: tcp
+      - target: 9060
+        published: "8445"
+        protocol: udp
+      - target: 9060
+        published: "8445"
+        protocol: tcp
+      - target: 9080
+        published: "8446"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/lib/homer
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.homer-sip
+  main: homer-sip
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.homer-sip/assets/icon.png
+  title:
+    en_US: HOMER SIP Capture
+  index: /
+  port_map: "8444"
+  scheme: http
+  version: "11.0.394"

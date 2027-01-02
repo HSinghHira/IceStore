@@ -1,0 +1,45 @@
+name: evershelf
+
+services:
+  evershelf:
+    image: ghcr.io/dadaloop82/evershelf:2.8.1@sha256:8efb9712d6735579d43dfaf0e08e87a3577af2d40fcaf2464150f39a52869c57
+    container_name: evershelf
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - EVERSHELF_ENV_FILE=/config/.env
+    ports:
+      - target: 80
+        published: "8716"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /var/www/html/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.evershelf
+  main: evershelf
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.evershelf/assets/icon.png
+  title:
+    en_US: EverShelf
+  index: /
+  port_map: "8716"
+  scheme: http
+  version: "2.8.1"

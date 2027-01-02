@@ -1,0 +1,60 @@
+name: ubooquity
+
+services:
+  ubooquity:
+    image: lscr.io/linuxserver/ubooquity:3.1.0-ls105@sha256:28a52402f8f10a4b9dc2fb28f2f13f88bba60884275538cccf83101fec016b76
+    container_name: ubooquity
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 2202
+        published: "7640"
+        protocol: tcp
+      - target: 2203
+        published: "7641"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Books
+        target: /books
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media/Comics
+        target: /comics
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:2202/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.ubooquity
+  main: ubooquity
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ubooquity/assets/icon.png
+  title:
+    en_US: Ubooquity
+  index: /ubooquity/
+  port_map: "7640"
+  scheme: http
+  version: "3.1.0-ls105"

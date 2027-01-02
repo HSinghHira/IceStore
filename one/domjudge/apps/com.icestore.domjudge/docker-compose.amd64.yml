@@ -1,0 +1,71 @@
+name: domjudge
+
+services:
+  domjudge:
+    image: ghcr.io/hsinghhira/domjudge:latest@sha256:7b4d5d6c68f83741f6bb841d7cd6259c6e5d62b07ca5468d40726e8e536b3406
+    container_name: domjudge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - CONTAINER_TIMEZONE=$TZ
+    ports:
+      - target: 80
+        published: "8483"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+  domjudge-judgehost:
+    image: domjudge/judgehost:9.0.3
+    container_name: domjudge-judgehost
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      - domjudge
+    environment:
+      - TZ=$TZ
+      - DOMSERVER_BASEURL=http://domjudge/
+      - JUDGEDAEMON_PASSWORD_FILE=/shared/password
+      - DAEMON_ID=0
+      - CONTAINER_TIMEZONE=$TZ
+    privileged: true
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data/judgehost
+        target: /shared
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /sys/fs/cgroup
+        target: /sys/fs/cgroup
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.domjudge
+  main: domjudge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.domjudge/assets/icon.png
+  title:
+    en_US: DOMjudge
+  index: /
+  port_map: "8483"
+  scheme: http
+  version: "9.0.3"

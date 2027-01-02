@@ -1,0 +1,53 @@
+name: ferret
+
+services:
+  ferret:
+    image: ghcr.io/ferret-project/ferret:2027.1.0
+    container_name: ferret
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8689
+      - ALLOW_SIGNUP=true
+    ports:
+      - target: 8787
+        published: "8689"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/backups
+        target: /backups
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.ferret
+  main: ferret
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ferret/assets/icon.png
+  title:
+    en_US: Ferret
+  index: /
+  port_map: "8689"
+  scheme: http
+  version: "2027.1.0"

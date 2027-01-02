@@ -1,0 +1,54 @@
+name: root-cellar
+
+services:
+  root-cellar:
+    image: ghcr.io/hsinghhira/root-cellar:latest
+    container_name: root-cellar
+    restart: unless-stopped
+    stop_grace_period: 20s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "6711"
+        protocol: tcp
+      - target: 8085
+        published: "6712"
+        protocol: tcp
+      - target: 8093
+        published: "6713"
+        protocol: tcp
+      - target: 8095
+        published: "6714"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 768M
+        reservations:
+          cpus: "0.00"
+          memory: 96M
+x-casaos:
+  id: com.icestore.root-cellar
+  main: root-cellar
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.root-cellar/assets/icon.png
+  title:
+    en_US: Root Cellar
+  index: /
+  port_map: "6711"
+  scheme: http
+  version: "v1.0.0"

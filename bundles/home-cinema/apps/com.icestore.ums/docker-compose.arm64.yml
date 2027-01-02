@@ -1,0 +1,51 @@
+name: ums
+
+services:
+  ums:
+    image: universalmediaserver/ums:15.11.2
+    container_name: ums
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9001
+        published: "8326"
+        protocol: tcp
+      - target: 9002
+        published: "8327"
+        protocol: tcp
+      - target: 5001
+        published: "8353"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/profile
+        target: /profile
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.ums
+  main: ums
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ums/assets/icon.png
+  title:
+    en_US: Universal Media Server
+  index: /
+  port_map: "8326"
+  scheme: http
+  version: "15.11.2"

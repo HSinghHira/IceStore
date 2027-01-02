@@ -1,0 +1,47 @@
+name: nexcanvas
+
+services:
+  nexcanvas:
+    image: ghcr.io/derkezorm/nexcanvas:0.16.4@sha256:5bbc89b71c7baece9aaed75e653bd81e7481cd935c3ca2c676a99129d79d463b
+    container_name: nexcanvas
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8639"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexcanvas
+  main: nexcanvas
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexcanvas/assets/icon.png
+  title:
+    en_US: nexcanvas
+  index: /
+  port_map: "8639"
+  scheme: http
+  version: "0.16.4"

@@ -1,0 +1,49 @@
+name: arrvantage
+
+services:
+  arrvantage:
+    image: ghcr.io/kazwahs/arrvantage:v1.7.1@sha256:af96e22116a4660463e7e37c3cd4350450a62fad5fe219907b32e2d7e088fa5f
+    container_name: arrvantage
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - CONFIG_DIR=/app/data
+      - PORT=5000
+      - FORCE_HTTPS_COOKIES=false
+    ports:
+      - target: 5000
+        published: "8582"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.arrvantage
+  main: arrvantage
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.arrvantage/assets/icon.png
+  title:
+    en_US: arrVantage
+  index: /
+  port_map: "8582"
+  scheme: http
+  version: "v1.7.1"

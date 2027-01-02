@@ -1,0 +1,41 @@
+name: checkmk
+
+services:
+  checkmk:
+    image: checkmk/check-mk-raw:2.4.0p44
+    container_name: checkmk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    tmpfs:
+      - /opt/omd/sites/cmk/tmp:uid=1000,gid=1000
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 5000
+        published: "7995"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/sites
+        target: /omd/sites
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.checkmk
+  main: checkmk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.checkmk/assets/icon.png
+  title:
+    en_US: Checkmk Raw
+  index: /
+  port_map: "7995"
+  scheme: http
+  version: "2.4.0p44"

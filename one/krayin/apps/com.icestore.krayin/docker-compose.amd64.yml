@@ -1,0 +1,46 @@
+name: krayin
+
+services:
+  krayin:
+    image: ghcr.io/hsinghhira/krayin:latest@sha256:6ba3a1877a0290a61a0123573bd588937552385fb73af65acdecc48e4abbe60e
+    container_name: krayin
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://localhost:7828
+    ports:
+      - target: 80
+        published: "7828"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/icestore
+        target: /icestore
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/admin/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 384M
+x-casaos:
+  id: com.icestore.krayin
+  main: krayin
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.krayin/assets/icon.png
+  title:
+    en_US: "Krayin CRM"
+  index: /
+  port_map: "7828"
+  scheme: http
+  version: "2.2.0"

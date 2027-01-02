@@ -1,0 +1,51 @@
+name: qloapps
+
+services:
+  qloapps:
+    image: ghcr.io/hsinghhira/qloapps:latest@sha256:01668a6cacb8ae40f2084ce0036cde04a265cf8e6cd4793de469397d7f5bae16
+    container_name: qloapps
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7469"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "curl"
+        - "-fsS"
+        - "-o"
+        - "/dev/null"
+        - "http://127.0.0.1/"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2048M
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.qloapps
+  main: qloapps
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.qloapps/assets/icon.png
+  title:
+    en_US: "QloApps"
+  index: /
+  port_map: "7469"
+  scheme: http
+  version: "1.8.0"

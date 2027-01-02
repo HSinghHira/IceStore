@@ -1,0 +1,51 @@
+name: warpgate
+
+services:
+  warpgate:
+    image: ghcr.io/hsinghhira/warpgate:latest
+    container_name: warpgate
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 7719
+        published: "7719"
+        protocol: tcp
+      - target: 7720
+        published: "7720"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test:
+        - "CMD"
+        - "/usr/local/bin/warpgate"
+        - "healthcheck"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.warpgate
+  main: warpgate
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.warpgate/assets/icon.png
+  title:
+    en_US: "Warpgate"
+  index: /@warpgate
+  port_map: "7719"
+  scheme: https
+  version: "0.32.0"

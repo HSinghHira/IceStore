@@ -1,0 +1,48 @@
+name: opera
+
+services:
+  opera:
+    image: ghcr.io/hsinghhira/opera:latest@sha256:ab39b8e984ac4e5cd08f00dd9d1e6400face5da8d03d7a16fdb1dff2a99136b6
+    container_name: opera
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7873"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.opera
+  main: opera
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.opera/assets/icon.png
+  title:
+    en_US: Opera
+  index: /
+  port_map: "7873"
+  scheme: https
+  version: "143.0.6115.8-ls314"

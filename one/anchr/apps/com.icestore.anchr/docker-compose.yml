@@ -1,0 +1,63 @@
+name: anchr
+
+services:
+  anchr:
+    image: ghcr.io/hsinghhira/anchr:latest
+    container_name: anchr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      - TZ=$TZ
+      - ANCHR_PUBLIC_URL=http://[ZIMAOS-IP-ADDRESS]:8489
+      - ANCHR_ALLOW_SIGNUP=true
+    ports:
+      - target: 3000
+        published: "8489"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+  mongo:
+    image: mongo:8.0.40
+    container_name: anchr-mongo
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: mongod --bind_ip_all
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/mongo
+        target: /data/db
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+
+x-casaos:
+  id: com.icestore.anchr
+  main: anchr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.anchr/assets/icon.png
+  title:
+    en_US: Anchr
+  index: /
+  port_map: "8489"
+  scheme: http
+  version: "3.7.3"

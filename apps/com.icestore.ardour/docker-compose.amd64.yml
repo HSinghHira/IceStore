@@ -1,0 +1,48 @@
+name: ardour
+
+services:
+  ardour:
+    image: ghcr.io/hsinghhira/ardour:latest@sha256:2e157f2cedca3a157eb2e590edeef3905236aa948af20afbedd4ff047b782aa4
+    container_name: ardour
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7860"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.ardour
+  main: ardour
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ardour/assets/icon.png
+  title:
+    en_US: Ardour
+  index: /
+  port_map: "7860"
+  scheme: https
+  version: "2027-01-01-ls129"

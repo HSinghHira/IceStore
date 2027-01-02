@@ -1,0 +1,45 @@
+name: calagopus
+
+services:
+  calagopus:
+    image: ghcr.io/hsinghhira/calagopus:latest@sha256:bfb09771489d12c10cc59d6d376fc3ef93bdafdb90aaceee91e0ba10d9bac802
+    container_name: calagopus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8000
+        published: "7483"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.calagopus
+  main: calagopus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.calagopus/assets/icon.png
+  title:
+    en_US: "Calagopus"
+  index: /
+  port_map: "7483"
+  scheme: http
+  version: "1.2.11"

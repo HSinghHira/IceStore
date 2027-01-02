@@ -1,0 +1,49 @@
+name: makemkv
+
+services:
+  makemkv:
+    image: ghcr.io/hsinghhira/makemkv:latest@sha256:65ea089b2c24404e4971bdcb68ff087598b0e771ef54dcadcb294aa336b40399
+    container_name: makemkv
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - USER_ID=0
+      - GROUP_ID=0
+    ports:
+      - target: 5800
+        published: "8102"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/Media
+        target: /storage
+      - type: bind
+        source: /DATA/Media/MakeMKV
+        target: /output
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.makemkv
+  main: makemkv
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.makemkv/assets/icon.png
+  title:
+    en_US: MakeMKV
+  index: /
+  port_map: "8102"
+  scheme: https
+  version: "v26.12.3"

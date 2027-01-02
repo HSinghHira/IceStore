@@ -1,0 +1,48 @@
+name: librespeed
+
+services:
+  librespeed:
+    image: lscr.io/linuxserver/librespeed:v6.3.3-ls310@sha256:9d9b28dc32d85192cd76a8855e67f0896537288687847d55e703cd4d3fbc7a98
+    container_name: librespeed
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - PASSWORD=
+    ports:
+      - target: 80
+        published: "7645"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.librespeed
+  main: librespeed
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.librespeed/assets/icon.png
+  title:
+    en_US: LibreSpeed
+  index: /
+  port_map: "7645"
+  scheme: http
+  version: "v6.3.3-ls310"

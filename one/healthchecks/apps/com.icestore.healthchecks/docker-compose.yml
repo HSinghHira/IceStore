@@ -1,0 +1,50 @@
+name: healthchecks
+
+services:
+  healthchecks:
+    image: ghcr.io/hsinghhira/healthchecks:1.0.1
+    container_name: healthchecks
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - SITE_ROOT=http://[ZIMAOS-IP-ADDRESS]:6773
+      - SITE_NAME=Healthchecks
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=
+      - REGISTRATION_OPEN=False
+    ports:
+      - target: 8000
+        published: "6773"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "/opt/healthchecks/fetchstatus.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
+x-casaos:
+  id: com.icestore.healthchecks
+  main: healthchecks
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.healthchecks/assets/icon.png
+  title:
+    en_US: Healthchecks
+  index: /
+  port_map: "6773"
+  scheme: http
+  version: "v5.0.3"

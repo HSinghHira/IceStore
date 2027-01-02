@@ -1,0 +1,44 @@
+name: speedtest-monitor
+
+services:
+  speedtest-monitor:
+    image: ghcr.io/hsinghhira/speedtest-monitor:latest
+    container_name: speedtest-monitor
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - BETTER_AUTH_URL=http://[ZIMAOS-IP-ADDRESS]:8717
+      - SPEEDTEST_INTERVAL_MINUTES=15
+      - SPEEDTEST_DB_PATH=/data/speedtest.db
+    ports:
+      - target: 3000
+        published: "8717"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.speedtest-monitor
+  main: speedtest-monitor
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.speedtest-monitor/assets/icon.png
+  title:
+    en_US: Speedtest Monitor
+  index: /
+  port_map: "8717"
+  scheme: http
+  version: "1.24.33"

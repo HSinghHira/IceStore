@@ -1,0 +1,47 @@
+name: nexfolk
+
+services:
+  nexfolk:
+    image: ghcr.io/derkezorm/nexfolk:0.10.4@sha256:766fa9f99b86d9ae029ecb825e41d7ca27969f998caab0a40179e9f3914fa532
+    container_name: nexfolk
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8000
+        published: "8644"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.nexfolk
+  main: nexfolk
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.nexfolk/assets/icon.png
+  title:
+    en_US: nexfolk
+  index: /
+  port_map: "8644"
+  scheme: http
+  version: "0.10.4"

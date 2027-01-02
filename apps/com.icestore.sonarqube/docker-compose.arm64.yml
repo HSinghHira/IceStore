@@ -1,0 +1,51 @@
+name: sonarqube
+
+services:
+  sonarqube:
+    image: sonarqube:26.12.0.136340-community
+    container_name: sonarqube
+    restart: unless-stopped
+    stop_grace_period: 90s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    ports:
+      - target: 9000
+        published: "8263"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /opt/sonarqube/data
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/extensions
+        target: /opt/sonarqube/extensions
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /opt/sonarqube/logs
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 1G
+x-casaos:
+  id: com.icestore.sonarqube
+  main: sonarqube
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.sonarqube/assets/icon.png
+  title:
+    en_US: SonarQube
+  index: /
+  port_map: "8263"
+  scheme: http
+  version: "26.12.0.136340-community"

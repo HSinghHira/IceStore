@@ -1,0 +1,41 @@
+name: vllm
+
+services:
+  vllm:
+    image: ghcr.io/hsinghhira/vllm:latest@sha256:3a54f88ae705518da5ec060f8befd226083065750fb703fb5fb476d7f5dbadd3
+    container_name: vllm
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "4gb"
+    environment:
+      - TZ=$TZ
+      - VLLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct
+    ports:
+      - target: 8000
+        published: "8426"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /root/.cache/huggingface
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 12G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.vllm
+  main: vllm
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.vllm/assets/icon.png
+  title:
+    en_US: vLLM (CPU)
+  index: /docs
+  port_map: "8426"
+  scheme: http
+  version: "v0.36.0"

@@ -1,0 +1,47 @@
+name: doplarr
+
+services:
+  doplarr:
+    image: ghcr.io/hsinghhira/doplarr:latest@sha256:e32e69e1e3d39b1078969c6bb5563aba751fccea9f1d1fe5cefeb9ea6ed98189
+    container_name: doplarr
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8080
+        published: "8553"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 128M
+        reservations:
+          cpus: "0.00"
+          memory: 16M
+x-casaos:
+  id: com.icestore.doplarr
+  main: doplarr
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.doplarr/assets/icon.png
+  title:
+    en_US: "Doplarr"
+  index: /
+  port_map: "8553"
+  scheme: http
+  version: "v4.7.0-ls13"

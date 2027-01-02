@@ -1,0 +1,42 @@
+name: open-meteo
+
+services:
+  open-meteo:
+    image: ghcr.io/open-meteo/open-meteo:1.10.1
+    container_name: open-meteo
+    restart: unless-stopped
+    stop_grace_period: 40s
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - REMOTE_DATA_DIRECTORY=https://openmeteo.s3.amazonaws.com/data/
+      - CACHE_SIZE=4GB
+    ports:
+      - target: 8080
+        published: "7805"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /app/data
+        bind:
+          create_host_path: true
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.open-meteo
+  main: open-meteo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.open-meteo/assets/icon.png
+  title:
+    en_US: "Open-Meteo"
+  index: /v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m,wind_speed_10m&hourly=temperature_2m
+  port_map: "7805"
+  scheme: http
+  version: "1.10.1"

@@ -1,0 +1,45 @@
+name: prometheus
+
+services:
+  prometheus:
+    image: ghcr.io/hsinghhira/prometheus:latest@sha256:aeaec6f4e495e7d8d731c0bf0df3574b43d9dd30ca8685bbb4937e61722addcb
+    container_name: prometheus
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 9090
+        published: "7999"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /prometheus
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.prometheus
+  main: prometheus
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.prometheus/assets/icon.png
+  title:
+    en_US: Prometheus
+  index: /
+  port_map: "7999"
+  scheme: http
+  version: "v3.17.0"

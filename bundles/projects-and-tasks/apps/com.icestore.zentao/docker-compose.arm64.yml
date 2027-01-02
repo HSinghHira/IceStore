@@ -1,0 +1,45 @@
+name: zentao
+
+services:
+  zentao:
+    image: ghcr.io/hsinghhira/zentao:latest@sha256:0b0e1b4a3817bb36e427b920a7921f4c10265818956beb4b38340e0d09b55178
+    container_name: zentao
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 80
+        published: "7498"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.zentao
+  main: zentao
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.zentao/assets/icon.png
+  title:
+    en_US: "ZenTao"
+  index: /
+  port_map: "7498"
+  scheme: http
+  version: "23.0"

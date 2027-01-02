@@ -1,0 +1,52 @@
+name: flexget
+
+services:
+  flexget:
+    image: ghcr.io/hsinghhira/flexget:latest@sha256:7a5411578f90ab231b8579137591aae94423ff1f5fcd8b309417ef5f28d4560f
+    container_name: flexget
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 5050
+        published: "7648"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:5050/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.flexget
+  main: flexget
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.flexget/assets/icon.png
+  title:
+    en_US: FlexGet
+  index: /
+  port_map: "7648"
+  scheme: http
+  version: "v3.25.2-ls416"

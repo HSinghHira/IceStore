@@ -1,0 +1,41 @@
+name: airbridge
+
+services:
+  airbridge:
+    image: ghcr.io/hsinghhira/airbridge:latest
+    container_name: airbridge
+    restart: unless-stopped
+    stop_grace_period: 15s
+    network_mode: host
+    environment:
+      - TZ=$TZ
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:7448/api/info"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 64M
+x-casaos:
+  id: com.icestore.airbridge
+  main: airbridge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.airbridge/assets/icon.png
+  title:
+    en_US: AirBridge
+  index: /
+  port_map: "7448"
+  scheme: http
+  version: "v1.1.0"

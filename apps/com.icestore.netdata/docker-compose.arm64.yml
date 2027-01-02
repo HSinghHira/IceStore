@@ -1,0 +1,75 @@
+name: netdata
+
+services:
+  netdata:
+    image: netdata/netdata:v2.13.2
+    container_name: netdata
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    cap_add:
+      - "SYS_PTRACE"
+      - "SYS_ADMIN"
+    security_opt:
+      - "apparmor:unconfined"
+    pid: host
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 19999
+        published: "7994"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /etc/netdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/lib
+        target: /var/lib/netdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /var/cache/netdata
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /proc
+        target: /host/proc
+        read_only: true
+      - type: bind
+        source: /sys
+        target: /host/sys
+        read_only: true
+      - type: bind
+        source: /etc/os-release
+        target: /host/etc/os-release
+        read_only: true
+      - type: bind
+        source: /etc/passwd
+        target: /host/etc/passwd
+        read_only: true
+      - type: bind
+        source: /etc/group
+        target: /host/etc/group
+        read_only: true
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.netdata
+  main: netdata
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.netdata/assets/icon.png
+  title:
+    en_US: Netdata
+  index: /
+  port_map: "7994"
+  scheme: http
+  version: "v2.13.2"

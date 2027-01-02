@@ -1,0 +1,48 @@
+name: flycast
+
+services:
+  flycast:
+    image: ghcr.io/hsinghhira/flycast:latest@sha256:758069ad4ca168ef3e501f45b092111480f1225ad69e37f62864af2993ae3d5d
+    container_name: flycast
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7882"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.flycast
+  main: flycast
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.flycast/assets/icon.png
+  title:
+    en_US: Flycast
+  index: /
+  port_map: "7882"
+  scheme: https
+  version: "2.7.20271227"

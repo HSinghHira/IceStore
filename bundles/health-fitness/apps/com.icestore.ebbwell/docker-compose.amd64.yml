@@ -1,0 +1,49 @@
+name: ebbwell
+
+services:
+  ebbwell:
+    image: ghcr.io/hsinghhira/ebbwell:latest@sha256:2f7477b97108e4564a3cbec4698783d910749a8bc0d0d447bb97f567367eafce
+    container_name: ebbwell
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    user: "0:0"
+    environment:
+      - TZ=$TZ
+      - APP_URL=http://[ZIMAOS-IP-ADDRESS]:8690
+      - LOCAL_LOGIN=local-network
+      - ADMIN_USERNAME=admin
+    ports:
+      - target: 8080
+        published: "8690"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+        reservations:
+          cpus: "0.00"
+          memory: 32M
+x-casaos:
+  id: com.icestore.ebbwell
+  main: ebbwell
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.ebbwell/assets/icon.png
+  title:
+    en_US: Ebbwell
+  index: /
+  port_map: "8690"
+  scheme: http
+  version: "0.7.6"

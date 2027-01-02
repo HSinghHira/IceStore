@@ -1,0 +1,48 @@
+name: pcsx2
+
+services:
+  pcsx2:
+    image: ghcr.io/hsinghhira/pcsx2:latest@sha256:a32c8ff911962b7c905971a8cabf797b32c6c1ac4051b14c8c1c7a9ba8d97011
+    container_name: pcsx2
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    shm_size: "1gb"
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 3001
+        published: "7885"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null https://127.0.0.1:3001/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 4G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.pcsx2
+  main: pcsx2
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.pcsx2/assets/icon.png
+  title:
+    en_US: PCSX2
+  index: /
+  port_map: "7885"
+  scheme: https
+  version: "2.8.2-ls96"

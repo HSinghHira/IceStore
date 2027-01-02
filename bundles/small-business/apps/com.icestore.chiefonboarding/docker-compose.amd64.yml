@@ -1,0 +1,46 @@
+name: chiefonboarding
+
+services:
+  chiefonboarding:
+    image: ghcr.io/hsinghhira/chiefonboarding:latest@sha256:ee351dfda67dc5b98cf40d137259297d2e97c4f091331099d6c8e9b006a6e4c4
+    container_name: chiefonboarding
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUBLIC_URL=http://localhost:7449
+    ports:
+      - target: 8000
+        published: "7449"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/accounts/login/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.chiefonboarding
+  main: chiefonboarding
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.chiefonboarding/assets/icon.png
+  title:
+    en_US: "ChiefOnboarding"
+  index: /
+  port_map: "7449"
+  scheme: http
+  version: "v2.5.3"

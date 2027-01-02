@@ -1,0 +1,45 @@
+name: redaxo
+
+services:
+  redaxo:
+    image: ghcr.io/hsinghhira/redaxo:latest
+    container_name: redaxo
+    restart: unless-stopped
+    stop_grace_period: 60s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+    ports:
+      - target: 8080
+        published: "7529"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/redaxo/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 128M
+x-casaos:
+  id: com.icestore.redaxo
+  main: redaxo
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.redaxo/assets/icon.png
+  title:
+    en_US: "REDAXO"
+  index: /redaxo/
+  port_map: "7529"
+  scheme: http
+  version: "5.21.7"

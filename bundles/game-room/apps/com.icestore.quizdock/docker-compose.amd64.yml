@@ -1,0 +1,46 @@
+name: quizdock
+
+services:
+  quizdock:
+    image: ghcr.io/hsinghhira/quizdock:latest@sha256:a9b6bb5519e349c263f6690da2f5af38e8c1602c9f4eab1322489ed0fa9a2072
+    container_name: quizdock
+    restart: unless-stopped
+    stop_grace_period: 30s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - APP_LANG=en
+    ports:
+      - target: 3000
+        published: "7595"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.00"
+          memory: 2G
+        reservations:
+          cpus: "0.00"
+          memory: 256M
+x-casaos:
+  id: com.icestore.quizdock
+  main: quizdock
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.quizdock/assets/icon.png
+  title:
+    en_US: "QuizDock"
+  index: /
+  port_map: "7595"
+  scheme: http
+  version: "standalone-0.26.3"

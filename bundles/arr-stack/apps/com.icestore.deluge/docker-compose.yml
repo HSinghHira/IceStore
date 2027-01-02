@@ -1,0 +1,58 @@
+name: deluge
+
+services:
+  deluge:
+    image: ghcr.io/hsinghhira/deluge:latest
+    container_name: deluge
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+    ports:
+      - target: 8112
+        published: "7627"
+        protocol: tcp
+      - target: 7628
+        published: "7628"
+        protocol: tcp
+      - target: 7628
+        published: "7628"
+        protocol: udp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA
+        target: /DATA
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8112/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.deluge
+  main: deluge
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.deluge/assets/icon.png
+  title:
+    en_US: Deluge
+  index: /
+  port_map: "7627"
+  scheme: http
+  version: "2.2.0-ls392"

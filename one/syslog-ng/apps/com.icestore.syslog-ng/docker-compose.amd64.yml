@@ -1,0 +1,59 @@
+name: syslog-ng
+
+services:
+  syslog-ng:
+    image: lscr.io/linuxserver/syslog-ng:4.11.0-r1-ls223@sha256:726ab60c0e6843dda977ee4fdf58b1b4b8984dad1d0d093e049ac8d180c1cd0f
+    container_name: syslog-ng
+    restart: unless-stopped
+    stop_grace_period: 40s
+    network_mode: bridge
+    environment:
+      - TZ=$TZ
+      - PUID=$PUID
+      - PGID=$PGID
+      - LOG_TO_STDOUT=
+    ports:
+      - target: 6601
+        published: "8530"
+        protocol: tcp
+      - target: 5514
+        published: "8529"
+        protocol: udp
+      - target: 6514
+        published: "8531"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /DATA/AppData/$AppID/logs
+        target: /var/log
+        bind:
+          create_host_path: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6601' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 256M
+        reservations:
+          cpus: "0.00"
+          memory: 64M
+x-casaos:
+  id: com.icestore.syslog-ng
+  main: syslog-ng
+  icon: https://cdn.jsdelivr.net/gh/HSinghHira/IceStore@cdn/apps/com.icestore.syslog-ng/assets/icon.png
+  title:
+    en_US: "syslog-ng"
+  index: /
+  port_map: "8530"
+  scheme: http
+  version: "4.11.0-r1-ls223"
