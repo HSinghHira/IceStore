@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kerberos/agent:v3.17.4
+FROM kerberos/agent:v3.17.5
 
 # The start script runs as root to set up the folders, then runs the agent
 # as the image's agent user. A clean copy of the default config is kept for

@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM johly/airtrail:v3.16.0
+FROM johly/airtrail:v3.17.0
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata supervisor postgresql postgresql-contrib && rm -rf /var/lib/apt/lists/*

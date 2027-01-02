@@ -13,7 +13,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM algirdasc/expensave:v1.2.0
+FROM algirdasc/expensave:v1.2.1
 
 RUN set -eux; \
     apt-get update; \

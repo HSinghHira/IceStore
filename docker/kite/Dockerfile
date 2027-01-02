@@ -12,7 +12,7 @@
 #   gateway   built-in (nginx on 8080)
 
 FROM merlintor/kite:v0.14.0 AS img-kite
-FROM pgsty/silo:RELEASE.2026-12-26T00-00-00Z AS img-silo
+FROM pgsty/silo:RELEASE.2027-01-01T00-00-00Z AS img-silo
 
 # Silo ships one static binary; it runs as a built-in service.
 FROM debian:bookworm-slim AS silo-bin

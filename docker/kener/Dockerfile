@@ -8,7 +8,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM rajnandan1/kener:v4.4.1
+FROM rajnandan1/kener:v4.5.0
 
 USER root
 # The published image is the Debian (node slim) variant; util-linux's

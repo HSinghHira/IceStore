@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/scryer/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/scryer-media/scryer:0.24.0
+FROM ghcr.io/scryer-media/scryer:0.24.2
 
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.
 COPY --chmod=755 icestore-init.sh /usr/local/bin/icestore-init

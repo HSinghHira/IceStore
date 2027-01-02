@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/rsnapshot:1.4.5-r0-ls172
+FROM lscr.io/linuxserver/rsnapshot:1.5.1-r0-ls173
 
 RUN apk add --no-cache busybox-extras
 COPY --chmod=755 root/ /

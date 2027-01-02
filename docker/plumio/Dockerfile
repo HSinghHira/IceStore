@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/albertasaftei/plumio:2.13.1
+FROM ghcr.io/albertasaftei/plumio:3.0.0
 
 RUN apk add --no-cache openssl
 COPY icestore-init.sh /usr/local/bin/icestore-init

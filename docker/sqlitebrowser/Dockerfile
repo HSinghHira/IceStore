@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/sqlitebrowser:3.13.1-r1-ls241
+FROM lscr.io/linuxserver/sqlitebrowser:3.13.1-r1-ls242
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

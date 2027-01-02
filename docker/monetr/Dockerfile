@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM monetr/monetr:1.23.0
+FROM monetr/monetr:1.24.0
 
 USER root
 # Debian 13's own PostgreSQL 17 (the version upstream's compose file uses).

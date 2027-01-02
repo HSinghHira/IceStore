@@ -14,7 +14,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ghcr.io/afreidah/s3-orchestrator:v0.194.2
+FROM ghcr.io/afreidah/s3-orchestrator:v0.195.0
 
 USER root
 RUN apk add --no-cache openssl su-exec curl tzdata

@@ -11,7 +11,7 @@
 #   gateway    built-in (nginx on 8080)
 
 FROM docmost/docmost:0.99.0 AS img-docmost
-FROM axllent/mailpit:v1.35.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.2 AS img-mailpit
 
 FROM debian:trixie-slim
 

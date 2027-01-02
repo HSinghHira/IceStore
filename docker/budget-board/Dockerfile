@@ -9,8 +9,8 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM ghcr.io/teelur/budget-board/server:v3.9.6 AS img-server
-FROM ghcr.io/teelur/budget-board/client:v3.9.6 AS img-client
+FROM ghcr.io/teelur/budget-board/server:v3.9.7 AS img-server
+FROM ghcr.io/teelur/budget-board/client:v3.9.7 AS img-client
 
 FROM debian:trixie-slim
 

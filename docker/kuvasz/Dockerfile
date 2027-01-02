@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM kuvaszmonitoring/kuvasz:4.12.0
+FROM kuvaszmonitoring/kuvasz:4.12.1
 
 RUN apk add --no-cache bash postgresql17 postgresql17-client postgresql17-contrib supervisor setpriv openssl
 

@@ -10,7 +10,7 @@
 #   gateway    built-in (nginx on 8080)
 
 FROM lukevella/rallly:4.18.0 AS img-rallly
-FROM axllent/mailpit:v1.35.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.2 AS img-mailpit
 
 FROM debian:trixie-slim
 

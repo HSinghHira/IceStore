@@ -4,7 +4,7 @@
 # makes this install's own secrets on first start (docker/silo/icestore-init.sh).
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM pgsty/silo:RELEASE.2026-12-26T00-00-00Z
+FROM pgsty/silo:RELEASE.2027-01-01T00-00-00Z
 
 # --chmod, not a RUN chmod: the upstream image may run as a non-root user.
 COPY --chmod=755 icestore-init.sh /usr/local/bin/icestore-init

@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM admidio/admidio:5.0.20
+FROM admidio/admidio:5.0.21
 
 RUN set -eux; \
     apt-get update; \

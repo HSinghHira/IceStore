@@ -9,7 +9,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM ledgersmb/ledgersmb:1.13.9
+FROM ledgersmb/ledgersmb:1.13.10
 
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends util-linux openssl curl ca-certificates tzdata postgresql postgresql-contrib && rm -rf /var/lib/apt/lists/*

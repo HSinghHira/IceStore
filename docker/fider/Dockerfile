@@ -12,7 +12,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tags below.
 
-FROM axllent/mailpit:v1.35.1 AS img-mailpit
+FROM axllent/mailpit:v1.35.2 AS img-mailpit
 
 FROM getfider/fider:v0.43.0
 

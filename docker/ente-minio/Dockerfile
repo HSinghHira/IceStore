@@ -19,8 +19,8 @@
 
 FROM ghcr.io/ente/server:0ff1d2c49460a197e041035aceab44a4a1b1a132 AS img-museum
 FROM ghcr.io/ente/web:57ff85529dafac5aafb5b7053a63bd4aff08eda5 AS img-web
-FROM axllent/mailpit:v1.35.1 AS img-mailpit
-FROM pgsty/silo:RELEASE.2026-12-26T00-00-00Z AS img-silo
+FROM axllent/mailpit:v1.35.2 AS img-mailpit
+FROM pgsty/silo:RELEASE.2027-01-01T00-00-00Z AS img-silo
 
 # Silo ships one static binary; it runs as a built-in service.
 FROM debian:bookworm-slim AS silo-bin

@@ -11,7 +11,7 @@
 # bumper (update-upstream.yml) moves the tags below.
 
 FROM getmeili/meilisearch:v1.60.2 AS img-meili
-FROM ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r2 AS img-chrome
+FROM ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r3 AS img-chrome
 FROM ghcr.io/karakeep-app/karakeep:0.36.0 AS img-web
 
 FROM debian:trixie-slim

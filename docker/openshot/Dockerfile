@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/openshot:4.3.0dfsg2191220261211192434154f36bubuntu26.04.1-ls104
+FROM lscr.io/linuxserver/openshot:4.3.0dfsg2191220261211192434154f36bubuntu26.04.1-ls105
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

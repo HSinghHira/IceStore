@@ -14,7 +14,7 @@
 # CI runs ../_common/capture-meta.sh first (it fills ./meta). The daily
 # bumper (update-upstream.yml) moves the tags below.
 
-FROM ghcr.io/gotempsh/temps:0.1.0-beta.70 AS img-temps
+FROM ghcr.io/gotempsh/temps:0.1.0-beta.71 AS img-temps
 # A new PostgreSQL major needs a dump and restore of existing data.
 # auto-update: keep-major
 FROM timescale/timescaledb:2.32.3-pg18 AS img-postgres

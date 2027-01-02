@@ -7,7 +7,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/vivaldi:8.3.4191.64-1-ls92
+FROM lscr.io/linuxserver/vivaldi:8.3.4191.64-1-ls93
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

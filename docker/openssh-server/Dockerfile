@@ -6,7 +6,7 @@
 #
 # The daily bumper (update-upstream.yml) moves the tag below.
 
-FROM lscr.io/linuxserver/openssh-server:10.3_p1-r2-ls249
+FROM lscr.io/linuxserver/openssh-server:10.6_p2-r0-ls251
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 # Shared helpers and the CREDENTIALS banner (docker/_common; built with

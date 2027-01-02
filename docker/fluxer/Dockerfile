@@ -34,7 +34,7 @@
 # Every Fluxer image is versioned on its own (year.monthday.build). The
 # release's compose file pins them by digest; these are the same images.
 
-FROM ghcr.io/fluxerapp/fluxer-api:2026.1231.61743 AS img-api
+FROM ghcr.io/fluxerapp/fluxer-api:2027.102.34526 AS img-api
 FROM ghcr.io/fluxerapp/fluxer-gateway:2026.1229.10022 AS img-realtime
 FROM ghcr.io/fluxerapp/fluxer-media-proxy:2026.1230.205441 AS img-media
 FROM ghcr.io/fluxerapp/fluxer-push:2026.1228.160145 AS img-push

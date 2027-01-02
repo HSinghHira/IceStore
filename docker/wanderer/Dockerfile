@@ -11,11 +11,11 @@
 # The daily bumper (update-upstream.yml) moves the tags below; the db image
 # must stay on the same version as the web image.
 
-FROM flomp/wanderer-db:v0.21.2 AS img-db
+FROM flomp/wanderer-db:v0.22.0 AS img-db
 # auto-update: keep-minor
 FROM getmeili/meilisearch:v1.36.0 AS img-search
 
-FROM flomp/wanderer-web:v0.21.2
+FROM flomp/wanderer-web:v0.22.0
 
 RUN apk add --no-cache supervisor setpriv openssl tzdata bash sed curl libgcc
 COPY --from=img-db /pocketbase /opt/wanderer-db/pocketbase
