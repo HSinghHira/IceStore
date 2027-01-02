@@ -17,7 +17,11 @@
 # x-casaos.version in the compose file), bump docker/doppler/VERSION and
 # rebuild.
 
+<<<<<<< Updated upstream
 ARG DOPPLER_REF=0a28ba0f9023f4cf5f396d31eb344a0a3ec6233c
+=======
+ARG DOPPLER_REF=4fb459dc0ccf73621cc88873bc8e6d4e69c20099
+>>>>>>> Stashed changes
 
 # Doppler's own image is python 3.11, and packages approved for plugins are
 # installed for that version. The next comment must stay right above FROM.
@@ -92,6 +96,10 @@ RUN set -eux; \
 
 WORKDIR /app
 ENV BROKER_URL=http://127.0.0.1:8002 BOT_HOST=127.0.0.1
+# Where Doppler looks for a newer version of this image: the pin and the
+# release_notes in there are what the dashboard offers an owner. The pin moves
+# only after the image is pushed.
+ENV DOPPLER_UPDATE_FEED=https://raw.githubusercontent.com/HSinghHira/IceStore/main/Apps/doppler/docker-compose.yml
 
 COPY icestore-init.sh /usr/local/bin/icestore-init
 COPY svc.sh /usr/local/bin/doppler-svc
@@ -105,7 +113,11 @@ RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/doppler-svc /usr/local/
 
 LABEL org.opencontainers.image.title="doppler" \
       org.opencontainers.image.description="Doppler Discord bot with its web dashboard and plugin broker, built from HSinghHira/doppler" \
+<<<<<<< Updated upstream
       org.opencontainers.image.version="0.5.0-0a28ba0" \
+=======
+      org.opencontainers.image.version="0.5.0-4fb459d" \
+>>>>>>> Stashed changes
       org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 
 EXPOSE 8000

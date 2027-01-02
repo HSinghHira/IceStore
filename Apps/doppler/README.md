@@ -74,8 +74,13 @@ Doppler is a self-hosted Discord bot with a web dashboard for its settings. The 
 - One AI provider (Gemini, DeepSeek or OpenAI) shared by every plugin; the keys stay with the broker, outside the process plugin code runs in
 - Login with Discord for your server's owner and Administrators, and staff accounts for the people you approve
 - Several bots from one home page, each with its own servers, settings and log
+<<<<<<< Updated upstream
 - Encrypted backup and restore for each bot, by hand or every night with the last 7 kept, and an activity history of who changed what
 - Alerts as a Discord message when a bot is offline, a plugin does not work or can be updated, or a nightly backup fails
+=======
+- Updates from the dashboard: see what is new and press Update; if the new version does not work, the old one comes back with your data as it was
+- Encrypted backup and restore for each bot, also every night, and an activity history of who changed what
+>>>>>>> Stashed changes
 - A diagnostics report for bug reports, with secret values hidden
 
 ## How to use
@@ -90,7 +95,7 @@ Doppler is a self-hosted Discord bot with a web dashboard for its settings. The 
 
 You need a Discord application with a bot token and an OAuth2 client secret; the dashboard won't open past its setup page without both. Turn on **Server Members Intent** too if you want the Server Protect plugin. Every address you open the dashboard from (the IP address, a domain) has to be listed under OAuth2 > Redirects.
 
-Doppler gets the Docker socket. Only its plugin broker uses it, to start the side containers plugins declare (Lavalink for the Music plugin), on Doppler's own network with no published ports. The bot processes, where plugin code runs, get no socket, no AI keys and only read access to the installed plugins, their packages and their sources. Plugins are still Python running inside the bot, so install only plugins you trust. Side containers are removed when Doppler stops and started again when the bot loads its plugins.
+Doppler gets the Docker socket. Only its plugin broker uses it, to start the side containers plugins declare (Lavalink for the Music plugin), on Doppler's own network with no published ports, and to replace Doppler with a newer version when an owner presses **Update**. The bot processes, where plugin code runs, get no socket, no AI keys and only read access to the installed plugins, their packages and their sources. Plugins are still Python running inside the bot, so install only plugins you trust. Side containers are removed when Doppler stops and started again when the bot loads its plugins.
 
 Nightly backups (**Settings > Backup**) are in `web/dashboard-data/` in the app's data folder, where plugins cannot read them. They are on the same disk as the bots, so download one now and then.
 
