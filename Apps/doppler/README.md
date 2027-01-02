@@ -74,13 +74,9 @@ Doppler is a self-hosted Discord bot with a web dashboard for its settings. The 
 - One AI provider (Gemini, DeepSeek or OpenAI) shared by every plugin; the keys stay with the broker, outside the process plugin code runs in
 - Login with Discord for your server's owner and Administrators, and staff accounts for the people you approve
 - Several bots from one home page, each with its own servers, settings and log
-<<<<<<< Updated upstream
+- Updates from the dashboard: see what is new and press Update; if the new version does not work, the old one comes back with your data as it was
 - Encrypted backup and restore for each bot, by hand or every night with the last 7 kept, and an activity history of who changed what
 - Alerts as a Discord message when a bot is offline, a plugin does not work or can be updated, or a nightly backup fails
-=======
-- Updates from the dashboard: see what is new and press Update; if the new version does not work, the old one comes back with your data as it was
-- Encrypted backup and restore for each bot, also every night, and an activity history of who changed what
->>>>>>> Stashed changes
 - A diagnostics report for bug reports, with secret values hidden
 
 ## How to use
