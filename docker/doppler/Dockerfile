@@ -17,11 +17,12 @@
 # x-casaos.version in the compose file), bump docker/doppler/VERSION and
 # rebuild.
 
-ARG DOPPLER_REF=612b0d2a5b5a37bc64e510d14387a190e99c02ed
+ARG DOPPLER_REF=3b19889f3695eb2c907ea698df7839fdc0792423
 
-# auto-update: keep-minor (Doppler's own image is python 3.11, and packages
-# approved for plugins are installed for that version)
-FROM python:3.15.3-slim-trixie
+# Doppler's own image is python 3.11, and packages approved for plugins are
+# installed for that version. The next comment must stay right above FROM.
+# auto-update: keep-minor
+FROM python:3.11.18-slim-trixie
 ARG DOPPLER_REF
 ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
@@ -104,7 +105,7 @@ RUN chmod +x /usr/local/bin/icestore-init /usr/local/bin/doppler-svc /usr/local/
 
 LABEL org.opencontainers.image.title="doppler" \
       org.opencontainers.image.description="Doppler Discord bot with its web dashboard and plugin broker, built from HSinghHira/doppler" \
-      org.opencontainers.image.version="0.5.0-612b0d2" \
+      org.opencontainers.image.version="0.5.0-3b19889" \
       org.opencontainers.image.source="https://github.com/HSinghHira/IceStore"
 
 EXPOSE 8000
